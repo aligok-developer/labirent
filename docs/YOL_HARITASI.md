@@ -128,7 +128,7 @@ Kalbimin Labirenti'ni kişisel bir hediye oyunundan **web, mobil (Android/iOS) v
 - Arayüz (menüler, HUD, kartlar) DOM'da kalır.
 - **Geçiş güvenli yapılır:** Yeni çizici önce oyun mantığına dokunmadan bugünkü durumu (`mazeGame`) okuyup çizer. Eski çizici ayarlardan seçilebilir kalır, bütün testler iki çizicide de koşar.
 - **Karo seti:** Her dünya için 1 palet + zemin (4 varyasyon), duvar (üst/ön/köşe otomatik bağlantı), su, çukur ve dünya nesneleri. Hepsi kodla çizilen piksel tarifleri (dosya gerektirmez, Karakter Atölyesi'yle uyumlu).
-- **Kanıt:** `docs/gorsel/stil_bahce.html` ve `once_sonra_bahce.png` — bölüm 180'in bugünkü hâli ile önerilen stilin yan yana karşılaştırması.
+- **Kanıt:** `docs/gorsel/stil_bahce.html` — bölüm 180'in önerilen stilde çizimi.
 
 ### 6.4 Stil adayları (seçim bekliyor)
 Aynı bölüm (180) üç yönde çizildi: `docs/gorsel/stiller.html#A|#B|#C` ve `docs/gorsel/uc_stil_karsilastirma.png`.
@@ -276,7 +276,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [x] Görsel araştırma ve stil karesi (Işıklı Piksel Diorama, `docs/gorsel/`)
 - [x] Üç stil adayı (A/B/C) karşılaştırması
 - [x] Ses ve müzik araştırması ve planı (`docs/SES_PLANI.md`)
-- [ ] Genel/kişisel sürüm ayrımı (isimsiz genel sürüm, isim girişi, şarkı yalnız kişisel)
+- [x] Genel/kişisel sürüm ayrımı: `Masaüstü\KalbiminLabirenti` isimsiz ve şarkısız (ilk açılışta isim girişi); kişisel sürüm `Masaüstü\KalbiminLabirenti_Ozel` (genelleştirme betiği + isim denetimi). Genel sürümde bütün testler geçti.
 - [x] Masaüstü proje klasörü: `Masaüstü\KalbiminLabirenti` (kaynaklar, bölümler, testler, belgeler, oynanabilir `dist/index.html`)
 - [ ] Faz 1 — Görsel temel (1a canvas çizici · 1b nesneler · 1c karakter animasyonu · 1d Sezon 1 + mini oyunlar)
 - [ ] Faz 2 — Hikâye
