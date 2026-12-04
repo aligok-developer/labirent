@@ -1,7 +1,7 @@
       // ===================================================================
       // 🎂 SÜRPRİZ DOĞUM GÜNÜ PARTİSİ (ilk bölüm bitince açılır)
       // Etkileşimler: kedileri/köpeği sev, mama ver, Güneş'i öp, pastayı üfle,
-      // mavi saç spreylerini bul (şarkı çalar), balonları patlat. Sevgi barı
+      // nota spreylerini bul (melodi çalar), balonları patlat. Sevgi barı
       // dolunca dev "İYİİİİ Kİ DOĞDUNNNN AŞKIMMMMMM" yazısı çıkar.
       // Parti, Bulut ne zaman isterse o zaman biter.
       // ===================================================================
@@ -96,7 +96,7 @@
         $("partyLetter").hidden = false;
         $("partyLetter").classList.add("is-new");
       }
-      // Doğum günü melodisi, ardından mavi saç melodisi
+      // Doğum günü melodisi, ardından özel melodi
       function playPartySongs(force) {
         if (!force && Date.now() < party.songUntil) return;
         var dur = birthdaySongSeconds();
@@ -140,7 +140,7 @@
         $("partyLoveFill").style.width = "0%";
         $("partyLoveText").textContent = "💗 Sevgi 0%";
         $("partyCaption").textContent = "🎉 100 bölüm bitti! SÜRPRİİİZ! Bu parti senin için!";
-        $("partyHint").textContent = "Kedileri sev 🐈 mama ver 🍖 Güneş'i öp 💋 pastayı üfle 🎂 mavi spreyleri bul 💙";
+        $("partyHint").textContent = "Kedileri sev 🐈 mama ver 🍖 Güneş'i öp 💋 pastayı üfle 🎂 nota spreylerini bul 🎵";
         // Pasta
         var cake = document.createElement("button");
         cake.type = "button";
@@ -207,7 +207,7 @@
           party.pets.push(pet);
           partyLater(function () { wanderPet(pet); }, 300 + i * 260);
         });
-        // Mavi saç spreyleri: bulunca şarkı çalar
+        // Nota spreyleri: bulunca melodi çalar
         partyLater(spawnSpray, 1800);
         partyLater(spawnSpray, 6500);
         // Havai fişek tuvali
@@ -479,7 +479,7 @@
         }, 6000);
       }
 
-      // Mavi saç spreyi: sahnenin bir köşesinde parlar, dokununca şarkı çalar
+      // Nota spreyi: sahnenin bir köşesinde parlar, dokununca melodi çalar
       function spawnSpray() {
         if (!party.running) return;
         var stage = $("partyStage");
@@ -488,7 +488,7 @@
         b.type = "button";
         b.className = "party-spray";
         b.innerHTML = MAZE_OBJ_SVG.dye;
-        b.setAttribute("aria-label", "Mavi saç spreyi. Dokununca şarkı çalar.");
+        b.setAttribute("aria-label", "Nota spreyi. Dokununca melodi çalar.");
         var side = Math.random() < .5;
         b.style.left = (side ? 5 + Math.random() * 14 : 81 + Math.random() * 14).toFixed(1) + "%";
         b.style.top = (42 + Math.random() * 20).toFixed(1) + "%";
@@ -497,11 +497,11 @@
           b.dataset.got = "1";
           b.classList.add("is-got");
           try { stopBlueHair(); } catch (error) {}
-          playBlueHair();
+          if (KL_GENEL) { playSprayHiss(); playNoteMelody(); } else playBlueHair();
           party.songUntil = Date.now() + 9000;
           haptic([30, 40, 30]);
           spawnBlueSplash(b);
-          partySay(b, "💙 La la la…");
+          partySay(b, "🎵 La la la…");
           addLove(15);
           partyLater(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1900);
           partyLater(spawnSpray, 12000 + Math.random() * 8000);

@@ -1,0 +1,28 @@
+import asyncio, os
+from playwright.async_api import async_playwright
+URL=os.environ.get("KL_URL","http://127.0.0.1:8766/_kl_test.html")
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--autoplay-policy=no-user-gesture-required"])
+    pg=await b.new_page(viewport={"width":390,"height":844})
+    errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m: m.type=="error" and errs.append(m.text[:200]))
+    await pg.goto(URL); await pg.wait_for_timeout(500)
+    await pg.mouse.click(10,10)
+    await pg.evaluate("()=>{__kl.store.music=true;__kl.store.sound=true;}")
+    t=await pg.evaluate("""()=>{const out={};for(const k of ['temple','crystal','duo','rock','ankara','ice','forest','portal','chaos','heart','mini','macera0','macera9']){const t0=performance.now();const b=__kl.musRender(k);out[k]=[Math.round(performance.now()-t0), b?Math.round(b.duration*10)/10:null, b?(()=>{let m=0;const d=b.getChannelData(0);for(let i=0;i<d.length;i+=50)m=Math.max(m,Math.abs(d[i]));return Math.round(m*100)/100})():null];}return out;}""")
+    for k,v in t.items(): print(k,"ms",v[0],"sn",v[1],"tepe",v[2])
+    await pg.evaluate("()=>__kl.start(31)"); await pg.wait_for_timeout(1800)
+    st=await pg.evaluate("()=>[__kl.mus.key, !!__kl.mus.node]")
+    await pg.evaluate("()=>__kl.start(150)"); await pg.wait_for_timeout(1800)
+    st2=await pg.evaluate("()=>[__kl.mus.key, !!__kl.mus.node]")
+    await pg.evaluate("()=>__kl.noteMelody()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("()=>__kl.spray()"); await pg.wait_for_timeout(700)
+    sp=await pg.evaluate("()=>[document.querySelectorAll('#mazeGrid .kl-spray').length, document.querySelectorAll('#mazeGrid .kl-mist').length]")
+    shots=os.environ.get("KL_SHOTS","/tmp/kl_shots"); os.makedirs(shots,exist_ok=True)
+    await pg.screenshot(path=shots+"/sprey.png")
+    await pg.wait_for_timeout(2600)
+    sp2=await pg.evaluate("()=>document.querySelectorAll('#mazeGrid .kl-spray,#mazeGrid .kl-mist').length")
+    print("sprey",sp,"sonra",sp2)
+    print("çalan",st,st2,"MUZIKSONUC", "OK" if (st[1] and st2[1] and st[0]!=st2[0] and sp[0]==1 and sp[1]>3 and sp2==0 and not errs) else "HATA", errs)
+    await b.close()
+asyncio.run(main())

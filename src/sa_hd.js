@@ -2,7 +2,7 @@
       // ===================== YENİ GÖRÜNÜM: HD karakter katmanı =====================
       // Oyun mantığına dokunmaz. Kahramanların DOM'daki yerini her karede okur, üstlerine
       // vektör karakteri canlı animasyonla çizer. PixiJS varsa onunla (ışık, gölge bulanıklığı,
-      // parçacık), yoksa Canvas 2D ile çizer. Varsayılan görünüm "Klasik"tir.
+      // parçacık), yoksa Canvas 2D ile çizer. Varsayılan görünüm "Yeni"dir; Klasik ayarlardan seçilebilir.
       var HD_DEF = {
         bulut: { hair: "#2456c8", hairStyle: "uzun", skin: "#f6caa6", cloth: "#5e7d74", acc: "yok", light: [70, 150, 255] },
         gunes: { hair: "#22222c", hairStyle: "diken", skin: "#f6caa6", cloth: "#5e7d74", acc: "yok", light: [255, 140, 50] }
@@ -10,14 +10,16 @@
       var HD_HAIR = ["#2456c8", "#22222c", "#7a3cff", "#c0392b", "#e8b04a", "#ff7eb6", "#3fbf9a", "#f5f5f5"];
       var HD_SKIN = ["#fde0c8", "#f6caa6", "#e0a77e", "#b97a52", "#7a4a2c"];
       var HD_CLOTH = ["#5e7d74", "#d35b5b", "#3d6fd8", "#f0a640", "#8a5cd6", "#2e2e3a"];
-      var HD_HAIRSTYLES = [["uzun", "Uzun"], ["diken", "Kısa"], ["at", "At kuyruğu"]];
-      var HD_ACC = [["yok", "Yok"], ["kurdele", "Kurdele"], ["şapka", "Şapka"], ["gözlük", "Gözlük"]];
+      var HD_HAIRSTYLES = [["uzun", "Uzun"], ["diken", "Kısa"], ["at", "At kuyruğu"], ["topuz", "Topuz"], ["kıvırcık", "Kıvırcık"]];
+      var HD_ACC = [["yok", "Yok"], ["kurdele", "Kurdele"], ["şapka", "Bere"], ["gözlük", "Gözlük"], ["taç", "Taç"]];
       var HD = { layer: null, ctx: null, pixi: null, pixiTried: false, pixiOk: false, st: {}, dust: [], hearts: [], last: 0, raf: 0, bufs: {} };
 
       function hdLook() {
         var l = store.look;
         if (!l || typeof l !== "object") l = store.look = {};
-        if (l.mode !== "hd") l.mode = "klasik";
+        // v2: yeni görünüm herkes için bir kez varsayılan yapılır; oyuncu sonra Klasik'e dönebilir
+        if (l.v !== 2) { l.v = 2; l.mode = "hd"; }
+        if (l.mode !== "klasik") l.mode = "hd";
         if (l.anim !== "sade") l.anim = "canli";
         if (!l.heroes || typeof l.heroes !== "object") l.heroes = {};
         ["bulut", "gunes"].forEach(function (k) {
@@ -35,6 +37,7 @@
       }
       function hdOn() { return hdLook().mode === "hd"; }
       function hdLive() { return hdLook().anim === "canli" && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+      function hdEye(rgb) { return "#" + ((1 << 24) | (Math.round(rgb[0] * .75) << 16) | (Math.round(rgb[1] * .75) << 8) | Math.round(rgb[2] * .75)).toString(16).slice(1); }
       function hdShade(hex, k) {
         var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, f = k < 0 ? 0 : 255, a = Math.abs(k);
         r = Math.round(r + (f - r) * a); g = Math.round(g + (f - g) * a); b = Math.round(b + (f - b) * a);
@@ -42,63 +45,6 @@
       }
       function hdRR(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
       function hdHeart(x, cx, cy, s) { x.beginPath(); x.moveTo(cx, cy + s * .85); x.bezierCurveTo(cx - s * 1.3, cy, cx - s * .9, cy - s * .95, cx, cy - s * .35); x.bezierCurveTo(cx + s * .9, cy - s * .95, cx + s * 1.3, cy, cx, cy + s * .85); x.closePath(); }
-
-      // --- vektör karakter: (0,0) ayak ortası; s = karakter boyu birimi ---
-      function hdDrawChibi(x, look, a, s, now) {
-        var O = "#1b1230", lw = Math.max(1.4, s * .034), live = a.live;
-        var walk = a.moving ? Math.sin(a.phase) : 0, walk2 = a.moving ? Math.abs(Math.sin(a.phase)) : 0;
-        var breathe = live && !a.moving ? Math.sin(now / 520) * .012 : 0;
-        var cheerJ = a.cheer > 0 ? Math.abs(Math.sin(a.cheer * 9)) * s * .22 : 0;
-        var bob = (live ? walk2 * s * .05 : 0) + cheerJ;
-        var lean = live && a.moving && a.dirY === 0 ? a.face * .07 : 0;
-        var back = a.dirY < 0, side = a.dirY === 0 && a.moving;
-        var pants = hdShade(look.cloth, -.5), sw = a.hairO * s;
-        x.save(); x.lineJoin = "round"; x.lineCap = "round"; x.strokeStyle = O; x.lineWidth = lw;
-        x.translate(0, -bob);
-        x.scale(1 + a.sq * .18 + breathe * .3, 1 - a.sq * .22 + breathe);
-        x.rotate(lean);
-        function R(px, py, w, h, r, f) { hdRR(x, px, py, w, h, r); x.fillStyle = f; x.fill(); x.stroke(); }
-        if (look.hairStyle === "uzun") { x.beginPath(); x.moveTo(-s * .3, -s * .95); x.quadraticCurveTo(-s * .4 - sw * .6, -s * .55, -s * .27 - sw, -s * .4); x.lineTo(s * .27 - sw, -s * .4); x.quadraticCurveTo(s * .4 - sw * .6, -s * .55, s * .3, -s * .95); x.closePath(); x.fillStyle = look.hair; x.fill(); x.stroke(); }
-        if (look.hairStyle === "at") { x.save(); x.translate(0, -s * .95); x.rotate(-sw * 3 + (live ? Math.sin(now / 300) * .05 : 0)); x.beginPath(); x.ellipse(s * .02 - sw, s * .12, s * .1, s * .24, 0, 0, 7); x.fillStyle = look.hair; x.fill(); x.stroke(); x.restore(); }
-        var legA = live ? walk * .55 : walk * .3;
-        function leg(sx, ang) { x.save(); x.translate(sx, -s * .24); x.rotate(ang); R(-s * .07, 0, s * .14, s * .24, s * .05, pants); x.fillStyle = O; hdRR(x, -s * .08, s * .18, s * .16, s * .07, s * .03); x.fill(); x.restore(); }
-        leg(-s * .1, legA); leg(s * .1, -legA);
-        function arm(sx, ang) { x.save(); x.translate(sx, -s * .48); x.rotate(ang); R(-s * .06, 0, s * .12, s * .23, s * .06, look.cloth); x.beginPath(); x.arc(0, s * .23, s * .055, 0, 7); x.fillStyle = look.skin; x.fill(); x.stroke(); x.restore(); }
-        var armA = a.cheer > 0 ? -2.6 : (live ? -walk * .6 : 0);
-        arm(-s * .22, a.cheer > 0 ? 2.6 : -armA);
-        R(-s * .2, -s * .53, s * .4, s * .33, s * .1, look.cloth);
-        if (!back) { x.fillStyle = hdShade(look.cloth, .35); x.fillRect(-s * .045, -s * .5, s * .09, s * .27); }
-        x.fillStyle = hdShade(look.cloth, -.22); x.fillRect(-s * .19, -s * .27, s * .38, s * .04);
-        arm(s * .22, armA);
-        var lag = live ? (a.moving && a.dirY === 0 ? -a.face * s * .015 : 0) + Math.sin(now / 700) * s * .004 : 0;
-        x.save(); x.translate(lag, 0);
-        x.beginPath(); x.arc(0, -s * .78, s * .27, 0, 7); x.fillStyle = look.skin; x.fill(); x.stroke();
-        if (!back) {
-          var ex = side ? a.face * s * .05 : 0;
-          x.fillStyle = O;
-          if (a.blink > 0) { x.beginPath(); x.moveTo(-s * .14 + ex, -s * .74); x.lineTo(-s * .06 + ex, -s * .74); x.moveTo(s * .06 + ex, -s * .74); x.lineTo(s * .14 + ex, -s * .74); x.stroke(); }
-          else {
-            x.beginPath(); x.ellipse(-s * .1 + ex, -s * .74, s * .036, s * .052, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(s * .1 + ex, -s * .74, s * .036, s * .052, 0, 0, 7); x.fill();
-            x.fillStyle = "#fff"; x.beginPath(); x.arc(-s * .09 + ex, -s * .757, s * .014, 0, 7); x.fill(); x.beginPath(); x.arc(s * .11 + ex, -s * .757, s * .014, 0, 7); x.fill();
-          }
-          x.fillStyle = "rgba(255,110,140,.45)"; x.beginPath(); x.ellipse(-s * .17 + ex, -s * .665, s * .045, s * .025, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(s * .17 + ex, -s * .665, s * .045, s * .025, 0, 0, 7); x.fill();
-          x.strokeStyle = O; x.lineWidth = lw * .8; x.beginPath();
-          if (a.cheer > 0) { x.arc(ex, -s * .67, s * .06, .1, 3.04); x.fillStyle = "#b8324f"; x.fill(); } else x.arc(ex, -s * .66, s * .04, .2, 2.9);
-          x.stroke();
-        }
-        x.lineWidth = lw; x.strokeStyle = O; x.beginPath();
-        if (look.hairStyle === "diken") { x.moveTo(-s * .28, -s * .76); x.lineTo(-s * .3 - sw, -s * .96); x.lineTo(-s * .18 - sw, -s * 1.04); x.lineTo(-s * .08 - sw, -s * 1.11); x.lineTo(s * .04 - sw, -s * 1.07); x.lineTo(s * .16 - sw, -s * 1.11); x.lineTo(s * .26 - sw, -s * 1.0); x.lineTo(s * .29, -s * .78); x.quadraticCurveTo(s * .1, -s * .92, -s * .06, -s * .86); x.quadraticCurveTo(-s * .18, -s * .9, -s * .28, -s * .76); }
-        else if (back) { x.arc(0, -s * .8, s * .29, Math.PI * .92, Math.PI * 2.08); }
-        else { x.moveTo(-s * .29, -s * .74); x.quadraticCurveTo(-s * .32, -s * 1.1, 0, -s * 1.08); x.quadraticCurveTo(s * .32, -s * 1.1, s * .29, -s * .74); x.quadraticCurveTo(s * .12 - sw, -s * .9, -s * .02 - sw, -s * .84); x.quadraticCurveTo(-s * .16 - sw, -s * .92, -s * .29, -s * .74); }
-        x.closePath(); x.fillStyle = look.hair; x.fill(); x.stroke();
-        x.strokeStyle = hdShade(look.hair, .35); x.lineWidth = lw * 1.1; x.beginPath(); x.moveTo(-s * .14, -s * 1.0); x.quadraticCurveTo(-s * .02, -s * 1.05, s * .1, -s * 1.0); x.stroke();
-        x.strokeStyle = O;
-        if (look.acc === "kurdele") { x.fillStyle = "#ff5f9e"; x.lineWidth = lw * .8; x.beginPath(); x.ellipse(s * .18, -s * 1.02, s * .07, s * .045, .5, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.ellipse(s * .3, -s * .96, s * .07, s * .045, -.3, 0, 7); x.fill(); x.stroke(); }
-        if (look.acc === "şapka") { x.fillStyle = "#e94f4f"; x.lineWidth = lw; x.beginPath(); x.ellipse(0, -s * 1.0, s * .3, s * .08, 0, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(-s * .22, -s * 1.0); x.quadraticCurveTo(-s * .2, -s * 1.22, 0, -s * 1.22); x.quadraticCurveTo(s * .2, -s * 1.22, s * .22, -s * 1.0); x.closePath(); x.fill(); x.stroke(); }
-        if (look.acc === "gözlük" && !back) { x.lineWidth = lw * .9; x.beginPath(); x.arc(-s * .1, -s * .74, s * .075, 0, 7); x.moveTo(s * .175, -s * .74); x.arc(s * .1, -s * .74, s * .075, 0, 7); x.moveTo(-s * .025, -s * .74); x.lineTo(s * .025, -s * .74); x.stroke(); }
-        x.restore();
-        x.restore();
-      }
 
       // --- katman ve kahraman durumu ---
       function hdHeroes() {
@@ -145,6 +91,8 @@
         if (a.live) { a.hairV += (-a.hairO * 60 - a.hairV * 7) * dt; a.hairO += a.hairV * dt; } else { a.hairO = 0; a.hairV = 0; }
         a.sq += (0 - a.sq) * Math.min(1, dt * 14);
         a.blinkT -= dt; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2 + Math.random() * 4; } a.blink = Math.max(0, a.blink - dt);
+        a.lookT = (a.lookT || 3) - dt; if (a.lookT < 0) { a.lookTo = a.moving ? 0 : [-1, 0, 1, 0][Math.floor(Math.random() * 4)]; a.lookT = 1.5 + Math.random() * 3; }
+        a.lookX = (a.lookX || 0) + ((a.lookTo || 0) - (a.lookX || 0)) * Math.min(1, dt * 8);
         if (a.cheer > 0) a.cheer = Math.max(0, a.cheer - dt);
         a.x = cx; a.y = cy;
       }
@@ -182,7 +130,7 @@
             app.stage.addChild(P.glow, P.shadows, P.heroes, P.fx);
             HD.pixi = P; HD.pixiOk = true;
             pc.className = "kl-hd-layer"; pc.setAttribute("aria-hidden", "true"); pc.dataset.engine = "pixi";
-            if (HD.layer && HD.layer.parentNode) HD.layer.parentNode.removeChild(HD.layer);
+            if (HD.layer && HD.layer.parentNode) { pc.style.cssText = HD.layer.style.cssText; HD.layer.parentNode.replaceChild(pc, HD.layer); }
             HD.layer = pc;
           }, function () { HD.pixiOk = false; });
         } catch (error) { HD.pixiOk = false; }
@@ -194,6 +142,7 @@
         return b;
       }
 
+
       // --- çizim döngüsü ---
       function hdLoop(now) {
         HD.raf = window.requestAnimationFrame(hdLoop);
@@ -203,7 +152,9 @@
         var dt = HD.last ? Math.min(.05, (now - HD.last) / 1000) : .016; HD.last = now;
         var active = hdOn() && mazeGame && screenGame && !screenGame.hidden && mazeGrid && mazeGrid.isConnected;
         document.body.classList.toggle("kl-hd", !!(hdOn()));
-        if (!active) { if (HD.layer) HD.layer.style.display = "none"; return; }
+        if (!active) { if (HD.layer) HD.layer.style.display = "none"; if (HDA.canvas) HDA.canvas.style.display = "none"; return; }
+        if (HDA.canvas) HDA.canvas.style.display = "";
+        hdArena(now);
         if (!HD.pixiTried) hdInitPixi();
         var layer = hdEnsureLayer();
         layer.style.display = "";
@@ -227,9 +178,17 @@
         });
         list.sort(function (p, q) { return p.cy - q.cy; });
         HD.dust = HD.dust.filter(function (d) { d.t += dt; return d.t < d.life; });
+        hdAmbient(dt, cssW, cssH, pad, now);
         HD.hearts = HD.hearts.filter(function (d) { d.t += dt; return d.t < d.life; });
         if (HD.pixiOk && HD.pixi) {
-          try { hdRenderPixi(list, W, H, dpr, now); return; }
+          try {
+            var t0 = performance.now();
+            hdRenderPixi(list, W, H, dpr, now);
+            // WebGL yazılımla çalışıyorsa (çok yavaş kareler) Canvas 2D'ye geç
+            HD.slow = performance.now() - t0 > 90 ? (HD.slow || 0) + 1 : 0;
+            if (HD.slow < 4) return;
+            throw new Error("yavaş WebGL");
+          }
           catch (error) {
             // PixiJS bu ortamda çizemiyorsa (ör. güvenlik kısıtı) kalıcı olarak Canvas 2D'ye dön
             HD.pixiOk = false;
@@ -243,13 +202,13 @@
         hdRender2D(layer, list, W, H, dpr, now);
       }
       function hdDrawHeroBuf(p, dpr, now) {
-        var s = p.cell * 1.2 * dpr;
+        var s = p.cell * 1.42 * dpr;
         var w = Math.ceil(s * 1.3), h = Math.ceil(s * 1.75);
         var b = hdBuf(p.h.type, w, h), q = b.c.getContext("2d");
         q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, w, h);
         q.translate(w / 2, h * .92);
         if (p.a.dirY === 0 && p.a.face < 0 && p.a.moving) q.scale(-1, 1);
-        hdDrawChibi(q, p.look, p.a, s, now);
+        hdDrawChibi(q, p.look, p.a, s, now, hdEye(p.light));
         b.ox = w / 2; b.oy = h * .92;
         return b;
       }
@@ -270,7 +229,37 @@
         });
         hdDrawFx(x, dpr);
       }
+      // --- dünya atmosferi: kar, yaprak, taç yaprağı, kıvılcım, toz ---
+      var HD_AMB = { ice: "snow", glacier: "snow", garden: "petal", heart: "petal", duo: "petal", forest: "leaf", wind: "leaf", factory: "spark", mine: "spark", chaos: "spark", rock: "spark", station: "mote", crystal: "glint", portal: "glint", mirror: "glint", palace: "glint" };
+      var HD_AMBC = { snow: [0xffffff, 0xe6f4ff], petal: [0xffb3cf, 0xff8fb8, 0xffffff], leaf: [0x7cc46a, 0xa8d86e, 0xe0c060], spark: [0xffc04d, 0xff8a3d], mote: [0xfff4d0, 0xffffff], glint: [0xffffff, 0xc9b6ff, 0x9ff3ff] };
+      function hdAmbient(dt, W, H, pad, now) {
+        var tm = /(?:^|\s)theme-([a-z]+)/.exec(mazeGrid.className), kind = HD_AMB[tm ? tm[1] : ""] || "mote";
+        if (!hdLive()) { HD.amb = []; return; }
+        if (!HD.amb || HD.ambKind !== kind || HD.ambW !== W) { HD.amb = []; HD.ambKind = kind; HD.ambW = W; }
+        var want = kind === "snow" ? 34 : kind === "mote" ? 14 : 22;
+        while (HD.amb.length < want) {
+          var c = HD_AMBC[kind];
+          HD.amb.push({ x: pad + Math.random() * (W - pad * 2), y: pad + Math.random() * (H - pad * 2), t: Math.random() * 6, life: 5 + Math.random() * 5, r: .6 + Math.random(), c: c[Math.floor(Math.random() * c.length)], ph: Math.random() * 6.28, k: kind });
+        }
+        var g = W / 30;
+        HD.amb.forEach(function (p) {
+          p.t += dt;
+          if (p.k === "snow") { p.y += g * .9 * dt * p.r; p.x += Math.sin(p.t * 1.3 + p.ph) * g * .3 * dt; }
+          else if (p.k === "petal" || p.k === "leaf") { p.y += g * .45 * dt; p.x += (g * .5 + Math.sin(p.t * 1.7 + p.ph) * g * .6) * dt; }
+          else if (p.k === "spark") { p.y -= g * .7 * dt * p.r; p.x += Math.sin(p.t * 3 + p.ph) * g * .2 * dt; }
+          else { p.y -= g * .12 * dt; p.x += Math.sin(p.t * .8 + p.ph) * g * .1 * dt; }
+          if (p.t > p.life || p.y > H - pad * .5 || p.y < pad * .5 || p.x > W - pad * .5) { p.t = 0; p.x = pad + Math.random() * (W - pad * 2); p.y = p.k === "snow" || p.k === "petal" || p.k === "leaf" ? pad : (p.k === "spark" ? H - pad : pad + Math.random() * (H - pad * 2)); }
+        });
+      }
+      function hdAmbAlpha(p) { var k = p.t / p.life; return Math.min(1, k * 4, (1 - k) * 4); }
       function hdDrawFx(x, dpr) {
+        (HD.amb || []).forEach(function (p) {
+          var al = hdAmbAlpha(p), X = p.x * dpr, Y = p.y * dpr, r = p.r * dpr;
+          x.fillStyle = "#" + (0x1000000 + p.c).toString(16).slice(1); x.globalAlpha = al * (p.k === "mote" ? .5 : .85);
+          x.beginPath();
+          if (p.k === "petal" || p.k === "leaf") x.ellipse(X, Y, r * 3.2, r * 1.8, p.t * 2 + p.ph, 0, 7); else x.arc(X, Y, r * (p.k === "snow" ? 2.4 : 1.8), 0, 7);
+          x.fill(); x.globalAlpha = 1;
+        });
         HD.dust.forEach(function (d) { var k = d.t / d.life; x.fillStyle = "rgba(220,200,160," + (.6 * (1 - k)) + ")"; x.beginPath(); x.arc((d.x + d.vx * d.t) * dpr, (d.y + d.vy * d.t - k * d.s * .1) * dpr, d.s * (.05 + .06 * k) * dpr, 0, 7); x.fill(); });
         HD.hearts.forEach(function (d) { var k = d.t / d.life; x.save(); x.globalAlpha = 1 - k; hdHeart(x, (d.x + Math.sin(d.t * 6 + d.s) * 6) * dpr, (d.y - k * 60) * dpr, 7 * dpr); x.fillStyle = "#ff5f9e"; x.fill(); x.restore(); });
       }
@@ -306,6 +295,11 @@
         });
         Object.keys(P.sprites).forEach(function (k) { if (!seen[k]) { P.sprites[k].body.visible = P.sprites[k].soft.visible = false; } });
         HD.dust.forEach(function (d) { var k = d.t / d.life; P.fx.circle((d.x + d.vx * d.t) * dpr, (d.y + d.vy * d.t - k * d.s * .1) * dpr, d.s * (.05 + .06 * k) * dpr).fill({ color: 0xdcc8a0, alpha: .6 * (1 - k) }); });
+        (HD.amb || []).forEach(function (p) {
+          var al = hdAmbAlpha(p) * (p.k === "mote" ? .5 : .85), X = p.x * dpr, Y = p.y * dpr, r = p.r * dpr;
+          if (p.k === "petal" || p.k === "leaf") { var ca = Math.cos(p.t * 2 + p.ph), sa = Math.sin(p.t * 2 + p.ph); P.fx.poly([X + ca * r * 3.2, Y + sa * r * 3.2, X - sa * r * 1.8, Y + ca * r * 1.8, X - ca * r * 3.2, Y - sa * r * 3.2, X + sa * r * 1.8, Y - ca * r * 1.8]).fill({ color: p.c, alpha: al }); }
+          else P.fx.circle(X, Y, r * (p.k === "snow" ? 2.4 : 1.8)).fill({ color: p.c, alpha: al });
+        });
         HD.hearts.forEach(function (d) {
           var k = d.t / d.life, hx = (d.x + Math.sin(d.t * 6 + d.s) * 6) * dpr, hy = (d.y - k * 60) * dpr, s = 7 * dpr;
           P.fx.moveTo(hx, hy + s * .85).bezierCurveTo(hx - s * 1.3, hy, hx - s * .9, hy - s * .95, hx, hy - s * .35).bezierCurveTo(hx + s * .9, hy - s * .95, hx + s * 1.3, hy, hx, hy + s * .85).fill({ color: 0xff5f9e, alpha: 1 - k });
@@ -318,8 +312,14 @@
         if ($("ovLook")) return;
         var st = document.createElement("style");
         st.textContent = "#mazeGrid .kl-hd-layer{position:absolute;z-index:40;pointer-events:none}" +
+          "#mazeGrid .kl-hd-floor{position:absolute;z-index:0;pointer-events:none}" +
+          "body:not(.kl-hd) #mazeGrid .kl-hd-floor{display:none}" +
+          "body.kl-hd #mazeGrid .maze-cell.is-wall:not(.is-fogged),body.kl-hd #mazeGrid .maze-cell.is-floor:not(.is-fogged):not(.obj-water):not(.obj-ice):not(.obj-fire):not(.obj-ash):not(.obj-iceblock):not(.obj-hgate):not(.obj-tgate):not(.obj-vent):not(.obj-portal){background:transparent!important;box-shadow:none!important;border-color:transparent!important}" +
+          "body.kl-hd #mazeGrid .maze-cell.is-wall:not(.is-fogged)::before,body.kl-hd #mazeGrid .maze-cell.is-wall:not(.is-fogged)::after,body.kl-hd #mazeGrid .maze-cell.has-pebble::before{display:none!important}" +
+          "body.kl-hd #mazeGrid.maze-grid{background:var(--kl-hd-bg,#3a3050)}" +
           "body.kl-hd #mazeGrid .maze-actor .maze-player-marker>svg{opacity:0}" +
           "body.kl-hd #mazeGrid .maze-actor .maze-actor-shadow{opacity:0}" +
+          "body.kl-hd #mazeGrid .maze-firefly-layer{display:none}" +
           "#ovLook .lk-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}" +
           "#ovLook .lk-row>b{min-width:84px;font-size:13px;opacity:.8}" +
           "#ovLook .lk-chip{border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:inherit;font:inherit;font-size:13px;cursor:pointer}" +
@@ -380,7 +380,7 @@
       }
       function hdRenderPanel() {
         var l = hdLook();
-        hdChips("lkMode", [["klasik", "Klasik piksel"], ["hd", "Yeni (HD)"]], function () { return l.mode; }, function (v) { l.mode = v; });
+        hdChips("lkMode", [["klasik", "Klasik piksel"], ["hd", "Yeni görünüm"]], function () { return l.mode; }, function (v) { l.mode = v; });
         hdChips("lkAnim", [["canli", "Canlı"], ["sade", "Sade"]], function () { return l.anim; }, function (v) { l.anim = v; });
         hdChips("lkWho", [["bulut", "💧 " + NM("bulut")], ["gunes", "🔥 " + NM("gunes")]], function () { return hdWho; }, function (v) { hdWho = v; });
         hdSwatches("lkHair", HD_HAIR, "hair"); hdSwatches("lkSkin", HD_SKIN, "skin"); hdSwatches("lkCloth", HD_CLOTH, "cloth");
@@ -402,7 +402,7 @@
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
         x.fillStyle = "rgba(10,8,24,.25)"; x.beginPath(); x.ellipse(240, 322, 70, 18, 0, 0, 7); x.fill();
         x.translate(240, 318);
-        hdDrawChibi(x, hdLook().heroes[hdWho], a, 230, now);
+        hdDrawChibi(x, hdLook().heroes[hdWho], a, 230, now, hdEye(HD_DEF[hdWho].light));
       }
       (function hdBoot() {
         hdLook();
@@ -413,4 +413,5 @@
         // kazanınca kutlama
         var hdPrevVictory = playVictory;
         playVictory = function () { try { hdCheer(); } catch (error) {} return hdPrevVictory.apply(this, arguments); };
+        window.setTimeout(function () { if (window.__kl) { window.__kl.hdDraw = hdDrawChibi; window.__kl.hdEye = hdEye; window.__kl.hdDef = HD_DEF; window.__kl.hd = HD; } }, 0);
       })();

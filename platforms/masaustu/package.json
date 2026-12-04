@@ -1,0 +1,18 @@
+{
+  "name": "kalbimin-labirenti",
+  "productName": "Kalbimin Labirenti",
+  "version": "0.9.0",
+  "description": "İki kişilik bulmaca-labirent oyunu",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "paket:windows": "node paketle.js win32",
+    "paket:linux": "node paketle.js linux",
+    "paket:mac": "node paketle.js darwin"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "@electron/packager": "20.3.1"
+  }
+}

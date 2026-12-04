@@ -22,7 +22,7 @@ async def run(w,h,touch,tag):
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=await b.new_context(viewport={"width":w,"height":h},has_touch=touch,is_mobile=touch); pg=await ctx.new_page(); errs=[]
-    pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m: errs.append(m.text) if m.type in("error","warning") else None)
+    pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m: errs.append(m.text) if m.type in("error","warning") and "GL Driver Message" not in m.text else None)  # tarayıcının GPU sürücü bildirimi uygulama hatası değildir
     await pg.goto(URL); await shot(pg,tag,"title")
     for btn,name in [("#btnLevels","levels")]:
       await pg.click(btn); await shot(pg,tag,name)

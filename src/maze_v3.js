@@ -817,7 +817,7 @@
         // Kalp parçaları: en derin çıkmazlarda (isteğe bağlı bonus)
         var wispJunctions = {};
         wisps.forEach(function (w) { var jc = info[mazeKey(w.route[0].x, w.route[0].y)]; if (jc) wispJunctions[jc.attach] = true; });
-        // Toplanabilirler: elektro gitar, mavi saç boyası, Ankara kedisi
+        // Toplanabilirler: elektro gitar, nota spreyi, kedi
         // Toplanabilirler makul derinlikte: bulmak keşif ister ama hamle hakkını bitirmez
         // ===== Şalter kapısı yerleşemediyse: yolda, önünde boş bir yan kol bulunan uygun bir yere sonradan yerleştir
         var OBST = { gate: 1, fire: 1, tgate: 1, hgate: 1, iceblock: 1, ldoor: 1 };
@@ -2355,7 +2355,7 @@
             g.collected = g.collected || {};
             g.collected[obj.type] = (g.collected[obj.type] || 0) + 1;
             spawnMazeBurst(x, y, obj.type === "guitar" ? "ember" : "splash", 16);
-            showMazeFloatText(obj.type === "guitar" ? "🎸 Elektro gitar!" : "💙 Mavi saç!", x, y, obj.type === "guitar" ? "burn" : "water");
+            showMazeFloatText(obj.type === "guitar" ? "🎸 Elektro gitar!" : "🎵 Nota spreyi!", x, y, obj.type === "guitar" ? "burn" : "water");
             if (typeof onMazeCollect === "function") onMazeCollect(obj.type);
           } else if (obj.type === "cat") {
             delete g.objects[k];

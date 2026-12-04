@@ -1,0 +1,227 @@
+      // ===================== YENİ GÖRÜNÜM: kahraman çizimi (v2) =====================
+      // Vektör "chibi" karakter. Gölgelendirme: her parça kendi dış çizgisi ve sağ-alt yarım ay
+      // gölgesiyle (cel shading) çizilir; ışık sol üstten gelir. Göz bebeği kahramanın ışık renginde.
+      // Hareket: yürüme döngüsü (bacak-kol salınımı, adım sekmesi, baş gecikmesi), saç yayı,
+      // nefes, göz kırpma, etrafa bakma, çarpınca yüz buruşturma, kazanınca zıplama.
+      // (0,0) ayakların ortası; s = karakterin boy birimi.
+      function hdDrawChibi(x, look, a, s, now, eye) {
+        var O = "#2a1838", lw = Math.max(1.2, s * .03), live = a.live;
+        var eyeC = eye || "#5a3a8a";
+        var walk = a.moving ? Math.sin(a.phase) : 0;
+        var step = a.moving ? Math.abs(Math.sin(a.phase)) : 0;
+        var breathe = live && !a.moving ? Math.sin(now / 560) : 0;
+        var cheer = a.cheer > 0, jump = cheer ? Math.abs(Math.sin(a.cheer * 7.5)) * s * .2 : 0;
+        var wince = a.sq > .18;
+        var bob = (live ? step * s * .045 : 0) + jump;
+        var back = a.dirY < 0, side = a.dirY === 0 && a.moving;
+        var sw = a.hairO * s;
+        var pants = hdShade(look.cloth, -.45), clothD = hdShade(look.cloth, -.2), skinD = hdShade(look.skin, -.16), hairD = hdShade(look.hair, -.28), hairL = hdShade(look.hair, .38);
+        var lookX = live && !a.moving ? (a.lookX || 0) : 0;
+        x.save();
+        x.lineJoin = "round"; x.lineCap = "round"; x.lineWidth = lw; x.strokeStyle = O;
+        x.translate(0, -bob);
+        var sqx = 1 + a.sq * .16 + breathe * .006, sqy = 1 - a.sq * .2 + breathe * .012;
+        x.scale(sqx, sqy);
+        if (live && a.moving && !back) x.rotate((side ? a.face * .06 : 0) + walk * .025);
+        // parça: dolgu + sağ-alt yarım ay gölge + dış çizgi
+        function part(path, fill, dark, gx, gy, gr) {
+          path(); x.fillStyle = fill; x.fill();
+          if (dark) { x.save(); path(); x.clip(); x.fillStyle = dark; x.beginPath(); x.arc(gx, gy, gr, 0, 7); x.fill(); x.restore(); }
+          path(); x.stroke();
+        }
+        function ell(cx, cy, rx, ry, rot) { return function () { x.beginPath(); x.ellipse(cx, cy, rx, ry, rot || 0, 0, 7); }; }
+        function rr(X, Y, w, h, r) { return function () { hdRR(x, X, Y, w, h, r); }; }
+        // ---- arka saç (uzun saç ve at kuyruğu başın arkasında kalır) ----
+        if (look.hairStyle === "uzun") {
+          var hb = function () {
+            x.beginPath(); x.moveTo(-s * .29, -s * .86);
+            x.bezierCurveTo(-s * .38 - sw * .5, -s * .66, -s * .36 - sw, -s * .48, -s * .3 - sw * 1.2, -s * .36);
+            x.quadraticCurveTo(-s * .2 - sw, -s * .32, -s * .12 - sw, -s * .37);
+            x.quadraticCurveTo(0 - sw, -s * .31, s * .12 - sw, -s * .37);
+            x.quadraticCurveTo(s * .2 - sw, -s * .32, s * .3 - sw * 1.2, -s * .36);
+            x.bezierCurveTo(s * .36 - sw, -s * .48, s * .38 - sw * .5, -s * .66, s * .29, -s * .86);
+            x.closePath();
+          };
+          part(hb, look.hair, hairD, s * .25 - sw, -s * .3, s * .3);
+        }
+        if (look.hairStyle === "at" && !back) {
+          x.save(); x.translate(s * .2, -s * .98); x.rotate(.5 - sw * 4 + (live ? Math.sin(now / 320) * .07 : 0));
+          part(ell(s * .02, s * .16, s * .09, s * .22, .1), look.hair, hairD, s * .1, s * .3, s * .16);
+          x.restore();
+        }
+        // ---- bacaklar ----
+        var legA = (live ? .5 : .3) * walk, lift = live ? Math.max(0, walk) * s * .03 : 0, lift2 = live ? Math.max(0, -walk) * s * .03 : 0;
+        function leg(sx, ang, up) {
+          x.save(); x.translate(sx, -s * .27); x.rotate(ang);
+          part(rr(-s * .055, 0, s * .11, s * .2 - up, s * .045), pants, hdShade(pants, -.25), s * .07, s * .15, s * .1);
+          part(ell(s * .012, s * .205 - up, s * .078, s * .05), "#f4f1ec", "#c9c2d6", s * .04, s * .26 - up, s * .06);
+          x.fillStyle = look.cloth; x.fillRect(-s * .066, s * .225 - up, s * .156, s * .018);
+          x.restore();
+        }
+        if (side) { leg(s * .01, -legA * 1.3, lift2); leg(-s * .01, legA * 1.3, lift); }
+        else { leg(-s * .085, legA * .55, lift2); leg(s * .085, -legA * .55, lift); }
+        // ---- kollar (arkadaki kol gövdeden önce) ----
+        var armSw = cheer ? 0 : (live ? walk * .55 : 0);
+        function arm(sx, ang, front) {
+          x.save(); x.translate(sx, -s * .47); x.rotate(ang);
+          part(rr(-s * .05, -s * .02, s * .1, s * .21, s * .05), front ? look.cloth : clothD, hdShade(look.cloth, -.32), s * .06, s * .16, s * .09);
+          part(ell(0, s * .21, s * .052, s * .05), look.skin, skinD, s * .03, s * .24, s * .05);
+          x.restore();
+        }
+        var armL = cheer ? 2.5 + Math.sin(a.cheer * 15) * .2 : -armSw + .12, armR = cheer ? -2.5 - Math.sin(a.cheer * 15) * .2 : armSw - .12;
+        if (side) arm(-s * .02, a.face > 0 ? -armSw * .9 : armSw * .9, false);
+        else arm(-s * .19, armL, true);
+        // ---- gövde (kapüşonlu üst) ----
+        var torso = function () {
+          x.beginPath(); x.moveTo(-s * .16, -s * .52); x.lineTo(s * .16, -s * .52);
+          x.quadraticCurveTo(s * .21, -s * .5, s * .2, -s * .4); x.lineTo(s * .205, -s * .27);
+          x.quadraticCurveTo(s * .2, -s * .22, s * .15, -s * .22); x.lineTo(-s * .15, -s * .22);
+          x.quadraticCurveTo(-s * .2, -s * .22, -s * .205, -s * .27); x.lineTo(-s * .2, -s * .4);
+          x.quadraticCurveTo(-s * .21, -s * .5, -s * .16, -s * .52); x.closePath();
+        };
+        x.save(); if (side) x.scale(.82, 1);
+        part(torso, look.cloth, clothD, s * .2, -s * .24, s * .2);
+        if (!back) {
+          // yaka, fermuar, cep
+          x.fillStyle = "#fbf7f2"; x.beginPath(); x.moveTo(-s * .07, -s * .52); x.quadraticCurveTo(0, -s * .44, s * .07, -s * .52); x.closePath(); x.fill(); x.stroke();
+          x.strokeStyle = hdShade(look.cloth, -.38); x.lineWidth = lw * .8; x.beginPath(); x.moveTo(0, -s * .46); x.lineTo(0, -s * .23); x.stroke();
+          x.beginPath(); x.moveTo(-s * .12, -s * .33); x.quadraticCurveTo(0, -s * .3, s * .12, -s * .33); x.stroke();
+          x.strokeStyle = O; x.lineWidth = lw;
+        } else {
+          x.fillStyle = clothD; x.beginPath(); x.ellipse(0, -s * .47, s * .13, s * .06, 0, 0, 7); x.fill(); x.stroke();
+        }
+        x.fillStyle = hdShade(look.cloth, -.3); x.fillRect(-s * .19, -s * .255, s * .38, s * .03);
+        x.restore();
+        if (side) arm(s * .02, a.face > 0 ? armSw * .9 : -armSw * .9, true);
+        else arm(s * .19, armR, true);
+        // ---- baş (hareket ederken hafif gecikir) ----
+        var lag = live ? (a.moving && side ? -a.face * s * .012 : 0) + Math.sin(now / 760) * s * .004 : 0;
+        x.save(); x.translate(lag, live && a.moving ? -step * s * .008 : 0);
+        var hx = 0, hy = -s * .755;
+        var head = function () { x.beginPath(); x.ellipse(hx, hy, s * .275, s * .255, 0, 0, 7); };
+        part(head, look.skin, skinD, hx + s * .3, hy + s * .22, s * .24);
+        var fx = side ? a.face * s * .06 : lookX * s * .04;
+        if (!back) {
+          // kulaklar
+          if (!side) { x.fillStyle = look.skin; [-1, 1].forEach(function (k) { x.beginPath(); x.ellipse(k * s * .27, hy + s * .03, s * .04, s * .055, 0, 0, 7); x.fill(); x.stroke(); }); part(head, look.skin, skinD, hx + s * .3, hy + s * .22, s * .24); }
+          // yanaklar
+          x.fillStyle = "rgba(255,120,150,.45)";
+          [-1, 1].forEach(function (k) { if (side && k !== a.face) return; x.beginPath(); x.ellipse(fx + k * s * .165, hy + s * .085, s * .05, s * .028, 0, 0, 7); x.fill(); });
+          // gözler
+          var ey = hy + s * .02, ex = s * .105;
+          [-1, 1].forEach(function (k) {
+            if (side && k !== a.face) return;
+            var cx = fx + k * ex * (side ? .7 : 1);
+            if (a.blink > 0 || (cheer && !wince)) {
+              x.strokeStyle = O; x.lineWidth = lw * 1.1; x.beginPath();
+              if (cheer) { x.moveTo(cx - s * .045, ey + s * .01); x.quadraticCurveTo(cx, ey - s * .05, cx + s * .045, ey + s * .01); }
+              else { x.moveTo(cx - s * .045, ey); x.quadraticCurveTo(cx, ey + s * .025, cx + s * .045, ey); }
+              x.stroke(); return;
+            }
+            if (wince) { x.strokeStyle = O; x.lineWidth = lw * 1.1; x.beginPath(); x.moveTo(cx - s * .04 * k, ey - s * .03); x.lineTo(cx + s * .035 * k, ey); x.lineTo(cx - s * .04 * k, ey + s * .03); x.stroke(); return; }
+            x.fillStyle = O; x.beginPath(); x.ellipse(cx, ey, s * .052, s * .07, 0, 0, 7); x.fill();
+            var gi = x.createLinearGradient(0, ey - s * .06, 0, ey + s * .06); gi.addColorStop(0, hdShade(eyeC, -.35)); gi.addColorStop(1, hdShade(eyeC, .25));
+            x.fillStyle = gi; x.beginPath(); x.ellipse(cx + lookX * s * .012, ey + s * .008, s * .038, s * .054, 0, 0, 7); x.fill();
+            x.fillStyle = "#fff"; x.beginPath(); x.ellipse(cx - s * .016 + lookX * s * .01, ey - s * .025, s * .019, s * .023, 0, 0, 7); x.fill();
+            x.beginPath(); x.arc(cx + s * .018, ey + s * .026, s * .009, 0, 7); x.fill();
+            x.strokeStyle = O; x.lineWidth = lw * 1.2; x.beginPath(); x.moveTo(cx - s * .058, ey - s * .045); x.quadraticCurveTo(cx, ey - s * .088, cx + s * .058, ey - s * .05); x.stroke();
+          });
+          // kaşlar
+          x.strokeStyle = hairD; x.lineWidth = lw * .95;
+          [-1, 1].forEach(function (k) { if (side && k !== a.face) return; var cx = fx + k * ex * (side ? .7 : 1), by = hy - s * .085 - (cheer ? s * .02 : 0); x.beginPath(); x.moveTo(cx - s * .04, by + (wince ? k * s * .012 : 0)); x.quadraticCurveTo(cx, by - s * .018, cx + s * .04, by - (wince ? k * s * .012 : 0)); x.stroke(); });
+          // ağız
+          x.strokeStyle = O; x.lineWidth = lw * .9;
+          var mx = fx + (side ? a.face * s * .03 : 0), my = hy + s * .115;
+          if (cheer) { x.fillStyle = "#b8324f"; x.beginPath(); x.moveTo(mx - s * .05, my - s * .01); x.quadraticCurveTo(mx, my + s * .075, mx + s * .05, my - s * .01); x.closePath(); x.fill(); x.stroke(); x.fillStyle = "#ff8fa8"; x.beginPath(); x.ellipse(mx, my + s * .03, s * .022, s * .012, 0, 0, 7); x.fill(); }
+          else if (wince) { x.beginPath(); x.moveTo(mx - s * .03, my + s * .01); x.lineTo(mx - s * .01, my - s * .005); x.lineTo(mx + s * .01, my + s * .01); x.lineTo(mx + s * .03, my - s * .005); x.stroke(); }
+          else if (a.moving) { x.fillStyle = "#b8324f"; x.beginPath(); x.ellipse(mx, my + s * .005, s * .018, s * .014, 0, 0, 7); x.fill(); x.stroke(); }
+          else { x.beginPath(); x.moveTo(mx - s * .03, my - s * .005); x.quadraticCurveTo(mx, my + s * .025, mx + s * .03, my - s * .005); x.stroke(); }
+          x.strokeStyle = O; x.lineWidth = lw;
+        }
+        // ---- ön saç ----
+        hdHairFront(x, look, s, hx, hy, sw, back, side, a, now, live, hairD, hairL, O, lw, part);
+        // ---- aksesuar ----
+        if (look.acc === "kurdele") {
+          x.save(); x.translate(s * .2, hy - s * .22); x.rotate(.35);
+          part(ell(-s * .075, 0, s * .075, s * .05, -.2), "#ff5f9e", "#d23a78", -s * .03, s * .04, s * .06);
+          part(ell(s * .075, 0, s * .075, s * .05, .2), "#ff5f9e", "#d23a78", s * .12, s * .04, s * .06);
+          part(ell(0, 0, s * .03, s * .035), "#ff8fbd", null);
+          x.restore();
+        }
+        if (look.acc === "şapka") {
+          part(function () { x.beginPath(); x.moveTo(-s * .29, hy - s * .1); x.quadraticCurveTo(-s * .3, hy - s * .38, 0, hy - s * .39); x.quadraticCurveTo(s * .3, hy - s * .38, s * .29, hy - s * .1); x.closePath(); }, "#e94f4f", "#b8323a", s * .25, hy - s * .05, s * .25);
+          x.fillStyle = "#fff"; x.fillRect(-s * .29, hy - s * .14, s * .58, s * .05); x.strokeRect(-s * .29, hy - s * .14, s * .58, s * .05);
+          part(ell(0, hy - s * .4, s * .055, s * .05), "#fff", "#d8d4e4", s * .03, hy - s * .37, s * .04);
+        }
+        if (look.acc === "gözlük" && !back) {
+          x.lineWidth = lw * .95; x.strokeStyle = O; var gy = hy + s * .02, gx = fx;
+          x.fillStyle = "rgba(200,230,255,.25)";
+          [-1, 1].forEach(function (k) { if (side && k !== a.face) return; x.beginPath(); x.arc(gx + k * s * .105 * (side ? .7 : 1), gy, s * .075, 0, 7); x.fill(); x.stroke(); });
+          if (!side) { x.beginPath(); x.moveTo(gx - s * .03, gy - s * .01); x.quadraticCurveTo(gx, gy - s * .03, gx + s * .03, gy - s * .01); x.stroke(); }
+          x.lineWidth = lw;
+        }
+        if (look.acc === "taç") {
+          part(function () { x.beginPath(); x.moveTo(-s * .14, hy - s * .25); x.lineTo(-s * .16, hy - s * .4); x.lineTo(-s * .07, hy - s * .31); x.lineTo(0, hy - s * .43); x.lineTo(s * .07, hy - s * .31); x.lineTo(s * .16, hy - s * .4); x.lineTo(s * .14, hy - s * .25); x.closePath(); }, "#ffd34d", "#e0a520", s * .12, hy - s * .22, s * .14);
+          x.fillStyle = "#ff5f9e"; x.beginPath(); x.arc(0, hy - s * .3, s * .025, 0, 7); x.fill();
+        }
+        x.restore();
+        x.restore();
+      }
+      function hdHairFront(x, look, s, hx, hy, sw, back, side, a, now, live, hairD, hairL, O, lw, part) {
+        var st = look.hairStyle, f = side ? a.face : 0;
+        var cap;
+        if (back) {
+          cap = function () { x.beginPath(); x.ellipse(hx, hy - s * .02, s * .295, s * .28, 0, 0, 7); };
+          part(cap, look.hair, hairD, hx + s * .2, hy + s * .2, s * .3);
+          x.strokeStyle = hairD; x.lineWidth = lw * .8; x.beginPath(); x.moveTo(hx, hy - s * .28); x.quadraticCurveTo(hx - s * .05, hy, hx - s * .02, hy + s * .2); x.moveTo(hx - s * .14, hy - s * .22); x.quadraticCurveTo(hx - s * .2, hy, hx - s * .16, hy + s * .16); x.moveTo(hx + s * .14, hy - s * .22); x.quadraticCurveTo(hx + s * .18, hy, hx + s * .15, hy + s * .16); x.stroke();
+          x.strokeStyle = O; x.lineWidth = lw;
+          if (st === "at") { x.save(); x.translate(hx, hy - s * .1); x.rotate(-sw * 4 + (live ? Math.sin(now / 320) * .08 : 0)); part(function () { x.beginPath(); x.ellipse(0, s * .2, s * .1, s * .2, 0, 0, 7); }, look.hair, hairD, s * .08, s * .32, s * .14); x.restore(); }
+          if (st === "topuz") part(function () { x.beginPath(); x.arc(hx, hy - s * .28, s * .1, 0, 7); }, look.hair, hairD, hx + s * .07, hy - s * .22, s * .09);
+          return;
+        }
+        if (st === "diken") {
+          cap = function () {
+            x.beginPath(); x.moveTo(hx - s * .285, hy + s * .02);
+            x.lineTo(hx - s * .32 - sw, hy - s * .15); x.lineTo(hx - s * .26 - sw, hy - s * .2); x.lineTo(hx - s * .29 - sw, hy - s * .3);
+            x.lineTo(hx - s * .17 - sw, hy - s * .3); x.lineTo(hx - s * .16 - sw * 1.2, hy - s * .4); x.lineTo(hx - s * .05 - sw, hy - s * .33);
+            x.lineTo(hx + s * .02 - sw * 1.2, hy - s * .43); x.lineTo(hx + s * .09 - sw, hy - s * .33); x.lineTo(hx + s * .2 - sw * 1.2, hy - s * .38);
+            x.lineTo(hx + s * .2 - sw, hy - s * .27); x.lineTo(hx + s * .31 - sw, hy - s * .24); x.lineTo(hx + s * .27 - sw, hy - s * .13);
+            x.lineTo(hx + s * .29, hy + s * .02);
+            x.quadraticCurveTo(hx + s * .2, hy - s * .1, hx + s * .14 + f * s * .03, hy - s * .07);
+            x.lineTo(hx + s * .1 + f * s * .03, hy - s * .13); x.lineTo(hx + s * .04 + f * s * .03, hy - s * .06);
+            x.lineTo(hx - s * .02 + f * s * .03, hy - s * .14); x.lineTo(hx - s * .08 + f * s * .03, hy - s * .06);
+            x.lineTo(hx - s * .14 + f * s * .03, hy - s * .12); x.quadraticCurveTo(hx - s * .22, hy - s * .08, hx - s * .285, hy + s * .02);
+            x.closePath();
+          };
+        } else if (st === "kıvırcık") {
+          cap = function () {
+            x.beginPath();
+            var pts = [[-.27, -.02], [-.3, -.14], [-.25, -.26], [-.14, -.33], [0, -.36], [.14, -.33], [.25, -.26], [.3, -.14], [.27, -.02]];
+            x.moveTo(hx + pts[0][0] * s, hy + pts[0][1] * s);
+            for (var i = 1; i < pts.length; i += 1) { var p0 = pts[i - 1], p1 = pts[i]; x.quadraticCurveTo(hx + (p0[0] + p1[0]) * .5 * s * 1.18 - sw * .4, hy + (p0[1] + p1[1]) * .5 * s * 1.18, hx + p1[0] * s - sw * .3, hy + p1[1] * s); }
+            x.quadraticCurveTo(hx + s * .16, hy - s * .1, hx + s * .08, hy - s * .14); x.quadraticCurveTo(hx, hy - s * .08, hx - s * .08, hy - s * .14); x.quadraticCurveTo(hx - s * .16, hy - s * .1, hx - s * .27, hy - s * .02);
+            x.closePath();
+          };
+        } else {
+          // uzun, at, topuz: yumuşak kâkül + yan tutamlar
+          var sideLong = st === "uzun";
+          cap = function () {
+            x.beginPath(); x.moveTo(hx - s * .29, hy + (sideLong ? s * .2 : s * .04));
+            x.bezierCurveTo(hx - s * .34, hy - s * .18, hx - s * .22, hy - s * .34, hx, hy - s * .34);
+            x.bezierCurveTo(hx + s * .22, hy - s * .34, hx + s * .34, hy - s * .18, hx + s * .29, hy + (sideLong ? s * .2 : s * .04));
+            x.quadraticCurveTo(hx + s * .24 - sw * .5, hy + (sideLong ? s * .02 : -s * .02), hx + s * .22, hy - s * .1);
+            x.quadraticCurveTo(hx + s * .16 + f * s * .03 - sw * .3, hy - s * .02, hx + s * .1 + f * s * .03, hy - s * .1);
+            x.quadraticCurveTo(hx + s * .03 + f * s * .03 - sw * .3, hy - s * .03, hx - s * .03 + f * s * .03, hy - s * .12);
+            x.quadraticCurveTo(hx - s * .1 + f * s * .03 - sw * .3, hy - s * .02, hx - s * .16 + f * s * .03, hy - s * .1);
+            x.quadraticCurveTo(hx - s * .24 - sw * .5, hy + (sideLong ? s * .02 : -s * .02), hx - s * .29, hy + (sideLong ? s * .2 : s * .04));
+            x.closePath();
+          };
+        }
+        part(cap, look.hair, hairD, hx + s * .26, hy + s * .02, s * .26);
+        // parlak saç halkası
+        x.strokeStyle = hairL; x.lineWidth = lw * 1.4;
+        x.beginPath(); x.moveTo(hx - s * .17, hy - s * .25); x.quadraticCurveTo(hx - s * .05, hy - s * .31, hx + s * .06, hy - s * .29); x.stroke();
+        x.lineWidth = lw * .9; x.beginPath(); x.moveTo(hx + s * .1, hy - s * .28); x.lineTo(hx + s * .14, hy - s * .26); x.stroke();
+        x.strokeStyle = O; x.lineWidth = lw;
+        if (st === "topuz") part(function () { x.beginPath(); x.arc(hx + s * .02, hy - s * .38, s * .1, 0, 7); }, look.hair, hairD, hx + s * .09, hy - s * .32, s * .09);
+      }

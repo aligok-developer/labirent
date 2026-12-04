@@ -32,11 +32,25 @@ Hedef: Karakterler ve arena her ekranda net, animasyonlar akıcı ve canlı olsu
 ## 5. Yapılanlar
 - [x] **PixiJS 8.23 eklendi** (`src/vendor/pixi.min.js`, MIT). Tek dosyalı derlemeye gömülü; ağ gerektirmez (web, mobil, exe).
 - [x] **Yeni görünüm (HD)** oyunda: Ayarlar → "Görünüm ve karakterler". Vektör karakter, canlı iskelet animasyonu (yürüme, eğilme, saç yayı, sıkışma-esneme, göz kırpma, kazanınca kutlama), PixiJS ile ışık halesi, yumuşak gölge (BlurFilter) ve parçacıklar. PixiJS açılamazsa Canvas 2D ile aynı çizim.
-- [x] Oyuncu özelleştirmesi: saç rengi ve modeli, ten, kıyafet, aksesuar; animasyon Canlı/Sade. Ayar kayıtta saklanır. Varsayılan görünüm "Klasik".
+- [x] Oyuncu özelleştirmesi: saç rengi ve modeli, ten, kıyafet, aksesuar; animasyon Canlı/Sade. Ayar kayıtta saklanır. Varsayılan görünüm artık "Yeni görünüm" (v2), Klasik seçilebilir.
 - [x] Yeni test: `tests/hdtest.py` (panel, HD açma, Macera + mini oyunda PixiJS çizimi, konsol hatası yok).
 
-## 6. Önerilen yol
-1. Laboratuvardaki vektör karakteri ve canlı animasyonu oyuna "Yeni görünüm" seçeneği olarak bağla (eski görünüm seçilebilir kalır).
-2. Çizimi PixiJS'e taşı: ışık, parıltı, parçacık, kamera yakınlaştırma.
-3. SpriteCook bağlanınca dünya karoları ve nesneler için konsept + karo setleri üret; en iyisini seç.
-4. Karakter için Rive'a geç (ya da Meshy ile 3B'den 2B'ye kare üret) ve karşılaştır.
+- [x] **Aralık 2026 · görseller baştan:** yeni arena (`sa_arena.js`) ve yeni karakter (`sa_hero.js`). Ayrıntı: `YOL_HARITASI.md` İlerleme.
+- [x] **ZzFX / ZzFXM** (MIT) müzik ve efekt üreteci: telifsiz, dosyasız, dünya başına özgün tema.
+- [x] **Electron 45** (MIT) masaüstü paketi: Windows .exe ve Linux.
+- [x] Test araçları: WebKitGTK WebDriver (Safari motoru), Playwright mobil cihaz profilleri.
+
+### Araştırma notları (Aralık 2026)
+| Seçenek | Bulgu | Karar |
+|---|---|---|
+| pixi-filters 6.x | PixiJS 8 için resmî filtre paketi (bloom, glow, outline…), MIT | Gerekirse eklenecek; şu an PixiJS'in kendi filtreleri yetiyor, paket boyutu (~210 KB) bu yüzden eklenmedi. |
+| Spine (spine-pixi-v8) | Çalışma zamanı bile dağıtım için **ücretli Spine lisansı** istiyor | Şimdilik hayır. |
+| Rive (webgl2 runtime) | Çalışma zamanı MIT, ama karakterin Rive editöründe çizilmesi gerekiyor | Bir çizerle çalışılırsa sonraki adım. |
+| PixiJS 3D (@pixi/3d, beta) | 2B ile 3B aynı sahnede; 3B model gerekir | Meshy ile model üretilirse değerlendirilebilir. |
+| SpriteCook | Konsept üretiyor, ama bu ortamdan dosya indirilemiyor (ağ izni) | İndirme izni verilirse karo/nesne konseptleri için. |
+
+## 6. Önerilen yol (güncel)
+1. ✅ Yeni karakter ve arena oyunda, varsayılan görünüm.
+2. Nesneleri (sandık, ayna, portal, şalter…) yeni stile uygun yeniden çiz.
+3. Karakter için Rive'a geçiş: bir çizerle Rive editöründe kemikli karakter + durum makinesi; oyun tarafı hazır (renkler veriyle bağlanır).
+4. SpriteCook indirme izni verilirse dünya karoları için konsept üretip karşılaştır.

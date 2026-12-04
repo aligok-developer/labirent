@@ -745,7 +745,7 @@
         { icon: "crystal", t: "Işık kristali", d: "Fenerini büyütür ve gölgeleri bir süre dondurur." },
         { icon: '<svg viewBox="0 0 32 32"><path d="M16 3c7 0 11 5 11 12v13l-3.5-2.5L20 28l-4-2.5-4 2.5-3.5-2.5L5 28V15C5 8 9 3 16 3Z" fill="#2a1748" stroke="#9a5bff" stroke-width="1.6"/><circle cx="12" cy="14" r="2" fill="#ff4a6a"/><circle cx="20" cy="14" r="2" fill="#ff4a6a"/></svg>', t: "Gölge avcısı", d: "Yaklaşınca uyanır ve seni kovalar. Yakalarsa yanarsın; ışık onu dondurur." },
         { icon: "guitar", t: "Elektro gitar", d: "Her bölümde bir tane saklı. Bulunca her seferinde farklı bir solo çalar!" },
-        { icon: "dye", t: "Mavi saç boyası", d: "Nadir hazine. Bulunca özel melodi çalar." },
+        { icon: "dye", t: "Nota spreyi", d: "Nadir hazine. Sıkınca renkli boya ve o dünyanın ana temasından bir melodi çıkar." },
         { icon: CAT_SVG.findik + "", t: "Fındık & Pamuk", d: "Kayıp kediler! Fındık beyaz alınlı, beyaz göğüslü kahve tekir; Pamuk yuvarlak yüzlü, kocaman kehribar gözlü gri-kahve tekir. Bulunca miyavlayıp seni takip eder; hedefe birlikte gidersen kurtarılır." },
         { icon: DOG_SVG, t: "Golden " + DOG_NAME, d: "Kayıp golden retriever! Bulunca havlar ve kuyruğunu sallayarak peşinden gelir." },
         { icon: KITTEN_SVG[0], t: "Yavru kediler", d: "Labirentte minnak minnak gezerler, zararsızdır. Yanlarına gidip sev, miyavlarlar 💕" },
@@ -932,7 +932,7 @@
         } else if (type === "dye") {
           store.collect.dye += 1;
           saveStore();
-          playBlueHair();
+          playSprayMelody();
           haptic([30, 40, 30]);
         } else if (type === "cat") {
           playMeow();

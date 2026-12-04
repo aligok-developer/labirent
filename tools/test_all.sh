@@ -23,6 +23,16 @@ out=$(timeout 300 python3 "$ROOT/tests/sweep.py" 2>&1 | tail -1); echo "$out" | 
 out=$(timeout 300 python3 "$ROOT/tests/minitest.py" 2>&1 | tail -1); [ "$out" = "ERR []" ] && ok "Mini oyunlar" || bad "Mini oyunlar: $out"
 out=$(timeout 300 python3 "$ROOT/tests/onlinetest.py" 2>&1); echo "$out" | grep -q "^ERR \[\]" && [ "$(echo "$out" | grep -c "'complete': True, 'title'")" -ge 4 ] && ok "Online (iki sekme)" || bad "Online: $(echo "$out" | tail -2)"
 out=$(timeout 120 python3 "$ROOT/tests/hdtest.py" 2>&1 | grep HDSONUC); echo "$out" | grep -q "HDSONUC OK" && ok "Yeni görünüm (HD, PixiJS)" || bad "Yeni görünüm: $out"
+out=$(timeout 120 python3 "$ROOT/tests/muziktest.py" 2>&1 | grep MUZIKSONUC); echo "$out" | grep -q "MUZIKSONUC OK" && ok "Müzik (ZzFXM, dünya temaları)" || bad "Müzik: $out"
+out=$(timeout 300 python3 "$ROOT/tests/mobiltest.py" 2>&1 | grep MOBILSONUC); echo "$out" | grep -q "OK" && ok "Mobil (4 cihaz × dikey/yatay, dokunma)" || bad "Mobil: $out"
+if command -v WebKitWebDriver >/dev/null && command -v xvfb-run >/dev/null; then
+  out=$(timeout 300 xvfb-run -a python3 "$ROOT/tests/webkittest.py" 2>&1 | grep WEBKITSONUC); echo "$out" | grep -q "OK" && ok "Safari motoru (WebKit)" || bad "WebKit: $out"
+fi
+if [ -x "$ROOT/platforms/masaustu/node_modules/.bin/electron" ] && command -v xvfb-run >/dev/null; then
+  [ -d "$ROOT/platforms/masaustu/node_modules/electron/dist" ] || (cd "$ROOT/platforms/masaustu" && node node_modules/electron/install.js >/dev/null 2>&1)
+  mkdir -p "$ROOT/platforms/masaustu/oyun" && python3 "$ROOT/tools/build.py" "$ROOT/platforms/masaustu/oyun" >/dev/null
+  out=$(cd "$ROOT/platforms/masaustu" && KL_TEST=1 timeout 120 xvfb-run -a ./node_modules/.bin/electron . --no-sandbox 2>&1 | grep KLTEST); echo "$out" | grep -q '"oyun":true,"pixi":true,"ses":true,"hatalar":\[\]' && ok "Masaüstü uygulaması (Electron)" || bad "Masaüstü: $out"
+fi
 if [ "${1:-}" != "hizli" ]; then
   n=$(cd "$ROOT/tests/s1audit" && timeout 590 python3 run.py 2>&1 | grep -c "bad 0 / 100"); [ "$n" = "12" ] && ok "Sezon 1 denetimi 12/12" || bad "Sezon 1 denetimi $n/12"
 fi

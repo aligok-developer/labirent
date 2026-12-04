@@ -4,8 +4,9 @@
       var BIRTHDAY_TITLE = "Kalp tamamlandı!";
       var BIRTHDAY_MESSAGE = "Yüz labirentin her duvarını birlikte aştınız.\nHer yol sonunda kalbe çıktı.\nNice yeni maceraya, birlikte! ♥";
       var BIRTHDAY_SIGNATURE = "— Kalbimin Labirenti";
-      // Mavi saç bulununca çalan şarkı. Genel sürümde gömülü şarkı yok: kısa melodi çalar, oyuncu Ayarlar'dan kendi şarkısını ekleyebilir.
+      // Genel sürümde gömülü şarkı yok. Nota Spreyi bulununca renkli boya sıkılır ve o dünyanın ana temasından bir melodi çalar (sa_music.js).
       var BLUE_HAIR_AUDIO_FILE = "%%BLUE_AUDIO%%";
+      var KL_GENEL = true; // genel (herkese açık) sürümde true: kişisel şarkı yerine Nota Kristali
       // ============================================================================
 
       var SAVE_KEY = "kalbiminLabirenti.genel.v1";
@@ -422,7 +423,7 @@
         guitarNote(t + .66, root * 2, .34);
       }
 
-      // ---------- Mavi saç melodisi ----------
+      // ---------- Özel melodi (genel sürümde dosya yok) ----------
       var customBlueAudio = null;
       try { customBlueAudio = window.localStorage.getItem(SAVE_KEY + ".blue") || null; } catch (error) {}
       function playBlueOriginal() {
