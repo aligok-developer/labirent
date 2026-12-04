@@ -1,0 +1,77 @@
+import re, os, sys
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC=os.path.join(ROOT,'src')
+OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'dist')
+os.makedirs(OUT,exist_ok=True)
+syms = open(SRC+'/semboller.svg', encoding='utf-8').read().split('\n%%SEP%%\n')
+helpers = open(SRC+'/yardimcilar.js', encoding='utf-8').read()
+# core from maze_v3.js minus startMazeLevel
+core = open(SRC+'/maze_v3.js', encoding='utf-8').read()
+a = core.index("      function startMazeLevel(level) {"); b = core.index("      // ===== İpucu: sıradaki hedefe")
+core = core[:a] + core[b:]
+core = core.replace("mazeWorldTimerId = window.setInterval(mazeWorldTick, 100);", "mazeWorldTimerId = window.setInterval(gameTick, 100);")
+assert "setInterval(gameTick" in core
+# css: v3 maze css (has v2 + obstacles) + theme maze section
+v3css = open(SRC+'/maze_v3.css', encoding='utf-8').read()
+theme = open(SRC+'/theme.css', encoding='utf-8').read()
+t0 = theme.index("    /* --- Labirent ekranı --- */"); t1 = theme.index("    /* Sonuç ve duraklatma")
+theme_maze = "  <style id=\"kl-theme\">\n" + theme[t0:t1] + "  </style>\n"
+base = open(SRC+'/sa_base.css', encoding='utf-8').read()
+extra_css = """  <style id="kl-final">
+    #screenGame .maze-shell { width:100%; }
+    #mazeGrid .maze-cell.is-goal { z-index:1; }
+    .maze-stat strong { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    #mazeGrid .maze-heart-marker { clip-path:polygon(50% 94%,8% 50%,5% 31%,13% 14%,30% 8%,50% 27%,70% 8%,87% 14%,95% 31%,92% 50%); }
+    #mazeGrid .maze-cell.is-floor.obj-water { border-radius:28%; background:radial-gradient(ellipse at 35% 30%,rgba(255,255,255,.55) 0 8%,transparent 9%),linear-gradient(160deg,#5fd0ff,#2a96e0 55%,#1f64b4); box-shadow:inset 0 0 0 3px rgba(20,40,110,.9),inset 0 4px 10px rgba(0,20,60,.45),0 0 16px rgba(43,182,255,.5); }
+    #mazeGrid .maze-cell.is-floor.obj-ice { background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.6) 42%,transparent 52%) 0 0 / 260% 260%,linear-gradient(150deg,#e0f6ff,#a6dcf5 55%,#7cbde3); box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 -4px 6px rgba(40,100,150,.3),0 0 10px rgba(143,230,255,.3); animation:maze-ice-shine 3.4s linear infinite; }
+    #mazeGrid .maze-cell.is-floor.obj-fire { background:radial-gradient(circle at 50% 70%,rgba(255,110,40,.8),rgba(160,30,20,.5) 55%,transparent 78%),linear-gradient(160deg,#3a1720,#22122a); }
+    #mazeGrid .maze-cell.is-floor.obj-ash { background:radial-gradient(circle at 50% 55%,rgba(120,120,140,.45) 0 28%,rgba(90,90,110,.2) 45%,transparent 65%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-portal { background:radial-gradient(circle,rgba(190,120,255,.6),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-gate.is-open { background:linear-gradient(160deg,#1f2550,#191e43); box-shadow:inset 0 0 0 3px rgba(255,211,77,.45),inset 0 0 14px rgba(255,211,77,.2); }
+    #mazeGrid .maze-cell.is-floor.is-goal { background:radial-gradient(circle,rgba(255,120,170,.75),rgba(255,80,140,.25) 45%,transparent 72%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-bucket { background:radial-gradient(circle,rgba(43,182,255,.3),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-hplate { background:radial-gradient(circle,rgba(255,110,170,.3),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-hgate { background:linear-gradient(160deg,#3a1636,#2a0f2a); }
+    #mazeGrid .maze-cell.is-floor.obj-iceblock { background:linear-gradient(160deg,#1a3552,#142a44); }
+    #mazeGrid .maze-cell.is-floor.obj-guitar { background:radial-gradient(circle,rgba(255,60,80,.3),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-dye { background:radial-gradient(circle,rgba(60,160,255,.35),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-portalout { background:radial-gradient(circle,rgba(170,110,255,.25),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-plate { background:radial-gradient(circle,rgba(170,110,255,.35),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-tgate { background:linear-gradient(160deg,#2a1d55,#1d1645); }
+    #mazeGrid .maze-cell.is-floor.obj-crystal { background:radial-gradient(circle,rgba(160,240,255,.3),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.is-floor.obj-vent { background:radial-gradient(circle,rgba(255,120,40,.12),transparent 70%),linear-gradient(160deg,#262a40,#1b1e30); }
+    @media (max-width:640px) {
+      .maze-board-wrap { padding:8px; gap:8px; } .game-top { margin-bottom:6px; }
+      .maze-hud { gap:4px; padding:7px 6px; }
+      .maze-stat { min-width:0; padding:5px 2px; }
+      .maze-stat strong { max-width:100%; font-size:12px; letter-spacing:-.01em; }
+      .maze-stat:nth-child(3) strong { font-size:15px; }
+      .maze-stat span { font-size:7px; }
+    }
+  </style>
+"""
+head = """<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1128">
+  <title>Kalbimin Labirenti</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29c-3-3-13-9.5-13-17.5C3 7 6.5 3.5 10.5 3.5c2.6 0 4.4 1.5 5.5 3.4 1.1-1.9 2.9-3.4 5.5-3.4 4 0 7.5 3.5 7.5 8 0 8-10 14.5-13 17.5Z' fill='%23ff4f8b'/%3E%3C/svg%3E">
+""" + base + v3css + theme_maze + extra_css + "</head>\n"
+syms.append(open(SRC+'/gunes_syms.svg', encoding='utf-8').read())
+body = open(SRC+'/sa_body.html', encoding='utf-8').read().replace("%%SYMBOLS%%", "\n".join(syms))
+apphead = open(SRC+'/sa_app_head.js', encoding='utf-8').read().replace("%%ORIGINAL_HELPERS%%", helpers)
+apphead = apphead.replace("%%BLUE_AUDIO%%", "")  # genel sürümde gömülü şarkı yok
+tail = open(SRC+'/sa_app_tail.js', encoding='utf-8').read()
+tail = tail.replace('%%SKIN_EDITOR%%', open(SRC+'/sa_skin_gen.js', encoding='utf-8').read() + open(SRC+'/sa_skin.js', encoding='utf-8').read())
+tail = tail.replace('%%MAPART%%', open(SRC+'/sa_mapart.js', encoding='utf-8').read())
+tail = tail.replace('%%ONLINE%%', open(SRC+'/sa_online.js', encoding='utf-8').read())
+tail = tail.replace('%%GLOBAL%%', open(SRC+'/sa_global.js', encoding='utf-8').read() + open(SRC+'/sa_scroll.js', encoding='utf-8').read() + (open(SRC+'/sa_adventure.js', encoding='utf-8').read() + open(SRC+'/sa_mini.js', encoding='utf-8').read() + open(SRC+'/sa_anim.js', encoding='utf-8').read() + open(SRC+'/sa_genel.js', encoding='utf-8').read()).replace('%%ADVLEVELS%%', __import__('json').dumps({k: {kk: v[kk] for kk in ('name', 'intro', 't', 'map')} for k, v in __import__('json').load(open(os.path.join(ROOT,'levels','levels.json'), encoding='utf-8')).items()}, ensure_ascii=False)))
+tail = tail.replace('%%PARTY%%', open(SRC+'/sa_party.js', encoding='utf-8').read())
+full = head + body + apphead + core + tail
+hook = '      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, birthday: showBirthday, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, party: function () { startParty(); }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); } };\n'
+assert hook in full
+open(os.path.join(OUT,'_kl_test.html'),'w',encoding='utf-8').write(full)
+open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(full.replace(hook,''))
+print("built", len(full))
