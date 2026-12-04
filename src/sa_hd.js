@@ -228,8 +228,19 @@
         list.sort(function (p, q) { return p.cy - q.cy; });
         HD.dust = HD.dust.filter(function (d) { d.t += dt; return d.t < d.life; });
         HD.hearts = HD.hearts.filter(function (d) { d.t += dt; return d.t < d.life; });
-        if (HD.pixiOk && HD.pixi) hdRenderPixi(list, W, H, dpr, now);
-        else hdRender2D(layer, list, W, H, dpr, now);
+        if (HD.pixiOk && HD.pixi) {
+          try { hdRenderPixi(list, W, H, dpr, now); return; }
+          catch (error) {
+            // PixiJS bu ortamda çizemiyorsa (ör. güvenlik kısıtı) kalıcı olarak Canvas 2D'ye dön
+            HD.pixiOk = false;
+            try { HD.pixi.app.destroy(true); } catch (e2) {}
+            HD.pixi = null; HD.bufs = {};
+            if (HD.layer && HD.layer.parentNode) HD.layer.parentNode.removeChild(HD.layer);
+            HD.layer = null;
+            layer = hdEnsureLayer();
+          }
+        }
+        hdRender2D(layer, list, W, H, dpr, now);
       }
       function hdDrawHeroBuf(p, dpr, now) {
         var s = p.cell * 1.2 * dpr;
