@@ -30,6 +30,7 @@
           })(data.names),
           coopPartySeen: data.coopPartySeen === true,
           namesSet: data.namesSet === true,
+          look: data.look && typeof data.look === "object" ? data.look : {},
           partySeen: data.partySeen === true,
           gems: Math.max(0, Math.floor(Number(data.gems) || 0)),
           daily: data.daily && typeof data.daily === "object" ? data.daily : {},
