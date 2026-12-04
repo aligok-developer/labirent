@@ -1,0 +1,32 @@
+      <symbol id="pixel-avatar-gunes-back" viewBox="0 0 52 72">
+        <path d="M7 68h38v4H7z" fill="#213634"/>
+        <path d="M14 49h11v15H13V53zm14 0h11v15H28z" fill="#3b5158"/>
+        <path d="M10 62h16v6H9v-3zm18 0h16v6H27z" fill="#263938"/>
+        <path d="M11 31h30v20H11z" fill="#496d65"/>
+        <path d="M7 35h8v15H7zm30 0h8v15h-8z" fill="#587c72"/>
+        <path d="M21 26h11v8H21z" fill="#c99470"/>
+        <path d="M16 12h22v17H16z" fill="#080b10"/>
+        <path d="M13 11h27v8H13zm4-6h20v7H17z" fill="#080b10"/>
+        <path d="M19 6h8v3h-8zm10 0h7v3h-7zm-12 9h4v6h-4zm15-1h4v5h-4z" fill="#171a20"/>
+        <path d="M18 26h17v3H18z" fill="#14171d"/>
+        <path d="M25 33h3v17h-3z" fill="#3d5f57"/>
+        <path d="M14 33h4v14h-4zm21 0h4v14h-4z" fill="#3a5a52"/>
+      </symbol>
+      <symbol id="pixel-avatar-gunes-side" viewBox="0 0 52 72">
+        <path d="M7 68h38v4H7z" fill="#213634"/>
+        <path d="M16 49h12v14H16zm13 0h12v14H29z" fill="#3b5158"/>
+        <path d="M12 62h17v6H11v-3zm18 0h15v6H29z" fill="#263938"/>
+        <path d="M16 32h26v20H16z" fill="#496d65"/>
+        <path d="M12 36h8v14h-8zm26-1h8v15h-8z" fill="#587c72"/>
+        <path d="M22 35h14v13H22z" fill="#d4ad69"/>
+        <path d="M23 15h15v18H23z" fill="#d4a47d"/>
+        <path d="M20 9h21v7H20zm2-4h16v5H22zm-3 10h8v13h-8zm8 1h4v3h-4z" fill="#080b10"/>
+        <path d="M24 6h7v3h-7zm9 1h5v3h-5z" fill="#171a20"/>
+        <path d="M35 21h3v3h-3z" fill="#28312f"/>
+        <path d="m38 25 4 2-4 2" fill="#c99470"/>
+        <path d="M31 29h6v2h-6z" fill="#995f52"/>
+        <path d="M14 36h7v5h-7zm24 0h7v5h-7z" fill="#d9b774"/>
+        <path d="M16 34h5v14h-5zm21 0h5v14h-5z" fill="#729185"/>
+        <path d="M26 35h3v12h-3z" fill="#f0d58f"/>
+        <rect x="35" y="39" width="4" height="4" fill="#b74e42"/>
+      </symbol>

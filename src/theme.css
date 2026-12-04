@@ -1,0 +1,119 @@
+  <style id="elemental-theme">
+    /* ===== Ateş & Su teması: gece tapınağı ===== */
+    :root { --el-bg:#0e1128; --el-bg2:#171b3d; --el-panel:#151936; --el-line:rgba(140,160,255,.2); --el-text:#eef0ff; --el-muted:#9aa4d6; --el-fire:#ff6a2b; --el-fire2:#ffb238; --el-water:#2bb6ff; --el-water2:#8fe6ff; --el-gem:#ff5f9e; --el-gold:#ffd34d; }
+
+    /* --- Ana sayfa: oyun sitesi ızgarası --- */
+    body.home-console-open { background:radial-gradient(ellipse at 12% 0%,rgba(255,106,43,.16),transparent 40%),radial-gradient(ellipse at 90% 8%,rgba(43,182,255,.16),transparent 42%),linear-gradient(170deg,#0c0f24,#141838 60%,#0b0d20) fixed; }
+    body.home-console-open .home-view { border:1px solid var(--el-line); border-radius:20px; padding:22px 26px 16px; background:linear-gradient(170deg,rgba(23,27,61,.92),rgba(14,17,40,.95)); box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.06); }
+    body.home-console-open .home-view::before { display:none; }
+    .home-view .home-launcher { display:none !important; }
+    .home-console-topline { margin-bottom:6px; }
+    .home-console-topline .console-lockup b { border-color:rgba(255,179,80,.7); background:linear-gradient(135deg,var(--el-fire),#c2326a 50%,var(--el-water)); color:#fff; font:900 15px/1 system-ui,sans-serif; }
+    .home-console-topline .console-lockup > span { color:var(--el-text); font:900 15px/1.1 system-ui,sans-serif; letter-spacing:.06em; }
+    .home-console-topline .console-lockup small { color:var(--el-muted); font:600 10px/1.4 system-ui,sans-serif; letter-spacing:.12em; }
+    .home-console-topline .console-ready { display:none; }
+    .home-rail-heading { margin:14px 0 14px; border:0; padding:0; }
+    .home-rail-heading strong { color:var(--el-text); font:900 22px/1 system-ui,sans-serif; letter-spacing:.01em; text-transform:none; }
+    .home-rail-heading span { color:var(--el-muted); font:700 11px/1 system-ui,sans-serif; letter-spacing:.12em; }
+    #homeGameRail.home-game-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:auto; gap:16px; }
+    #homeGameRail .home-game-card { position:relative; display:flex; min-height:0; flex-direction:column; overflow:hidden; border:1px solid var(--el-line); border-radius:16px; padding:0; background:#1a1e44; box-shadow:0 10px 24px rgba(0,0,0,.35); text-align:left; transition:transform .18s ease,box-shadow .18s ease,border-color .18s; }
+    #homeGameRail .home-game-card:hover,#homeGameRail .home-game-card:focus-visible { transform:translateY(-5px); border-color:rgba(255,211,77,.7); box-shadow:0 18px 36px rgba(0,0,0,.45),0 0 0 3px rgba(255,211,77,.25); outline:none; }
+    #homeGameRail .home-card-art { width:100%; min-height:0; height:auto; aspect-ratio:4 / 3; border:0; border-radius:0; }
+    #homeGameRail .home-card-copy { flex:none; display:flex; flex-direction:row; align-items:center; text-align:left; justify-content:space-between; gap:8px; padding:11px 14px 13px; background:linear-gradient(180deg,#1d2250,#171b40); }
+    #homeGameRail .home-card-copy strong { color:var(--el-text); font:800 16px/1.15 system-ui,sans-serif; }
+    #homeGameRail .home-card-kicker,#homeGameRail .home-card-description,#homeGameRail .home-card-footer,#homeGameRail .home-art-index,#homeGameRail .home-mode-chip { display:none !important; }
+    #homeGameRail .home-card-copy::after { flex:none; display:grid; width:34px; height:34px; place-items:center; border-radius:50%; background:linear-gradient(135deg,var(--el-gold),#ff9a3c); box-shadow:0 3px 0 #a5571c; color:#3a1a00; content:"▶"; font:900 13px/1 system-ui,sans-serif; transition:transform .15s; }
+    #homeGameRail .home-game-card:hover .home-card-copy::after { transform:scale(1.12); }
+    #homeGameRail .home-game-card[data-open-game="maze"] { order:-1; grid-column:span 2; grid-row:span 2; border-color:rgba(255,211,77,.55); box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 40px rgba(255,106,43,.12),0 0 40px rgba(43,182,255,.12); }
+    #homeGameRail .home-game-card[data-open-game="maze"] .home-card-art { flex:1 1 auto; height:auto; aspect-ratio:auto; min-height:260px; }
+    #homeGameRail .home-game-card[data-open-game="maze"] .home-card-copy strong { font-size:22px; }
+    #homeGameRail .home-game-card[data-open-game="maze"]::before { position:absolute; top:12px; right:12px; z-index:5; border-radius:999px; padding:6px 12px; background:linear-gradient(135deg,var(--el-fire),#e2335f); box-shadow:0 4px 14px rgba(255,80,40,.45); color:#fff; content:"#1 EN SEVİLEN"; font:900 11px/1 system-ui,sans-serif; letter-spacing:.08em; }
+    .home-art-elemental { position:relative; display:block; overflow:hidden; background:#0e1128; }
+    .home-art-elemental svg { position:absolute; inset:0; width:100%; height:100%; }
+    .home-footer { border-top:1px solid var(--el-line); color:var(--el-muted); }
+    .home-footer span { color:var(--el-muted); font-family:system-ui,sans-serif; }
+    @media (max-width:900px) {
+      #homeGameRail.home-game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+      #homeGameRail .home-game-card[data-open-game="maze"] { grid-row:auto; }
+      #homeGameRail .home-game-card[data-open-game="maze"] .home-card-art { min-height:200px; aspect-ratio:16 / 10; }
+      #homeGameRail .home-card-copy strong { font-size:14px; }
+      #homeGameRail .home-card-copy { padding:9px 10px 10px; }
+      #homeGameRail .home-card-copy::after { width:28px; height:28px; font-size:11px; }
+    }
+
+    /* --- Labirent ekranı --- */
+    body:has(#mazeGameView:not([hidden])) { background:radial-gradient(ellipse at 0% 50%,rgba(255,106,43,.14),transparent 40%),radial-gradient(ellipse at 100% 50%,rgba(43,182,255,.14),transparent 40%),linear-gradient(170deg,#0b0e22,#12163a 60%,#0a0c1e) fixed; }
+    body:has(#mazeGameView:not([hidden])) .page,
+    body:has(#mazeGameView:not([hidden])) main { background:transparent; border-color:transparent; box-shadow:none; }
+    body:has(#mazeGameView:not([hidden])) .game-session-chrome { border-color:var(--el-line); background:rgba(14,17,40,.7); }
+    body:has(#mazeGameView:not([hidden])) .game-session-chrome strong { color:var(--el-text); font:900 18px/1.1 system-ui,sans-serif; }
+    body:has(#mazeGameView:not([hidden])) .game-session-chrome small { color:var(--el-gold); font-family:system-ui,sans-serif; font-weight:800; }
+    .maze-shell { border:1px solid var(--el-line); border-radius:18px; background:var(--el-panel); box-shadow:0 26px 70px rgba(0,0,0,.55); }
+    .maze-hud { background:linear-gradient(180deg,#1a1f47,#151936); border-bottom:1px solid var(--el-line); }
+    .maze-stat { border-color:rgba(140,160,255,.18); background:rgba(255,255,255,.04); box-shadow:inset 0 1px rgba(255,255,255,.05); }
+    .maze-stat::before { background:rgba(140,160,255,.12); }
+    .maze-stat span { color:var(--el-muted); }
+    .maze-stat strong { color:#fff; font:800 17px/1.05 system-ui,sans-serif; }
+    .maze-stat:nth-child(3) { border-color:rgba(255,211,77,.35); background:linear-gradient(160deg,rgba(255,211,77,.12),rgba(255,211,77,.03)); }
+    .maze-stat:nth-child(3) strong { color:var(--el-gold); font-size:20px; font-variant-numeric:tabular-nums; }
+    .maze-progress { background:rgba(0,0,0,.35); }
+    .maze-progress span { background:linear-gradient(90deg,var(--el-water),#a98bff 55%,var(--el-fire)); box-shadow:0 0 12px rgba(150,140,255,.6); }
+    body.game-session-open #mazeGameView .maze-board-wrap,
+    .maze-board-wrap { background:radial-gradient(ellipse at 50% 45%,rgba(90,100,200,.18),transparent 62%),linear-gradient(170deg,#11143a,#0d1030); }
+
+    /* Çerçeve */
+    #mazeGrid.maze-grid { border:10px solid #232858; outline:2px solid rgba(255,211,77,.55); background:#181d3d; box-shadow:-24px 0 60px rgba(255,106,43,.2),24px 0 60px rgba(43,182,255,.2),0 24px 50px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.5); }
+    #mazeGrid.maze-grid::before { inset:-10px; background:linear-gradient(90deg,rgba(255,106,43,.35),transparent 30%,transparent 70%,rgba(43,182,255,.35)),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 18px),linear-gradient(180deg,#2c3270,#1b1f4a); }
+
+    /* Zemin: koyu tapınak karoları */
+    #mazeGrid .maze-cell.is-floor { background:radial-gradient(circle at 30% 30%,rgba(140,160,255,.07) 0 6%,transparent 7%),linear-gradient(160deg,#1f2550,#191e43); box-shadow:inset 0 0 0 1px rgba(120,140,240,.08); }
+    #mazeGrid .maze-cell.is-floor.floor-v1 { background:radial-gradient(circle at 70% 64%,rgba(140,160,255,.06) 0 7%,transparent 8%),linear-gradient(160deg,#1d234c,#181d41); }
+    #mazeGrid .maze-cell.is-floor.floor-v2 { background:linear-gradient(160deg,#21275a,#1a1f47); }
+    #mazeGrid .maze-cell.is-floor.floor-v3 { background:radial-gradient(circle at 25% 72%,rgba(0,0,0,.18) 0 9%,transparent 10%),linear-gradient(160deg,#1e244e,#181d42); }
+    #mazeGrid .maze-cell.is-floor.shade-n { box-shadow:inset 0 10px 8px -6px rgba(3,4,15,.75),inset 0 0 0 1px rgba(120,140,240,.06); }
+    #mazeGrid .maze-cell.is-floor.shade-w { box-shadow:inset 9px 0 8px -6px rgba(3,4,15,.55),inset 0 0 0 1px rgba(120,140,240,.06); }
+    #mazeGrid .maze-cell.is-floor.shade-n.shade-w { box-shadow:inset 0 10px 8px -6px rgba(3,4,15,.75),inset 9px 0 8px -6px rgba(3,4,15,.55); }
+    #mazeGrid .maze-cell.is-floor.has-pebble::before { background:#2c336a; box-shadow:-6px -3px 0 -1px #343c7a; opacity:.8; }
+    #mazeGrid .maze-cell.is-trail::before { background:radial-gradient(circle,rgba(255,211,77,.55),rgba(255,211,77,0) 70%); }
+
+    /* Duvar: kabartmalı taş bloklar */
+    #mazeGrid .maze-cell.is-wall,
+    #mazeGrid .maze-cell.is-wall.wall-v1 { background:linear-gradient(#20254d,#20254d) 0 48% / 100% 2px no-repeat,linear-gradient(90deg,transparent calc(50% - 1px),#20254d calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)) 0 0 / 100% 48% no-repeat,linear-gradient(90deg,transparent 22%,#20254d 22% calc(22% + 2px),transparent calc(22% + 2px) 76%,#20254d 76% calc(76% + 2px),transparent calc(76% + 2px)) 0 100% / 100% 52% no-repeat,linear-gradient(165deg,#5d68ab,#46508c 48%,#383f74); box-shadow:inset 0 3px 0 rgba(185,198,255,.38),inset 2px 0 0 rgba(185,198,255,.12),inset 0 -6px 0 rgba(12,14,38,.62); }
+    #mazeGrid .maze-cell.is-wall.wall-v1 { background:linear-gradient(#20254d,#20254d) 0 48% / 100% 2px no-repeat,linear-gradient(90deg,transparent 30%,#20254d 30% calc(30% + 2px),transparent calc(30% + 2px)) 0 0 / 100% 48% no-repeat,linear-gradient(90deg,transparent calc(62% - 1px),#20254d calc(62% - 1px) calc(62% + 1px),transparent calc(62% + 1px)) 0 100% / 100% 52% no-repeat,linear-gradient(165deg,#5a64a6,#434d88 48%,#363d70); }
+    #mazeGrid .maze-cell.is-wall.has-bloom::before { width:14%; height:22%; border-radius:30% 30% 45% 45%; background:linear-gradient(180deg,#bff3ff,#2bb6ff); box-shadow:4px 3px 0 -1px #7fd8ff,0 0 8px rgba(80,200,255,.9); }
+    #mazeGrid .maze-cell.is-wall.has-bloom-white::before { width:20%; height:12%; border-radius:50% 50% 30% 30%; background:#3e8f6a; box-shadow:4px -2px 0 -1px #57b086,-3px 1px 0 -1px #2f7455; }
+
+    /* Sis ve ışık */
+    #mazeGrid .maze-cell.is-fogged { background:radial-gradient(circle at 30% 40%,rgba(120,130,255,.06),transparent 45%),#0a0c20; }
+    #mazeGrid.is-foggy .maze-light-layer { background:radial-gradient(circle calc(var(--maze-lr) * 1.15) at var(--maze-lx) var(--maze-ly),rgba(255,214,150,.14) 0,rgba(255,214,150,.03) 50%,rgba(6,8,24,.62) 88%,rgba(6,8,24,.7) 100%); }
+    #mazeGrid.is-dark .maze-light-layer { background:radial-gradient(circle calc(var(--maze-lr) * 1.05) at var(--maze-lx) var(--maze-ly),rgba(255,214,150,.12) 0,rgba(255,214,150,.02) 48%,rgba(4,5,16,.78) 86%,rgba(4,5,16,.84) 100%); }
+    #mazeGrid .maze-firefly { background:#d8f6ff; box-shadow:0 0 6px 2px rgba(140,220,255,.8),0 0 14px 4px rgba(90,170,255,.35); }
+    #mazeGrid .maze-firefly:nth-child(odd) { background:#ffe2b0; box-shadow:0 0 6px 2px rgba(255,170,90,.8),0 0 14px 4px rgba(255,120,60,.3); }
+    #mazeGrid .maze-cell.is-start::before { border-color:rgba(143,230,255,.45); box-shadow:0 0 10px rgba(43,182,255,.35); }
+    #mazeGrid .maze-cell.is-goal { background:radial-gradient(circle,rgba(255,120,170,.75),rgba(255,80,140,.25) 45%,transparent 72%),linear-gradient(160deg,#1f2550,#191e43); }
+
+    /* Engeller koyu zeminde */
+    #mazeGrid .maze-cell.obj-gate.is-open { background:linear-gradient(160deg,#1f2550,#191e43); box-shadow:inset 0 0 0 3px rgba(255,211,77,.45),inset 0 0 14px rgba(255,211,77,.2); }
+    #mazeGrid .maze-cell.obj-fire { background:radial-gradient(circle at 50% 70%,rgba(255,110,40,.75),rgba(160,30,20,.45) 55%,transparent 78%),linear-gradient(160deg,#3a1720,#22122a); }
+    #mazeGrid .maze-cell.obj-ash { background:radial-gradient(circle at 50% 55%,rgba(120,120,140,.45) 0 28%,rgba(90,90,110,.2) 45%,transparent 65%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.obj-water { box-shadow:inset 0 0 0 3px rgba(40,60,130,.9),inset 0 4px 10px rgba(0,20,60,.55),0 0 14px rgba(43,182,255,.35); }
+    #mazeGrid .maze-cell.obj-vent { background:linear-gradient(160deg,#262a40,#1b1e30); }
+    #mazeGrid .maze-cell.obj-portal { background:radial-gradient(circle,rgba(190,120,255,.55),transparent 70%),linear-gradient(160deg,#1f2550,#191e43); }
+    #mazeGrid .maze-cell.obj-ice { box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 -4px 6px rgba(40,100,150,.3),0 0 10px rgba(143,230,255,.25); }
+    #mazeGrid .maze-obj-shard { inset:18%; filter:drop-shadow(0 0 8px rgba(255,95,158,.95)); }
+
+    /* Yön tuşları ve kartlar */
+    .maze-dpad-btn { border-color:rgba(143,230,255,.35); background:linear-gradient(170deg,#2c3474,#1c2152); box-shadow:0 4px 0 #0c0f2a,0 8px 18px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.18); color:#e8ecff; }
+    .maze-dpad-btn.is-pressed,.maze-dpad-btn:active { background:linear-gradient(170deg,#3a44946b,#262c6a); box-shadow:0 1px 0 #0c0f2a,inset 0 1px rgba(255,255,255,.18); }
+    .maze-dpad-center { color:var(--el-gem); }
+    .maze-touch-hint { color:var(--el-muted); }
+    #mazeGrid .maze-stage-banner { border:0; background:linear-gradient(170deg,rgba(26,31,75,.97),rgba(14,17,42,.97)) padding-box,linear-gradient(90deg,var(--el-fire),#c04bff,var(--el-water)) border-box; border:2px solid transparent; }
+    #mazeGrid .maze-stage-banner small { color:var(--el-gold); }
+    #mazeGrid .maze-stage-banner strong { color:#fff; font:900 clamp(22px,4vw,32px)/1.05 system-ui,sans-serif; letter-spacing:.01em; }
+    #mazeGrid .maze-stage-banner span { color:#c7cdf3; }
+    .maze-stars { color:var(--el-gold); letter-spacing:.12em; }
+
+    /* Sonuç ve duraklatma ekranları */
+    .arcade-screen { border-color:var(--el-line) !important; background:linear-gradient(170deg,#1a1f4a,#11143a) !important; }
+    .arcade-screen-heading h2,.arcade-screen h2 { font-family:system-ui,sans-serif; font-weight:900; }
+  </style>
