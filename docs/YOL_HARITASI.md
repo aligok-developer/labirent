@@ -94,7 +94,7 @@ Kalbimin Labirenti'ni kişisel bir hediye oyunundan **web, mobil (Android/iOS) v
 1. **Dünya arası çizgi roman:** Her dünya başında ve sonunda 2–4 karelik, sözsüz ya da tek satırlık sahne. Atlanabilir.
 2. **Anı kartları:** Elmasların hepsi toplanınca açılan küçük resim + tek cümle. Koleksiyonda görünür.
 3. **Çevre:** Harita süsleri ve dünya temaları hikâyeyi destekler. Gölge'nin ayak izleri, yarım kalmış eşyalar gibi.
-4. **Kişisel sürüm ayrı:** Kişiye özel notlar, isimler, doğum günü içeriği ve "Mavi Saç" şarkısı yalnız kişisel sürümde bulunur. Herkese açık sürümde hiçbir gerçek isim yoktur; oyuncular ilk açılışta iki kahramanın adını kendisi yazar. Kişisel anılara dayanan dünya adları genel sürümde genel adlarla değiştirilir.
+4. **Kişisel sürüm ayrı:** Kişiye özel notlar, isimler, doğum günü içeriği ve özel şarkı yalnız kişisel sürümde bulunur. Herkese açık sürümde hiçbir gerçek isim yoktur; oyuncular ilk açılışta iki kahramanın adını kendisi yazar. Kişisel anılara dayanan dünya adları genel sürümde genel adlarla değiştirilir.
 
 ## 6. Görsel yön (sanat yönetimi) — ÖNCELİK 1
 
@@ -165,7 +165,7 @@ Araştırma özeti: Yürüme döngüsü için 4–8 kare yeterli, küçük pikse
 | Hedef | Araç | Notlar |
 |---|---|---|
 | **Web** | GitHub Pages + itch.io | GitHub Actions ile otomatik yayın. itch.io'ya `butler` ile yükleme. |
-| **Windows .exe** | **Tauri 2** (öneri) | Sistem WebView'ini kullanır, kurulum boyutu birkaç MB. Electron ~100+ MB. Steam'e çıkılacaksa Steamworks entegrasyonu için Electron yeniden değerlendirilir. |
+| **Windows .exe** | **Electron 45** (şimdi, `platforms/masaustu`); Tauri 2 boyut için sonra | Sistem WebView'ini kullanır, kurulum boyutu birkaç MB. Electron ~100+ MB. Steam'e çıkılacaksa Steamworks entegrasyonu için Electron yeniden değerlendirilir. |
 | **Android** | **Capacitor 8** | Google Play'de yeni uygulamalar ve güncellemeler 31 Ağustos 2026'dan beri API 36'yı hedeflemek zorunda; Capacitor 8 bunu karşılıyor. 13 Kasım 2023'ten sonra açılmış kişisel geliştirici hesapları için 12 test kullanıcısıyla 14 gün kapalı test şart. Hesap ücreti 25 $ (tek sefer). |
 | **iOS** | Capacitor 8 | Mac ve Xcode 26 gerekir (ya da bulut derleme). Apple'ın "ince WebView" reddine karşı yerel his (titreşim, kayıt, ekran) eklenmeli. |
 | **Steam** (sonra) | Tauri ya da Electron | Oyun başına 100 $ Steam Direct ücreti, 1.000 $ gelirden sonra geri alınabilir. |
@@ -266,7 +266,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 3. Para modeli (öneri: reklamsız; ücretsiz web + ücretli mağaza sürümü ya da tamamen ücretsiz).
 4. Steam şimdi mi, sonra mı.
 5. ✅ **Karar verildi:** kişisel sürümdeki şarkı dosyası yalnız kişisel sürümde kalır; herkese açık projeden çıkarılır. Ses ve müzik `docs/SES_PLANI.md` planıyla elde edilecek.
-6. Görsel stil seçimi: A / B / C ya da karma (bkz. 6.4).
+6. ✅ Görsel stil: "Oyuncak Diorama" (yeni görünüm) varsayılan; Klasik piksel seçenek olarak kalır. Oyuncu ayarlardan değiştirebilir.
 
 > Not: Masaüstü klasörüne uzaktan `.github/` yazılamıyor (korumalı klasör). CI dosyası `tools/ci/ci.yml` olarak duruyor; GitHub'a yüklerken `.github/workflows/ci.yml` konumuna taşınacak.
 
@@ -279,12 +279,19 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [x] Genel/kişisel sürüm ayrımı: `Masaüstü\KalbiminLabirenti` isimsiz ve şarkısız (ilk açılışta isim girişi); kişisel sürüm `Masaüstü\KalbiminLabirenti_Ozel` (genelleştirme betiği + isim denetimi). Genel sürümde bütün testler geçti.
 - [x] Masaüstü proje klasörü: `Masaüstü\KalbiminLabirenti` (kaynaklar, bölümler, testler, belgeler, oynanabilir `dist/index.html`)
 - [x] Faz 1 ön adım — Yeni görünüm (HD karakter + canlı animasyon + özelleştirme) ve PixiJS (`docs/KUTUPHANELER.md`)
-- [ ] Faz 1 — Görsel temel (1a canvas çizici · 1b nesneler · 1c karakter animasyonu · 1d Sezon 1 + mini oyunlar)
+- [x] Faz 1 — Görsel temel, ana bölüm (Aralık 2026): **"Oyuncak Diorama"** arena ve yeni karakter varsayılan görünüm oldu. Klasik piksel görünüm ayarlardan seçilebilir.
+  - Arena (`src/sa_arena.js`): 20 dünyanın her birine kendi zemin ve duvar malzemesi (taş döşeme, toprak patika, tahta, buz, metal, kristal, mermer, çit, tuğla, kar, pasta, hoparlör). Duvarlar 3/4 açıyla yükseltilmiş bloklar (üst yüz, ön yüz, zemine düşen gölge, köşe yumuşatma). Oyun alanından uzak duvarlar yumuşakça kararır. Cihazın piksel yoğunluğunda çizilir, değişmedikçe yeniden çizilmez.
+  - Karakter (`src/sa_hero.js`): yeni vektör chibi tasarım. Sağ-alt yarım ay gölgeyle cel shading, renkli dış çizgi, iki parlak noktalı göz, kaş ve ağız ifadeleri (gülme, çarpınca yüz buruşturma, kazanınca sevinç), ön/arka/yan görünüm, yürüme döngüsü, saç yayı, nefes, göz kırpma, etrafa bakma. Saç modeli 5 (uzun, kısa, at kuyruğu, topuz, kıvırcık), aksesuar 4 (kurdele, bere, gözlük, taç).
+  - Atmosfer: dünyaya göre kar, taç yaprağı, yaprak, kıvılcım, parıltı ya da toz parçacıkları (PixiJS).
+  - Güvenlik: WebGL açılamazsa ya da çok yavaşsa Canvas 2D'ye kendiliğinden geçer.
+- [x] Nota Spreyi (genel sürüm): sprey kutusu; sıkınca renkli boya bulutu, sprey sesi ve o dünyanın ana temasından melodi. Parti modunda da aynı.
+- [x] Platform testleri `tools/test_all.sh` içinde: Chrome (bilgisayar), mobil (iPhone 13, iPhone SE, Pixel 7, Galaxy Tab; dikey ve yatay, dokunma), Safari motoru (WebKitGTK), masaüstü uygulaması (Electron).
+- [ ] Faz 1 kalanlar: nesnelerin (sandık, ayna, portal, şalter…) yeni stile uygun çizimleri; mini oyun arenaları için özel malzemeler.
 - [ ] Faz 2 — Hikâye
 - [ ] Faz 3 — Zorluk ve ipucu sistemi
 - [ ] Faz 4 — Ertelenen mekanikler
 - [ ] Faz 5 — Kontroller, erişilebilirlik, dil
 - [ ] Faz 6 — Bağımsız online
-- [ ] Faz 7 — Ses ve müzik
-- [ ] Faz 8 — Paketleme
+- [~] Faz 7 — Ses ve müzik: ZzFX/ZzFXM (MIT) ile her dünyanın kendi kodla bestelenmiş müziği eklendi; telifli müzik yok.
+- [~] Faz 8 — Paketleme: **Windows .exe ve Linux paketi hazır** (`platforms/masaustu`, Electron 45). Linux paketi ekransız açılış testinden geçti; Windows .exe bu ortamda çalıştırılamadı, gerçek Windows'ta denenmeli. Android/iOS (Capacitor) sırada.
 - [ ] Faz 9 — Yayın ve geri bildirim

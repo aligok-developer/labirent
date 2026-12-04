@@ -14,7 +14,8 @@
 | `levels/` | Sezon 2 bölümleri (ASCII harita + çözücünün bulduğu makro çözüm) |
 | `tools/` | `build.py` (tek HTML dosyası üretir), `test_all.sh`, bölüm çözücüsü (`tools/solver`) |
 | `tests/` | Playwright testleri: bölüm botu, ekran taraması, mini oyunlar, iki sekmeli online, Sezon 1 denetimi |
-| `docs/` | Yol haritası ve Sezon 2 şartnamesi |
+| `docs/` | Yol haritası, kütüphaneler, ses planı, Sezon 2 şartnamesi |
+| `platforms/masaustu/` | Windows .exe / Linux / macOS paketi (Electron) |
 
 ## Derleme
 
@@ -36,6 +37,7 @@ Testin ölçtükleri:
 - Telefon, yatay ekran ve bilgisayarda ekran taraması
 - Mini oyunlar ve turnuva akışı
 - İki sekmeli online test
+- Yeni görünüm (PixiJS), müzik, mobil cihazlar (dokunma), Safari motoru (WebKit), masaüstü uygulaması
 - Sezon 1'in 1200 haritalık denetimi
 
 ## Yeni bölüm doğrulama
