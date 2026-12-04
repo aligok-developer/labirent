@@ -29,7 +29,13 @@ Hedef: Karakterler ve arena her ekranda net, animasyonlar akıcı ve canlı olsu
 - **Animasyon:** Canlı · Sade (düşük güç ve hareket azaltma).
 - **Özelleştirme:** Saç rengi ve modeli, ten, kıyafet, aksesuar (Karakter Atölyesi'ne eklenecek).
 
-## 5. Önerilen yol
+## 5. Yapılanlar
+- [x] **PixiJS 8.23 eklendi** (`src/vendor/pixi.min.js`, MIT). Tek dosyalı derlemeye gömülü; ağ gerektirmez (web, mobil, exe).
+- [x] **Yeni görünüm (HD)** oyunda: Ayarlar → "Görünüm ve karakterler". Vektör karakter, canlı iskelet animasyonu (yürüme, eğilme, saç yayı, sıkışma-esneme, göz kırpma, kazanınca kutlama), PixiJS ile ışık halesi, yumuşak gölge (BlurFilter) ve parçacıklar. PixiJS açılamazsa Canvas 2D ile aynı çizim.
+- [x] Oyuncu özelleştirmesi: saç rengi ve modeli, ten, kıyafet, aksesuar; animasyon Canlı/Sade. Ayar kayıtta saklanır. Varsayılan görünüm "Klasik".
+- [x] Yeni test: `tests/hdtest.py` (panel, HD açma, Macera + mini oyunda PixiJS çizimi, konsol hatası yok).
+
+## 6. Önerilen yol
 1. Laboratuvardaki vektör karakteri ve canlı animasyonu oyuna "Yeni görünüm" seçeneği olarak bağla (eski görünüm seçilebilir kalır).
 2. Çizimi PixiJS'e taşı: ışık, parıltı, parçacık, kamera yakınlaştırma.
 3. SpriteCook bağlanınca dünya karoları ve nesneler için konsept + karo setleri üret; en iyisini seç.

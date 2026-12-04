@@ -67,9 +67,11 @@ tail = open(SRC+'/sa_app_tail.js', encoding='utf-8').read()
 tail = tail.replace('%%SKIN_EDITOR%%', open(SRC+'/sa_skin_gen.js', encoding='utf-8').read() + open(SRC+'/sa_skin.js', encoding='utf-8').read())
 tail = tail.replace('%%MAPART%%', open(SRC+'/sa_mapart.js', encoding='utf-8').read())
 tail = tail.replace('%%ONLINE%%', open(SRC+'/sa_online.js', encoding='utf-8').read())
-tail = tail.replace('%%GLOBAL%%', open(SRC+'/sa_global.js', encoding='utf-8').read() + open(SRC+'/sa_scroll.js', encoding='utf-8').read() + (open(SRC+'/sa_adventure.js', encoding='utf-8').read() + open(SRC+'/sa_mini.js', encoding='utf-8').read() + open(SRC+'/sa_anim.js', encoding='utf-8').read() + open(SRC+'/sa_genel.js', encoding='utf-8').read()).replace('%%ADVLEVELS%%', __import__('json').dumps({k: {kk: v[kk] for kk in ('name', 'intro', 't', 'map')} for k, v in __import__('json').load(open(os.path.join(ROOT,'levels','levels.json'), encoding='utf-8')).items()}, ensure_ascii=False)))
+tail = tail.replace('%%GLOBAL%%', open(SRC+'/sa_global.js', encoding='utf-8').read() + open(SRC+'/sa_scroll.js', encoding='utf-8').read() + (open(SRC+'/sa_adventure.js', encoding='utf-8').read() + open(SRC+'/sa_mini.js', encoding='utf-8').read() + open(SRC+'/sa_anim.js', encoding='utf-8').read() + open(SRC+'/sa_hd.js', encoding='utf-8').read() + open(SRC+'/sa_genel.js', encoding='utf-8').read()).replace('%%ADVLEVELS%%', __import__('json').dumps({k: {kk: v[kk] for kk in ('name', 'intro', 't', 'map')} for k, v in __import__('json').load(open(os.path.join(ROOT,'levels','levels.json'), encoding='utf-8')).items()}, ensure_ascii=False)))
 tail = tail.replace('%%PARTY%%', open(SRC+'/sa_party.js', encoding='utf-8').read())
-full = head + body + apphead + core + tail
+pixi = open(SRC+'/vendor/pixi.min.js', encoding='utf-8').read()
+assert '</script' not in pixi
+full = head + body + '  <script>' + pixi + '</script>\n' + apphead + core + tail
 hook = '      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, birthday: showBirthday, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, party: function () { startParty(); }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); } };\n'
 assert hook in full
 open(os.path.join(OUT,'_kl_test.html'),'w',encoding='utf-8').write(full)
