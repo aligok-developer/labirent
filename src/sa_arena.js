@@ -61,13 +61,19 @@
         var cells = G.cells, cols = G.cols, rows = G.rows, cw = G.sx, ch = G.sy;
         var tm = /(?:^|\s)theme-([a-z]+)/.exec(mazeGrid.className), theme = tm ? tm[1] : "garden";
         var dpr = Math.min(3, window.devicePixelRatio || 1);
-        var kinds = Array.prototype.map.call(cells, function (e) { return e.classList.contains("is-fogged") ? "f" : e.classList.contains("is-wall") ? "w" : "o"; }).join("");
+        var kinds = Array.prototype.map.call(cells, function (e) { var c = e.classList; return c.contains("is-fogged") ? "f" : c.contains("is-wall") ? "w" : c.contains("obj-water") ? "a" : c.contains("obj-ice") ? "i" : "o"; }).join("");
         var sig = [theme, cw, ch, cols, rows, dpr, G.x0, G.y0, (store.look && store.look.arena) || ""].join(":") + "|" + kinds;
         if (sig === HDA.sig) return;
         HDA.sig = sig;
         var P = HD_PAL[theme] || HD_PAL.garden, M = HD_MAT[theme] || HD_MAT.garden;
+        // stil: diorama (malzemeli 3/4) · pastel (kâğıt, kalın çizgi, düz) · gece (diorama + karanlık, ışıklar parlar)
+        var AST = (store.look && store.look.arena) || "diorama";
+        if (AST === "pastel") {
+          P = [hdMix(P[0], "#fffaf0", .72), hdMix(P[1], "#fffaf0", .72), hdMix(P[2], "#ffffff", .3), hdMix(P[3], "#ffffff", .3), hdMix(P[4], "#ffffff", .15), P[5], hdMix(P[6], "#fffaf0", .5)];
+          M = ["paper", "plain"];
+        }
         mazeGrid.style.setProperty("--kl-hd-bg", hdShade(P[4], -.45));
-        var L = Math.round(ch * .3);            // duvarın yükselme payı (3/4 açı)
+        var L = Math.round(ch * (AST === "pastel" ? .14 : .3));            // duvarın yükselme payı (3/4 açı)
         HDA.lift = L;
         var W = cols * cw, H = rows * ch + L;
         var cv = HDA.canvas;
@@ -93,13 +99,21 @@
         }
         // ---------- 2) duvar dibi gölgesi (ortam kapanması) ----------
         for (cy = 0; cy < rows; cy += 1) for (cx = 0; cx < cols; cx += 1) {
-          if (kind(cx, cy) !== "o") continue;
+          if ("oai".indexOf(kind(cx, cy)) < 0) continue;
           X = cx * cw; Y = cy * ch;
           if (wall(cx, cy - 1)) { var g = x.createLinearGradient(0, Y, 0, Y + ch * .55); g.addColorStop(0, "rgba(25,15,35,.42)"); g.addColorStop(.35, "rgba(25,15,35,.16)"); g.addColorStop(1, "rgba(25,15,35,0)"); x.fillStyle = g; x.fillRect(X, Y, cw, ch * .55); }
           if (wall(cx - 1, cy)) { var g2 = x.createLinearGradient(X, 0, X + cw * .32, 0); g2.addColorStop(0, "rgba(25,15,35,.26)"); g2.addColorStop(1, "rgba(25,15,35,0)"); x.fillStyle = g2; x.fillRect(X, Y, cw * .32, ch); }
           if (wall(cx + 1, cy)) { var g3 = x.createLinearGradient(X + cw, 0, X + cw * .8, 0); g3.addColorStop(0, "rgba(25,15,35,.12)"); g3.addColorStop(1, "rgba(25,15,35,0)"); x.fillStyle = g3; x.fillRect(X + cw * .8, Y, cw * .2, ch); }
           if (!wall(cx, cy - 1) && wall(cx - 1, cy - 1)) { var g4 = x.createRadialGradient(X, Y, 0, X, Y, cw * .4); g4.addColorStop(0, "rgba(25,15,35,.3)"); g4.addColorStop(1, "rgba(25,15,35,0)"); x.fillStyle = g4; x.fillRect(X, Y, cw * .4, ch * .4); }
         }
+        // ---------- 2b) su ve buz: hücre hücre kare değil, kıyısı olan tek yüzey ----------
+        ["a", "i"].forEach(function (K) {
+          for (var yy = 0; yy < rows; yy += 1) for (var xx = 0; xx < cols; xx += 1) {
+            if (kind(xx, yy) !== K) continue;
+            var X2 = xx * cw, Y2 = yy * ch, nt = kind(xx, yy - 1) !== K, nb = kind(xx, yy + 1) !== K, nl = kind(xx - 1, yy) !== K, nr = kind(xx + 1, yy) !== K;
+            hdLiquid(x, K, X2, Y2, cw, ch, nt, nb, nl, nr, lw, AST, (xx * 7 + yy * 13) % 5);
+          }
+        });
         // ---------- 3) duvarlar: önce gövdeler, sonra süslemeler (komşuya taşabilir), en son çizgiler ----------
         var WL = [];
         for (cy = 0; cy < rows; cy += 1) for (cx = 0; cx < cols; cx += 1) {
@@ -109,8 +123,9 @@
         }
         WL.forEach(function (w) { sd(w[0], w[1], 2); hdWallBase(x, M[1], P, w[0] * cw, w[1] * ch, cw, ch, L, w[2], rnd, lw); });
         WL.forEach(function (w) { sd(w[0], w[1], 3); hdWallDeco(x, M[1], P, w[0] * cw, w[1] * ch, cw, ch, L, w[2], rnd, lw); });
-        WL.forEach(function (w) { hdWallEdges(x, P, w[0] * cw, w[1] * ch, cw, ch, L, w[2], lw); });
+        WL.forEach(function (w) { hdWallEdges(x, AST === "pastel" ? [P[0], P[1], P[2], P[3], "#7a5a92"] : P, w[0] * cw, w[1] * ch, cw, ch, L, w[2], AST === "pastel" ? lw * 2 : lw); });
         // ---------- 3b) derinlik: oyun alanından uzak duvarlar hafif kararır (göz bulmacaya odaklanır) ----------
+        if (AST !== "pastel") {
         var dist = [], q = [], qi = 0;
         for (cy = 0; cy < rows; cy += 1) for (cx = 0; cx < cols; cx += 1) { var id = cy * cols + cx; dist[id] = kind(cx, cy) === "w" ? 99 : 0; if (!dist[id]) q.push(id); }
         while (qi < q.length) { var cur = q[qi++], ux = cur % cols, uy = (cur - ux) / cols; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var vx = ux + d[0], vy = uy + d[1]; if (vx < 0 || vy < 0 || vx >= cols || vy >= rows) return; var v = vy * cols + vx; if (dist[v] > dist[cur] + 1) { dist[v] = dist[cur] + 1; q.push(v); } }); }
@@ -126,15 +141,57 @@
         x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
         x.drawImage(dm, -cw, -ch - L * .5, (cols + 2) * cw, (rows + 2) * ch);
         x.restore();
+        }
         // ---------- 4) sıcak ışık + kenar kararması (vinyet) ----------
         x.setTransform(dpr, 0, 0, dpr, 0, 0);
         var vg = x.createRadialGradient(W * .5, H * .42, Math.min(W, H) * .25, W * .5, H * .5, Math.max(W, H) * .78);
-        vg.addColorStop(0, "rgba(255,240,210,0)"); vg.addColorStop(1, "rgba(20,10,40,.28)");
+        vg.addColorStop(0, "rgba(255,240,210,0)"); vg.addColorStop(1, AST === "pastel" ? "rgba(120,90,60,.12)" : "rgba(20,10,40,.28)");
         x.fillStyle = vg; x.fillRect(0, 0, W, H);
+        if (AST === "gece") {
+          // gece: sahne loş mavi; kahraman ışıkları (PixiJS) ve parlayan nesneler öne çıkar
+          x.globalCompositeOperation = "multiply"; x.fillStyle = "#4b4a86"; x.fillRect(0, 0, W, H);
+          x.globalCompositeOperation = "source-over";
+          var gv = x.createRadialGradient(W * .5, H * .5, Math.min(W, H) * .2, W * .5, H * .5, Math.max(W, H) * .75);
+          gv.addColorStop(0, "rgba(10,6,30,0)"); gv.addColorStop(1, "rgba(10,6,30,.45)"); x.fillStyle = gv; x.fillRect(0, 0, W, H);
+        }
+      }
+      // --- su (a) ve buz (i) hücresi: kenarı açık olan yerde yuvarlak köşe ve kıyı çizgisi ---
+      function hdLiquid(x, K, X, Y, cw, ch, nt, nb, nl, nr, lw, AST, v) {
+        var r = Math.min(cw, ch) * .32, ins = cw * .06;
+        var X0 = X + (nl ? ins : 0), Y0 = Y + (nt ? ins : 0), X1 = X + cw - (nr ? ins : 0), Y1 = Y + ch - (nb ? ins : 0);
+        hdRRc(x, X0, Y0, X1 - X0, Y1 - Y0, nt && nl ? r : 0, nt && nr ? r : 0, nb && nr ? r : 0, nb && nl ? r : 0);
+        var g = x.createLinearGradient(X, Y, X + cw * .4, Y + ch);
+        if (K === "a") { g.addColorStop(0, AST === "pastel" ? "#8fd4f5" : "#4fb3e8"); g.addColorStop(1, AST === "pastel" ? "#5fb0e0" : "#2a7fc0"); }
+        else { g.addColorStop(0, "#e6f7ff"); g.addColorStop(1, "#a9d9f2"); }
+        x.fillStyle = g; x.fill();
+        x.save(); x.clip();
+        if (K === "a") {
+          // kıyıdan içe doğru koyulaşan derinlik + dalga çizgileri
+          if (nt) { var d = x.createLinearGradient(0, Y0, 0, Y0 + ch * .35); d.addColorStop(0, "rgba(10,40,90,.35)"); d.addColorStop(1, "rgba(10,40,90,0)"); x.fillStyle = d; x.fillRect(X, Y0, cw, ch * .35); }
+          x.strokeStyle = "rgba(255,255,255,.4)"; x.lineWidth = lw * 1.1;
+          var wy = Y + ch * (.35 + v * .08), wx = X + cw * (.15 + v * .1);
+          x.beginPath(); x.moveTo(wx, wy); x.quadraticCurveTo(wx + cw * .1, wy - ch * .06, wx + cw * .2, wy); x.quadraticCurveTo(wx + cw * .3, wy + ch * .06, wx + cw * .4, wy); x.stroke();
+        } else {
+          x.strokeStyle = "rgba(255,255,255,.75)"; x.lineWidth = lw * 1.4;
+          x.beginPath(); x.moveTo(X + cw * (.1 + v * .1), Y + ch * .3); x.lineTo(X + cw * (.35 + v * .1), Y + ch * .1); x.stroke();
+          if (v === 2) { x.strokeStyle = "rgba(90,150,190,.35)"; x.lineWidth = lw * .8; x.beginPath(); x.moveTo(X + cw * .45, Y + ch * .5); x.lineTo(X + cw * .6, Y + ch * .65); x.lineTo(X + cw * .52, Y + ch * .85); x.stroke(); }
+        }
+        x.restore();
+        // kıyı: dışta koyu, içte açık köpük çizgisi
+        x.lineWidth = lw * 1.6; x.strokeStyle = K === "a" ? "rgba(40,60,80,.35)" : "rgba(60,110,150,.35)";
+        hdRRc(x, X0, Y0, X1 - X0, Y1 - Y0, nt && nl ? r : 0, nt && nr ? r : 0, nb && nr ? r : 0, nb && nl ? r : 0);
+        x.save(); x.clip(); x.lineWidth = lw * 2.4; x.strokeStyle = K === "a" ? "rgba(230,248,255,.7)" : "rgba(255,255,255,.85)";
+        x.beginPath();
+        if (nt) { x.moveTo(X0, Y0); x.lineTo(X1, Y0); }
+        if (nb) { x.moveTo(X0, Y1); x.lineTo(X1, Y1); }
+        if (nl) { x.moveTo(X0, Y0); x.lineTo(X0, Y1); }
+        if (nr) { x.moveTo(X1, Y0); x.lineTo(X1, Y1); }
+        x.stroke(); x.restore();
+        if (nt && nl) { x.save(); hdRRc(x, X0, Y0, X1 - X0, Y1 - Y0, r, nt && nr ? r : 0, nb && nr ? r : 0, nb && nl ? r : 0); x.clip(); x.lineWidth = lw * 2.4; x.strokeStyle = K === "a" ? "rgba(230,248,255,.7)" : "rgba(255,255,255,.85)"; x.beginPath(); x.arc(X0 + r, Y0 + r, r, Math.PI, Math.PI * 1.5); x.stroke(); x.restore(); }
       }
       // --- zemin karoları ---
       function hdFloorTile(x, mat, P, X, Y, cw, ch, rnd, cx, cy, lw) {
-        var base = mat === "soil" ? P[0] : hdMix(P[0], P[1], rnd()), seam = P[6], j = mat === "soil" ? 0 : (rnd() - .5) * .06;
+        var flat = mat === "soil" || mat === "paper", base = flat ? P[0] : hdMix(P[0], P[1], rnd()), seam = P[6], j = flat ? 0 : (rnd() - .5) * .06;
         base = hdShade(base, j);
         x.fillStyle = base; x.fillRect(X, Y, cw + .5, ch + .5);
         var i, a;
@@ -152,6 +209,11 @@
           for (i = 0; i < 5; i += 1) { x.fillStyle = rnd() < .5 ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.12)"; x.beginPath(); x.arc(X + cw * (.12 + rnd() * .76), Y + ch * (.12 + rnd() * .76), cw * (.015 + rnd() * .025), 0, 7); x.fill(); }
           if (rnd() < .18) { x.strokeStyle = "rgba(40,25,10,.25)"; x.lineWidth = lw * .7; x.beginPath(); a = X + cw * (.2 + rnd() * .3); x.moveTo(a, Y + ch * .25); x.lineTo(a + cw * .12, Y + ch * .42); x.lineTo(a + cw * .08, Y + ch * .6); x.stroke(); }
           if (mat === "stage" && rnd() < .2) { x.fillStyle = "rgba(255,111,160,.22)"; x.beginPath(); x.arc(X + cw / 2, Y + ch / 2, cw * .32, 0, 7); x.fill(); }
+        } else if (mat === "paper") {
+          // defter kâğıdı: açık zemin, ince noktalı ızgara
+          x.fillStyle = "rgba(120,140,200,.18)";
+          x.beginPath(); x.arc(X, Y, Math.max(.8, cw * .03), 0, 7); x.fill();
+          if (rnd() < .12) { x.strokeStyle = "rgba(255,150,190,.35)"; x.lineWidth = lw; x.beginPath(); x.arc(X + cw * (.3 + rnd() * .4), Y + ch * (.3 + rnd() * .4), cw * .06, 0, 7); x.stroke(); }
         } else if (mat === "soil") {
           // toprak patika: yumuşak lekeler, çakıl, ara ara çimen tutamı
           for (i = 0; i < 4; i += 1) { x.fillStyle = hdShade(base, (rnd() - .5) * .12); x.globalAlpha = .55; x.beginPath(); x.ellipse(X + cw * rnd(), Y + ch * rnd(), cw * (.15 + rnd() * .2), ch * (.1 + rnd() * .12), rnd() * 3, 0, 7); x.fill(); }
@@ -241,6 +303,12 @@
       }
       function hdWallTop(x, mat, P, X, Y, cw, ch, rnd, lw, n) {
         var i, a;
+        if (mat === "plain") {
+          // pastel: sade üst yüz, ince çapraz tarama
+          x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = lw * 1.2;
+          x.beginPath(); for (i = -1; i < 3; i += 1) { x.moveTo(X + cw * i * .5, Y + ch); x.lineTo(X + cw * (i * .5 + .5), Y); } x.stroke();
+          return;
+        }
         if (mat === "hedge") {
           // yaprak kümeleri: koyu alt katman + açık üst yapraklar + çiçek
           for (i = 0; i < 9; i += 1) { x.fillStyle = hdShade(P[3], -.12 - rnd() * .1); x.beginPath(); x.arc(X + cw * (-.05 + rnd() * 1.1), Y + ch * (-.05 + rnd() * 1.1), cw * (.12 + rnd() * .08), 0, 7); x.fill(); }

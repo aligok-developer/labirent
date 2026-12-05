@@ -16,6 +16,14 @@ async def main():
     klasik=await pg.evaluate("()=>{const f=document.querySelector('#mazeGrid .kl-hd-floor');return !document.body.classList.contains('kl-hd') && (!f || getComputedStyle(f).display==='none')}")
     await pg.evaluate("()=>{__kl.store.look.mode='hd'}"); await pg.wait_for_timeout(300)
     print("varsayilan",varsayilan,"klasik",klasik)
+    # bütün arena × karakter stilleri hatasız çizilmeli
+    stiller=[]
+    for ar in ["diorama","pastel","gece"]:
+      for ch in ["v3","v2","v1"]:
+        await pg.evaluate("([a,c])=>{__kl.store.look.arena=a;__kl.store.look.char=c;}",[ar,ch]); await pg.wait_for_timeout(250)
+        stiller.append(await pg.evaluate("()=>{const f=document.querySelector('#mazeGrid .kl-hd-floor');return !!f&&f.width>100}"))
+    await pg.evaluate("()=>{__kl.store.look.arena='diorama';__kl.store.look.char='v3';}")
+    print("stiller", stiller)
     # panel
     await pg.evaluate("()=>{document.getElementById('btnSettings')&&document.getElementById('btnSettings').click();}")
     await pg.wait_for_timeout(300)
@@ -34,6 +42,6 @@ async def main():
     await pg.evaluate("()=>__kl.mini('gems','bulut')"); await pg.wait_for_timeout(1500)
     await pg.screenshot(path=os.environ.get("KL_SHOTS","/tmp")+"/hd_mini.png")
     print("btnLook",ok,"mode",mode,"engine",eng)
-    print("HDSONUC", "OK" if (ok and mode=="hd/kurdele" and eng=="pixi" and varsayilan==["hd",True] and klasik and not errs) else "HATA", errs)
+    print("HDSONUC", "OK" if (ok and mode=="hd/kurdele" and eng=="pixi" and varsayilan==["hd",True] and klasik and all(stiller) and not errs) else "HATA", errs)
     await b.close()
 asyncio.run(main())
