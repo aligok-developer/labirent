@@ -4,8 +4,8 @@
       // vektör karakteri canlı animasyonla çizer. PixiJS varsa onunla (ışık, gölge bulanıklığı,
       // parçacık), yoksa Canvas 2D ile çizer. Varsayılan görünüm "Yeni"dir; Klasik ayarlardan seçilebilir.
       var HD_DEF = {
-        bulut: { hair: "#2456c8", hairStyle: "uzun", skin: "#f6caa6", cloth: "#5e7d74", acc: "yok", light: [70, 150, 255] },
-        gunes: { hair: "#22222c", hairStyle: "diken", skin: "#f6caa6", cloth: "#5e7d74", acc: "yok", light: [255, 140, 50] }
+        bulut: { hair: "#2456c8", hairStyle: "uzun", skin: "#f6caa6", cloth: "#5e7d74", acc: "yok", light: [70, 150, 255], pers: { bob: 1.2, hair: 1.25, calm: 0 } },
+        gunes: { hair: "#22222c", hairStyle: "diken", skin: "#f6caa6", cloth: "#5e7d74", acc: "yok", light: [255, 140, 50], pers: { bob: .85, hair: .85, calm: 1 } }
       };
       var HD_HAIR = ["#2456c8", "#22222c", "#7a3cff", "#c0392b", "#e8b04a", "#ff7eb6", "#3fbf9a", "#f5f5f5"];
       var HD_SKIN = ["#fde0c8", "#f6caa6", "#e0a77e", "#b97a52", "#7a4a2c"];
@@ -73,35 +73,65 @@
       }
       function hdState(key) {
         var a = HD.st[key];
-        if (!a) a = HD.st[key] = { x: null, y: null, moving: false, still: 0, phase: 0, face: 1, dirY: 1, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 1 + Math.random() * 3, cheer: 0, live: true };
+        if (!a) a = HD.st[key] = { key: key, pers: (HD_DEF[key] && HD_DEF[key].pers) || { bob: 1, hair: 1, calm: 0 }, dist: 0, tv: 0, turnK: 0, hop: 0, idleT: 0, x: null, y: null, moving: false, still: 0, phase: 0, face: 1, dirY: 1, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 1 + Math.random() * 3, cheer: 0, live: true };
         return a;
       }
+      // Yürüme karoya bağlı: faz zamanla değil kat edilen mesafeyle ilerler.
+      // Karo başına bir ayak basışı, iki karoda tam döngü; durunca ayak karo merkezinde basar.
       function hdUpdate(a, cx, cy, cell, dt, actor) {
         if (a.x === null) { a.x = cx; a.y = cy; }
         var dx = cx - a.x, dy = cy - a.y, d = Math.sqrt(dx * dx + dy * dy);
         a.live = hdLive();
         if (d > cell * .004) {
-          if (!a.moving) { a.sq = -.1; a.hairV += -(dx > 0 ? 1 : dx < 0 ? -1 : 0) * .06; hdDust(cx, cy, cell, dx, dy); }
-          a.moving = true; a.still = 0;
+          var f0 = a.face, y0 = a.dirY, wasMoving = a.moving;
+          if (!a.moving) { a.sq = -.32; a.hairV += -(dx > 0 ? 1 : dx < 0 ? -1 : 0) * .08 * a.pers.hair; hdDust(cx, cy, cell, dx, dy, 3); a.dist = 0; }
+          a.moving = true; a.still = 0; a.idleT = 0;
           if (Math.abs(dx) > Math.abs(dy)) { a.face = dx > 0 ? 1 : -1; a.dirY = 0; } else a.dirY = dy > 0 ? 1 : -1;
-          a.phase += Math.min(d / cell, .5) * Math.PI * 1.15;
+          if (wasMoving && (f0 !== a.face || y0 !== a.dirY)) { a.turnK = 1; a.blink = .1; }
+          a.dist += Math.min(d / cell, .6);
         } else if (a.moving) {
           a.still += dt;
-          if (a.still > .06) { a.moving = false; a.phase = 0; a.sq = .16; if (a.dirY < 0) a.dirY = 1; }
+          if (a.still > .06) {
+            a.moving = false; a.dist = Math.round(a.dist); a.sq = .3;
+            hdDust(cx, cy, cell, 0, 0, 2);
+            if (a.dirY < 0) a.dirY = 1;
+          }
         }
-        if (actor && actor.querySelector(".is-bumping") && a.sq < .2) a.sq = .26;
-        if (a.live) { a.hairV += (-a.hairO * 60 - a.hairV * 7) * dt; a.hairO += a.hairV * dt; } else { a.hairO = 0; a.hairV = 0; }
-        a.sq += (0 - a.sq) * Math.min(1, dt * 14);
+        a.tv = a.dist - Math.floor(a.dist);                 // karo içi ilerleme: 0 = basış (contact), ~.5 = geçiş (passing)
+        a.phase = Math.PI * a.dist + Math.PI / 2;            // sin(faz) = cos(pi*mesafe): basışta bacaklar en açık
+        if (actor && actor.querySelector(".is-bumping")) { if (!a.bumpOn) { a.bumpOn = true; a.sq = .42; a.blink = .14; hdDust(cx, cy, cell, a.dirY === 0 ? -a.face : 0, a.dirY === 0 ? 0 : -a.dirY, 4); } } else a.bumpOn = false;
+        if (a.live) { var kk = 60 / a.pers.hair; a.hairV += (-a.hairO * kk - a.hairV * 6) * dt; a.hairO += a.hairV * dt; } else { a.hairO = 0; a.hairV = 0; }
+        a.sq += (0 - a.sq) * Math.min(1, dt * 10);
+        a.turnK = Math.max(0, a.turnK - dt * 7);
         a.blinkT -= dt; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2 + Math.random() * 4; } a.blink = Math.max(0, a.blink - dt);
-        a.lookT = (a.lookT || 3) - dt; if (a.lookT < 0) { a.lookTo = a.moving ? 0 : [-1, 0, 1, 0][Math.floor(Math.random() * 4)]; a.lookT = 1.5 + Math.random() * 3; }
+        // boşta: ara sıra partnere ya da etrafa bakar; kişiliğe göre arada küçük bir zıplama
+        if (!a.moving) a.idleT += dt;
+        a.lookT = (a.lookT || 3) - dt;
+        if (a.lookT < 0) {
+          var other = null; for (var k in HD.st) if (HD.st[k] !== a && HD.st[k].x !== null) other = HD.st[k];
+          var toward = other ? (other.x > a.x + cell * .3 ? 1 : other.x < a.x - cell * .3 ? -1 : 0) : 0;
+          a.lookTo = a.moving ? 0 : (Math.random() < .45 ? toward : [-1, 0, 1, 0][Math.floor(Math.random() * 4)]);
+          if (a.lookTo !== a.lookPrev) a.blink = .1;
+          a.lookPrev = a.lookTo; a.lookT = 1.5 + Math.random() * 3;
+        }
         a.lookX = (a.lookX || 0) + ((a.lookTo || 0) - (a.lookX || 0)) * Math.min(1, dt * 8);
+        if (a.idleT > (a.pers.calm ? 11 : 7) && a.hop <= 0 && a.live) { a.hop = .45; a.idleT = -Math.random() * 4; }
+        if (a.hop > 0) a.hop = Math.max(0, a.hop - dt);
         if (a.cheer > 0) a.cheer = Math.max(0, a.cheer - dt);
         a.x = cx; a.y = cy;
       }
-      function hdDust(cx, cy, cell, dx, dy) {
+      // asimetrik yaylanma: basıştan sonra çöker, hızla yükselir, geçişte en tepede, sonra yavaşça iner
+      var HD_BOB = [[0, -.35], [.16, -1], [.42, 1], [.62, .75], [1, -.35]];
+      function hdBob(t) {
+        t = t - Math.floor(t);
+        for (var i = 1; i < HD_BOB.length; i += 1) if (t <= HD_BOB[i][0]) { var p = HD_BOB[i - 1], q = HD_BOB[i], k = (t - p[0]) / (q[0] - p[0]); k = k * k * (3 - 2 * k); return p[1] + (q[1] - p[1]) * k; }
+        return HD_BOB[0][1];
+      }
+      function hdDust(cx, cy, cell, dx, dy, n) {
         if (!hdLive()) return;
-        for (var i = 0; i < 3; i += 1) HD.dust.push({ x: cx, y: cy, vx: -(dx > 0 ? 1 : dx < 0 ? -1 : 0) * cell * .6 + (Math.random() - .5) * cell * .6, vy: (Math.random() - .8) * cell * .3, t: 0, life: .45, s: cell });
-        if (HD.dust.length > 60) HD.dust.splice(0, HD.dust.length - 60);
+        n = n || 3;
+        for (var i = 0; i < n; i += 1) HD.dust.push({ x: cx + (Math.random() - .5) * cell * .3, y: cy, vx: -(dx > 0 ? 1 : dx < 0 ? -1 : 0) * cell * .6 + (Math.random() - .5) * cell * .9, vy: (Math.random() - .8) * cell * .3, t: 0, life: .4 + Math.random() * .2, s: cell });
+        if (HD.dust.length > 70) HD.dust.splice(0, HD.dust.length - 70);
       }
       function hdCheer() {
         if (!hdOn()) return;
@@ -165,7 +195,7 @@
         if (!heroes.length) { layer.style.display = "none"; return; }
         var dpr = Math.min(3, window.devicePixelRatio || 1);
         var first = heroes[0].marker.getBoundingClientRect(), cell = Math.max(8, first.width);
-        var pad = Math.ceil(cell * 1.4);
+        var pad = Math.ceil(cell * 1.4); HD.padNow = pad;
         var cssW = Math.ceil(gr.width + pad * 2), cssH = Math.ceil(gr.height + pad * 2);
         layer.style.left = (-pad - mazeGrid.clientLeft) + "px"; layer.style.top = (-pad - mazeGrid.clientTop) + "px";
         layer.style.width = cssW + "px"; layer.style.height = cssH + "px";
@@ -181,6 +211,7 @@
         list.sort(function (p, q) { return p.cy - q.cy; });
         HD.dust = HD.dust.filter(function (d) { d.t += dt; return d.t < d.life; });
         hdAmbient(dt, cssW, cssH, pad, now);
+        try { hdLightmap(list, cssW, cssH, pad, now); hdNear(list, pad); } catch (error) {}
         HD.hearts = HD.hearts.filter(function (d) { d.t += dt; return d.t < d.life; });
         if (HD.pixiOk && HD.pixi) {
           try {
@@ -255,7 +286,84 @@
         });
       }
       function hdAmbAlpha(p) { var k = p.t / p.life; return Math.min(1, k * 4, (1 - k) * 4); }
+      // --- Işık katmanı: sahnenin üstüne "çarp" (multiply) karışımıyla çizilen yarım çözünürlüklü ışık haritası.
+      // Dünyanın renk havası (ortam rengi) zemini, duvarları ve nesneleri hafifçe boyar; kahramanların
+      // mavi/turuncu ışığı ve parlayan nesneler etraflarını gerçekten aydınlatır. Gece stilinde sahne loştur.
+      var HD_AMBCOL = {
+        temple: "#f2e4cf", ankara: "#f3e3d3", palace: "#f6e8dc", clock: "#f1e6d0", crystal: "#e4e0f6", portal: "#dcd8f2",
+        mirror: "#e8e8f6", ice: "#dfeaf6", glacier: "#dce9f5", forest: "#dfe8d6", garden: "#eceadc", wind: "#e6ecdc",
+        duo: "#f6e4ec", heart: "#f6e2ea", rock: "#d8d0ea", chaos: "#ead6cc", mine: "#e2d8cc", workshop: "#f0e2d0",
+        factory: "#e2e6ea", station: "#dfe4ee"
+      };
+      var HD_EMIT = ".maze-heart-marker,.maze-obj-crystal,.maze-obj-shard,.maze-obj-key,.maze-obj-gkey,.maze-obj-rheart,.maze-obj-portal,.maze-obj-portalout,.maze-obj-fire,.maze-obj-lava,.maze-obj-dye";
+      var HD_NEAR = ".maze-obj-crystal,.maze-obj-shard,.maze-obj-key,.maze-obj-gkey,.maze-obj-rheart,.maze-obj-boots,.maze-obj-dye,.maze-obj-guitar,.maze-obj-chest,.maze-obj-lever,.maze-obj-cat,.maze-obj-dog,.maze-obj-box,.maze-heart-marker";
+      function hdObjCache(pad) {
+        var now = performance.now();
+        if (HD.objT && now - HD.objT < 400) return HD.objs;
+        HD.objT = now;
+        var gr = mazeGrid.getBoundingClientRect();
+        function pick(sel) {
+          return Array.prototype.map.call(mazeGrid.querySelectorAll(sel), function (e) {
+            var r = e.getBoundingClientRect(); if (!r.width) return null;
+            var fog = e.closest(".is-fogged"); if (fog) return null;
+            return { el: e, x: r.left + r.width / 2 - gr.left + pad, y: r.top + r.height / 2 - gr.top + pad, w: r.width, heart: e.classList.contains("maze-heart-marker") };
+          }).filter(Boolean);
+        }
+        HD.objs = { emit: pick(HD_EMIT), near: pick(HD_NEAR) };
+        return HD.objs;
+      }
+      function hdLightmap(list, W, H, pad, now) {
+        var L = HD.light;
+        if (!L) { L = HD.light = document.createElement("canvas"); L.className = "kl-hd-light"; L.setAttribute("aria-hidden", "true"); }
+        if (L.parentNode !== mazeGrid) mazeGrid.appendChild(L);
+        var st = hdLook().arena, gece = st === "gece";
+        var tm = /(?:^|\s)theme-([a-z]+)/.exec(mazeGrid.className), amb = HD_AMBCOL[tm ? tm[1] : ""] || "#ecebe2";
+        if (st === "pastel") amb = hdMixHex(amb, "#ffffff", .55);
+        if (gece) amb = "#4f4d8c";
+        var k = .5, w = Math.ceil(W * k), h = Math.ceil(H * k);
+        if (L.width !== w || L.height !== h) { L.width = w; L.height = h; }
+        L.style.left = (-pad - mazeGrid.clientLeft) + "px"; L.style.top = (-pad - mazeGrid.clientTop) + "px";
+        L.style.width = W + "px"; L.style.height = H + "px";
+        var x = L.getContext("2d");
+        x.globalCompositeOperation = "source-over"; x.fillStyle = amb; x.fillRect(0, 0, w, h);
+        x.globalCompositeOperation = "lighten";   // ışıklar üst üste gelince en parlak kanal kazanır: mavi + turuncu = pembe-beyaz
+        function light(cx, cy, r, rgb, a) {
+          var g = x.createRadialGradient(cx * k, cy * k, 0, cx * k, cy * k, r * k);
+          g.addColorStop(0, "rgba(" + rgb + "," + a + ")"); g.addColorStop(.55, "rgba(" + rgb + "," + (a * .45) + ")"); g.addColorStop(1, "rgba(" + rgb + ",0)");
+          x.fillStyle = g; x.fillRect((cx - r) * k, (cy - r) * k, r * 2 * k, r * 2 * k);
+        }
+        var fl = hdLive() ? 1 + Math.sin(now / 420) * .03 : 1;
+        list.forEach(function (p) {
+          var rgb = p.light[2] > p.light[0] ? (gece ? "175,205,255" : "232,242,255") : (gece ? "255,205,150" : "255,242,226");
+          light(p.cx, p.cy - p.cell * .4, p.cell * (gece ? 4.2 : 2.8) * fl, rgb, 1);
+        });
+        hdObjCache(pad).emit.forEach(function (o) {
+          light(o.x, o.y, o.w * (o.heart ? (gece ? 3 : 1.8) : (gece ? 1.7 : 1.1)), o.heart ? "255,215,235" : "255,248,225", gece ? 1 : .9);
+        });
+        x.globalCompositeOperation = "source-over";
+      }
+      function hdMixHex(a, b, t) { var n = parseInt(a.slice(1), 16), m = parseInt(b.slice(1), 16); var r = Math.round((n >> 16) * (1 - t) + (m >> 16) * t), g = Math.round((n >> 8 & 255) * (1 - t) + (m >> 8 & 255) * t), c = Math.round((n & 255) * (1 - t) + (m & 255) * t); return "#" + ((1 << 24) | (r << 16) | (g << 8) | c).toString(16).slice(1); }
+      // yakındaki nesneler kahramana tepki verir (hafif büyür, parlar)
+      function hdNear(list, pad) {
+        hdObjCache(pad).near.forEach(function (o) {
+          var near = list.some(function (p) { var dx = p.cx - o.x, dy = (p.cy - p.cell * .45) - o.y; return dx * dx + dy * dy < Math.pow(p.cell * 1.35, 2); });
+          if (o.el.classList.contains("kl-near") !== near) o.el.classList.toggle("kl-near", near);
+        });
+      }
+      // suyun üstünde kayan parıltı çizgileri (arena statik; parıltı canlı)
+      function hdWaterLines(cb, pad, now) {
+        if (!HDA.water || !hdLive()) return;
+        var ox = mazeGrid.clientLeft + pad, oy = mazeGrid.clientTop + pad, t = now / 1000;
+        HDA.water.forEach(function (c, i) {
+          for (var j = 0; j < 2; j += 1) {
+            var sd = ((i * 37 + j * 71) % 100) / 100, u = (t * .35 + sd) % 1;
+            var x0 = ox + c.x + c.w * (.1 + u * .7), y0 = oy + c.y + c.h * (.25 + ((i * 13 + j * 29) % 50) / 100);
+            cb(x0, y0, c.w * .2, Math.sin(u * Math.PI) * .55);
+          }
+        });
+      }
       function hdDrawFx(x, dpr) {
+        hdWaterLines(function (x0, y0, w, al) { x.strokeStyle = "rgba(255,255,255," + al + ")"; x.lineWidth = 1.4 * dpr; x.beginPath(); x.moveTo(x0 * dpr, y0 * dpr); x.quadraticCurveTo((x0 + w / 2) * dpr, (y0 - w * .25) * dpr, (x0 + w) * dpr, y0 * dpr); x.stroke(); }, HD.padNow || 0, performance.now());
         (HD.amb || []).forEach(function (p) {
           var al = hdAmbAlpha(p), X = p.x * dpr, Y = p.y * dpr, r = p.r * dpr;
           x.fillStyle = "#" + (0x1000000 + p.c).toString(16).slice(1); x.globalAlpha = al * (p.k === "mote" ? .5 : .85);
@@ -270,6 +378,7 @@
         var P = HD.pixi, r = P.app.renderer;
         if (r.width !== W || r.height !== H) r.resize(W, H);
         P.shadows.clear(); P.fx.clear();
+        hdWaterLines(function (x0, y0, w, al) { P.fx.moveTo(x0 * dpr, y0 * dpr).quadraticCurveTo((x0 + w / 2) * dpr, (y0 - w * .25) * dpr, (x0 + w) * dpr, y0 * dpr).stroke({ width: 1.4 * dpr, color: 0xffffff, alpha: al }); }, HD.padNow || 0, now);
         P.glow.children.forEach(function (g) { g.visible = false; });
         var seen = {};
         list.forEach(function (p, i) {
@@ -334,6 +443,11 @@
           "body.kl-hd #mazeGrid .maze-actor .maze-player-marker>svg{opacity:0}" +
           "body.kl-hd #mazeGrid .maze-actor .maze-actor-shadow{opacity:0}" +
           "body.kl-hd #mazeGrid .maze-firefly-layer{display:none}" +
+          "#mazeGrid .kl-hd-light{position:absolute;z-index:35;pointer-events:none;mix-blend-mode:multiply}" +
+          "body:not(.kl-hd) #mazeGrid .kl-hd-light{display:none}" +
+          "body.kl-hd #mazeGrid .maze-obj>svg{transition:transform .18s ease-out,filter .18s}" +
+          "body.kl-hd #mazeGrid .kl-near>svg{transform:scale(1.3) translateY(-7%)!important;filter:drop-shadow(0 0 4px rgba(255,240,200,.9)) drop-shadow(0 1.5px 0 rgba(42,24,56,.85))!important}" +
+          "body.kl-hd #mazeGrid .maze-heart-marker.kl-near{transform:scale(1.18);transition:transform .2s}" +
           // nesneler: biraz büyük, oyuncak gibi koyu dış çizgi ve zemin gölgesi (düz zemin nesneleri hariç)
           "body.kl-hd #mazeGrid .maze-obj:not(.maze-obj-water):not(.maze-obj-portal):not(.maze-obj-portalout):not(.maze-obj-lava):not(.maze-obj-belt):not(.maze-obj-plate):not(.maze-obj-hplate):not(.maze-obj-hole):not(.maze-obj-pplate):not(.maze-obj-raft):not(.maze-obj-crumble)>svg{transform:scale(1.14);filter:drop-shadow(0 1.5px 0 rgba(42,24,56,.85)) drop-shadow(1px 0 0 rgba(42,24,56,.35)) drop-shadow(-1px 0 0 rgba(42,24,56,.35))}" +
           "body.kl-hd #mazeGrid .maze-obj:not(.maze-obj-water):not(.maze-obj-portal):not(.maze-obj-portalout):not(.maze-obj-lava):not(.maze-obj-belt):not(.maze-obj-plate):not(.maze-obj-hplate):not(.maze-obj-hole):not(.maze-obj-pplate):not(.maze-obj-raft):not(.maze-obj-crumble)::before{content:\"\";position:absolute;left:16%;right:16%;bottom:-6%;height:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,10,30,.4),rgba(20,10,30,0));z-index:-1;pointer-events:none}" +
@@ -417,7 +531,8 @@
         var cyc = t % 4;
         a.moving = cyc < 2.6; a.dirY = cyc < 1.3 ? 0 : (cyc < 2.6 ? 1 : 1);
         a.face = 1;
-        if (a.moving) a.phase += .16; else a.phase = 0;
+        if (a.moving) a.dist = (a.dist || 0) + .016 / .14; else a.dist = 0;  // oyundaki hız: karo başına 0,14 s
+        a.tv = a.dist - Math.floor(a.dist); a.phase = Math.PI * a.dist + Math.PI / 2; a.pers = HD_DEF[hdWho].pers;
         if (a.live) { a.hairV += (-a.hairO * 60 - a.hairV * 7) * .016 + (a.moving ? Math.sin(a.phase) * .004 : 0); a.hairO += a.hairV * .016; }
         a.blinkT -= .016; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2.5; } a.blink = Math.max(0, a.blink - .016);
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);

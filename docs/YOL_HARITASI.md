@@ -291,6 +291,15 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
   - Karakter stili: **Yumuşak** (varsayılan; boya gibi gölge, kahraman renginde kenar ışığı, iri göz) · **Keskin gölge** (v2) · **Önceki** (v1).
   - Karşılaştırma: `docs/gorsel/stil_karsilastirma_175.png`, `docs/gorsel/karakter_stilleri.png`.
 - [x] Nesneler yeni görünümde: su ve buz kare kare değil, kıyı çizgili tek yüzey (dere, göl); ayakta duran ve toplanan nesneler biraz büyük, koyu dış çizgili ve zemin gölgeli.
+- [x] Görsel araştırma raporu (Aralık 2026, `claude/gorsel-arastirma-raporu.md`) ve uygulaması:
+  - **Yürüyüş karoya bağlı:** faz zamanla değil kat edilen mesafeyle ilerler; karo başına bir ayak basışı, iki karoda tam döngü; durunca ayak karo merkezinde basar.
+  - **Asimetrik yaylanma:** basışta çöker, hızla yükselir, geçişte en tepede (düz sinüs değil). Önden bakışta öne atılan ayak uzun, arkadaki kalkık; yandan ±36° adım.
+  - **Gecikme zinciri:** baş gövdeyi geriden izler, saç yayı kahramana göre farklı.
+  - **Geçişler:** başlarken esneme, varışta ezilme + toz, duvara çarpınca ezilme + göz kırpma + 4 parçacık toz, köşe dönüşünde ölçek sekmesi ve göz kırpma.
+  - **Kişilik:** Mavi kahraman daha sekişli ve sık zıplar, turuncu daha sakin; boşta birbirine bakarlar, nefes uçlarda bekler.
+  - **Işık katmanı:** sahnenin üstüne çarp (multiply) karışımıyla çizilen yarım çözünürlüklü ışık haritası. Her dünyanın renk havası; kahraman ışıkları ve parlayan nesneler (kalp, mücevher, anahtar, kristal, portal, ateş) etraflarını aydınlatır. Gece stilinde sahne loş, ışıklar geniş.
+  - **Canlı çevre:** suyun üstünde kayan parıltılar; kahraman yaklaşınca toplanabilir ve etkileşimli nesneler büyüyüp parlar.
+  - Ertelendi: arena + nesnelerin tek Pixi sahnesine taşınması (5–8 gün, riskli; ışık katmanı aynı görsel kazancın çoğunu verdi), poz düzenleme paneli, bloom/minyatür bulanıklığı.
 - [ ] Faz 1 kalanlar: en görünür nesnelerin (sandık, kasa, kapı, plaka) yeni stile özel çizimleri; mini oyun arenaları için özel malzemeler; nihai stil kararı.
 - [ ] Faz 2 — Hikâye
 - [ ] Faz 3 — Zorluk ve ipucu sistemi
