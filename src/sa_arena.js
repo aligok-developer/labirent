@@ -107,6 +107,8 @@
           if (!wall(cx, cy - 1) && wall(cx - 1, cy - 1)) { var g4 = x.createRadialGradient(X, Y, 0, X, Y, cw * .4); g4.addColorStop(0, "rgba(25,15,35,.3)"); g4.addColorStop(1, "rgba(25,15,35,0)"); x.fillStyle = g4; x.fillRect(X, Y, cw * .4, ch * .4); }
         }
         // ---------- 2b) su ve buz: hücre hücre kare değil, kıyısı olan tek yüzey ----------
+        HDA.water = [];
+        for (var wy = 0; wy < rows; wy += 1) for (var wx = 0; wx < cols; wx += 1) if (kind(wx, wy) === "a") HDA.water.push({ x: G.x0 + wx * cw, y: G.y0 + wy * ch, w: cw, h: ch });
         ["a", "i"].forEach(function (K) {
           for (var yy = 0; yy < rows; yy += 1) for (var xx = 0; xx < cols; xx += 1) {
             if (kind(xx, yy) !== K) continue;
@@ -149,8 +151,6 @@
         x.fillStyle = vg; x.fillRect(0, 0, W, H);
         if (AST === "gece") {
           // gece: sahne loş mavi; kahraman ışıkları (PixiJS) ve parlayan nesneler öne çıkar
-          x.globalCompositeOperation = "multiply"; x.fillStyle = "#4b4a86"; x.fillRect(0, 0, W, H);
-          x.globalCompositeOperation = "source-over";
           var gv = x.createRadialGradient(W * .5, H * .5, Math.min(W, H) * .2, W * .5, H * .5, Math.max(W, H) * .75);
           gv.addColorStop(0, "rgba(10,6,30,0)"); gv.addColorStop(1, "rgba(10,6,30,.45)"); x.fillStyle = gv; x.fillRect(0, 0, W, H);
         }

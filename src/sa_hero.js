@@ -10,12 +10,16 @@
         var O = "#2a1838", lw = Math.max(1.2, s * (soft ? .026 : .03)), live = a.live;
         var rim = eye ? hdShade(eye, .55) : "#ffffff";
         var eyeC = eye || "#5a3a8a";
-        var walk = a.moving ? Math.sin(a.phase) : 0;
-        var step = a.moving ? Math.abs(Math.sin(a.phase)) : 0;
-        var breathe = live && !a.moving ? Math.sin(now / 560) : 0;
+        var P = a.pers || { bob: 1, calm: 0 };
+        var walk = a.moving ? Math.sin(a.phase) : 0;       // = cos(pi*mesafe): basışta bacaklar en açık
+        var bv = a.moving && live ? hdBob(a.tv || 0) : 0;   // gövde yaylanması (asimetrik)
+        var bvH = a.moving && live ? hdBob((a.tv || 0) - .09) : 0;  // baş gövdeyi biraz geriden izler
+        var br = live && !a.moving ? Math.sin(now / 640 + (P.calm ? 1.7 : 0)) : 0;
+        var breathe = Math.tanh(br * 2.2) / Math.tanh(2.2); // nefeste uçlarda bekler, eşit salınım değil
         var cheer = a.cheer > 0, jump = cheer ? Math.abs(Math.sin(a.cheer * 7.5)) * s * .2 : 0;
+        var hopY = a.hop > 0 ? Math.sin((1 - a.hop / .45) * Math.PI) * s * .07 : 0;
         var wince = a.sq > .18;
-        var bob = (live ? step * s * .045 : 0) + jump;
+        var bob = (live ? bv * s * .03 * P.bob : 0) + jump + hopY;
         var back = a.dirY < 0, side = a.dirY === 0 && a.moving;
         var sw = a.hairO * s;
         var pants = hdShade(look.cloth, -.45), clothD = hdShade(look.cloth, -.2), skinD = hdShade(look.skin, -.16), hairD = hdShade(look.hair, -.28), hairL = hdShade(look.hair, .38);
@@ -24,8 +28,8 @@
         x.lineJoin = "round"; x.lineCap = "round"; x.lineWidth = lw; x.strokeStyle = O;
         x.translate(0, -bob);
         var sqx = 1 + a.sq * .16 + breathe * .006, sqy = 1 - a.sq * .2 + breathe * .012;
-        x.scale(sqx, sqy);
-        if (live && a.moving && !back) x.rotate((side ? a.face * .06 : 0) + walk * .025);
+        x.scale(sqx * (1 - .16 * (a.turnK || 0)), sqy * (1 + .06 * (a.turnK || 0)));
+        if (live && a.moving && !back) x.rotate((side ? a.face * .09 : 0) + walk * .02);
         // parça: dolgu + sağ-alt yarım ay gölge + dış çizgi
         function part(path, fill, dark, gx, gy, gr) {
           path(); x.fillStyle = fill; x.fill();
@@ -66,7 +70,7 @@
           x.restore();
         }
         // ---- bacaklar ----
-        var legA = (live ? .5 : .3) * walk, lift = live ? Math.max(0, walk) * s * .03 : 0, lift2 = live ? Math.max(0, -walk) * s * .03 : 0;
+        var legA = (live ? .55 : .3) * walk, sp = a.moving ? Math.sin(Math.PI * (a.dist || 0)) : 0, lift = live ? Math.max(0, sp) * s * .04 : 0, lift2 = live ? Math.max(0, -sp) * s * .04 : 0;  // ayak geçişte kalkar, basışta iki ayak yerde
         function leg(sx, ang, up) {
           x.save(); x.translate(sx, -s * .27); x.rotate(ang);
           part(rr(-s * .055, 0, s * .11, s * .2 - up, s * .045), pants, hdShade(pants, -.25), s * .07, s * .15, s * .1);
@@ -75,9 +79,9 @@
           x.restore();
         }
         if (side) { leg(s * .01, -legA * 1.3, lift2); leg(-s * .01, legA * 1.3, lift); }
-        else { leg(-s * .085, legA * .55, lift2); leg(s * .085, -legA * .55, lift); }
+        else { leg(-s * .085, legA * .28, lift2 - (live ? walk * s * .022 : 0)); leg(s * .085, -legA * .28, lift + (live ? walk * s * .022 : 0)); }  // önden: öne atılan ayak aşağıda (uzun), arkadaki yukarıda
         // ---- kollar (arkadaki kol gövdeden önce) ----
-        var armSw = cheer ? 0 : (live ? walk * .55 : 0);
+        var armSw = cheer ? 0 : (live ? walk * .7 : 0);
         function arm(sx, ang, front) {
           x.save(); x.translate(sx, -s * .47); x.rotate(ang);
           part(rr(-s * .05, -s * .02, s * .1, s * .21, s * .05), front ? look.cloth : clothD, hdShade(look.cloth, -.32), s * .06, s * .16, s * .09);
@@ -112,7 +116,7 @@
         else arm(s * .19, armR, true);
         // ---- baş (hareket ederken hafif gecikir) ----
         var lag = live ? (a.moving && side ? -a.face * s * .012 : 0) + Math.sin(now / 760) * s * .004 : 0;
-        x.save(); x.translate(lag, live && a.moving ? -step * s * .008 : 0);
+        x.save(); x.translate(lag, live && a.moving ? -(bvH - bv) * s * .014 * P.bob : 0);
         var hx = 0, hy = -s * .755;
         var head = function () { x.beginPath(); x.ellipse(hx, hy, s * .275, s * .255, 0, 0, 7); };
         part(head, look.skin, skinD, hx + s * .3, hy + s * .22, s * .24);
