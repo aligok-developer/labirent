@@ -266,7 +266,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 3. Para modeli (öneri: reklamsız; ücretsiz web + ücretli mağaza sürümü ya da tamamen ücretsiz).
 4. Steam şimdi mi, sonra mı.
 5. ✅ **Karar verildi:** kişisel sürümdeki şarkı dosyası yalnız kişisel sürümde kalır; herkese açık projeden çıkarılır. Ses ve müzik `docs/SES_PLANI.md` planıyla elde edilecek.
-6. ✅ Görsel stil: "Oyuncak Diorama" (yeni görünüm) varsayılan; Klasik piksel seçenek olarak kalır. Oyuncu ayarlardan değiştirebilir.
+6. Görsel stil: şimdilik Diorama + Yumuşak karakter varsayılan; Pastel defter, Gece ışıkları, Keskin gölge, Önceki ve Klasik piksel oyuncu seçeneği olarak duruyor. Nihai karar kullanıcıda.
 
 > Not: Masaüstü klasörüne uzaktan `.github/` yazılamıyor (korumalı klasör). CI dosyası `tools/ci/ci.yml` olarak duruyor; GitHub'a yüklerken `.github/workflows/ci.yml` konumuna taşınacak.
 
@@ -286,7 +286,12 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
   - Güvenlik: WebGL açılamazsa ya da çok yavaşsa Canvas 2D'ye kendiliğinden geçer.
 - [x] Nota Spreyi (genel sürüm): sprey kutusu; sıkınca renkli boya bulutu, sprey sesi ve o dünyanın ana temasından melodi. Parti modunda da aynı.
 - [x] Platform testleri `tools/test_all.sh` içinde: Chrome (bilgisayar), mobil (iPhone 13, iPhone SE, Pixel 7, Galaxy Tab; dikey ve yatay, dokunma), Safari motoru (WebKitGTK), masaüstü uygulaması (Electron).
-- [ ] Faz 1 kalanlar: nesnelerin (sandık, ayna, portal, şalter…) yeni stile uygun çizimleri; mini oyun arenaları için özel malzemeler.
+- [x] Stil seçenekleri (Aralık 2026, karar oyuncuya bırakıldı): Ayarlar → Görünüm ve karakterler.
+  - Arena stili: **Diorama** (varsayılan) · **Pastel defter** (kâğıt zemin, kalın çizgi, sade duvar) · **Gece ışıkları** (loş sahne, kahraman ışıkları büyük ve parlak).
+  - Karakter stili: **Yumuşak** (varsayılan; boya gibi gölge, kahraman renginde kenar ışığı, iri göz) · **Keskin gölge** (v2) · **Önceki** (v1).
+  - Karşılaştırma: `docs/gorsel/stil_karsilastirma_175.png`, `docs/gorsel/karakter_stilleri.png`.
+- [x] Nesneler yeni görünümde: su ve buz kare kare değil, kıyı çizgili tek yüzey (dere, göl); ayakta duran ve toplanan nesneler biraz büyük, koyu dış çizgili ve zemin gölgeli.
+- [ ] Faz 1 kalanlar: en görünür nesnelerin (sandık, kasa, kapı, plaka) yeni stile özel çizimleri; mini oyun arenaları için özel malzemeler; nihai stil kararı.
 - [ ] Faz 2 — Hikâye
 - [ ] Faz 3 — Zorluk ve ipucu sistemi
 - [ ] Faz 4 — Ertelenen mekanikler

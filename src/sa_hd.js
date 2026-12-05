@@ -21,6 +21,8 @@
         if (l.v !== 2) { l.v = 2; l.mode = "hd"; }
         if (l.mode !== "klasik") l.mode = "hd";
         if (l.anim !== "sade") l.anim = "canli";
+        if (["v1", "v2", "v3"].indexOf(l.char) < 0) l.char = "v3";
+        if (["diorama", "pastel", "gece"].indexOf(l.arena) < 0) l.arena = "diorama";
         if (!l.heroes || typeof l.heroes !== "object") l.heroes = {};
         ["bulut", "gunes"].forEach(function (k) {
           var h = l.heroes[k] && typeof l.heroes[k] === "object" ? l.heroes[k] : {};
@@ -208,7 +210,7 @@
         q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, w, h);
         q.translate(w / 2, h * .92);
         if (p.a.dirY === 0 && p.a.face < 0 && p.a.moving) q.scale(-1, 1);
-        hdDrawChibi(q, p.look, p.a, s, now, hdEye(p.light));
+        hdDrawHero(q, p.look, p.a, s, now, hdEye(p.light));
         b.ox = w / 2; b.oy = h * .92;
         return b;
       }
@@ -219,8 +221,9 @@
         list.forEach(function (p) {
           var X = p.cx * dpr, Y = p.cy * dpr, c = p.cell * dpr, j = p.a.cheer > 0 ? Math.abs(Math.sin(p.a.cheer * 9)) : 0;
           x.save(); x.globalCompositeOperation = "lighter";
-          var g = x.createRadialGradient(X, Y - c * .5, 0, X, Y - c * .5, c * 1.4);
-          g.addColorStop(0, "rgba(" + p.light.join(",") + ",.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
+          var gece2 = hdLook().arena === "gece";
+          var g = x.createRadialGradient(X, Y - c * .5, 0, X, Y - c * .5, c * (gece2 ? 2.8 : 1.4));
+          g.addColorStop(0, "rgba(" + p.light.join(",") + "," + (gece2 ? ".5" : ".28") + ")"); g.addColorStop(1, "rgba(0,0,0,0)");
           x.fillStyle = g; x.fillRect(X - c * 1.5, Y - c * 2, c * 3, c * 3); x.restore();
           x.fillStyle = "rgba(10,8,24,.35)"; x.beginPath(); x.ellipse(X, Y - c * .02, c * .32 * (1 - j * .3), c * .1 * (1 - j * .3), 0, 0, 7); x.fill();
           if (p.current) { x.strokeStyle = "rgba(255,211,106,.9)"; x.lineWidth = Math.max(2, c * .04); x.beginPath(); x.ellipse(X, Y - c * .02, c * .4, c * .13, 0, 0, 7); x.stroke(); }
@@ -273,8 +276,9 @@
           var X = p.cx * dpr, Y = p.cy * dpr, c = p.cell * dpr, j = p.a.cheer > 0 ? Math.abs(Math.sin(p.a.cheer * 9)) : 0;
           var gl = P.glow.children[i];
           if (!gl) { gl = new PIXI.Sprite(P.glowTex); gl.anchor.set(.5); P.glow.addChild(gl); }
-          gl.visible = true; gl.position.set(X, Y - c * .5); gl.width = gl.height = c * 2.9;
-          gl.tint = (p.light[0] << 16) | (p.light[1] << 8) | p.light[2]; gl.alpha = .32 + (p.a.live ? Math.sin(now / 600 + i) * .04 : 0);
+          var gece = hdLook().arena === "gece";
+          gl.visible = true; gl.position.set(X, Y - c * .5); gl.width = gl.height = c * (gece ? 5.6 : 2.9);
+          gl.tint = (p.light[0] << 16) | (p.light[1] << 8) | p.light[2]; gl.alpha = (gece ? .62 : .32) + (p.a.live ? Math.sin(now / 600 + i) * .04 : 0);
           P.shadows.ellipse(X, Y - c * .02, c * .32 * (1 - j * .3), c * .1 * (1 - j * .3)).fill({ color: 0x0a0818, alpha: .35 });
           if (p.current) P.shadows.ellipse(X, Y - c * .02, c * .4, c * .13).stroke({ color: 0xffd36a, width: Math.max(2, c * .04), alpha: .9 });
           var b = hdDrawHeroBuf(p, dpr, now);
@@ -308,18 +312,31 @@
       }
 
       // --- ayarlar: Görünüm ve karakterler ---
+      // karakter stili seçimi: v1 önceki, v2 keskin gölgeli, v3 yumuşak (varsayılan)
+      function hdDrawHero(x, look, a, s, now, eye) {
+        var st = hdLook().char;
+        if (st === "v1") {
+          var l1 = look;
+          if (look.hairStyle === "topuz" || look.hairStyle === "kıvırcık" || look.acc === "taç") { l1 = Object.assign({}, look); if (l1.hairStyle === "topuz") l1.hairStyle = "at"; if (l1.hairStyle === "kıvırcık") l1.hairStyle = "diken"; if (l1.acc === "taç") l1.acc = "yok"; }
+          x.save(); x.scale(.86, .86); hdDrawChibiV1(x, l1, a, s, now); x.restore(); return;
+        }
+        hdDrawChibi(x, look, a, s, now, eye, st);
+      }
       function hdBuildPanel() {
         if ($("ovLook")) return;
         var st = document.createElement("style");
         st.textContent = "#mazeGrid .kl-hd-layer{position:absolute;z-index:40;pointer-events:none}" +
           "#mazeGrid .kl-hd-floor{position:absolute;z-index:0;pointer-events:none}" +
           "body:not(.kl-hd) #mazeGrid .kl-hd-floor{display:none}" +
-          "body.kl-hd #mazeGrid .maze-cell.is-wall:not(.is-fogged),body.kl-hd #mazeGrid .maze-cell.is-floor:not(.is-fogged):not(.obj-water):not(.obj-ice):not(.obj-fire):not(.obj-ash):not(.obj-iceblock):not(.obj-hgate):not(.obj-tgate):not(.obj-vent):not(.obj-portal){background:transparent!important;box-shadow:none!important;border-color:transparent!important}" +
+          "body.kl-hd #mazeGrid .maze-cell.is-wall:not(.is-fogged),body.kl-hd #mazeGrid .maze-cell.is-floor:not(.is-fogged):not(.obj-fire):not(.obj-ash):not(.obj-iceblock):not(.obj-hgate):not(.obj-tgate):not(.obj-vent):not(.obj-portal){background:transparent!important;box-shadow:none!important;border-color:transparent!important}" +
           "body.kl-hd #mazeGrid .maze-cell.is-wall:not(.is-fogged)::before,body.kl-hd #mazeGrid .maze-cell.is-wall:not(.is-fogged)::after,body.kl-hd #mazeGrid .maze-cell.has-pebble::before{display:none!important}" +
           "body.kl-hd #mazeGrid.maze-grid{background:var(--kl-hd-bg,#3a3050)}" +
           "body.kl-hd #mazeGrid .maze-actor .maze-player-marker>svg{opacity:0}" +
           "body.kl-hd #mazeGrid .maze-actor .maze-actor-shadow{opacity:0}" +
           "body.kl-hd #mazeGrid .maze-firefly-layer{display:none}" +
+          // nesneler: biraz büyük, oyuncak gibi koyu dış çizgi ve zemin gölgesi (düz zemin nesneleri hariç)
+          "body.kl-hd #mazeGrid .maze-obj:not(.maze-obj-water):not(.maze-obj-portal):not(.maze-obj-portalout):not(.maze-obj-lava):not(.maze-obj-belt):not(.maze-obj-plate):not(.maze-obj-hplate):not(.maze-obj-hole):not(.maze-obj-pplate):not(.maze-obj-raft):not(.maze-obj-crumble)>svg{transform:scale(1.14);filter:drop-shadow(0 1.5px 0 rgba(42,24,56,.85)) drop-shadow(1px 0 0 rgba(42,24,56,.35)) drop-shadow(-1px 0 0 rgba(42,24,56,.35))}" +
+          "body.kl-hd #mazeGrid .maze-obj:not(.maze-obj-water):not(.maze-obj-portal):not(.maze-obj-portalout):not(.maze-obj-lava):not(.maze-obj-belt):not(.maze-obj-plate):not(.maze-obj-hplate):not(.maze-obj-hole):not(.maze-obj-pplate):not(.maze-obj-raft):not(.maze-obj-crumble)::before{content:\"\";position:absolute;left:16%;right:16%;bottom:-6%;height:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,10,30,.4),rgba(20,10,30,0));z-index:-1;pointer-events:none}" +
           "#ovLook .lk-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}" +
           "#ovLook .lk-row>b{min-width:84px;font-size:13px;opacity:.8}" +
           "#ovLook .lk-chip{border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:inherit;font:inherit;font-size:13px;cursor:pointer}" +
@@ -335,6 +352,8 @@
         ov.innerHTML = '<div class="panel"><h2 id="ovLookTitle">Görünüm ve karakterler</h2>' +
           '<div class="lk-row"><b>Görünüm</b><span id="lkMode"></span></div>' +
           '<p class="lk-note">Yeni görünüm karakterleri her ekranda net çizer ve canlı animasyon ekler.</p>' +
+          '<div class="lk-row"><b>Arena stili</b><span id="lkArena"></span></div>' +
+          '<div class="lk-row"><b>Karakter stili</b><span id="lkChar"></span></div>' +
           '<div class="lk-row"><b>Animasyon</b><span id="lkAnim"></span></div>' +
           '<div class="lk-row"><b>Kahraman</b><span id="lkWho"></span></div>' +
           '<canvas id="lkPrev" width="480" height="360"></canvas>' +
@@ -382,6 +401,8 @@
         var l = hdLook();
         hdChips("lkMode", [["klasik", "Klasik piksel"], ["hd", "Yeni görünüm"]], function () { return l.mode; }, function (v) { l.mode = v; });
         hdChips("lkAnim", [["canli", "Canlı"], ["sade", "Sade"]], function () { return l.anim; }, function (v) { l.anim = v; });
+        hdChips("lkArena", [["diorama", "Diorama"], ["pastel", "Pastel defter"], ["gece", "Gece ışıkları"]], function () { return l.arena; }, function (v) { l.arena = v; });
+        hdChips("lkChar", [["v3", "Yumuşak"], ["v2", "Keskin gölge"], ["v1", "Önceki"]], function () { return l.char; }, function (v) { l.char = v; });
         hdChips("lkWho", [["bulut", "💧 " + NM("bulut")], ["gunes", "🔥 " + NM("gunes")]], function () { return hdWho; }, function (v) { hdWho = v; });
         hdSwatches("lkHair", HD_HAIR, "hair"); hdSwatches("lkSkin", HD_SKIN, "skin"); hdSwatches("lkCloth", HD_CLOTH, "cloth");
         hdChips("lkHairStyle", HD_HAIRSTYLES, function () { return l.heroes[hdWho].hairStyle; }, function (v) { l.heroes[hdWho].hairStyle = v; });
@@ -402,7 +423,7 @@
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
         x.fillStyle = "rgba(10,8,24,.25)"; x.beginPath(); x.ellipse(240, 322, 70, 18, 0, 0, 7); x.fill();
         x.translate(240, 318);
-        hdDrawChibi(x, hdLook().heroes[hdWho], a, 230, now, hdEye(HD_DEF[hdWho].light));
+        hdDrawHero(x, hdLook().heroes[hdWho], a, 230, now, hdEye(HD_DEF[hdWho].light));
       }
       (function hdBoot() {
         hdLook();
@@ -413,5 +434,5 @@
         // kazanınca kutlama
         var hdPrevVictory = playVictory;
         playVictory = function () { try { hdCheer(); } catch (error) {} return hdPrevVictory.apply(this, arguments); };
-        window.setTimeout(function () { if (window.__kl) { window.__kl.hdDraw = hdDrawChibi; window.__kl.hdEye = hdEye; window.__kl.hdDef = HD_DEF; window.__kl.hd = HD; } }, 0);
+        window.setTimeout(function () { if (window.__kl) { window.__kl.hdDraw = hdDrawChibi; window.__kl.hdDrawV1 = hdDrawChibiV1; window.__kl.hdEye = hdEye; window.__kl.hdDef = HD_DEF; window.__kl.hd = HD; } }, 0);
       })();
