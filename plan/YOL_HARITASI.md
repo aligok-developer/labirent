@@ -277,6 +277,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [x] Üç stil adayı (A/B/C) karşılaştırması
 - [x] Ses ve müzik araştırması ve planı (`docs/SES_PLANI.md`)
 - [x] Genel/kişisel sürüm ayrımı: `Masaüstü\KalbiminLabirenti` isimsiz ve şarkısız (ilk açılışta isim girişi); kişisel sürüm `Masaüstü\KalbiminLabirenti_Ozel` (genelleştirme betiği + isim denetimi). Genel sürümde bütün testler geçti.
+- [x] 9 Aralık 2026: kişisel sürüm projeden çıkarıldı (kullanıcının arşivinde). Tek kaynak `11-labirent\proje` (bu depo).
 - [x] Masaüstü proje klasörü: `Masaüstü\KalbiminLabirenti` (kaynaklar, bölümler, testler, belgeler, oynanabilir `dist/index.html`)
 - [x] Faz 1 ön adım — Yeni görünüm (HD karakter + canlı animasyon + özelleştirme) ve PixiJS (`docs/KUTUPHANELER.md`)
 - [x] Faz 1 — Görsel temel, ana bölüm (Aralık 2026): **"Oyuncak Diorama"** arena ve yeni karakter varsayılan görünüm oldu. Klasik piksel görünüm ayarlardan seçilebilir.

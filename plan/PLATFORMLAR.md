@@ -8,7 +8,7 @@ Hepsi aynı oyunu kullanır: önce `python tools/build.py dist` (çıktı: `dist
 | `platforms/masaustu/` | Windows .exe, Linux, macOS (Electron 45) | Her yerde (Node) |
 | `platforms/mobil/` | Android APK/AAB ve iOS (Capacitor 9) | Android Studio / Xcode |
 
-Paket adı standardı: `kalbimin_labirenti_<sürüm>_<platform>[_ozel].zip` (ör. `paketler/windows/kalbimin_labirenti_v38_windows.zip`).
+Paket adı standardı: `kalbimin_labirenti_<sürüm>_<platform>.zip` (ör. `paketler/windows/kalbimin_labirenti_v38_windows.zip`).
 
 ## Web
 Oyun tek bir `index.html` dosyasıdır; sunucu gerektirmez (çift tıklayınca da açılır).
@@ -21,7 +21,7 @@ python platforms/web/paketle.py       # cikti/site/ ve cikti/kalbimin_labirenti_
 - **GitHub Pages:** `cikti/site/` içeriğini `gh-pages` dalına ya da depo ayarlarında Pages kaynağı olan klasöre koy. CI taslağı: `tools/ci/ci.yml`.
 - **itch.io:** "HTML" türünde proje aç, `kalbimin_labirenti_web.zip` yükle, "This file will be played in the browser" seç, boyut 1280×800 ve "Fullscreen button" açık.
 - **Online mod** yalnız claude.ai içinde çalışır (Faz I: bağımsız online).
-- `cikti/` üretilir, elle düzenlenmez ve genel sürüme kopyalanmaz.
+- `cikti/` üretilir, elle düzenlenmez ve depoya girmez.
 
 ## Masaüstü (Windows .exe · Linux · macOS)
 Oyunun kendisi tek bir HTML dosyasıdır; masaüstü sürümü onu Electron penceresinde açar. İnternet gerekmez, kayıtlar uygulamanın kendi deposunda kalır.
@@ -61,7 +61,7 @@ Gerekenler: Node.js 24+ (Capacitor CLI şartı), Android için **Android Studio*
 
 ### Android
 ```
-cd ozel        # ya da genel/
+cd proje
 python tools/build.py dist
 cd platforms/mobil
 npm install
@@ -77,4 +77,4 @@ Mac'te: `npm run esitle && npm run ios` → Xcode'da takım (Apple Developer hes
 ### Notlar
 - Uygulama kimliği: `com.kalbiminlabirenti.oyun` (`capacitor.config.json`). Sürüm numarası: `android/app/build.gradle` (versionCode/versionName) ve Xcode.
 - Simge ve açılış ekranı henüz varsayılan Capacitor görselleri (Faz D2: `@capacitor/assets` ile üretilecek).
-- `www/`, `android/app/src/main/assets/public/`, `ios/App/App/public/` üretilir; genel sürüme kopyalanmaz.
+- `www/`, `android/app/src/main/assets/public/`, `ios/App/App/public/` üretilir; depoya girmez (.gitignore).
