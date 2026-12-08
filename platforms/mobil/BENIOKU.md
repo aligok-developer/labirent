@@ -8,7 +8,7 @@ Gerekenler: Node.js 24+ (Capacitor CLI şartı), Android için **Android Studio*
 
 ## Android
 ```
-cd KalbiminLabirenti(_Ozel)/proje        # ya da genel sürümün kökü
+cd ozel/proje        # ya da genel/
 python tools/build.py dist
 cd platforms/mobil
 npm install
