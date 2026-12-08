@@ -75,7 +75,7 @@ Bölümlerin en kısa çözümü dünyadan dünyaya uzar.
   - Aydınlık, hamle sınırı yok
   - Yıldızlar: bitir / elmas / hedef süre
   - ↶ Geri al (Z), Sezon 1 / Sezon 2 sekmeleri, macera ilerleme kaydı
-  - Makro çözücü (`adv/msolver.py`), oyun içi çözüm botu
+  - Makro çözücü (`tools/solver/msolver2.py`), oyun içi çözüm botu
 - [x] 2. Dünya 11 Çark Atölyesi:
   - Tahta/demir sandık, çukur, suya sal, renkli plaka-kapı
   - 10 bölüm. Hepsi çözücüyle kanıtlandı ve gerçek oyunda botla bitirildi (12–100 adım).
