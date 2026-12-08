@@ -35,6 +35,8 @@
           partySeen: data.partySeen === true,
           hints: data.hints !== false,
           story: data.story !== false,
+          cbSymbols: data.cbSymbols !== false,
+          hand: data.hand === "sol" || data.hand === "sag" ? data.hand : "orta",
           storySeen: data.storySeen && typeof data.storySeen === "object" ? data.storySeen : {},
           gems: Math.max(0, Math.floor(Number(data.gems) || 0)),
           daily: data.daily && typeof data.daily === "object" ? data.daily : {},

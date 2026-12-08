@@ -304,7 +304,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [x] Faz 2 — Hikâye (9 Aralık 2026): "Unutkan Gölge", 21 kod çizimi sahne (Macera dünya başı/sonu + final), atlanabilir, ayarlardan kapatılır ve yeniden izlenir. Anı kartları ertelendi.
 - [~] Faz 3 — Zorluk ve ipucu sistemi: **ipucu sistemi bitti** (8 Aralık 2026; `src/sa_hint.js`, 💡 üç kademe, sapmada "↶ N kez geri al", takılma parlaması, Ayarlar → İpuçları; `tests/ipucutest.py` 100/100). Kalan: dünya 17–20 ve 121–128 zorluk yeniden tasarımı. Ayrıntı ve sıra: masaüstündeki `FAZ_PLANI.md`.
 - [ ] Faz 4 — Ertelenen mekanikler
-- [ ] Faz 5 — Kontroller, erişilebilirlik, dil
+- [~] Faz 5 — Kontroller, erişilebilirlik, dil: renk körlüğü simgeleri, sol/sağ el yön tuşu ve oyun kolu desteği bitti (9 Aralık 2026). İngilizce sırada.
 - [ ] Faz 6 — Bağımsız online
 - [~] Faz 7 — Ses ve müzik: ZzFX/ZzFXM (MIT) ile her dünyanın kendi kodla bestelenmiş müziği eklendi; telifli müzik yok.
 - [~] Faz 8 — Paketleme: **Windows .exe ve Linux paketi hazır** (`platforms/masaustu`, Electron 45). Linux paketi ekransız açılış testinden geçti; Windows .exe bu ortamda çalıştırılamadı, gerçek Windows'ta denenmeli. **Platformlar ayrıldı** (`platforms/web`, `platforms/masaustu`, `platforms/mobil`). Android + iOS Capacitor 9 projesi hazır; APK Android Studio'da derlenir (`platforms/mobil/BENIOKU.md`).
