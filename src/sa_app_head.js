@@ -34,6 +34,8 @@
           look: data.look && typeof data.look === "object" ? data.look : {},
           partySeen: data.partySeen === true,
           hints: data.hints !== false,
+          story: data.story !== false,
+          storySeen: data.storySeen && typeof data.storySeen === "object" ? data.storySeen : {},
           gems: Math.max(0, Math.floor(Number(data.gems) || 0)),
           daily: data.daily && typeof data.daily === "object" ? data.daily : {},
           endlessBest: data.endlessBest && typeof data.endlessBest === "object" ? data.endlessBest : {},

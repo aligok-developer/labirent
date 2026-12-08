@@ -301,7 +301,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
   - **Canlı çevre:** suyun üstünde kayan parıltılar; kahraman yaklaşınca toplanabilir ve etkileşimli nesneler büyüyüp parlar.
   - Ertelendi: arena + nesnelerin tek Pixi sahnesine taşınması (5–8 gün, riskli; ışık katmanı aynı görsel kazancın çoğunu verdi), poz düzenleme paneli, bloom/minyatür bulanıklığı.
 - [ ] Faz 1 kalanlar: en görünür nesnelerin (sandık, kasa, kapı, plaka) yeni stile özel çizimleri; mini oyun arenaları için özel malzemeler; nihai stil kararı.
-- [ ] Faz 2 — Hikâye
+- [x] Faz 2 — Hikâye (9 Aralık 2026): "Unutkan Gölge", 21 kod çizimi sahne (Macera dünya başı/sonu + final), atlanabilir, ayarlardan kapatılır ve yeniden izlenir. Anı kartları ertelendi.
 - [~] Faz 3 — Zorluk ve ipucu sistemi: **ipucu sistemi bitti** (8 Aralık 2026; `src/sa_hint.js`, 💡 üç kademe, sapmada "↶ N kez geri al", takılma parlaması, Ayarlar → İpuçları; `tests/ipucutest.py` 100/100). Kalan: dünya 17–20 ve 121–128 zorluk yeniden tasarımı. Ayrıntı ve sıra: masaüstündeki `FAZ_PLANI.md`.
 - [ ] Faz 4 — Ertelenen mekanikler
 - [ ] Faz 5 — Kontroller, erişilebilirlik, dil
