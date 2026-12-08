@@ -19,6 +19,7 @@ for w in $LEVELS; do
   n=$(timeout 900 python3 "$ROOT/tests/advbot.py" "$ROOT/levels/$w.json" "/tmp/kl_bot_$w.json" | grep -c "'ok': True")
   TOT=$((TOT+n)); [ "$n" = "10" ] && ok "Bot $w 10/10" || bad "Bot $w $n/10"
 done
+out=$(python3 "$ROOT/tools/yapi_denetle.py" 2>&1 | tail -1); [ "$out" = "YAPI OK" ] && ok "Ad ve klasör standardı" || bad "Yapı: $(python3 "$ROOT/tools/yapi_denetle.py" | head -3)"
 out=$(timeout 300 python3 "$ROOT/tests/sweep.py" 2>&1 | tail -1); echo "$out" | grep -q "ERR none" && ok "Ekran taraması" || bad "Ekran taraması: $out"
 out=$(timeout 300 python3 "$ROOT/tests/minitest.py" 2>&1 | tail -1); [ "$out" = "ERR []" ] && ok "Mini oyunlar" || bad "Mini oyunlar: $out"
 out=$(timeout 300 python3 "$ROOT/tests/onlinetest.py" 2>&1); echo "$out" | grep -q "^ERR \[\]" && [ "$(echo "$out" | grep -c "'complete': True, 'title'")" -ge 4 ] && ok "Online (iki sekme)" || bad "Online: $(echo "$out" | tail -2)"

@@ -10,12 +10,14 @@
 
 | Klasör | İçerik |
 |---|---|
-| `src/` | Oyunun kaynak parçaları (HTML gövdesi, CSS, JS modülleri, ses) |
-| `levels/` | Sezon 2 bölümleri (ASCII harita + çözücünün bulduğu makro çözüm) |
-| `tools/` | `build.py` (tek HTML dosyası üretir), `test_all.sh`, bölüm çözücüsü (`tools/solver`) |
-| `tests/` | Playwright testleri: bölüm botu, ekran taraması, mini oyunlar, iki sekmeli online, Sezon 1 denetimi |
-| `docs/` | Görsel denemeler; plan belgeleri (yol haritası, kütüphaneler, ses planı, Sezon 2 şartnamesi) çalışma klasöründe `plan/` içinde, genel depoda `docs/` içinde |
-| `platforms/masaustu/` | Windows .exe / Linux / macOS paketi (Electron) |
+| `src/` | Oyunun kaynak parçaları (`sa_*.js` modüller, `maze_v3.*` labirent çekirdeği, CSS, HTML gövdesi, `vendor/` dış kütüphaneler) |
+| `levels/` | Sezon 2 bölümleri (ASCII harita + çözücünün bulduğu makro çözüm + ipucu özetleri) |
+| `tools/` | `build.py` (tek HTML üretir), `test_all.sh`, `yapi_denetle.py` (ad standardı), `ipucu_hazirla.py`, bölüm çözücüsü `solver/` |
+| `tests/` | Playwright testleri: bölüm botu, ipucu, ekran taraması, mini oyunlar, online, mobil, WebKit, Sezon 1 denetimi |
+| `platforms/` | `web/` (Pages, itch.io) · `masaustu/` (Windows .exe, Electron) · `mobil/` (Android + iOS, Capacitor) |
+| `docs/` | Belgeler (`PLATFORMLAR.md`, `YOL_HARITASI.md`…) ve `gorsel/` denemeleri |
+
+Kurallar: klasör ve dosya adları küçük harf, rakam ve `_` (araçların zorunlu kıldığı `package.json` vb. hariç); `tools/yapi_denetle.py` denetler.
 
 ## Derleme
 
@@ -48,4 +50,4 @@ cd tools/solver && python3 msolver2.py ../../levels/w20_final.json
 
 ## Yol haritası
 
-Bkz. [`docs/YOL_HARITASI.md`](docs/YOL_HARITASI.md).
+Bkz. [`docs/YOL_HARITASI.md`](docs/YOL_HARITASI.md) ve derleme/paketleme için [`docs/PLATFORMLAR.md`](docs/PLATFORMLAR.md).
