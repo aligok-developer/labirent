@@ -307,5 +307,5 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [ ] Faz 5 — Kontroller, erişilebilirlik, dil
 - [ ] Faz 6 — Bağımsız online
 - [~] Faz 7 — Ses ve müzik: ZzFX/ZzFXM (MIT) ile her dünyanın kendi kodla bestelenmiş müziği eklendi; telifli müzik yok.
-- [~] Faz 8 — Paketleme: **Windows .exe ve Linux paketi hazır** (`platforms/masaustu`, Electron 45). Linux paketi ekransız açılış testinden geçti; Windows .exe bu ortamda çalıştırılamadı, gerçek Windows'ta denenmeli. Android/iOS (Capacitor) sırada.
+- [~] Faz 8 — Paketleme: **Windows .exe ve Linux paketi hazır** (`platforms/masaustu`, Electron 45). Linux paketi ekransız açılış testinden geçti; Windows .exe bu ortamda çalıştırılamadı, gerçek Windows'ta denenmeli. **Platformlar ayrıldı** (`platforms/web`, `platforms/masaustu`, `platforms/mobil`). Android + iOS Capacitor 9 projesi hazır; APK Android Studio'da derlenir (`platforms/mobil/BENIOKU.md`).
 - [ ] Faz 9 — Yayın ve geri bildirim
