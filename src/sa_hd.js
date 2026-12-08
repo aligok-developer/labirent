@@ -295,7 +295,7 @@
         duo: "#f6e4ec", heart: "#f6e2ea", rock: "#d8d0ea", chaos: "#ead6cc", mine: "#e2d8cc", workshop: "#f0e2d0",
         factory: "#e2e6ea", station: "#dfe4ee"
       };
-      var HD_EMIT = ".maze-heart-marker,.maze-obj-crystal,.maze-obj-shard,.maze-obj-key,.maze-obj-gkey,.maze-obj-rheart,.maze-obj-portal,.maze-obj-portalout,.maze-obj-fire,.maze-obj-lava,.maze-obj-dye";
+      var HD_EMIT = ".maze-heart-marker,.maze-obj-crystal,.maze-obj-shard,.maze-obj-key,.maze-obj-gkey,.maze-obj-rheart,.maze-obj-portal,.maze-obj-portalout,.maze-obj-fire,.maze-obj-lava,.maze-obj-dye,.kl-hint-ring";
       var HD_NEAR = ".maze-obj-crystal,.maze-obj-shard,.maze-obj-key,.maze-obj-gkey,.maze-obj-rheart,.maze-obj-boots,.maze-obj-dye,.maze-obj-guitar,.maze-obj-chest,.maze-obj-lever,.maze-obj-cat,.maze-obj-dog,.maze-obj-box,.maze-heart-marker";
       function hdObjCache(pad) {
         var now = performance.now();

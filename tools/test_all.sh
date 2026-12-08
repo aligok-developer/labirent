@@ -24,6 +24,7 @@ out=$(timeout 300 python3 "$ROOT/tests/minitest.py" 2>&1 | tail -1); [ "$out" = 
 out=$(timeout 300 python3 "$ROOT/tests/onlinetest.py" 2>&1); echo "$out" | grep -q "^ERR \[\]" && [ "$(echo "$out" | grep -c "'complete': True, 'title'")" -ge 4 ] && ok "Online (iki sekme)" || bad "Online: $(echo "$out" | tail -2)"
 out=$(timeout 120 python3 "$ROOT/tests/hdtest.py" 2>&1 | grep HDSONUC); echo "$out" | grep -q "HDSONUC OK" && ok "Yeni görünüm (HD, PixiJS)" || bad "Yeni görünüm: $out"
 out=$(timeout 120 python3 "$ROOT/tests/muziktest.py" 2>&1 | grep MUZIKSONUC); echo "$out" | grep -q "MUZIKSONUC OK" && ok "Müzik (ZzFXM, dünya temaları)" || bad "Müzik: $out"
+out=$(timeout 900 python3 "$ROOT/tests/ipucutest.py" 2>&1 | grep IPUCUSONUC); echo "$out" | grep -q "IPUCUSONUC OK" && ok "İpucu sistemi (100 bölüm, sapma, 3 kademe)" || bad "İpucu: $out"
 out=$(timeout 300 python3 "$ROOT/tests/mobiltest.py" 2>&1 | grep MOBILSONUC); echo "$out" | grep -q "OK" && ok "Mobil (4 cihaz × dikey/yatay, dokunma)" || bad "Mobil: $out"
 if command -v WebKitWebDriver >/dev/null && command -v xvfb-run >/dev/null; then
   out=$(timeout 300 xvfb-run -a python3 "$ROOT/tests/webkittest.py" 2>&1 | grep WEBKITSONUC); echo "$out" | grep -q "OK" && ok "Safari motoru (WebKit)" || bad "WebKit: $out"

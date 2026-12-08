@@ -579,6 +579,7 @@
         if (!g || !g.adv || g.complete || g.transitioning || g.online || g.race) return;
         var s = g.adv.undo.pop();
         if (!s) { advToast("Geri alınacak hamle yok"); return; }
+        g.adv.undoN = (g.adv.undoN || 0) + 1;
         g.objects = s.objects;
         g.adv.crates = s.crates;
         if (s.tog) g.adv.tog = s.tog;

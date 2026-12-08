@@ -2685,6 +2685,7 @@
 
       function useMazeHint() {
         var g = mazeGame;
+        if (g && g.adv && !g.online && typeof advHintUse === "function") return advHintUse();
         if (!g || g.complete || g.paused || g.transitioning || g.hintsLeft <= 0 || !g.board) return false;
         var path = computeMazeHintPath().slice(0, 7);
         if (!path.length) return false;

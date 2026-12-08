@@ -52,7 +52,7 @@ Kalbimin Labirenti'ni kişisel bir hediye oyunundan **web, mobil (Android/iOS) v
 
 ### B. Oynanış kalitesi
 4. Sezon 2'nin son dünyaları kolay (22–67 adım). 121–128 orta zorlukta.
-5. **İpucu sistemi** Sezon 2'de yok. Çözücümüz çözümü zaten biliyor, bu yüzden kademeli ipucu verebiliriz.
+5. **İpucu sistemi** Sezon 2'de yoktu (8 Aralık 2026'da eklendi). Çözücümüz çözümü zaten biliyor, bu yüzden kademeli ipucu verebiliriz.
 6. Ertelenen mekanikler:
    - Ritimli kapılar ve karakterlere özel zaman yetenekleri
    - Bantta mavi/turuncu kahraman ayrımı
@@ -302,7 +302,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
   - Ertelendi: arena + nesnelerin tek Pixi sahnesine taşınması (5–8 gün, riskli; ışık katmanı aynı görsel kazancın çoğunu verdi), poz düzenleme paneli, bloom/minyatür bulanıklığı.
 - [ ] Faz 1 kalanlar: en görünür nesnelerin (sandık, kasa, kapı, plaka) yeni stile özel çizimleri; mini oyun arenaları için özel malzemeler; nihai stil kararı.
 - [ ] Faz 2 — Hikâye
-- [ ] Faz 3 — Zorluk ve ipucu sistemi
+- [~] Faz 3 — Zorluk ve ipucu sistemi: **ipucu sistemi bitti** (8 Aralık 2026; `src/sa_hint.js`, 💡 üç kademe, sapmada "↶ N kez geri al", takılma parlaması, Ayarlar → İpuçları; `tests/ipucutest.py` 100/100). Kalan: dünya 17–20 ve 121–128 zorluk yeniden tasarımı. Ayrıntı ve sıra: masaüstündeki `FAZ_PLANI.md`.
 - [ ] Faz 4 — Ertelenen mekanikler
 - [ ] Faz 5 — Kontroller, erişilebilirlik, dil
 - [ ] Faz 6 — Bağımsız online

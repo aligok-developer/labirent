@@ -306,7 +306,7 @@
       #screenGame { padding:6px 10px; }
       #screenGame .game-wrap { width:100%; }
       .game-top { margin-bottom:4px; }
-      .game-top .btn-icon { width:40px; min-height:40px; }
+      .game-top .btn-icon { width:44px; min-height:44px; }
       .game-title small { font-size:9px; }
       .game-title strong { font-size:15px; }
       .maze-hud { grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; padding:4px 6px; }
