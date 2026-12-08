@@ -267,6 +267,7 @@
       $("btnAbility").addEventListener("click", triggerAbility);
       var HINT_PRICE = 4;
       function syncHintButton() {
+        if (typeof hintSyncBtn === "function" && hintSyncBtn()) return;
         var g = mazeGame;
         var left = g ? g.hintsLeft : 3;
         var buy = Boolean(g && left <= 0 && !g.online);
@@ -274,7 +275,7 @@
         $("btnHint").classList.toggle("is-buy", buy);
         $("btnHint").disabled = !g || g.complete || (buy && store.gems < HINT_PRICE);
         $("btnHint").setAttribute("aria-label", buy ? "İpucu satın al: " + HINT_PRICE + " elmas" : "İpucu (" + left + " hak)");
-        $("btnHint").hidden = Boolean(g && g.race);
+        $("btnHint").hidden = Boolean(g && (g.race || (g.adv && g.online)));
       }
 
       function setMode(mode) {
@@ -1335,6 +1336,7 @@
           dismissMazeBanner();
           if (mazeGame.readyChip && mazeGame.readyChip.parentNode) mazeGame.readyChip.parentNode.removeChild(mazeGame.readyChip);
         }
+        if (mazeGame.adv && typeof advHintUse === "function") { advHintUse(); mazeGrid.focus({ preventScroll: true }); return; }
         if (mazeGame.hintsLeft <= 0) {
           if (store.gems < HINT_PRICE) { syncHintButton(); return; }
           store.gems -= HINT_PRICE;
