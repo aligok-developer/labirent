@@ -1,0 +1,213 @@
+# Kalbimin Labirenti — Faz Planı (yapay zekâ ajanları için çalışma planı)
+
+> **Bu dosya projenin tek çalışma planıdır.** Bu klasörde hangi yapay zekâ ajanı (Claude, Codex, Gemini, Copilot…) çalışırsa çalışsın:
+> 1. `plan/BASLA.md`'den başlar, sonra bu dosyanın Bölüm 0, 2, 3, 3b ve sıradaki fazın bölümünü okur; bütün projeyi baştan okumaz.
+> 2. **"Sıradaki faz"** bölümündeki fazı alır ve yalnız onu yapar.
+> 3. Fazın **kabul ölçütleri** ve **zorunlu kontroller** geçmeden fazı bitmiş saymaz.
+> 4. Bitirince bu dosyada fazın durumunu `[x]` yapar, **İlerleme günlüğü**ne tarihli bir satır ekler ve "Sıradaki faz"ı günceller.
+> 5. Plan yetersiz kalırsa (eksik adım, yanlış varsayım) önce bu dosyayı düzeltir, sonra devam eder.
+>
+> Son güncelleme: 9 Aralık 2026 · Yayındaki sürüm: v40 · Hazırlayan: Claude (Anthropic)
+
+---
+
+## 0. Sıradaki faz
+
+**→ Faz E — Görsel karar** (kullanıcının v39'u telefonda denemesini bekliyor). Beklerken ajan **Faz H2 — İngilizce dil desteği** ile ilerler. Faz D'nin kalanı (D1 cihaz testi) kullanıcıda.
+
+**Aktif çalışma (kilit):** _boş_
+> Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
+
+---
+
+## 1. Proje özeti
+
+- **Oyun:** İki kahramanlı (mavi ve turuncu ışıklı), ızgara tabanlı, yukarıdan 3/4 bakışlı bulmaca-labirent oyunu. Sezon 1 (100 bölüm, rastgele üretimli) + Sezon 2 "Macera" (101–200, el yapımı, 10 dünya) + 10 mini oyun + online iki kişilik mod + parti modu.
+- **Teknoloji:** Tek dosyalık HTML. Kaynaklar parça parça (`src/*.js`, `src/*.css`, `src/sa_body.html`), `tools/build.py` hepsini tek dosyaya birleştirir. Çizim: Canvas 2D (arena) + PixiJS 8.23 (kahramanlar, ışık, parçacık) + DOM SVG (nesneler). Müzik/efekt: ZzFX/ZzFXM (kodla üretilir, dosya yok).
+- **Hedef platformlar:** Web, mobil (Android/iOS), Windows .exe.
+
+## 2. Klasörler ve kurallar
+
+```
+11-labirent/
+  proje/                    ← TEK KAYNAK = git deposu (GitHub adı: kalbimin-labirenti)
+    AGENTS.md, CLAUDE.md, GEMINI.md  ← araçların kendiliğinden okuduğu yönlendirme → plan/BASLA.md
+    README.md               ← depo ön sayfası
+    plan/                   ← BÜTÜN .md BELGELERİ: BASLA, FAZ_PLANI (bu dosya), YOL_HARITASI, SEZON2_PLAN,
+                              SES_PLANI, KUTUPHANELER, PLATFORMLAR, GORSEL_ARASTIRMA
+    src/  levels/  tests/  docs/gorsel/  dist/ (üretilir)  .github/workflows/ci.yml
+    tools/                  ← build.py, test_all.sh, yapi_denetle.py, ipucu_hazirla.py, solver/
+    platforms/web/  platforms/masaustu/  platforms/mobil/   ← ayrıntı: plan/PLATFORMLAR.md
+  paketler/windows/  paketler/android/  paketler/web/   ← derlenmiş paketler (depoya girmez)
+```
+> 9 Aralık 2026'ya kadar bir "kişisel sürüm" (`ozel/`) ve ondan üretilen "genel sürüm" vardı. Kişisel sürüm kullanıcının arşivine alındı; **artık tek proje var** ve bütün geliştirme platformlara (web, masaüstü, mobil) yöneliktir. Eski kişisel/genel ayrımına dair notlar yalnız tarihçedir.
+
+**Adlandırma standardı (tek standart; `tools/yapi_denetle.py` denetler, `test_all.sh` içinde koşar):**
+- Klasör ve dosya adları: **küçük harf, rakam ve `_`**, Türkçe karakter ve boşluk yok (`sa_hint.js`, `w11_final.json`, `pixi_lisans.txt`).
+- Belgeler: yalnız `plan/` içinde, **BUYUK_HARF_ALT_CIZGI.md**. Kökte yalnız `README.md` ve `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`.
+- Araçların zorunlu kıldığı adlar istisna: `package.json`, `package-lock.json`, `capacitor.config.json`, `.gitignore`, `.github/`; üretilen klasörler (`platforms/mobil/android|ios`, `dist`, `cikti`, `www`, `node_modules`) denetlenmez.
+- Kaynak önekleri: oyun modülü `src/sa_<konu>.js`, labirent çekirdeği `src/maze_v3.*`, test `tests/<konu>test.py`, araç `tools/<nesne>_<fiil>.py`.
+- Paketler: `paketler/<platform>/kalbimin_labirenti_<sürüm>_<platform>.zip`.
+- Yeni metin/değişken adlarında Türkçe tercih edilir; mevcut İngilizce kod adları yeniden adlandırılmaz.
+
+**Kurallar:**
+1. Gerçek kişi adı, kişisel içerik, telifli müzik/görsel projeye girmez. Kahraman adlarını oyuncu ilk açılışta yazar (`src/sa_genel.js`, `NM()`); metinlerde sabit ad yerine `NM("bulut")`/`NM("gunes")` (iç kimlikler) kullanılır.
+2. Müzik ZzFXM ile kodla bestelenir (`src/sa_music.js`). Yeni kütüphane/varlık → lisansı `plan/KUTUPHANELER.md`'ye.
+3. `KL_GENEL` bayrağı (`src/sa_app_head.js`) her zaman `true`; kaldırılabilir ama acele yok.
+
+## 3. Derleme, test ve teslim (her fazda)
+
+**Derleme:**
+```
+cd proje
+python tools/build.py dist         # dist/index.html (oyun) + dist/_kl_test.html (test kancalı)
+```
+
+**Zorunlu kontroller** — `bash tools/test_all.sh` (Linux/macOS ya da Windows'ta Git Bash; Python 3, `pip install playwright`, Google Chrome gerekir). Hepsi ✅ olmalı:
+1. 100 Macera bölümü botla gerçek oyunda bitiyor (10 dünya × 10/10).
+2. Ad ve klasör standardı; ekran taraması (telefon, yatay, bilgisayar): konsol hatası ve taşma yok.
+3. Mini oyunlar · Online (iki sekme) · Yeni görünüm · Müzik · İpucu · Hikâye · Erişilebilirlik.
+4. Mobil (4 cihaz × dikey/yatay) · Safari motoru (WebKit; varsa) · Masaüstü uygulaması (Electron; `platforms/masaustu/node_modules` kuruluysa).
+5. Sezon 1 denetimi 12/12.
+6. Değişen her görsel için ekran görüntüsüyle göz kontrolü.
+
+Testlerin süresi ~20 dk. **Test sürerken kaynak dosyaları değiştirme.**
+
+**Teslim:**
+- Oyun claude.ai'de "Kalbimin Labirenti" artifact'ı olarak yayınlanır (yalnız Claude yayınlayabilir; diğer ajanlar `dist/index.html`'i hazırlayıp bırakır).
+- Git: her faz bir commit; mesaj Türkçe, kısa başlık + madde işaretli ayrıntı. GitHub'a yükleme Faz J.
+- Bu dosyada fazı `[x]` yap, günlüğe satır ekle, "Sıradaki faz"ı güncelle.
+
+## 3b. Tasarruf kuralları (tekrar etme, gereksiz iş yapma)
+- **Değişen ne ise onu test et.** Oyun kodu (`src/`, `levels/`, `tools/build.py`) değiştiyse tam `test_all.sh`. Yalnız `platforms/`, belge ya da betik değiştiyse `yapi_denetle.py` + o platformun duman testi yeter.
+- Dosya okumadan önce `grep -n` ile ilgili yeri bul; büyük dosyaları baştan okuma. "Yapılan (uygulama notları)" kısımları kodu yeniden keşfetmemek için yazıldı.
+- Masaüstüne eşitlemede yalnız değişen dosyaları gönder (`git diff --name-only HEAD~1 HEAD`) + `dist/index.html`.
+- `paketler/` içindeki büyük zipleri her fazda yenileme; yalnız yayın öncesi ya da kullanıcı isteyince.
+- Claude'un masaüstü köprüsünde silme/taşıma aracı yok: toplu taşıma/silme gerekirse bir `.bat` yazılır ve bilgisayar kontrolüyle çalıştırılır (kullanıcıyı uğraştırma).
+
+## 4. Fazlar (öncelik sırasıyla)
+
+Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
+
+### [x] Faz A — Windows paketlerini yenile (0,5 gün) — 8 Aralık 2026; Windows'ta açılış kullanıcı teyidi bekliyor
+**Amaç:** v37 görünümünü (yeni yürüyüş, ışık katmanı, stiller) Windows'ta denemek.
+**Adımlar:**
+1. `ozel/platforms/masaustu` → `npm install` → `npm run paket:windows` (kişisel) ve aynısını genel klasörde.
+2. `cikti/Kalbimin Labirenti-win32-x64/` klasörlerini zip'le: `kalbimin-labirenti_<sürüm>_windows_ozel.zip`, `kalbimin-labirenti_<sürüm>_windows.zip`. `11-labirent/paketler/windows/` altına koy.
+3. Linux paketini xvfb ile açıp `KL_TEST=1` duman testi (oyun, PixiJS, ses yüklendi, hata yok).
+**Kabul:** Zip'ler `11-labirent/paketler/` içinde; genel zip'in `app.asar` dosyasında gerçek isim yok (`grep`). Kullanıcı Windows'ta açtığını teyit eder (teyit edilemezse not düş).
+
+### [x] Faz B — İpucu sistemi (Faz 3 / 3–5 gün) — 8 Aralık 2026
+**Amaç:** Takılan oyuncuya cevabı hemen vermeden yardım. Araştırma: ipucu isteğe bağlı ve kademeli olmalı (Ateş ve Su şikâyeti: "imkânsız bölümler, ipucu yok").
+**Veri:** Her Macera bölümünde çözücünün doğruladığı makro çözüm oyunun içinde var: `levels/levels.json` → `macro: [[kahraman, "push"|"walk"|…, [x,y], yön], …]` (derlemede `%%ADVLEVELS%%` ile gömülür, `src/sa_adventure.js`).
+**Tasarım:**
+1. **İpucu düğmesi** (💡) Macera HUD'unda; 3 kademe, her kademe ayrı dokunuşla açılır:
+   - K1 "Nereye bakmalı?": sıradaki makro hamlenin hedef nesnesi/karosu yumuşakça parlar (ışık katmanında ekstra ışık + nabız).
+   - K2 "Ne yapmalı?": hangi kahraman, hangi nesne, hangi yön — ok/hayalet kahraman gösterimi.
+   - K3 "Yolu göster": sıradaki makro adımın tam yolu çizilir (BFS ile hesaplanan karo yolu).
+2. **İlerleme takibi:** Oyuncunun durumu makro çözümün kaçıncı adımına uyuyor? Her makro adımdan sonraki beklenen durum (nesne konumları) önceden simüle edilir; oyuncunun durumu en uzun eşleşen öneke eşlenir. Eşleşme yoksa ("farklı yoldan gitti") ipucu: "Bu düzen çözümden uzaklaştı. ↶ Geri al ile şu ana dön" ve geri alınması gereken adım sayısını göster.
+3. **"Takıldın mı?" uyarısı:** 90 sn ilerleme yok ya da 6+ geri alma → 💡 düğmesi hafifçe parlar (zorlamaz, açılır pencere yok).
+4. Ayar: "İpuçları: Açık/Kapalı". İstatistik: bölüm sonunda kullanılan ipucu sayısı (yıldız/puan cezası yok; isteğe bağlı rozet "İpucusuz").
+5. Sezon 1 (rastgele bölümler): BFS ile kısa yol ipucu (yalnız K3), çünkü makro veri yok.
+**Testler:** `tests/ipucutest.py` — her Macera bölümünde: başlangıçta K1/K2/K3 doğru hamleyi gösteriyor; botun ilk N adımından sonra ipucu bir sonraki makro adımla eşleşiyor; sapma durumunda geri-al önerisi çıkıyor. `test_all.sh`'e ekle.
+**Kabul:** 100/100 bölümde ipucu, botla doğrulanmış doğru hamleyi gösteriyor; konsol hatası yok; mobilde düğme ≥44 px.
+**Yapılan (uygulama notları — sonraki ajan için):**
+- Kod: `src/sa_hint.js` (build.py'de `sa_hd.js`'den önce eklenir). Ayar: `store.hints` (Ayarlar → "İpuçları"), `tglHints`.
+- Veri: `levels.json` her bölümde `hs` = her makro adımdan **önceki** nesne durumu özeti (8 haneli FNV). Özet kahramanlardan bağımsızdır: sandıklar (id, x, y, ayna), nesnelerin varlığı/türü, kol (`tlever.on`) ve `tog`. Kırıklar ve basınç plakaları sayılmaz.
+- **`macro` ya da bölüm haritası değişirse** `python tools/ipucu_hazirla.py` çalıştırılmalı (dist 8780'de sunulurken; `KL_URL` ile değiştirilebilir). `ipucutest.py` eski `hs`'yi yakalar.
+- Eşleştirme: özet `hs` içinde aranır; aynı düzen bloğunda tamamlanmış yürüyüşler atlanır (`g.adv.hintI` mandalı). Eşleşme yoksa geri alma yığını taranır → "↶ N kez geri al" (yoksa "↻ baştan dene"), ilgili düğme parlar.
+- Kademeler: K1 halka (ışık katmanında da parlar: `HD_EMIT` içinde `.kl-hint-ring`), K2 kahraman halkası + yön oku + metin, K3 yol noktaları. Rozet bir sonraki kademeyi gösterir. Ceza yok; sayaç `g.adv.hintsUsed`.
+- "Takıldın mı?": 90 sn özet ilerlemezse ya da 6 geri almadan sonra 💡 hafifçe parlar (`kl-hint-nudge`).
+- Sezon 1'deki eski BFS ipucu (haklar, +5 sn, elmasla satın alma) aynen duruyor. Online Macera'da 💡 gizli.
+- Oyun üst çubuğu düğmeleri telefonda 44 px; 380 px'ten dar ekranlarda (iPhone SE) başlık sığsın diye 40 px.
+- Yapılmayan (isteğe bağlı): "İpucusuz" rozeti / bölüm sonu ipucu istatistiği.
+
+### [x] Faz C — Hikâye "Unutkan Gölge" (Faz 2 / 5–8 gün) — 9 Aralık 2026 (anı kartları C2'ye ertelendi)
+**Amaç:** Oyuncu neden labirentte olduğunu bilsin; sözsüz, kısa, atlanabilir.
+**Tasarım (yol haritasındaki taslak):** İki kahramanın anıları Kalp Haritası'nda elmas olarak durur; yalnız ve kötü olmayan Unutkan Gölge anıları labirentlere saklar. Sezon 2'de Gölge makinelerin ve tapınakların dünyasına kaçar; her dünyanın sonunda biraz yumuşar; finalde kahramanlar ona kendi anılarından bir parça verir, Gölge yıldıza dönüşür.
+**Adımlar:**
+1. Metin tablosu `src/sa_story.js`: bütün hikâye metinleri tek yerde (çeviriye hazır; genel/kişisel farkları `CONTENT` ile).
+2. Gölge karakteri: kod çizimi (yumuşak, yuvarlak, iki parlak göz, saydam kenar) — `sa_hero.js` tarzında, PixiJS'te.
+3. Dünya arası sahne oynatıcısı: 2–4 karelik sözsüz/tek satırlık "çizgi roman" kartları (kod çizimi + mevcut karakterler), her dünya başında ve sonunda. "Atla" düğmesi; ayarlardan kapatılabilir.
+4. Anı kartları: dünyanın elmasları toplanınca açılan kart (küçük sahne + tek cümle), "Anılar" koleksiyon ekranı.
+5. Final sahnesi (200. bölüm sonrası).
+**Kabul:** 10 dünya × giriş/çıkış sahnesi; atlanabiliyor; genel sürümde isim yok; mobilde taşma yok; testler yeşil.
+
+**Yapılan (uygulama notları):**
+- `src/sa_story.js` (build.py'de `sa_hint.js`'den sonra). `STORY` tablosu: 10 dünya × başlangıç (`gNNa`) + son (`gNNb`) × 2 panel, `final` 3 panel = 21 sahne, 43 panel. Metinlerde `{A}`/`{L}` oyuncunun verdiği adlarla değişir (genel sürüm için `CONTENT` gerekmedi).
+- Çizim tamamen kod: dünya renkli arka plan + dünya simgesi + kahramanlar (`hdDrawHero`, HD karakterleri) + Gölge (`storyGolge`, `mood` 0→1 ile koyu mordan pembeye yumuşar) + elmaslar/yıldız. Sahne türleri: harita, kacis, bakis, iz, ani, veris, yildiz, son.
+- Tetik: `advStart` sarılır → dünyanın ilk bölümü ilk kez açılırken başlangıç sahnesi, kapanınca bölüm başlar. `finishMazeLevel` sarılır → dünyanın 10. bölümü ilk kez bitince sonuç penceresinin üstünde son sahnesi; 200'de ardından final. Her sahne bir kez (`store.storySeen`); online/yarışta yok.
+- Ayarlar: "Hikâye sahneleri" (`store.story`, `tglStory`), "Hikâyeyi yeniden izle" (`btnStoryList`, görülen sahneler listesi). Atla, ileri, tuval dokunuşu, Esc/Enter/→.
+- Test sayfasında (`_kl_test.html`) sahneler yalnız `__kl.storyTest=true` iken çıkar (botlar takılmasın). Test: `tests/hikayetest.py` (akış, atla, ayar, final, liste, 43 panel, 3 ekranda taşma yok).
+- **C2 (ertelendi):** Anı kartları (dünyanın elmasları toplanınca kart) ve "Anılar" koleksiyonu; Sezon 1 dünyaları için hikâye.
+
+### [~] Faz D — Platformlara ayırma + Android/iOS paketi (Faz 8b / 2–4 gün) — proje hazır, cihaz testi kullanıcıda
+**Amaç:** Telefona kurulabilir sürüm.
+**Yapılan (8 Aralık 2026):** `platforms/` web / masaustu / mobil olarak ayrıldı. `platforms/mobil/` Capacitor 9.1.1 projesi (`android/` hedef SDK 37, min 26; `ios/` SPM). Web varlığı `npm run esitle` ile `dist/index.html`'den kopyalanır (`hazirla.js`). Geri tuşu için eklenti gerekmedi: oyun zaten `history`/`popstate` ile geri tuşunu yakalıyor (`sa_app_tail.js`). Arka plana geçince duraklama ve kayıt zaten var. `platforms/web/paketle.py` Pages klasörü + itch.io zip üretir. `genellestir.py` üretilen `www/`, `assets/public`, `ios/App/App/public`, derleme klasörlerini atlar; `denetle.py` ikili dosyaları da tarar.
+**Engel:** Bulut ortamında Android SDK / Gradle / Maven indirilemiyor (403) → APK burada derlenemez. Capacitor CLI Node 24 ister (bulutta `npm i node@24` ile çözüldü).
+**Kalan:** (D1) Kullanıcı Android Studio'da `platforms/mobil` → Run; bir Macera bölümünü bitirip kaydın korunduğunu teyit eder. (D2) Uygulama simgesi ve açılış ekranı (`@capacitor/assets`, 1024 px simge kaynağı gerekir). (D3) İmzalı AAB — anahtar kullanıcıda kalır.
+**Eski adımlar (başvuru):** ekran yönü serbest; titreşim (Haptics) isteğe bağlı; kayıt localStorage → Capacitor Preferences'a yedek (gerekirse).
+**Not/Risk:** Android SDK ve Gradle indirmesi Claude'un bulut ortamında engellenebilir. Engellenirse paket kullanıcının bilgisayarında Android Studio ile derlenir; ajan proje dosyalarını ve adım adım `BENIOKU.md`'yi hazırlar.
+**Kabul:** Emülatörde ya da telefonda bir Macera bölümü baştan sona; kayıt korunuyor; Play yükleme gereksinimleri (API 36, imzalama) belgelenmiş.
+
+### [ ] Faz E — Görsel karar ve ince ayar (kullanıcı geri bildirimine bağlı)
+- Kullanıcı v37'yi telefonda dener ve eksik olanın **hareket** mi **çizim** mi olduğunu söyler.
+- Hareket → yürüyüş/animasyon ince ayarı (`src/sa_hd.js` `hdUpdate`, `HD_BOB`; `src/sa_hero.js`).
+- Çizim → Spine Essential (69 $) ile rig ya da sanatçıdan parça çizimleri (bkz. `claude/gorsel-arastirma-raporu.md`). Lisans: Spine runtime'ı entegre eden kişinin Spine lisansı olmalı.
+- Varsayılan stil kararı (şu an Diorama + Yumuşak).
+
+### [ ] Faz F — Nesne çizimleri (2–4 gün, Faz E'den sonra)
+Sandık, kasa, kapı, plaka, şalter, ayna, portal, buz blok… yeni stile özel çizimler (`MAZE_OBJ_SVG`, `src/maze_v3.js` ~1114). Klasik görünüm bozulmamalı (HD'ye özel çizim). Mini oyun arenalarına malzeme.
+
+### [ ] Faz G — Ertelenen mekanikler (Faz 4)
+Ritimli kapılar, karakter yetenekleri (zaman dondurma / şalter geri sarma), bant ayrımı, rüzgâr yön şalteri, portal şalteri, final kaçış sahnesi. Her mekaniğe 3 öğretici bölüm; çözücü + bot doğrulaması.
+
+### [x] Faz H1 — Kontroller ve erişilebilirlik (Faz 5) — 9 Aralık 2026
+**Yapılan (uygulama notları):** `src/sa_erisim.js` (build.py'de `sa_story.js`'den sonra).
+- Renk körlüğü simgeleri: `mazeObjSvg` sarılır; renkli `pplate`/`pdoor`/`detector` SVG'lerine şekil eklenir (yeşil ●, mor ▲, turuncu ■). Ayar `store.cbSymbols` (`tglCb`, varsayılan açık).
+- Yön tuşu (pad) konumu: Ayarlar → Kontroller altında Sol el / Orta / Sağ el (`store.hand`, `body.el-sol|el-sag`); yatayda pad tahtanın soluna/sağına geçer. Kaydırma ve kenar okları zaten vardı (`store.controls` edge/pad).
+- Oyun kolu (Gamepad API): 1. kol mavi kahraman (oklar), 2. kol turuncu kahraman (WASD); tek kolla ikili bölümde A ile kahraman değişir ve yön aktif kahramana gider. A = değiştir / menüde seç, B = geri al / menüde kapat, X = ipucu, Y = yetenek, Start = duraklat, Back = yeniden başlat; menülerde yönlerle odak gezer. Tuş olayları klavye işleyicisine gönderilerek yapılır (tek kontrol yolu).
+- Test: `tests/erisimtest.py`.
+
+### [ ] Faz H2 — İngilizce dil desteği
+**Tasarım:** `src/sa_dil.js` — `store.lang` ("tr"/"en", ilk açılışta tarayıcı dili). Türkçe metin kaynakta kalır; İngilizce sözlük (`DIL_EN`: tam metin → çeviri, ve kalıplar: `"Bölüm (\d+)" → "Level $1"`). Çevirmen: `MutationObserver` metin düğümlerini ve `aria-label`/`title`/`placeholder` niteliklerini sözlükten çevirir (oyun kodu değişmez). Bölüm adları/girişleri (`levels.json` name/intro), hikâye (`STORY`), dünya adları ayrı tablolarla. Kişisel metinler yalnız kişisel sürümde; genel sürümde `CONTENT` karşılıkları da sözlüğe girer.
+**Adımlar:** 1) Metin çıkarıcı `tools/metin_cikar.py` (sa_body.html + JS dizgeleri → `levels/dil_en.json` iskeleti, çevrilmemişleri listeler). 2) Çeviri (önce menü/ayarlar/HUD/sonuç, sonra bölüm adları ve hikâye). 3) Ayarlar → Dil. 4) Test: İngilizcede ekran taraması + taşma; çevrilmemiş görünür metin sayısı raporu (hedef 0 ana ekranlarda).
+**Kabul:** Ana ekranlar, ayarlar, oyun HUD'u, sonuç, Macera bölüm adları ve hikâye İngilizce; taşma yok; test_all ✅.
+
+### [ ] Faz I — Bağımsız online (Faz 6)
+claude.ai dışında WebRTC eşler arası oda kodu; yeniden bağlanma; mini oyunlar online.
+
+### [ ] Faz J — GitHub, web yayını ve mağazalar (Faz 0 + 9)
+GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages/itch.io, mağaza görselleri, gizlilik politikası, Play kapalı testi (12 kişi / 14 gün).
+
+### Ertelenen teknik işler (fırsat olunca)
+- Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).
+- Masaüstünde parlama (bloom) ve minyatür (tilt-shift) bulanıklığı; 3 kalite kademesi.
+- Poz düzenleme paneli (yön başına anahtar pozları veri olarak düzenleme).
+
+## 5. Bitmiş olanlar (özet)
+- Sezon 1 (100) + Sezon 2 Macera (100) + 10 mini oyun + online + parti modu.
+- Genel/kişisel sürüm ayrımı (isimsiz genel sürüm, isim giriş ekranı, denetim).
+- Yeni görünüm: Oyuncak Diorama arena (20 dünya malzemesi), Yumuşak/Keskin/Önceki karakter stilleri, Pastel defter ve Gece ışıkları stilleri, su/buz tek yüzey, nesnelere gölge ve tepki.
+- Yürüyüş karoya bağlı, asimetrik yaylanma, geçişler, kişilik; ışık katmanı ve dünya renk havası.
+- Telifsiz müzik (ZzFXM, dünya başına tema), Nota spreyi.
+- Electron masaüstü paketi; çok platformlu test seti.
+- Ayrıntı: `plan/YOL_HARITASI.md`, `plan/KUTUPHANELER.md`, `plan/SES_PLANI.md`, `plan/SEZON2_PLAN.md`, `plan/GORSEL_ARASTIRMA.md`.
+
+## 6. Bilinen açıklar
+- Windows .exe gerçek bir Windows'ta henüz doğrulanmadı.
+- Firefox'ta test edilemedi (ortamda kurulamadı).
+- Video kayıtları bulut ortamında GPU olmadığı için takılgan görünüyor; gerçek akıcılık cihazda ölçülmeli.
+
+## 7. İlerleme günlüğü
+| Tarih | Ajan | Faz | Not |
+|---|---|---|---|
+| 2026-12-08 | Claude | — | Faz planı oluşturuldu. Genel deponun git geçmişinden isimli görsel temizlendi (yedek alındı). |
+| 2026-12-09 | Claude | — | Tek proje: kişisel sürüm kullanıcı arşivine alındı; `11-labirent/proje` (git deposu) tek kaynak, belgeler `proje/plan/` içinde. Geliştirme yalnız platformlara yönelik. |
+| 2026-12-09 | Claude | H1 | Renk körlüğü simgeleri, sol/orta/sağ el yön tuşu, oyun kolu (iki kol, menü gezinme). `erisimtest.py`; test_all ✅. Faz H ikiye bölündü; H2 (İngilizce) sırada. Yayın v40. |
+| 2026-12-09 | Claude | C | Hikâye "Unutkan Gölge": 21 kod çizimi sahne (10 dünya başı/sonu + final), Gölge karakteri, atlanabilir, ayar + yeniden izle. `hikayetest.py`; test_all kişisel+genel ✅. Yayın v39. |
+| 2026-12-08 | Claude | — | Yapı yeniden kuruldu: `ozel/` tek seviye (eski `ozel/proje` + `genellestir` → `tools/genel/`), bütün .md'ler `plan/`'da (platform BENIOKU'ları → `PLATFORMLAR.md`, OZEL_BENIOKU → `BASLA.md`), tek ad standardı + `tools/yapi_denetle.py`, çok-ajan kilidi. |
+| 2026-12-08 | Claude | — | Klasörler sadeleşti: `ozel/`, `genel/`, `plan/` (bütün plan belgeleri), `paketler/<platform>/`; adlandırma standardı; tekrar eden/eski dosyalar `_silinecek/` (DUZENLE.bat). |
+| 2026-12-08 | Claude | D | Proje platformlara ayrıldı (web / masaustu / mobil). Capacitor 9 Android + iOS projesi hazır; APK bulutta derlenemiyor (SDK indirmesi engelli) → Android Studio adımları `plan/PLATFORMLAR.md`. Silinecek 4 artık için `_silinecek/TASI.bat`. Plan'a tasarruf kuralları (3b) eklendi. |
+| 2026-12-08 | Claude | B | İpucu sistemi: 💡 3 kademe, sapmada geri-al önerisi, takılma parlaması, ayar. `ipucutest.py` 100/100 bölüm + sapma 74/74 + arayüz; test_all 20/20 (kişisel ve genel). |
+| 2026-12-08 | Claude | A | v37 Windows paketleri `paketler/` içinde. Linux paketleri xvfb duman testinden geçti (oyun, PixiJS, ses, hata yok). Genel paket isim taraması 0. |

@@ -15,9 +15,10 @@
 | `tools/` | `build.py` (tek HTML üretir), `test_all.sh`, `yapi_denetle.py` (ad standardı), `ipucu_hazirla.py`, bölüm çözücüsü `solver/` |
 | `tests/` | Playwright testleri: bölüm botu, ipucu, ekran taraması, mini oyunlar, online, mobil, WebKit, Sezon 1 denetimi |
 | `platforms/` | `web/` (Pages, itch.io) · `masaustu/` (Windows .exe, Electron) · `mobil/` (Android + iOS, Capacitor) |
-| `docs/` | Belgeler (`PLATFORMLAR.md`, `YOL_HARITASI.md`…) ve `gorsel/` denemeleri |
+| `plan/` | Bütün belgeler: `BASLA.md` (giriş), `FAZ_PLANI.md`, `YOL_HARITASI.md`, `PLATFORMLAR.md`… |
+| `docs/gorsel/` | Görsel stil denemeleri |
 
-Kurallar: klasör ve dosya adları küçük harf, rakam ve `_` (araçların zorunlu kıldığı `package.json` vb. hariç); `tools/yapi_denetle.py` denetler.
+Kurallar: .md belgeler yalnız `plan/` içinde; klasör ve dosya adları küçük harf, rakam ve `_` (araçların zorunlu kıldığı `package.json` vb. hariç); `tools/yapi_denetle.py` denetler.
 
 ## Derleme
 
@@ -50,4 +51,4 @@ cd tools/solver && python3 msolver2.py ../../levels/w20_final.json
 
 ## Yol haritası
 
-Bkz. [`docs/YOL_HARITASI.md`](docs/YOL_HARITASI.md) ve derleme/paketleme için [`docs/PLATFORMLAR.md`](docs/PLATFORMLAR.md).
+Bkz. [`plan/YOL_HARITASI.md`](plan/YOL_HARITASI.md) ve derleme/paketleme için [`plan/PLATFORMLAR.md`](plan/PLATFORMLAR.md). Yapay zekâ ajanları [`plan/BASLA.md`](plan/BASLA.md) ile başlar.
