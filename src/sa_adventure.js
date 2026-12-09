@@ -627,7 +627,21 @@
         return baseStageIconAdv(level);
       };
       var baseAbilityAdv = mazeAbility;
-      mazeAbility = function (g) { if (g && (g.adv || g.kind === "adv")) return null; return baseAbilityAdv(g); };
+      mazeAbility = function (g) { if (g && (g.adv || g.kind === "adv")) return { id: "adv_dash", icon: "💨", t: "İleri atıl" }; return baseAbilityAdv(g); };
+      var baseUseAbilityAdv = useMazeAbility;
+      useMazeAbility = function () {
+        var g = mazeGame;
+        if (!g || !g.adv) return baseUseAbilityAdv();
+        if ((g.abilityLeft || 0) <= 0 || g.complete || g.transitioning) return false;
+        var d = g.facing === "up" ? [0, -1] : (g.facing === "down" ? [0, 1] : (g.facing === "left" ? [-1, 0] : [1, 0]));
+        var before = advSig(advSnap(g));
+        g.abilityLeft -= 1;
+        for (var n = 0; n < 2; n += 1) moveMazePlayer(d[0], d[1]);
+        if (advSig(advSnap(g)) === before) g.abilityLeft += 1;
+        else { showMazeFloatText("💨 Atılma!", g.player.x, g.player.y, "water"); sound(520, .08, "sine"); }
+        syncAbilityButton();
+        return true;
+      };
       var baseStartRunAdv = startRun;
       startRun = function (cfg) {
         screenGame.classList.toggle("is-adv", Boolean(cfg && cfg.kind === "adv"));

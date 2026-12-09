@@ -250,7 +250,7 @@
         btn.disabled = g.complete || (g.abilityLeft || 0) <= 0;
         btn.classList.toggle("is-armed", Boolean(g.dashArmed));
         btn.setAttribute("aria-label", ab.t + " · " + (g.abilityLeft || 0) + " hak");
-        btn.title = ab.t + " (E) · " + { dash: "4 kareye kadar tek hamlede atıl", freeze: "Ruhları, fıskiyeleri ve gölgeleri 6 sn dondur", flare: "Çevreni kalıcı aydınlat, gölgeleri sersemlet" }[ab.id];
+        btn.title = ab.t + " (E) · " + ({ dash: "4 kareye kadar tek hamlede atıl", adv_dash: "İleri yönde 2 kare ilerle", freeze: "Ruhları, fıskiyeleri ve gölgeleri 6 sn dondur", flare: "Çevreni kalıcı aydınlat, gölgeleri sersemlet" }[ab.id] || "özel yetenek");
       }
       var baseUpdateHud = updateMazeHud;
       updateMazeHud = function () { baseUpdateHud(); try { syncAbilityButton(); } catch (error) {} };
