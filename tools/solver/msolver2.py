@@ -103,11 +103,12 @@ def msolve(m, maxstates=2_000_000, magnet=False):
             t=n; g+=1
         return t
     belts=m.get('belts',{})
+    beltgrp=m.get('beltgrp',{})
     def carry(t,isGunes,cr,holes,rafts,frozen,op):
         for _ in range(40):
             d=belts.get(t)
             if d is None: break
-            if TG[0][1]==1: d=(-d[0],-d[1])
+            if TG[0][0 if beltgrp.get(t)=='A' else 1]==1: d=(-d[0],-d[1])
             n=(t[0]+d[0],t[1]+d[1])
             if not enter(n,isGunes,cr,holes,rafts,frozen,op): break
             t=n

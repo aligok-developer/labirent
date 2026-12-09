@@ -22,6 +22,7 @@
       var ADV_DET = { g: "green", u: "purple", o: "orange" };
       var ADV_PORTAL = { "1": "gunes", "2": "bulut", "3": "both" };
       var ADV_BELT = { "R": [1, 0], "Y": [-1, 0], "U": [0, -1], "D": [0, 1] };
+      var ADV_LOCAL_BELT = { "V": [1, 0], "C": [1, 0] };
       var ADV_FAN = { "6": [1, 0], "4": [-1, 0], "8": [0, -1], "0": [0, 1], "@": [1, 0] };
       var ADV_TWALL = { J: ["A", false], Z: ["A", true], X: ["B", false], W: ["B", true] }; // inv=false: şalter kapalıyken duvar yukarıda
       var ADV_PORTAL_HEX = { gunes: "#ff8a2a", bulut: "#2bb6ff", both: "#e8e6ff" };
@@ -72,7 +73,8 @@
             else if (ADV_DET[c]) objects[k] = { type: "detector", c: ADV_DET[c], lit: false };
             else if (c === "O") objects[k] = { type: "hole" };
             else if (c === "T") objects[k] = { type: "thorn" };
-            else if (ADV_BELT[c]) objects[k] = { type: "abelt", d: ADV_BELT[c].slice() };
+            else if (ADV_BELT[c]) objects[k] = { type: "abelt", d: ADV_BELT[c].slice(), grp: "B" };
+            else if (ADV_LOCAL_BELT[c]) objects[k] = { type: "abelt", d: ADV_LOCAL_BELT[c].slice(), grp: c === "V" ? "A" : "B" };
             else if (c === "E") objects[k] = { type: "seed" };
             else if (c === "~") objects[k] = { type: "water" };
             else if (ADV_COLORS[c]) objects[k] = { type: "pplate", c: ADV_COLORS[c], on: false };
@@ -84,8 +86,9 @@
         Object.keys(portals).forEach(function (pc) {
           var ps = portals[pc];
           if (ps.length === 2) { objects[mazeKey(ps[0].x, ps[0].y)].to = ps[1]; objects[mazeKey(ps[1].x, ps[1].y)].to = ps[0]; }
+          if (ps.length > 2) ps.forEach(function (p, i) { objects[mazeKey(p.x, p.y)].to = ps[(i + 1) % ps.length]; objects[mazeKey(p.x, p.y)].cycle = true; });
         });
-        return { size: n, grid: grid, objects: objects, crates: crates, A: A, L: L, H: H, shards: shards };
+        return { size: n, grid: grid, objects: objects, crates: crates, A: A, L: L, H: H, shards: shards, portals: portals };
       }
 
       // ---------- Başlat ----------
@@ -105,7 +108,7 @@
         } finally { advPending = null; }
         var g = mazeGame;
         if (!g || g.kind !== "adv") return;
-        g.adv = { obj0: JSON.parse(JSON.stringify(P.objects)), level: level, target: Number(def.t) || 90, crates: P.crates, els: {}, undo: [], tog: { A: 0, B: 0 }, magnet: level > 150 && P.crates.some(function (c) { return c.heavy; }), aim: false };
+        g.adv = { obj0: JSON.parse(JSON.stringify(P.objects)), level: level, target: Number(def.t) || 90, crates: P.crates, portals: P.portals, els: {}, undo: [], tog: { A: 0, B: 0 }, magnet: level > 150 && P.crates.some(function (c) { return c.heavy; }), aim: false };
         g.vision = g.baseVision = 99;
         g.explored = Array.from({ length: g.size }, function () { return Array(g.size).fill(true); });
         g.moveLimit = 1e9; g.par = 0; g.timeLimit = 1e9; g.hintsLeft = 0;
@@ -309,6 +312,7 @@
         });
         if (blocked) { showMazeFloatText("⛔ Yükselecek bloğun üstü dolu", lx, ly, "info"); sound(170, .08, "square"); return false; }
         g.adv.tog[grp] = next;
+        if (grp === "B") advRotatePortals(g);
         Object.keys(g.objects).forEach(function (k) {
           var o = g.objects[k], p = k.split(",").map(Number);
           if (o.type === "twall" && o.grp === grp) { o.open = !advTwallUp(g, o); updateMazeCell(p[0], p[1]); }
@@ -320,6 +324,14 @@
         sound(next ? 660 : 440, .07, "square"); window.setTimeout(function () { sound(next ? 990 : 330, .08, "square"); }, 70);
         announceMaze("Şalter çevrildi: bazı duvarlar yükseldi, bazıları indi.");
         return true;
+      }
+      function advRotatePortals(g) {
+        var ps = g.adv && g.adv.portals;
+        if (!ps) return;
+        Object.keys(ps).forEach(function (pc) {
+          var list = ps[pc]; if (!list || list.length < 3) return;
+          list.forEach(function (p, i) { var o = g.objects[mazeKey(p.x, p.y)]; if (o) o.to = list[(i + (g.adv.tog.B ? 2 : 1)) % list.length]; });
+        });
       }
 
       // ---------- Mıknatıs Madeni: Güneş demir sandığı kendine çeker, Bulut uzağa iter ----------
@@ -473,7 +485,7 @@
       }
 
       // ---------- Yıldız İstasyonu: taşıyıcı bantlar kahramanı bandın sonuna kadar taşır. 🔵 şalter bütün bantları ters çevirir ----------
-      function advBeltDir(g, o) { var r = g.adv && g.adv.tog && g.adv.tog.B === 1; return r ? [-o.d[0], -o.d[1]] : o.d; }
+      function advBeltDir(g, o) { var grp = o && o.grp, r = g.adv && g.adv.tog && g.adv.tog[grp || "B"] === 1; return r ? [-o.d[0], -o.d[1]] : o.d; }
       function advBeltFree(g, x, y, gunes) {
         if (!g.grid[y] || g.grid[y][x] !== 0) return false;
         if (advCrateAt(g, x, y)) return false;
