@@ -537,7 +537,7 @@
       .game-top { gap:6px !important; }
       .game-top .btn-icon { width:44px !important; min-width:44px; height:44px; min-height:44px !important; padding:0 !important; font-size:18px; }
       .game-top .btn-icon svg { width:22px; height:30px; }
-      .game-title small { font-size:9.5px !important; letter-spacing:.08em !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+      .game-title small { font-size:8.5px !important; letter-spacing:.02em !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
       .game-title strong { font-size:16px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
       .game-title { min-width:0; flex:1; }
     }

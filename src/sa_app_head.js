@@ -16,8 +16,10 @@
         var data = null;
         try { data = JSON.parse(window.localStorage.getItem(SAVE_KEY)); } catch (error) { data = null; }
         if (!data || typeof data !== "object") data = {};
+        var initLang = data.lang === "en" ? "en" : data.lang === "tr" ? "tr" : (/^tr/i.test((window.navigator && window.navigator.language) || "") ? "tr" : "en");
         var store = {
           mode: MODES.indexOf(data.mode) >= 0 ? data.mode : "easy",
+          lang: initLang,
           controls: data.controls === "pad" ? "pad" : "edge",
           edgeTip: Number(data.edgeTip) || 0,
           sound: data.sound !== false,
@@ -27,7 +29,7 @@
           names: (function (n) {
             n = n && typeof n === "object" ? n : {};
             var clean = function (v, d) { v = typeof v === "string" ? v.replace(/[<>]/g, "").trim().slice(0, 14) : ""; return v || d; };
-            return { bulut: clean(n.bulut, "Bulut"), gunes: clean(n.gunes, "Güneş") };
+            return { bulut: clean(n.bulut, initLang === "en" ? "Cloud" : "Bulut"), gunes: clean(n.gunes, initLang === "en" ? "Sun" : "Güneş") };
           })(data.names),
           coopPartySeen: data.coopPartySeen === true,
           namesSet: data.namesSet === true,
@@ -80,7 +82,7 @@
       var ALL_LEVELS_OPEN = true;
       if (ALL_LEVELS_OPEN) { MODES.forEach(function (m) { store.progress[m].unlocked = 100; }); if (store.coop) store.coop.unlocked = 100; }
       // Karakter isimleri ve Türkçe ek uyumu (Güneş'e, Bulut'a, Deniz'e…)
-      function NM(type) { return (store.names && store.names[type === "gunes" ? "gunes" : "bulut"]) || (type === "gunes" ? "Güneş" : "Bulut"); }
+      function NM(type) { return (store.names && store.names[type === "gunes" ? "gunes" : "bulut"]) || (store.lang === "en" ? (type === "gunes" ? "Sun" : "Cloud") : (type === "gunes" ? "Güneş" : "Bulut")); }
       // Metinlerdeki "Bulut/Güneş" adlarını oyuncunun verdiği isimlerle değiştirir; Türkçe ekleri ünlü uyumuyla yeniden çeker
       function TX(text) {
         if (text == null) return text;
