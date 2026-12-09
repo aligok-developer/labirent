@@ -36,16 +36,23 @@ async def main():
         join_seconds = round(time.monotonic() - join_started, 2)
         overflow_browser = await p.chromium.launch(executable_path=HOST_BROWSER, args=['--no-sandbox'])
         overflow_page = await overflow_browser.new_page(viewport={'width': 390, 'height': 844})
+        overflow_frames = {'sent': [], 'received': []}
+        overflow_page.on('websocket', lambda socket: (socket.on('framesent', lambda data: overflow_frames['sent'].append(data)), socket.on('framereceived', lambda data: overflow_frames['received'].append(data))))
         await overflow_page.goto(URL, wait_until='networkidle')
         await overflow_page.locator('.overlay').evaluate_all('(xs)=>xs.forEach(x=>x.hidden=true)')
         await overflow_page.locator('#pickDuo').evaluate('(b)=>b.click()')
-        await overflow_page.wait_for_timeout(1000)
+        await overflow_page.locator('#coopCode').wait_for(timeout=15000)
         await overflow_page.locator('#coopCode').fill(code)
         await overflow_page.locator('#coopJoin').click()
-        await overflow_page.locator('.coop-err').wait_for(timeout=10000)
-        overflow_error = await overflow_page.locator('.coop-err').inner_text()
+        overflow_error = ''
+        for _ in range(30):
+            if await overflow_page.locator('.coop-err').count():
+                overflow_error = await overflow_page.locator('.coop-err').inner_text()
+                break
+            await overflow_page.wait_for_timeout(500)
         if 'dolu' not in overflow_error.lower():
-            raise RuntimeError('dolu oda açıklaması beklenmedik: ' + overflow_error)
+            overflow_status = await overflow_page.locator('.coop-status').inner_text()
+            raise RuntimeError('dolu oda açıklaması beklenmedik: status=' + overflow_status + ' error=' + overflow_error + ' frames=' + repr(overflow_frames))
         await overflow_browser.close()
         adv = host.locator('#coopAdv')
         if await adv.count() and await adv.is_visible():
