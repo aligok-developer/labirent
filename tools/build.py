@@ -81,7 +81,7 @@ assert '</script' not in pixi
 zzfx = open(SRC+'/vendor/zzfxm.js', encoding='utf-8').read()
 assert '</script' not in zzfx
 full = head + body + '  <script>' + pixi + '</script>\n  <script>' + zzfx + '</script>\n' + apphead + core + tail
-hook = '      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, birthday: showBirthday, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, party: function () { startParty(); }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); } };\n'
+hook = '      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, birthday: showBirthday, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, party: function () { startParty(); }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); }, objSvg: function (type, obj) { return mazeObjSvg(type, obj); } };\n'
 assert hook in full
 open(os.path.join(OUT,'_kl_test.html'),'w',encoding='utf-8').write(full)
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(full.replace(hook,''))
