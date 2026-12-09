@@ -12,6 +12,7 @@
 |---|---|
 | `src/` | Oyunun kaynak parçaları (`sa_*.js` modüller, `maze_v3.*` labirent çekirdeği, CSS, HTML gövdesi, `vendor/` dış kütüphaneler) |
 | `levels/` | Sezon 2 bölümleri (ASCII harita + çözücünün bulduğu makro çözüm + ipucu özetleri) |
+| `ceviri/arsiv_2026_12_09/` | H2 çeviri parçaları (girdi/çıktı JSON); kanonik sözlük `levels/dil_en.json` |
 | `tools/` | `build.py` (tek HTML üretir), `test_all.sh`, `yapi_denetle.py` (ad standardı), `ipucu_hazirla.py`, bölüm çözücüsü `solver/` |
 | `tests/` | Playwright testleri: bölüm botu, ipucu, ekran taraması, mini oyunlar, online, mobil, WebKit, Sezon 1 denetimi |
 | `platforms/` | `web/` (Pages, itch.io) · `masaustu/` (Windows .exe, Electron) · `mobil/` (Android + iOS, Capacitor) |
