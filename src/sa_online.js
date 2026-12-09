@@ -131,6 +131,7 @@
       }
       function raceLevel() { return 21 + Math.floor(Math.random() * 30); }
       function goCoop() {
+        wakeSignalServer();
         hideParty();
         stopMazeActivity();
         mazeGame = null;
@@ -157,16 +158,74 @@
       }
       var roomApiPromise = null;
       var SIGNAL_URL = "wss://labirent.onrender.com";
+      var SIGNAL_WAKE_URL = "https://labirent.onrender.com/healthz", signalWakePromise = null, signalWakeAt = 0;
+      function wakeSignalServer() {
+        if (signalWakePromise && Date.now() - signalWakeAt < 10 * 60 * 1000) return signalWakePromise;
+        signalWakeAt = Date.now();
+        try { signalWakePromise = window.fetch(SIGNAL_WAKE_URL, { cache: "no-store" }).then(function () { return true; }, function () { return false; }); }
+        catch (e) { signalWakePromise = Promise.resolve(false); }
+        return signalWakePromise;
+      }
       function makeSignalApi() {
         if (!window.WebSocket) return null;
-        var api = { presence: function () {}, onPeers: function () { return function () {}; }, join: function (name) {
+        var api = { isSignal: true, presence: function () {}, onPeers: function () { return function () {}; }, join: function (name, role) {
           return new Promise(function (resolve, reject) {
-            var ws = new WebSocket(SIGNAL_URL), callbacks = [], peer = { sameTab: false, kind: "viewer", presence: {} }, timer = window.setTimeout(function () { try { ws.close(); } catch (e) {} reject(new Error("signal-timeout")); }, 10000);
-            var room = { presence: function (patch) { try { ws.send(JSON.stringify({ type: "presence", presence: patch })); } catch (e) {} }, onPeers: function (ok, fail) { callbacks.push({ ok: ok, fail: fail }); return function () { callbacks = callbacks.filter(function (x) { return x.ok !== ok; }); }; }, leave: function () { try { ws.close(); } catch (e) {} } };
-            ws.onopen = function () { window.clearTimeout(timer); ws.send(JSON.stringify({ type: "join", room: name })); resolve(room); };
-            ws.onerror = function (e) { callbacks.forEach(function (x) { if (x.fail) x.fail(e); }); reject(e); };
-            ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m.type === "presence") { peer.presence = m.presence || {}; callbacks.forEach(function (x) { x.ok({ peers: [peer] }); }); } };
-            ws.onclose = function () { callbacks.forEach(function (x) { if (x.fail) x.fail(); }); };
+            var ws = new WebSocket(SIGNAL_URL), callbacks = [], joined = false, settled = false, seenPresence = false;
+            var peer = { sameTab: false, kind: "viewer", presence: {} };
+            var timer = window.setTimeout(function () { failJoin("signal-timeout"); }, 70000);
+            function failJoin(code) {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(timer);
+              try { ws.close(); } catch (e) {}
+              reject(new Error(code || "signal-error"));
+            }
+            function notifyFail(error) {
+              callbacks.slice().forEach(function (x) { if (x.fail) { try { x.fail(error); } catch (e) {} } });
+            }
+            function notifyPeers(peers) {
+              callbacks.slice().forEach(function (x) { try { x.ok({ peers: peers }); } catch (e) {} });
+            }
+            var room = {
+              presence: function (patch) { try { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "presence", presence: patch })); } catch (e) {} },
+              onPeers: function (ok, fail) {
+                var entry = { ok: ok, fail: fail };
+                callbacks.push(entry);
+                if (seenPresence) { try { ok({ peers: [peer] }); } catch (e) {} }
+                return function () { callbacks = callbacks.filter(function (x) { return x !== entry; }); };
+              },
+              leave: function () { try { ws.close(); } catch (e) {} return Promise.resolve(); }
+            };
+            ws.onopen = function () {
+              try { ws.send(JSON.stringify({ type: "join", room: name, role: role })); }
+              catch (e) { failJoin("signal-error"); }
+            };
+            ws.onerror = function () {
+              if (!joined) failJoin("signal-error");
+              else notifyFail(new Error("signal-error"));
+            };
+            ws.onmessage = function (ev) {
+              var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+              if (m.type === "joined") {
+                if (!settled) { joined = true; settled = true; window.clearTimeout(timer); resolve(room); }
+              } else if (m.type === "full" || (m.type === "error" && m.code === "room-full")) failJoin("room-full");
+              else if (m.type === "error") failJoin(m.code || "signal-error");
+              else if (m.type === "presence") {
+                var next = m.presence || {};
+                Object.keys(next).forEach(function (key) { if (next[key] === null) delete peer.presence[key]; else peer.presence[key] = next[key]; });
+                seenPresence = true;
+                notifyPeers([peer]);
+              } else if (m.type === "peer-left") {
+                peer.presence = {};
+                seenPresence = false;
+                notifyPeers([]);
+              }
+            };
+            ws.onclose = function () {
+              window.clearTimeout(timer);
+              if (!joined) failJoin("signal-closed");
+              else notifyFail(new Error("signal-closed"));
+            };
           });
         } }; return api;
       }
@@ -180,6 +239,7 @@
               window.claude.use("room").then(function (api) { window.clearTimeout(timer); resolve(api || null); }, function () { window.clearTimeout(timer); resolve(null); });
               return;
             }
+            if (/\.github\.io$|^localhost$|^127\.0\.0\.1$/i.test(window.location.hostname)) { resolve(makeSignalApi()); return; }
             tries += 1;
             if (tries > 30) { resolve(makeSignalApi()); return; }
             window.setTimeout(wait, 100);
@@ -229,11 +289,20 @@
         } catch (error) {}
       }
 
-      function joinRoom(code) {
+      function joinRoom(code, role) {
         var api = online.api;
         if (!api) return Promise.reject(new Error("no-room"));
         var name = "kl-" + code.toLowerCase();
-        return api.join(name).catch(function () { return api; }); // isimli oda olmazsa lobiyi kullan (kodla süzülür)
+        if (api.isSignal) return api.join(name, role);
+        return api.join(name).catch(function () { return api; }); // claude odası desteklemiyorsa ortak lobiye dön
+      }
+      function roomJoinError(error, role) {
+        var code = error && error.message;
+        if (code === "room-full") return "Bu oda dolu. Ev sahibinden yeni bir oda kodu iste.";
+        if (code === "role-taken") return role === "host" ? "Bu oda kodu kullanımda. Yeniden oda kurmayı dene." : "Bu odada aynı oyuncu rolü zaten dolu.";
+        if (code === "signal-timeout" || code === "signal-closed") return "Sunucu yanıt vermedi. Bağlantı kurulamadı; yeniden dene.";
+        if (code === "invalid-room" || code === "invalid-role") return "Oda bilgisi geçersiz. Kodu kontrol edip tekrar dene.";
+        return "Online sunucuya bağlanılamadı. Biraz sonra tekrar dene.";
       }
 
       function hostRoom() {
@@ -241,7 +310,7 @@
         var code = makeRoomCode();
         online.status = "connecting";
         renderCoopOnline();
-        joinRoom(code).then(function (room) {
+        joinRoom(code, "host").then(function (room) {
           online.room = room;
           online.role = "host";
           online.code = code;
@@ -252,9 +321,9 @@
           lobbyPresence({ klhost: { code: code, ch: online.ch, busy: false } });
           listenRoom();
           renderCoopOnline();
-        }, function () {
+        }, function (error) {
           online.status = "idle";
-          online.error = "Oda kurulamadı, tekrar dene.";
+          online.error = roomJoinError(error, "host");
           renderCoopOnline();
         });
       }
@@ -267,7 +336,7 @@
         }
         online.status = "connecting";
         renderCoopOnline();
-        joinRoom(code).then(function (room) {
+        joinRoom(code, "guest").then(function (room) {
           online.room = room;
           online.role = "guest";
           online.code = code;
@@ -279,9 +348,9 @@
           roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: [] } });
           listenRoom();
           renderCoopOnline();
-        }, function () {
+        }, function (error) {
           online.status = "idle";
-          online.error = "Odaya bağlanılamadı.";
+          online.error = roomJoinError(error, "guest");
           renderCoopOnline();
         });
       }
@@ -315,7 +384,7 @@
               var role = online.role, code = online.code, oldUnsub = online.unsub.slice();
               oldUnsub.forEach(function (u) { try { u(); } catch (error) {} });
               online.unsub = [];
-              joinRoom(code).then(function (newRoom) {
+              joinRoom(code, role).then(function (newRoom) {
                 online.room = newRoom;
                 online.role = role;
                 online.code = code;
@@ -832,8 +901,10 @@
         if (!box) return;
         var html = "";
         var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-        if (online.status === "init" || online.status === "connecting") {
+        if (online.status === "init") {
           html = '<p class="coop-status">⏳ Bağlantı hazırlanıyor…</p>';
+        } else if (online.status === "connecting") {
+          html = '<p class="coop-status">⏳ Sunucuya bağlanılıyor… ilk açılışta sunucunun uyanması biraz sürebilir.</p>';
         } else if (online.status === "unavailable") {
           html = '<p class="coop-status">Online oyun, oyunun <b>paylaşılan linkinde</b> çalışır. ' + esc(NM("gunes")) + ' linki ' + esc(NM("bulut")) + ' ile paylaşınca ikiniz de o linkten girip burada buluşursunuz.</p><p class="coop-mini">Şimdilik aşağıdan aynı cihazda birlikte oynayabilirsiniz.</p>';
         } else if (!online.role) {
