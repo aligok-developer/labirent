@@ -173,7 +173,7 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 ### [~] Faz G — Ertelenen mekanikler (Faz 4)
 **Kapsam denetimi (başlangıç):** Bazı taslak maddelerinin parçaları mevcut, ancak hedef davranış eksik. Ritim yalnız mini oyunda var; Macera yetenekleri `mazeAbility` sarmalayıcısında kapalı; vantilatör şalteri yön değiştirmek yerine rüzgârı kapatıyor; bantlar tek global ters çevirme durumunu kullanıyor; portallar sabit eşleşiyor; 200. bölüm yükselen sudan kaçış olmadan bitiyor.
 **Kabul:** Kalan her mekanik için 3 öğretici bölüm, çözücü ve gerçek-oyun bot doğrulaması; final kaçış akışı 200. bölümden sonra tamamlanır. Var olan 101–200 bölüm aralığı korunur; yeni mekanikler ilgili dünyaların başlangıç bölümlerine yerleştirilir.
-**Uygulama notları:** Faz F sonrası G kilidi Codex tarafından alındı. Çeviri arşivinin projeye taşınması tamamlandı. Mekanik kodlamasına kapsam/veri biçimi denetiminden sonra başlanıyor.
+**Uygulama notları (devam ediyor):** Faz F sonrası G kilidi Codex tarafından alındı. Çeviri arşivi projeye taşındı. Macera’da `@` harfli yön değiştiren vantilatör eklendi: A şalteri açıkken normal vantilatörler kapanır, `@` ters yöne eser. Oyun çizimi/fiziği ile `solver.py`/`msolver2.py` aynı kuralı kullanıyor. Rüzgâr Vadisi 164 bu mekaniği öğretiyor; gerçek oyun botu bölümü bitirdi, ipucu durumları yenilendi. Build ve YAPI OK. Kalan mekanikler ve kabul kapsamı henüz tamamlanmadı.
 
 ### [x] Faz H1 — Kontroller ve erişilebilirlik (Faz 5) — 9 Aralık 2026
 **Yapılan (uygulama notları):** `src/sa_erisim.js` (build.py'de `sa_story.js`'den sonra).
@@ -222,6 +222,7 @@ GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages
 | Tarih | Ajan | Faz | Not |
 |---|---|---|---|
 | 2026-12-09 | Codex | F | HD nesnelerine malzeme ayrıntıları eklendi (sandık/kasa, kapı, plaka, şalter, ayna, portal, buz/kristal); klasik görünüm korunuyor. Derleme + YAPI OK; tam test ortamın sabit Bash/Chrome yolları nedeniyle çalıştırılamadı, tarayıcıda bölüm 119 görsel kontrolü yapıldı. |
+| 2026-12-09 | Codex | G (devam) | `@` yön değiştiren vantilatör oyun ve çözücüye eklendi; 164. bölüm öğreticisi güncellendi. Gerçek oyun botu + ipucu özeti yenileme başarılı; derleme ve YAPI OK. |
 | 2026-12-09 | Gemini | H2 | İngilizce dil desteği tamamlandı: `sa_dil.js` (`MutationObserver` + `DIL_KALIP`), `levels/dil_en.json` (1579 girdi), `metin_cikar.py`/`ceviri_birlestir.py`, Ayarlar → Dil, İngilizce varsayılan adlar (`Cloud`/`Sun`), `diltest.py` (1409 görünür dizge 0 eksik, 0 taşma). |
 | 2026-12-08 | Claude | — | Faz planı oluşturuldu. Genel deponun git geçmişinden isimli görsel temizlendi (yedek alındı). |
 | 2026-12-09 | Claude | E2 | Kullanıcı stilleri göremedi: stil yalnız oyun alanında ve Görünüm panelindeydi, menüler piksel kalmıştı. Bütün menü resimleri seçili stile bağlandı, Atölye'ye stil seçici + önizleme eklendi. hdtest'e sembol ve Atölye denetimi. Yayın v42. |

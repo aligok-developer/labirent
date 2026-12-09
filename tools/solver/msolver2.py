@@ -10,18 +10,24 @@ def msolve(m, maxstates=2_000_000, magnet=False):
     levers=m.get('levers',{}); twalls=m.get('twalls',{})
     TOG={'A':0,'B':1}
     fans=m.get('fans',{})
+    switchfans=m.get('switchfans',set())
     lanes0=set()
     for f,d in fans.items():
-        x=f
-        for _ in range(30):
-            x=(x[0]+d[0],x[1]+d[1])
-            if x in wall: break
-            lanes0.add(x)
+        dirs=(d,(-d[0],-d[1])) if f in switchfans else (d,)
+        for fd in dirs:
+            x=f
+            for _ in range(30):
+                x=(x[0]+fd[0],x[1]+fd[1])
+                if x in wall: break
+                lanes0.add(x)
     stage0=set(lanes0)|{(p[0]+dx,p[1]+dy) for p in lanes0 for dx,dy,_ in D}
     def windmap(cr,Lp,op,tog,rafts=frozenset()):
         W={}
-        if not fans or tog[0]==1: return W
+        if not fans: return W
         for f,d in fans.items():
+            if tog[0]==1:
+                if f not in switchfans: continue
+                d=(-d[0],-d[1])
             x=f
             for _ in range(30):
                 x=(x[0]+d[0],x[1]+d[1])

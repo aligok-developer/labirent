@@ -16,11 +16,13 @@ async def main():
     P = os.path.join(ROOT, 'levels', 'levels.json')
     L = json.load(open(P, encoding='utf-8'))
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
         pg = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page()
         await pg.goto(os.environ.get("KL_URL", "http://127.0.0.1:8780/_kl_test.html")); await pg.wait_for_timeout(500)
         bad = []
-        for k in sorted(L, key=int):
+        secilen = [k.strip() for k in os.environ.get("KL_LEVELS", "").split(",") if k.strip()]
+        for k in sorted(secilen or L.keys(), key=int):
+            if k not in L: raise KeyError("Bilinmeyen bölüm: " + k)
             macro = [[m[0], m[1], list(m[2])] + list(m[3:]) for m in L[k]['macro']]
             r = await pg.evaluate(BOT, {"lv": int(k), "macro": macro})
             sigs = r.get('sigs') or []
