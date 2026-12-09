@@ -552,7 +552,8 @@
           sub = (g.online ? "🌐 Online" : "👫 Birlikte") + " · Bölüm " + g.level + " · " + stage.name;
           noteText = "";
           if (PARTY_ENABLED && success && g.level === 100) { firstFinale = !store.coopPartySeen; store.coopPartySeen = true; store.giftUnlocked = true; saveStore(); }
-          if (PARTY_ENABLED && success && g.level === 100) { next.textContent = "🎉 Partiyi başlat"; next.dataset.action = "gift"; }
+          if (g.online && g.online.role === "host" && success && g.level === 100) { next.textContent = "🧭 Macera 101'e geç"; next.dataset.action = "coop-next"; }
+          else if (PARTY_ENABLED && success && g.level === 100) { next.textContent = "🎉 Partiyi başlat"; next.dataset.action = "gift"; }
           else if (g.online && g.online.role === "guest") { next.textContent = success ? "⏳ Partnerin sonraki bölümü açıyor…" : "⏳ Partnerin tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
           else if (success && g.level < 100) { next.textContent = "Sonraki bölüm →"; next.dataset.action = "coop-next"; }
           else if (success) { next.textContent = "👫 Birlikte menüsü"; next.dataset.action = "coop-menu"; }
