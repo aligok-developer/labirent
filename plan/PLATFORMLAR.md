@@ -1,6 +1,6 @@
 # Platformlar — derleme ve paketleme
 
-Hepsi aynı oyunu kullanır: önce `python tools/build.py dist` (çıktı: `dist/index.html`). Kod `platforms/<platform>/` altında, derlenmiş paketler `11-labirent/paketler/<platform>/` altında durur.
+Hepsi aynı oyunu kullanır: önce `python tools/build.py dist` (çıktı: `dist/index.html`). Kod `platforms/<platform>/` altında, derlenmiş paketler `paketler/<platform>/` altında durur (git'e girmez).
 
 | Klasör | Ne üretir | Nerede derlenir |
 |---|---|---|

@@ -21,7 +21,7 @@
         if (l.v !== 2) { l.v = 2; l.mode = "hd"; }
         if (l.mode !== "klasik") l.mode = "hd";
         if (l.anim !== "sade") l.anim = "canli";
-        if (["v1", "v2", "v3"].indexOf(l.char) < 0) l.char = "v3";
+        if (!STIL_LIST.some(function (o) { return o[0] === l.char; })) l.char = "v3";
         if (["diorama", "pastel", "gece"].indexOf(l.arena) < 0) l.arena = "diorama";
         if (!l.heroes || typeof l.heroes !== "object") l.heroes = {};
         ["bulut", "gunes"].forEach(function (k) {
@@ -94,9 +94,12 @@
           if (a.still > .06) {
             a.moving = false; a.dist = Math.round(a.dist); a.sq = .3;
             hdDust(cx, cy, cell, 0, 0, 2);
-            if (a.dirY < 0) a.dirY = 1;
           }
+        } else {
+          a.still += dt;                                   // durduktan sonra bir süre son yöne bakmaya devam eder
+          if (a.still > HD_HOLD && a.dirY < 0) a.dirY = 1;
         }
+        a.hold = a.moving || a.still < HD_HOLD;
         a.tv = a.dist - Math.floor(a.dist);                 // karo içi ilerleme: 0 = basış (contact), ~.5 = geçiş (passing)
         a.phase = Math.PI * a.dist + Math.PI / 2;            // sin(faz) = cos(pi*mesafe): basışta bacaklar en açık
         if (actor && actor.querySelector(".is-bumping")) { if (!a.bumpOn) { a.bumpOn = true; a.sq = .42; a.blink = .14; hdDust(cx, cy, cell, a.dirY === 0 ? -a.face : 0, a.dirY === 0 ? 0 : -a.dirY, 4); } } else a.bumpOn = false;
@@ -121,6 +124,7 @@
         a.x = cx; a.y = cy;
       }
       // asimetrik yaylanma: basıştan sonra çöker, hızla yükselir, geçişte en tepede, sonra yavaşça iner
+      var HD_HOLD = .9;  // durunca yan/arka görünümün korunduğu süre (sn); sonra öne döner
       var HD_BOB = [[0, -.35], [.16, -1], [.42, 1], [.62, .75], [1, -.35]];
       function hdBob(t) {
         t = t - Math.floor(t);
@@ -206,7 +210,7 @@
           var a = hdState(h.type);
           hdUpdate(a, cx, cy, r.width || cell, dt, h.actor);
           var current = mazeGame.heroes && mazeGame.duo && mazeGame.heroes[mazeGame.ctx || 0] && mazeGame.heroes[mazeGame.ctx || 0].els && mazeGame.heroes[mazeGame.ctx || 0].els.actor === h.actor;
-          return { h: h, a: a, cx: cx, cy: cy, cell: r.width || cell, look: hdLook().heroes[h.type], light: HD_DEF[h.type].light, current: current };
+          return { h: h, a: a, cx: cx, cy: cy, cell: r.width || cell, look: hdHeroLook(h.type), light: HD_DEF[h.type].light, current: current };
         });
         list.sort(function (p, q) { return p.cy - q.cy; });
         HD.dust = HD.dust.filter(function (d) { d.t += dt; return d.t < d.life; });
@@ -240,7 +244,7 @@
         var b = hdBuf(p.h.type, w, h), q = b.c.getContext("2d");
         q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, w, h);
         q.translate(w / 2, h * .92);
-        if (p.a.dirY === 0 && p.a.face < 0 && p.a.moving) q.scale(-1, 1);
+        if (p.a.dirY === 0 && p.a.face < 0 && (p.a.moving || p.a.hold)) q.scale(-1, 1);
         hdDrawHero(q, p.look, p.a, s, now, hdEye(p.light));
         b.ox = w / 2; b.oy = h * .92;
         return b;
@@ -424,6 +428,7 @@
       // karakter stili seçimi: v1 önceki, v2 keskin gölgeli, v3 yumuşak (varsayılan)
       function hdDrawHero(x, look, a, s, now, eye) {
         var st = hdLook().char;
+        if (typeof stilDraw === "function" && stilDraw(st, x, look, a, s, now, eye)) return;
         if (st === "v1") {
           var l1 = look;
           if (look.hairStyle === "topuz" || look.hairStyle === "kıvırcık" || look.acc === "taç") { l1 = Object.assign({}, look); if (l1.hairStyle === "topuz") l1.hairStyle = "at"; if (l1.hairStyle === "kıvırcık") l1.hairStyle = "diken"; if (l1.acc === "taç") l1.acc = "yok"; }
@@ -465,7 +470,7 @@
         ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "ovLookTitle");
         ov.innerHTML = '<div class="panel"><h2 id="ovLookTitle">Görünüm ve karakterler</h2>' +
           '<div class="lk-row"><b>Görünüm</b><span id="lkMode"></span></div>' +
-          '<p class="lk-note">Yeni görünüm karakterleri her ekranda net çizer ve canlı animasyon ekler.</p>' +
+          '<p class="lk-note">Karakter stili, Karakter Atölyesi\'nde seçtiğin karakteri istediğin biçimde çizer: piksel, yumuşak çizim, gerçekçi, blok ya da oyuncak figür. Aşağıdaki saç/ten/kıyafet ayarları yalnız Atölye\'de karakter seçmediysen kullanılır.</p>' +
           '<div class="lk-row"><b>Arena stili</b><span id="lkArena"></span></div>' +
           '<div class="lk-row"><b>Karakter stili</b><span id="lkChar"></span></div>' +
           '<div class="lk-row"><b>Animasyon</b><span id="lkAnim"></span></div>' +
@@ -516,7 +521,7 @@
         hdChips("lkMode", [["klasik", "Klasik piksel"], ["hd", "Yeni görünüm"]], function () { return l.mode; }, function (v) { l.mode = v; });
         hdChips("lkAnim", [["canli", "Canlı"], ["sade", "Sade"]], function () { return l.anim; }, function (v) { l.anim = v; });
         hdChips("lkArena", [["diorama", "Diorama"], ["pastel", "Pastel defter"], ["gece", "Gece ışıkları"]], function () { return l.arena; }, function (v) { l.arena = v; });
-        hdChips("lkChar", [["v3", "Yumuşak"], ["v2", "Keskin gölge"], ["v1", "Önceki"]], function () { return l.char; }, function (v) { l.char = v; });
+        hdChips("lkChar", STIL_LIST, function () { return l.char; }, function (v) { l.char = v; });
         hdChips("lkWho", [["bulut", "💧 " + NM("bulut")], ["gunes", "🔥 " + NM("gunes")]], function () { return hdWho; }, function (v) { hdWho = v; });
         hdSwatches("lkHair", HD_HAIR, "hair"); hdSwatches("lkSkin", HD_SKIN, "skin"); hdSwatches("lkCloth", HD_CLOTH, "cloth");
         hdChips("lkHairStyle", HD_HAIRSTYLES, function () { return l.heroes[hdWho].hairStyle; }, function (v) { l.heroes[hdWho].hairStyle = v; });
@@ -536,9 +541,15 @@
         if (a.live) { a.hairV += (-a.hairO * 60 - a.hairV * 7) * .016 + (a.moving ? Math.sin(a.phase) * .004 : 0); a.hairO += a.hairV * .016; }
         a.blinkT -= .016; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2.5; } a.blink = Math.max(0, a.blink - .016);
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
-        x.fillStyle = "rgba(10,8,24,.25)"; x.beginPath(); x.ellipse(240, 322, 70, 18, 0, 0, 7); x.fill();
-        x.translate(240, 318);
-        hdDrawHero(x, hdLook().heroes[hdWho], a, 230, now, hdEye(HD_DEF[hdWho].light));
+        ["bulut", "gunes"].forEach(function (k, i) {
+          var cx = 150 + i * 180;
+          x.setTransform(1, 0, 0, 1, 0, 0);
+          x.fillStyle = "rgba(10,8,24,.25)"; x.beginPath(); x.ellipse(cx, 326, 58, 15, 0, 0, 7); x.fill();
+          x.translate(cx, 322);
+          if (a.dirY === 0 && a.face < 0) x.scale(-1, 1);
+          a.key = k;
+          hdDrawHero(x, hdHeroLook(k), a, 175, now, hdEye(HD_DEF[k].light));
+        });
       }
       (function hdBoot() {
         hdLook();
