@@ -13,7 +13,7 @@
 
 ## 0. Sıradaki faz
 
-**→ Faz F — Nesne çizimleri.** (Faz H2 bitti. Faz E'nin karakter kısmı bitti; kullanıcı yeni stilleri denedikten sonra geri bildirimi E2 olarak eklenir. Faz D'nin kalanı D1 cihaz testi kullanıcıda.)
+**→ Faz G — Ertelenen mekanikler.** (Faz F tamamlandı. Faz E'nin karakter kısmı bitti; kullanıcı yeni stilleri denedikten sonra geri bildirimi E2 olarak eklenir. Faz D'nin kalanı D1 cihaz testi kullanıcıda.)
 
 **Aktif çalışma (kilit):** _boş_
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
@@ -161,8 +161,14 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 - Test: `tests/hdtest.py` 7 stil × 3 arena, her stil 3 yön × yürürken/dururken boş olmayan çizim, Atölye tarifinin görünüme geçmesi.
 **E2:** [x] Atölye'de stil seçici + seçili stilde canlı önizleme; [x] başlık/menü/oyuncu seçimi/ayar avatarları seçili stilde (`#pixel-avatar-*` sembolleri `stilSemboller()` ile değişir, asıl piksel `STIL_ORJ`'de; piksel stil ve klasik görünüm aslını geri koyar). [ ] Hazır karakter galerisindeki küçük resimler hâlâ piksel. [ ] Stil başına ince ayar (kullanıcı geri bildirimiyle).
 
-### [ ] Faz F — Nesne çizimleri (2–4 gün, Faz E'den sonra)
-Sandık, kasa, kapı, plaka, şalter, ayna, portal, buz blok… yeni stile özel çizimler (`MAZE_OBJ_SVG`, `src/maze_v3.js` ~1114). Klasik görünüm bozulmamalı (HD'ye özel çizim). Mini oyun arenalarına malzeme.
+### [x] Faz F — Nesne çizimleri (2–4 gün, Faz E'den sonra) — 9 Aralık 2026
+Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni görünümde nesne türüne uygun malzeme ayrıntıları eklendi. Klasik görünüm temel SVG'leri aynen kullanır; HD'de daha önce oluşturulmuş ekler klasik moda geçince gizlenir. Mini oyunlar da ortak `mazeObjSvg` üreticisini kullanır.
+**Yapılan (uygulama notları):**
+- `src/sa_hd.js` içinde `mazeObjSvg` son kez sarılır; aktif HD modunda ilgili SVG'ye `kl-object-material` ayrıntı grubu eklenir. Sandık/kasa/raf: tahta damarları ve köşe çivileri; kapılar: çerçeve perçinleri; plakalar: kabartma halkası; şalterler: taban parıltısı; ayna: yüzey yansımaları; buz/kristal: ışık kırıkları; portal: ikinci iç halka.
+- `body:not(.kl-hd)` bu ayrıntı grubunu saklar; klasik görünümdeki temel çizim ve davranış değişmez. Yeni stil kapalıyken SVG ekleri hiç üretilmez.
+- `tests/hdtest.py` yeni nesne ailelerinin HD’de ek SVG ayrıntısı aldığını, klasik modda üretmediğini kontrol eder.
+- Görsel kontrol: bölüm 119’da yeni görünüm ve nesne katmanı incelendi.
+- **Kontrol kısıtı:** `python tools/build.py dist` ve `python tools/yapi_denetle.py` geçti. Tam `bash tools/test_all.sh` Windows oturumunda çalıştırılamadı (`bash` kurulu değil); `tests/hdtest.py` de `/usr/bin/google-chrome` sabit yolu nedeniyle başlatılamadı. Windows tarayıcısında oyun görsel olarak açılıp incelendi.
 
 ### [ ] Faz G — Ertelenen mekanikler (Faz 4)
 Ritimli kapılar, karakter yetenekleri (zaman dondurma / şalter geri sarma), bant ayrımı, rüzgâr yön şalteri, portal şalteri, final kaçış sahnesi. Her mekaniğe 3 öğretici bölüm; çözücü + bot doğrulaması.
@@ -212,6 +218,7 @@ GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages
 ## 7. İlerleme günlüğü
 | Tarih | Ajan | Faz | Not |
 |---|---|---|---|
+| 2026-12-09 | Codex | F | HD nesnelerine malzeme ayrıntıları eklendi (sandık/kasa, kapı, plaka, şalter, ayna, portal, buz/kristal); klasik görünüm korunuyor. Derleme + YAPI OK; tam test ortamın sabit Bash/Chrome yolları nedeniyle çalıştırılamadı, tarayıcıda bölüm 119 görsel kontrolü yapıldı. |
 | 2026-12-09 | Gemini | H2 | İngilizce dil desteği tamamlandı: `sa_dil.js` (`MutationObserver` + `DIL_KALIP`), `levels/dil_en.json` (1579 girdi), `metin_cikar.py`/`ceviri_birlestir.py`, Ayarlar → Dil, İngilizce varsayılan adlar (`Cloud`/`Sun`), `diltest.py` (1409 görünür dizge 0 eksik, 0 taşma). |
 | 2026-12-08 | Claude | — | Faz planı oluşturuldu. Genel deponun git geçmişinden isimli görsel temizlendi (yedek alındı). |
 | 2026-12-09 | Claude | E2 | Kullanıcı stilleri göremedi: stil yalnız oyun alanında ve Görünüm panelindeydi, menüler piksel kalmıştı. Bütün menü resimleri seçili stile bağlandı, Atölye'ye stil seçici + önizleme eklendi. hdtest'e sembol ve Atölye denetimi. Yayın v42. |

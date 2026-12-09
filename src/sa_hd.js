@@ -426,6 +426,38 @@
 
       // --- ayarlar: Görünüm ve karakterler ---
       // karakter stili seçimi: v1 önceki, v2 keskin gölgeli, v3 yumuşak (varsayılan)
+      // HD nesne malzemeleri: ana SVG'lerin durum/renk verisini korur, yeni görünümde
+      // seçili nesne ailelerine ayrı kabartma, perçin, yansıma ve yüzey izleri ekler.
+      (function hdObjectMaterials() {
+        var base = mazeObjSvg;
+        var marks = {
+          chest: '<path d="M7 13h18M8 8c4-2 12-2 16 0" fill="none" stroke="#f5d58a" stroke-width=".8" opacity=".75"/><circle cx="7" cy="13" r=".8" fill="#fff0b0"/><circle cx="25" cy="13" r=".8" fill="#805027"/>',
+          kchest: '<path d="M7 13h18M8 8c4-2 12-2 16 0" fill="none" stroke="#e8f2ff" stroke-width=".8" opacity=".75"/><circle cx="7" cy="13" r=".8" fill="#fff"/><circle cx="25" cy="13" r=".8" fill="#596980"/>',
+          box: '<path d="M7 8l18 16M25 8 7 24" fill="none" stroke="#f0c477" stroke-width="1.1" opacity=".85"/><circle cx="8" cy="9" r="1" fill="#ffe5aa"/><circle cx="24" cy="9" r="1" fill="#805027"/>',
+          raft: '<path d="M7 9v14M25 9v14" stroke="#e4bd7e" stroke-width="1.3" opacity=".9"/>',
+          gate: '<circle cx="6" cy="7" r="1" fill="#ffe9b0"/><circle cx="26" cy="7" r="1" fill="#ffe9b0"/><path d="M5 10h2M25 10h2" stroke="#fff0c2" stroke-width=".8"/>',
+          ldoor: '<circle cx="5" cy="6" r="1" fill="#fff0bd"/><circle cx="27" cy="6" r="1" fill="#fff0bd"/>',
+          pdoor: '<circle cx="5" cy="6" r="1" fill="#fff"/><circle cx="27" cy="6" r="1" fill="#fff"/>',
+          hgate: '<circle cx="6" cy="6" r="1" fill="#fff0f6"/><circle cx="26" cy="6" r="1" fill="#fff0f6"/>',
+          tgate: '<circle cx="6" cy="6" r="1" fill="#fff"/><circle cx="26" cy="6" r="1" fill="#fff"/>',
+          lgate: '<circle cx="6" cy="6" r="1" fill="#fff0bd"/><circle cx="26" cy="6" r="1" fill="#fff0bd"/>',
+          lever: '<path d="M9 25h14" stroke="#fff" stroke-width="1" opacity=".35"/>',
+          tlever: '<path d="M8 25h16" stroke="#fff" stroke-width="1" opacity=".35"/>',
+          mirror: '<path d="M9 9l5-3M18 26l5-3" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>',
+          plate: '<ellipse cx="16" cy="16" rx="8.5" ry="5.8" fill="none" stroke="#fff" stroke-width=".65" opacity=".55"/>',
+          hplate: '<ellipse cx="16" cy="16" rx="8.5" ry="5.8" fill="none" stroke="#fff" stroke-width=".65" opacity=".55"/>',
+          pplate: '<ellipse cx="16" cy="16" rx="8.5" ry="5.8" fill="none" stroke="#fff" stroke-width=".65" opacity=".55"/>',
+          iceblock: '<path d="M6 8l9 4M18 25l7-3M8 23l3-2" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".72"/>',
+          crystal: '<path d="M16 3l-3 9 3 4 3-4z" fill="#fff" opacity=".26"/>',
+          portal: '<ellipse cx="16" cy="16" rx="9.5" ry="12" fill="none" stroke="#fff" stroke-width="1" opacity=".55"/>',
+          aportal: '<ellipse cx="16" cy="16" rx="9.5" ry="12" fill="none" stroke="#fff" stroke-width="1" opacity=".55"/>'
+        };
+        mazeObjSvg = function (type, obj) {
+          var svg = base.apply(this, arguments), mark = marks[type];
+          if (!mark || !hdOn() || typeof svg !== "string" || svg.lastIndexOf("</svg>") < 0) return svg;
+          return svg.slice(0, svg.lastIndexOf("</svg>")) + '<g class="kl-object-material" pointer-events="none">' + mark + '</g></svg>';
+        };
+      })();
       function hdDrawHero(x, look, a, s, now, eye) {
         var st = hdLook().char;
         if (typeof stilDraw === "function" && stilDraw(st, x, look, a, s, now, eye)) return;
@@ -451,6 +483,7 @@
           "#mazeGrid .kl-hd-light{position:absolute;z-index:35;pointer-events:none;mix-blend-mode:multiply}" +
           "body:not(.kl-hd) #mazeGrid .kl-hd-light{display:none}" +
           "body.kl-hd #mazeGrid .maze-obj>svg{transition:transform .18s ease-out,filter .18s}" +
+          "body:not(.kl-hd) #mazeGrid .kl-object-material{display:none}" +
           "body.kl-hd #mazeGrid .kl-near>svg{transform:scale(1.3) translateY(-7%)!important;filter:drop-shadow(0 0 4px rgba(255,240,200,.9)) drop-shadow(0 1.5px 0 rgba(42,24,56,.85))!important}" +
           "body.kl-hd #mazeGrid .maze-heart-marker.kl-near{transform:scale(1.18);transition:transform .2s}" +
           // nesneler: biraz büyük, oyuncak gibi koyu dış çizgi ve zemin gölgesi (düz zemin nesneleri hariç)
