@@ -1,4 +1,4 @@
-# Kalbimin Labirenti — Büyüme Yol Haritası (v1 · Aralık 2026)
+# Labirent — Büyüme Yol Haritası (v1 · Aralık 2026)
 
 Bu belge projenin ana planıdır. Sezon 2 şartnamesinin (`SEZON2_PLAN.md`) yerine geçmez, onun üstüne kurulur. Her faz bitince buradaki **İlerleme** bölümü güncellenir ve projeye eşitlenir.
 
@@ -6,7 +6,7 @@ Bu belge projenin ana planıdır. Sezon 2 şartnamesinin (`SEZON2_PLAN.md`) yeri
 
 ## 1. Hedef
 
-Kalbimin Labirenti'ni kişisel bir hediye oyunundan **web, mobil (Android/iOS) ve PC'de (Windows .exe) yayınlanabilen**, GitHub'da düzenli tutulan, iki kişilik bir bulmaca-labirent oyununa büyütmek.
+Labirent'ni kişisel bir hediye oyunundan **web, mobil (Android/iOS) ve PC'de (Windows .exe) yayınlanabilen**, GitHub'da düzenli tutulan, iki kişilik bir bulmaca-labirent oyununa büyütmek.
 
 - **Tür:** Ateş ve Su gibi iki karakterli, It Takes Two gibi her dünyada yeni mekanik getiren, Portal 2 gibi iletişime dayalı ortak bulmaca oyunu.
 - **Ayırt edici yanımız:** Izgara tabanlı, el yapımı ve **çözücüyle kanıtlanmış** bulmacalar. Tek kişi karakter değiştirerek, iki kişi aynı cihazda ya da online oynayabiliyor.
@@ -174,7 +174,7 @@ Araştırma özeti: Yürüme döngüsü için 4–8 kare yeterli, küçük pikse
 
 **Depo yapısı (öneri):**
 ```
-kalbimin-labirenti/
+labirent/
   src/        oyun kaynakları (bugünkü sa_*.js, maze_v3.*, sa_body.html)
   levels/     Sezon 2 bölüm verisi (JSON)
   tools/      build, çözücü, üreticiler, bot
@@ -276,9 +276,9 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [x] Görsel araştırma ve stil karesi (Işıklı Piksel Diorama, `docs/gorsel/`)
 - [x] Üç stil adayı (A/B/C) karşılaştırması
 - [x] Ses ve müzik araştırması ve planı (`docs/SES_PLANI.md`)
-- [x] Genel/kişisel sürüm ayrımı: `Masaüstü\KalbiminLabirenti` isimsiz ve şarkısız (ilk açılışta isim girişi); kişisel sürüm `Masaüstü\KalbiminLabirenti_Ozel` (genelleştirme betiği + isim denetimi). Genel sürümde bütün testler geçti.
+- [x] Genel/kişisel sürüm ayrımı: `Masaüstü\Labirent` isimsiz ve şarkısız (ilk açılışta isim girişi); kişisel sürüm `Masaüstü\Labirent_Ozel` (genelleştirme betiği + isim denetimi). Genel sürümde bütün testler geçti.
 - [x] 9 Aralık 2026: kişisel sürüm projeden çıkarıldı (kullanıcının arşivinde). Tek kaynak `11-labirent\proje` (bu depo).
-- [x] Masaüstü proje klasörü: `Masaüstü\KalbiminLabirenti` (kaynaklar, bölümler, testler, belgeler, oynanabilir `dist/index.html`)
+- [x] Masaüstü proje klasörü: `Masaüstü\Labirent` (kaynaklar, bölümler, testler, belgeler, oynanabilir `dist/index.html`)
 - [x] Faz 1 ön adım — Yeni görünüm (HD karakter + canlı animasyon + özelleştirme) ve PixiJS (`docs/KUTUPHANELER.md`)
 - [x] Faz 1 — Görsel temel, ana bölüm (Aralık 2026): **"Oyuncak Diorama"** arena ve yeni karakter varsayılan görünüm oldu. Klasik piksel görünüm ayarlardan seçilebilir.
   - Arena (`src/sa_arena.js`): 20 dünyanın her birine kendi zemin ve duvar malzemesi (taş döşeme, toprak patika, tahta, buz, metal, kristal, mermer, çit, tuğla, kar, pasta, hoparlör). Duvarlar 3/4 açıyla yükseltilmiş bloklar (üst yüz, ön yüz, zemine düşen gölge, köşe yumuşatma). Oyun alanından uzak duvarlar yumuşakça kararır. Cihazın piksel yoğunluğunda çizilir, değişmedikçe yeniden çizilmez.

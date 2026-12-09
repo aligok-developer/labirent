@@ -1,14 +1,14 @@
-// Kalbimin Labirenti — masaüstü kabuğu (Windows .exe / Linux / macOS)
+// Labirent — masaüstü kabuğu (Windows .exe / Linux / macOS)
 // Oyun tek dosyadır (oyun/index.html); ağ gerektirmez. Kayıtlar uygulamanın kendi
 // tarayıcı deposunda (localStorage) kalır ve güncellemelerde korunur.
 const { app, BrowserWindow, Menu, shell } = require("electron");
 const path = require("path");
 
-app.setName("Kalbimin Labirenti");
+app.setName("Labirent");
 function pencere() {
   const w = new BrowserWindow({
     width: 1280, height: 860, minWidth: 360, minHeight: 600,
-    backgroundColor: "#0d0b1f", title: "Kalbimin Labirenti", autoHideMenuBar: true,
+    backgroundColor: "#0d0b1f", title: "Labirent", autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   Menu.setApplicationMenu(null);

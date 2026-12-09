@@ -1,4 +1,4 @@
-# Kalbimin Labirenti — Faz Planı (yapay zekâ ajanları için çalışma planı)
+# Labirent — Faz Planı (yapay zekâ ajanları için çalışma planı)
 
 > **Bu dosya projenin tek çalışma planıdır.** Bu klasörde hangi yapay zekâ ajanı (Claude, Codex, Gemini, Copilot…) çalışırsa çalışsın:
 > 1. `plan/BASLA.md`'den başlar, sonra bu dosyanın Bölüm 0, 2, 3, 3b ve sıradaki fazın bölümünü okur; bütün projeyi baştan okumaz.
@@ -30,7 +30,7 @@
 
 ```
 11-labirent/
-  proje/                    ← TEK KAYNAK = git deposu (GitHub adı: kalbimin-labirenti)
+  proje/                    ← TEK KAYNAK = git deposu (GitHub adı: labirent)
     AGENTS.md, CLAUDE.md, GEMINI.md  ← araçların kendiliğinden okuduğu yönlendirme → plan/BASLA.md
     README.md               ← depo ön sayfası
     plan/                   ← BÜTÜN .md BELGELERİ: BASLA, FAZ_PLANI (bu dosya), YOL_HARITASI, SEZON2_PLAN,
@@ -47,7 +47,7 @@
 - Belgeler: yalnız `plan/` içinde, **BUYUK_HARF_ALT_CIZGI.md**. Kökte yalnız `README.md` ve `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`.
 - Araçların zorunlu kıldığı adlar istisna: `package.json`, `package-lock.json`, `capacitor.config.json`, `.gitignore`, `.github/`; üretilen klasörler (`platforms/mobil/android|ios`, `dist`, `cikti`, `www`, `node_modules`) denetlenmez.
 - Kaynak önekleri: oyun modülü `src/sa_<konu>.js`, labirent çekirdeği `src/maze_v3.*`, test `tests/<konu>test.py`, araç `tools/<nesne>_<fiil>.py`.
-- Paketler: `paketler/<platform>/kalbimin_labirenti_<sürüm>_<platform>.zip`.
+- Paketler: `paketler/<platform>/labirent_<sürüm>_<platform>.zip`.
 - Yeni metin/değişken adlarında Türkçe tercih edilir; mevcut İngilizce kod adları yeniden adlandırılmaz.
 
 **Kurallar:**
@@ -74,7 +74,7 @@ python tools/build.py dist         # dist/index.html (oyun) + dist/_kl_test.html
 Testlerin süresi ~20 dk. **Test sürerken kaynak dosyaları değiştirme.**
 
 **Teslim:**
-- Oyun claude.ai'de "Kalbimin Labirenti" artifact'ı olarak yayınlanır (yalnız Claude yayınlayabilir; diğer ajanlar `dist/index.html`'i hazırlayıp bırakır).
+- Oyun claude.ai'de "Labirent" artifact'ı olarak yayınlanır (yalnız Claude yayınlayabilir; diğer ajanlar `dist/index.html`'i hazırlayıp bırakır).
 - Git: her faz bir commit; mesaj Türkçe, kısa başlık + madde işaretli ayrıntı. GitHub'a yükleme Faz J.
 - Bu dosyada fazı `[x]` yap, günlüğe satır ekle, "Sıradaki faz"ı güncelle.
 
@@ -93,7 +93,7 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 **Amaç:** v37 görünümünü (yeni yürüyüş, ışık katmanı, stiller) Windows'ta denemek.
 **Adımlar:**
 1. `ozel/platforms/masaustu` → `npm install` → `npm run paket:windows` (kişisel) ve aynısını genel klasörde.
-2. `cikti/Kalbimin Labirenti-win32-x64/` klasörlerini zip'le: `kalbimin-labirenti_<sürüm>_windows_ozel.zip`, `kalbimin-labirenti_<sürüm>_windows.zip`. `paketler/windows/` altına koy.
+2. `cikti/Labirent-win32-x64/` klasörlerini zip'le: `labirent_<sürüm>_windows_ozel.zip`, `labirent_<sürüm>_windows.zip`. `paketler/windows/` altına koy.
 3. Linux paketini xvfb ile açıp `KL_TEST=1` duman testi (oyun, PixiJS, ses yüklendi, hata yok).
 **Kabul:** Zip'ler `paketler/windows/` içinde; genel zip'in `app.asar` dosyasında gerçek isim yok (`grep`). Kullanıcı Windows'ta açtığını teyit eder (teyit edilemezse not düş).
 
@@ -200,7 +200,7 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 **Uygulama notları:** Faz I kilidi alındı. Windows uyumluluğu için online bot testindeki sabit `/tmp/advbot.py` yolu ve UTF-8 okuma düzeltildi. Edge ile iki sekme online denemesi 101/142/172/194 Macera bölümlerinde `ERR []` ve host/guest tamamlandı. Ücretsiz dağıtım planı: statik oyun GitHub Pages veya Cloudflare Pages üzerinde, WebSocket/WebRTC sinyalleşme servisi ücretsiz Render Web Service üzerinde; özel alan adı ve mağaza hesabı alınmayacak. Render ücretsiz servisleri boşta uyuyabildiği için istemci yeniden bağlanması zorunlu. Android/iOS, imzalama ve mağazalar son aşamaya ertelendi.
 
 ### [~] Faz J — GitHub ve ücretsiz web yayını (Faz 0 + 9)
-GitHub public repo ve GitHub Pages ücretsiz statik yayın kuruldu. Depo: https://github.com/aligok-developer/kalbimin-labirenti · Pages: https://aligok-developer.github.io/kalbimin-labirenti/ . Pages ilk derlemesi GitHub tarafında devam ediyor; açıldıktan sonra smoke testi yapılacak. Bağımsız online sinyalleşme için ücretsiz Render Web Service sonraki alt adımdır. Özel alan adı, Android/iOS imzalama, Play/App Store ve ücretli mağaza işleri bütçe oluşunca yapılacak.
+GitHub public repo ve GitHub Pages ücretsiz statik yayın kuruldu. Depo: https://github.com/aligok-developer/labirent · Pages: https://aligok-developer.github.io/labirent/ . Pages ilk derlemesi GitHub tarafında devam ediyor; açıldıktan sonra smoke testi yapılacak. Bağımsız online sinyalleşme için ücretsiz Render Web Service sonraki alt adımdır. Özel alan adı, Android/iOS imzalama, Play/App Store ve ücretli mağaza işleri bütçe oluşunca yapılacak.
 
 ### Ertelenen teknik işler (fırsat olunca)
 - Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).

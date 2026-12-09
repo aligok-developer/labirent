@@ -1,4 +1,4 @@
-# Kalbimin Labirenti · Sezon 2 "Macera" — Uygulama Şartnamesi (prompt)
+# Labirent · Sezon 2 "Macera" — Uygulama Şartnamesi (prompt)
 
 ## Görev
 Mevcut 10 dünyalık oyuna (100 bölüm) dokunmadan, ondan belirgin biçimde farklı, **daha zor, daha etkileşimli ve daha maceralı** 10 yeni dünya ekle: **Dünya 11–20, her biri 10 bölüm (101–200)**. İlham kaynakları: Ateş ve Su serisinin sonraki oyunları ve It Takes Two. Ama isim, görsel ve karakter kopyalanmayacak; yalnızca tasarım ilkeleri alınacak.

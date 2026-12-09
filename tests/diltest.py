@@ -109,7 +109,7 @@ async def main():
             await pg.goto(url); await bekle(pg, 600)
 
             init = await pg.evaluate("() => ({lang:__kl.dil.lang, hlang:document.documentElement.lang, title:document.title, dict:__kl.dil.sozlukBoyu(), a:document.getElementById('nameBulut').value, l:document.getElementById('nameGunes').value})")
-            if init["lang"] != "en" or init["hlang"] != "en" or init["title"] != "My Heart's Maze":
+            if init["lang"] != "en" or init["hlang"] != "en" or init["title"] != "Maze":
                 fails.append(f"init:{init}")
             if init["a"] != "Cloud" or init["l"] != "Sun" or init["dict"] < 1500:
                 fails.append(f"init_names_dict:{init}")
@@ -194,7 +194,7 @@ async def main():
             t1 = await pg.evaluate("()=>({l:__kl.dil.lang, t:document.title, p:document.getElementById('btnPlay').textContent})")
             await pg.evaluate("()=>{__kl.dil.sec('en')}"); await bekle(pg, 150)
             t2 = await pg.evaluate("()=>({l:__kl.dil.lang, t:document.title, p:document.getElementById('btnPlay').textContent})")
-            if t1 != {"l": "tr", "t": "Kalbimin Labirenti", "p": "OYNA"} or t2 != {"l": "en", "t": "My Heart's Maze", "p": "PLAY"}:
+            if t1 != {"l": "tr", "t": "Labirent", "p": "OYNA"} or t2 != {"l": "en", "t": "Maze", "p": "PLAY"}:
                 fails.append(f"toggle:{t1}->{t2}")
 
             await ctx.close()

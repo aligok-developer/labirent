@@ -1,4 +1,4 @@
-# 💞 Kalbimin Labirenti
+# 💞 Labirent
 
 İki kişilik bulmaca-labirent oyunu. İki kahraman (isimlerini oyuncular verir) ayrı noktalardan başlar ve kalpte buluşmak için birbirine yardım eder. Tek kişi karakter değiştirerek, iki kişi aynı cihazda ya da online oynayabilir.
 

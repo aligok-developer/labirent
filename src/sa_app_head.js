@@ -3,7 +3,7 @@
       // ================= GENEL SÜRÜM AYARLARI =================
       var BIRTHDAY_TITLE = "Kalp tamamlandı!";
       var BIRTHDAY_MESSAGE = "Yüz labirentin her duvarını birlikte aştınız.\nHer yol sonunda kalbe çıktı.\nNice yeni maceraya, birlikte! ♥";
-      var BIRTHDAY_SIGNATURE = "— Kalbimin Labirenti";
+      var BIRTHDAY_SIGNATURE = "— Labirent";
       // Genel sürümde gömülü şarkı yok. Nota Spreyi bulununca renkli boya sıkılır ve o dünyanın ana temasından bir melodi çalar (sa_music.js).
       var BLUE_HAIR_AUDIO_FILE = "%%BLUE_AUDIO%%";
       var KL_GENEL = true; // genel (herkese açık) sürümde true: kişisel şarkı yerine Nota Kristali

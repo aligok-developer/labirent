@@ -63,7 +63,7 @@ head = """<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e1128">
-  <title>Kalbimin Labirenti</title>
+  <title>Labirent</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29c-3-3-13-9.5-13-17.5C3 7 6.5 3.5 10.5 3.5c2.6 0 4.4 1.5 5.5 3.4 1.1-1.9 2.9-3.4 5.5-3.4 4 0 7.5 3.5 7.5 8 0 8-10 14.5-13 17.5Z' fill='%23ff4f8b'/%3E%3C/svg%3E">
 """ + base + v3css + theme_maze + extra_css + "</head>\n"
 syms.append(open(SRC+'/gunes_syms.svg', encoding='utf-8').read())
