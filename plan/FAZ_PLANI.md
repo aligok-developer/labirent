@@ -15,7 +15,7 @@
 
 **→ Faz I — Bağımsız online.** (Faz G tamamlandı. Faz D'nin cihaz testi kullanıcıda.)
 
-**Aktif çalışma (kilit):**
+**Aktif çalışma (kilit):** Codex · I (Bağımsız online) · 2026-12-09 18:30
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
@@ -193,8 +193,11 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 - Test: `tests/diltest.py` (`DILSONUC OK`: 1409 görünür dizge, 0 çevrilmemiş, 0 taşma, 0 hata) ve `tools/test_all.sh` içine eklendi.
 - Kaynak girdi/çıktı parçaları `ceviri/arsiv_2026_12_09/` altına, çeviri talimatı `plan/CEVIRI_TALIMATI.md` konumuna taşındı. Bunlar çalışma arşividir; sonradan gözden geçirilmiş çevirileri ve ek sözlük girdilerini içeren kanonik dosya `levels/dil_en.json`'dır. Arşiv parçalarından birleştiriciyle doğrudan üretmek kanonik sözlüğü eksiltir.
 
-### [ ] Faz I — Bağımsız online (Faz 6)
-claude.ai dışında WebRTC eşler arası oda kodu; yeniden bağlanma; mini oyunlar online.
+### [~] Faz I — Bağımsız online (Faz 6)
+**Kapsam:** claude.ai oda API'sine bağlı mevcut online akışını bağımsız taşıma katmanına ayırmak; WebRTC eşler arası oda kodu, yeniden bağlanma ve mini oyun aktarımı.
+**Başlangıç denetimi:** `src/sa_online.js` içinde oda kodu, sıra numaralı giriş kuyruğu, host snapshot'ı, konumlanan misafir durumu ve bölüm geçişi mevcut. Eksik parça, `window.claude.use("room")` yokken kullanılacak bağımsız sinyalleşme/taşıma sağlayıcısıdır.
+**Kabul:** Claude oda API'si olmadan oda oluşturma/katılma, bağlantı kopup yeniden bağlanma, Macera ve mini oyun durum senkronu; iki tarayıcı botu.
+**Uygulama notları:** Faz I kilidi alındı. İlk adım mevcut taşıma sözleşmesini koruyan sağlayıcı ayrıştırması ve bağımsız sinyalleşme seçiminin belgelenmesidir.
 
 ### [ ] Faz J — GitHub, web yayını ve mağazalar (Faz 0 + 9)
 GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages/itch.io, mağaza görselleri, gizlilik politikası, Play kapalı testi (12 kişi / 14 gün).
