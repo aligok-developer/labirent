@@ -105,6 +105,10 @@
         }
       }
       function coopNext(level, race) {
+        if (!race && Number(level) > 100) {
+          if (online.role === "host" && online.partner) onlineStartAdv(Math.max(101, Math.min(200, Number(level))));
+          return;
+        }
         if (online.role === "host" && online.partner) onlineStartLevel(level, race);
         else if (online.role === "guest" && online.partner) return;
         else startCoop(level, { race: Boolean(race) });

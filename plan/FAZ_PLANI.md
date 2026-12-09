@@ -15,7 +15,7 @@
 
 **→ Faz K1 — Dokunmatik yetenek çarkı.** (Android/iOS cihaz doğrulaması, K1–K6 web kalite ve içerik fazlarından sonra yapılacak.)
 
-**Aktif çalışma (kilit):** Codex · K1 (dokunmatik yetenek çarkı) · 2026-12-10
+**Aktif çalışma (kilit):** Codex · K1/K2 (dokunmatik ve online 1–200 akışı) · 2026-12-10
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
