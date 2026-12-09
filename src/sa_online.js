@@ -884,15 +884,16 @@
         var cp = store.coop;
         var guestLock = online.role === "guest";
         var total = Object.keys(cp.stars).reduce(function (s, k) { return s + (Number(cp.stars[k]) || 0); }, 0);
-        $("coopLevelsInfo").textContent = "Bölüm " + cp.unlocked + "/100 · ★ " + total + "/300";
+        $("coopLevelsInfo").textContent = "Bölüm " + Math.min(200, cp.unlocked) + "/200 · ★ " + total + "/600";
         box.replaceChildren();
         if (guestLock) {
           $("coopLevelsHint").textContent = online.partner ? "Bölümü ev sahibi seçiyor… seçince oyun burada otomatik başlar ⏳" : "Odaya bağlanınca ev sahibi bölümü seçecek.";
           return;
         }
         var nx = nextUnplayed(cp);
-        var w = Math.ceil(nx / 10), wd = COOP_WORLDS[w - 1];
-        var stage = getCoopStage(nx);
+        if (nx === 100 && Number(cp.stars[100]) > 0) nx = 101;
+        var w = Math.ceil(Math.min(nx, 100) / 10), wd = COOP_WORLDS[w - 1];
+        var stage = nx <= 100 ? getCoopStage(nx) : { name: "Macera · " + nx, intro: "Hikâye kampanyasının devamı." };
         var cont = document.createElement("button");
         cont.type = "button";
         cont.className = "btn btn-gold btn-big coop-continue";
@@ -901,7 +902,7 @@
         var map = document.createElement("button");
         map.type = "button";
         map.className = "btn coop-mapbtn";
-        map.textContent = "🗺️ 10 dünya · tüm bölümler";
+        map.textContent = "🗺️ Hikâye kampanyası · 1–200";
         map.addEventListener("click", function () { goLevels("coop"); });
         var race = document.createElement("button");
         race.type = "button";
