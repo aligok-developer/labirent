@@ -147,7 +147,7 @@
         sid: Math.random().toString(36).slice(2, 10), inSeq: 0, inQ: [],
         lastInSeq: 0, lastInSid: null, pending: [],
         ep: 0, curEp: 0, fx: [], fxSeq: 0, lastFx: 0, end: null, lastSt: "", stTimer: null, guestTimer: null,
-        kissShown: false, replaying: false, status: "init", error: ""
+        kissShown: false, replaying: false, status: "init", error: "", reconnectTimer: null, reconnecting: false
       };
       var ROOM_ALPHABET = "ABCDEFGHJKLMNPRSTUVYZ23456789";
       function makeRoomCode() {
@@ -287,6 +287,8 @@
       }
       function leaveRoom() {
         var wasInGame = mazeGame && mazeGame.online;
+        if (online.reconnectTimer) { window.clearTimeout(online.reconnectTimer); online.reconnectTimer = null; }
+        online.reconnecting = false;
         online.unsub.forEach(function (u) { try { u(); } catch (error) {} });
         online.unsub = [];
         if (online.room && online.room !== online.api && online.room.leave) { try { online.room.leave().catch(function () {}); } catch (error) {} }
@@ -302,7 +304,34 @@
       function listenRoom() {
         var room = online.room;
         try {
-          online.unsub.push(room.onPeers(onRoomPeers, function () { online.error = "Bağlantı kesildi."; renderCoopOnline(); }));
+          online.unsub.push(room.onPeers(onRoomPeers, function () {
+            if (!online.role || !online.code || online.reconnecting) return;
+            online.reconnecting = true;
+            online.status = "connecting";
+            online.error = "Bağlantı koptu, yeniden bağlanılıyor…";
+            renderCoopOnline();
+            if (online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+            online.reconnectTimer = window.setTimeout(function reconnectRoom() {
+              var role = online.role, code = online.code, oldUnsub = online.unsub.slice();
+              oldUnsub.forEach(function (u) { try { u(); } catch (error) {} });
+              online.unsub = [];
+              joinRoom(code).then(function (newRoom) {
+                online.room = newRoom;
+                online.role = role;
+                online.code = code;
+                online.partner = null;
+                online.status = "waiting";
+                if (role === "host") roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, lv: null, st: null });
+                else roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: [] } });
+                online.reconnecting = false;
+                online.reconnectTimer = null;
+                listenRoom();
+                renderCoopOnline();
+              }, function () {
+                online.reconnectTimer = window.setTimeout(reconnectRoom, 2000);
+              });
+            }, 1200);
+          }));
         } catch (error) {}
         if (online.role === "host" && !online.stTimer) online.stTimer = window.setInterval(hostTick, 110);
       }
