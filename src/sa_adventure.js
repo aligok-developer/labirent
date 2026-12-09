@@ -869,8 +869,15 @@
         $("resultNote").hidden = true;
         if (success && lv === 200) {
           $("resultTitle").textContent = "Kalbin Sarayı sizin! 👑💞";
-          $("resultNote").textContent = "Yirmi dünya, iki yüz bölüm… Her kapıyı birlikte açtınız. " + NM("gunes") + " ile " + NM("bulut") + " artık her labirentin sonunda buluşmayı biliyor. 💞";
+          $("resultNote").textContent = "Yirmi dünya, iki yüz bölüm… Şimdi yükselen sudan kaçış başlıyor. " + NM("gunes") + " ile " + NM("bulut") + " kalbin sarayından birlikte çıkmalı. 💞";
           $("resultNote").hidden = false;
+          window.setTimeout(function () {
+            if (mazeGame !== g || !g.complete) return;
+            announceMaze("🌊 Kaçış yolu açıldı! Sarayın suyu yükseliyor; Macera tamamlandı.");
+            $("resultTitle").textContent = "Saraydan kaçtınız! 🌊💞";
+            $("resultNote").textContent = NM("gunes") + " ve " + NM("bulut") + " kalbi koruyarak yükselen sudan kurtuldu. Sezon 2 tamamlandı.";
+            try { for (var ex = 0; ex < 10; ex += 1) window.setTimeout(function () { if (mazeGame === g) spawnMazeBurst(7, 7, "splash", 20); }, ex * 180); } catch (e2) {}
+          }, 1200);
           try { for (var fx = 0; fx < 6; fx += 1) window.setTimeout(function () { if (mazeGame === g) spawnMazeBurst(g.goal ? g.goal.x : 7, g.goal ? g.goal.y : 7, "spark", 18); }, fx * 220); } catch (e) {}
         }
         next.hidden = false; next.disabled = false;
