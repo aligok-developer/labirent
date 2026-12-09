@@ -1,14 +1,14 @@
 import os
 import asyncio, json, re
 from playwright.async_api import async_playwright
-src=open('/tmp/advbot.py').read()
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'advbot.py'), encoding='utf-8').read()
 pathfn=src[src.index(' function path(i,tx,ty){'):src.index(' let steps=0;')]
 HELP="()=>{ const D={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0]}; const pos=i=>{const g=__kl.game; return i===g.ctx?g.player:g.heroes[i];}; "+pathfn+" window.__path=path; window.__pos=pos; }"
 KEY={'U':'ArrowUp','R':'ArrowRight','D':'ArrowDown','L':'ArrowLeft'}
-L=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'levels','levels.json')))
+L=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'levels','levels.json'), encoding='utf-8'))
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    b=await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"),args=["--no-sandbox"])
     ctx=await b.new_context(viewport={"width":390,"height":844})
     await ctx.add_init_script(path=os.path.join(os.path.dirname(os.path.abspath(__file__)),"mockroom.js"))
     h=await ctx.new_page(); gp=await ctx.new_page(); errs=[]

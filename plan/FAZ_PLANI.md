@@ -197,7 +197,7 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 **Kapsam:** claude.ai oda API'sine bağlı mevcut online akışını bağımsız taşıma katmanına ayırmak; WebRTC eşler arası oda kodu, yeniden bağlanma ve mini oyun aktarımı.
 **Başlangıç denetimi:** `src/sa_online.js` içinde oda kodu, sıra numaralı giriş kuyruğu, host snapshot'ı, konumlanan misafir durumu ve bölüm geçişi mevcut. Eksik parça, `window.claude.use("room")` yokken kullanılacak bağımsız sinyalleşme/taşıma sağlayıcısıdır.
 **Kabul:** Claude oda API'si olmadan oda oluşturma/katılma, bağlantı kopup yeniden bağlanma, Macera ve mini oyun durum senkronu; iki tarayıcı botu.
-**Uygulama notları:** Faz I kilidi alındı. İlk adım mevcut taşıma sözleşmesini koruyan sağlayıcı ayrıştırması ve bağımsız sinyalleşme seçiminin belgelenmesidir.
+**Uygulama notları:** Faz I kilidi alındı. Windows uyumluluğu için online bot testindeki sabit `/tmp/advbot.py` yolu ve UTF-8 okuma düzeltildi. Edge ile iki sekme online denemesi 101/142/172/194 Macera bölümlerinde `ERR []` ve host/guest tamamlandı. Bağımsız WebRTC sinyalleşme sağlayıcısı henüz eklenmedi.
 
 ### [ ] Faz J — GitHub, web yayını ve mağazalar (Faz 0 + 9)
 GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages/itch.io, mağaza görselleri, gizlilik politikası, Play kapalı testi (12 kişi / 14 gün).
