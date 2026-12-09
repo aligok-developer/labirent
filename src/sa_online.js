@@ -281,6 +281,18 @@
           if (r && r.catch) r.catch(function () {});
         } catch (error) {}
       }
+      function onlineLookPacket() {
+        var l = store.look || {};
+        return { mode: l.mode === "klasik" ? "klasik" : "hd", arena: String(l.arena || "diorama"), char: String(l.char || "v3") };
+      }
+      function applyOnlineLook(packet) {
+        if (!packet || typeof packet !== "object") return;
+        var l = store.look || (store.look = {});
+        if (packet.mode === "hd" || packet.mode === "klasik") l.mode = packet.mode;
+        if (/^(diorama|pastel|gece)$/.test(packet.arena || "")) l.arena = packet.arena;
+        if (/^(v1|v2|v3|piksel|gercekci|blok|oyuncak)$/.test(packet.char || "")) l.char = packet.char;
+        try { if (mazeGame) { renderMazeGrid(); updateMazeHud(); } } catch (error) {}
+      }
       function lobbyPresence(patch) {
         if (!online.api) return;
         try {
@@ -317,7 +329,7 @@
           online.partner = null;
           online.lastInSeq = 0; online.lastInSid = null; online.pending = [];
           online.status = "waiting";
-          roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, lv: null, st: null });
+          roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: null, st: null });
           lobbyPresence({ klhost: { code: code, ch: online.ch, busy: false } });
           listenRoom();
           renderCoopOnline();
@@ -390,7 +402,7 @@
                 online.code = code;
                 online.partner = null;
                 online.status = "waiting";
-                if (role === "host") roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, lv: null, st: null });
+                if (role === "host") roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: null, st: null });
                 else roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: [] } });
                 online.reconnecting = false;
                 online.reconnectTimer = null;
@@ -422,6 +434,7 @@
           online.partnerSeen = true;
           online.status = "connected";
           if (online.role === "guest") online.ch = partner.presence.ch === "gunes" ? "bulut" : "gunes";
+          if (online.role === "guest") applyOnlineLook(partner.presence.look);
           if (online.role === "host") lobbyPresence({ klhost: { code: online.code, ch: online.ch, busy: true } });
           showCoopToast("💞 Partnerin bağlandı!");
           playKiss();
