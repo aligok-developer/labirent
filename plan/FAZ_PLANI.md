@@ -15,7 +15,7 @@
 
 **→ Faz G — Ertelenen mekanikler.** (Faz F tamamlandı. Faz E'nin karakter kısmı bitti; kullanıcı yeni stilleri denedikten sonra geri bildirimi E2 olarak eklenir. Faz D'nin kalanı D1 cihaz testi kullanıcıda.)
 
-**Aktif çalışma (kilit):** _boş_
+**Aktif çalışma (kilit):** Codex · G (Ertelenen mekanikler) · 2026-12-09 17:56
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
@@ -170,8 +170,10 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 - Görsel kontrol: bölüm 119’da yeni görünüm ve nesne katmanı incelendi.
 - **Kontrol kısıtı:** `python tools/build.py dist` ve `python tools/yapi_denetle.py` geçti. Tam `bash tools/test_all.sh` Windows oturumunda çalıştırılamadı (`bash` kurulu değil); `tests/hdtest.py` de `/usr/bin/google-chrome` sabit yolu nedeniyle başlatılamadı. Windows tarayıcısında oyun görsel olarak açılıp incelendi.
 
-### [ ] Faz G — Ertelenen mekanikler (Faz 4)
-Ritimli kapılar, karakter yetenekleri (zaman dondurma / şalter geri sarma), bant ayrımı, rüzgâr yön şalteri, portal şalteri, final kaçış sahnesi. Her mekaniğe 3 öğretici bölüm; çözücü + bot doğrulaması.
+### [~] Faz G — Ertelenen mekanikler (Faz 4)
+**Kapsam denetimi (başlangıç):** Bazı taslak maddelerinin parçaları mevcut, ancak hedef davranış eksik. Ritim yalnız mini oyunda var; Macera yetenekleri `mazeAbility` sarmalayıcısında kapalı; vantilatör şalteri yön değiştirmek yerine rüzgârı kapatıyor; bantlar tek global ters çevirme durumunu kullanıyor; portallar sabit eşleşiyor; 200. bölüm yükselen sudan kaçış olmadan bitiyor.
+**Kabul:** Kalan her mekanik için 3 öğretici bölüm, çözücü ve gerçek-oyun bot doğrulaması; final kaçış akışı 200. bölümden sonra tamamlanır. Var olan 101–200 bölüm aralığı korunur; yeni mekanikler ilgili dünyaların başlangıç bölümlerine yerleştirilir.
+**Uygulama notları:** Faz F sonrası G kilidi Codex tarafından alındı. Çeviri arşivinin projeye taşınması tamamlandı. Mekanik kodlamasına kapsam/veri biçimi denetiminden sonra başlanıyor.
 
 ### [x] Faz H1 — Kontroller ve erişilebilirlik (Faz 5) — 9 Aralık 2026
 **Yapılan (uygulama notları):** `src/sa_erisim.js` (build.py'de `sa_story.js`'den sonra).
@@ -189,6 +191,7 @@ Ritimli kapılar, karakter yetenekleri (zaman dondurma / şalter geri sarma), ba
 - `src/sa_app_head.js` ve `src/sa_genel.js`: ilk açılış dili `en` ise ve özel isim girilmediyse varsayılan adlar `"Cloud"` / `"Sun"` olur; `dilSec` özelleştirilmemiş varsayılan adları `Bulut`/`Güneş` ↔ `Cloud`/`Sun` olarak günceller.
 - `src/maze_v3.css`: 420 px altında `.game-title small` (`🧭 ADVENTURE · LEVEL 101`) tek satıra sığacak şekilde ayarlandı.
 - Test: `tests/diltest.py` (`DILSONUC OK`: 1409 görünür dizge, 0 çevrilmemiş, 0 taşma, 0 hata) ve `tools/test_all.sh` içine eklendi.
+- Kaynak girdi/çıktı parçaları `ceviri/arsiv_2026_12_09/` altına, çeviri talimatı `plan/CEVIRI_TALIMATI.md` konumuna taşındı. Bunlar çalışma arşividir; sonradan gözden geçirilmiş çevirileri ve ek sözlük girdilerini içeren kanonik dosya `levels/dil_en.json`'dır. Arşiv parçalarından birleştiriciyle doğrudan üretmek kanonik sözlüğü eksiltir.
 
 ### [ ] Faz I — Bağımsız online (Faz 6)
 claude.ai dışında WebRTC eşler arası oda kodu; yeniden bağlanma; mini oyunlar online.

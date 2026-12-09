@@ -1,0 +1,1484 @@
+[
+ {
+  "id": "m1329",
+  "tr": "Güneş'in odasında demir sandık ışığı kesiyor. Yolunu aç, aynayı yerleştir.",
+  "kaynak": "levels/levels.json:116.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1330",
+  "tr": "Işıklı Kanal",
+  "kaynak": "levels/levels.json:117.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1331",
+  "tr": "Işık kapıları açsın, sonra kanala Güneş için tahta köprü kurun.",
+  "kaynak": "levels/levels.json:117.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1332",
+  "tr": "Ayna Labirenti",
+  "kaynak": "levels/levels.json:118.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1333",
+  "tr": "Sandık ve Işık",
+  "kaynak": "levels/levels.json:119.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1334",
+  "tr": "Aynalar ve sandıklar aynı odada. Işığın yolunu temizle!",
+  "kaynak": "levels/levels.json:119.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1335",
+  "tr": "Sarayın büyük sınavı: hem sensör yanmalı hem yeşil plaka basılı kalmalı. Sandığı akıllıca kullan!",
+  "kaynak": "levels/levels.json:120.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1336",
+  "tr": "Buzda kayarsın ve bir engele çarpana kadar durmazsın. Normal zemin, duvar ve plakalar seni durdurur.",
+  "kaynak": "levels/levels.json:121.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1337",
+  "tr": "Donan Kanal",
+  "kaynak": "levels/levels.json:122.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1338",
+  "tr": "Buz bloğu Bulut iter: bir engele kadar kayar. Suya girerse suyu dondurur. Güneş buzdan köprüyle geçsin!",
+  "kaynak": "levels/levels.json:122.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1339",
+  "tr": "Eriyen Engel",
+  "kaynak": "levels/levels.json:123.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1340",
+  "tr": "Güneş buz bloğa dokununca blok erir. Bulut'un yolunu açın, sonra kanalı birlikte aşın.",
+  "kaynak": "levels/levels.json:123.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1341",
+  "tr": "Buz Pisti",
+  "kaynak": "levels/levels.json:124.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1342",
+  "tr": "Kayan bloklar, kayan kahramanlar: kalbin önündeki çukuru doldurun.",
+  "kaynak": "levels/levels.json:124.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1343",
+  "tr": "Buzdan Köprü",
+  "kaynak": "levels/levels.json:125.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1344",
+  "tr": "Kanalın öbür yanına Güneş'i geçirmenin tek yolu buz köprü.",
+  "kaynak": "levels/levels.json:125.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1345",
+  "tr": "Çukur Halkası",
+  "kaynak": "levels/levels.json:126.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1346",
+  "tr": "Kalbin etrafındaki çukurları buz bloklarla doldurun. Blok durmazsa çukur da dolmaz!",
+  "kaynak": "levels/levels.json:126.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1347",
+  "tr": "Sıcak Dokunuş",
+  "kaynak": "levels/levels.json:127.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1348",
+  "tr": "İki blok, dar bir koridor: hangisi erimeli, hangisi kaymalı?",
+  "kaynak": "levels/levels.json:127.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1349",
+  "tr": "Kalp dört çukurla korunuyor. Blokları köşelerden doğru sırayla kaydırın.",
+  "kaynak": "levels/levels.json:128.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1350",
+  "tr": "Tek Geçit",
+  "kaynak": "levels/levels.json:129.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1351",
+  "tr": "Kanal yalnız bir noktadan donabilir. Bloğu tam o sıraya getirmek için önce durak taşlarını düşün.",
+  "kaynak": "levels/levels.json:129.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1352",
+  "tr": "Laboratuvarın büyük sınavı: dört blok, dört çukur, tek doğru sıra. ↶ dostun!",
+  "kaynak": "levels/levels.json:130.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1353",
+  "tr": "İlk Portal",
+  "kaynak": "levels/levels.json:131.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1354",
+  "tr": "Aynı numaralı portallar birbirine bağlı: birine gir, öbüründen çık. ⚪ portalı ikiniz de kullanabilirsiniz.",
+  "kaynak": "levels/levels.json:131.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1355",
+  "tr": "Renkli Kapılar",
+  "kaynak": "levels/levels.json:132.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1356",
+  "tr": "🟠 portal yalnız Güneş'i, 🔵 portal yalnız Bulut'u taşır. Kapıları plakalarla birbirinize tutun!",
+  "kaynak": "levels/levels.json:132.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1357",
+  "tr": "Işık Kapısı",
+  "kaynak": "levels/levels.json:133.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m1358",
+  "tr": "Işık da portaldan geçer! Işını aynayla portala yönlendir, sensörü yak.",
+  "kaynak": "levels/levels.json:133.intro",
+  "yer": ""
+ },
+ {
+  "id": "m1359",
+  "tr": "Takas Portalı",
+  "kaynak": "levels/levels.json:134.name",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m262",
+  "tr": "İlk Buluşma",
+  "kaynak": "src/maze_v3.js:52",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m263",
+  "tr": "Güneş ve Bulut birlikte! İkisi de kalbin üstünde buluşunca bölüm biter.",
+  "kaynak": "src/maze_v3.js:52",
+  "yer": ""
+ },
+ {
+  "id": "m264",
+  "tr": "Ateşin Efendisi",
+  "kaynak": "src/maze_v3.js:53",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m265",
+  "tr": "Güneş ateşten etkilenmez. Bulut ise önce suya basıp ıslanmalı.",
+  "kaynak": "src/maze_v3.js:53",
+  "yer": ""
+ },
+ {
+  "id": "m266",
+  "tr": "Buz Bloğu",
+  "kaynak": "src/maze_v3.js:54",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m267",
+  "tr": "Mavi buz bloklarını yalnızca Güneş eritebilir. Güneş önden gitsin!",
+  "kaynak": "src/maze_v3.js:54",
+  "yer": ""
+ },
+ {
+  "id": "m268",
+  "tr": "Birlikte Güçlüyüz",
+  "kaynak": "src/maze_v3.js:55",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m269",
+  "tr": "Pembe kapı, biri pembe plakada beklerken açılır. Sırayla geçin.",
+  "kaynak": "src/maze_v3.js:55",
+  "yer": ""
+ },
+ {
+  "id": "m270",
+  "tr": "Kıvılcım ve Damla",
+  "kaynak": "src/maze_v3.js:56",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m271",
+  "tr": "Güneş ateşe, Bulut suya hükmeder. Güneş suya giremez!",
+  "kaynak": "src/maze_v3.js:56",
+  "yer": ""
+ },
+ {
+  "id": "m272",
+  "tr": "El Ele",
+  "kaynak": "src/maze_v3.js:57",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m273",
+  "tr": "Anahtar ortak çantaya girer. Pembe kapıyı da unutmayın.",
+  "kaynak": "src/maze_v3.js:57",
+  "yer": ""
+ },
+ {
+  "id": "m274",
+  "tr": "Ruhlar Güneş'i Sever",
+  "kaynak": "src/maze_v3.js:58",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m275",
+  "tr": "Ateş ruhları Güneş'e dokunamaz ama Bulut'u yakar.",
+  "kaynak": "src/maze_v3.js:58",
+  "yer": ""
+ },
+ {
+  "id": "m276",
+  "tr": "Sıcak Soğuk",
+  "kaynak": "src/maze_v3.js:59",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m277",
+  "tr": "Buz blokları, alevler ve fıskiyeler bir arada.",
+  "kaynak": "src/maze_v3.js:59",
+  "yer": ""
+ },
+ {
+  "id": "m278",
+  "tr": "Çift Kapı",
+  "kaynak": "src/maze_v3.js:60",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m279",
+  "tr": "İki pembe kapı: birbirinize kapı tutun.",
+  "kaynak": "src/maze_v3.js:60",
+  "yer": ""
+ },
+ {
+  "id": "m280",
+  "tr": "Kalpte Buluşma",
+  "kaynak": "src/maze_v3.js:61",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m281",
+  "tr": "Dünyanın son sınavı. Birlikte kalbe!",
+  "kaynak": "src/maze_v3.js:61",
+  "yer": ""
+ },
+ {
+  "id": "m282",
+  "tr": "Ses Kontrolü",
+  "kaynak": "src/maze_v3.js:63",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m283",
+  "tr": "Sahneye hoş geldin! Penayı bul, amfi kapısını aç.",
+  "kaynak": "src/maze_v3.js:63",
+  "yer": ""
+ },
+ {
+  "id": "m284",
+  "tr": "Distortion",
+  "kaynak": "src/maze_v3.js:64",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m285",
+  "tr": "Hoparlörler patlıyor! Ses dalgası geçerken bekle.",
+  "kaynak": "src/maze_v3.js:64",
+  "yer": ""
+ },
+ {
+  "id": "m286",
+  "tr": "Gitar Solosu",
+  "kaynak": "src/maze_v3.js:65",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m287",
+  "tr": "İki pena, iki amfi kapısı. Elektro gitarları da topla!",
+  "kaynak": "src/maze_v3.js:65",
+  "yer": ""
+ },
+ {
+  "id": "m288",
+  "tr": "Sahne Arkası",
+  "kaynak": "src/maze_v3.js:66",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m289",
+  "tr": "Güneş ve Bulut kuliste. Pembe plakada birbirinizi bekleyin.",
+  "kaynak": "src/maze_v3.js:66",
+  "yer": ""
+ },
+ {
+  "id": "m290",
+  "tr": "Amfi Duvarı",
+  "kaynak": "src/maze_v3.js:67",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m291",
+  "tr": "Pena, kumsaati plakası ve gürleyen hoparlörler.",
+  "kaynak": "src/maze_v3.js:67",
+  "yer": ""
+ },
+ {
+  "id": "m292",
+  "tr": "Encore",
+  "kaynak": "src/maze_v3.js:68",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m293",
+  "tr": "Seyirci bir şarkı daha istiyor!",
+  "kaynak": "src/maze_v3.js:68",
+  "yer": ""
+ },
+ {
+  "id": "m294",
+  "tr": "Backstage Pass",
+  "kaynak": "src/maze_v3.js:69",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m295",
+  "tr": "İkiniz de sahneye çıkmalısınız. Kartlar ortak!",
+  "kaynak": "src/maze_v3.js:69",
+  "yer": ""
+ },
+ {
+  "id": "m296",
+  "tr": "Mosh Pit",
+  "kaynak": "src/maze_v3.js:70",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m297",
+  "tr": "Kalabalıkta bir gölge seni kovalıyor!",
+  "kaynak": "src/maze_v3.js:70",
+  "yer": ""
+ },
+ {
+  "id": "m298",
+  "tr": "Power Chord",
+  "kaynak": "src/maze_v3.js:71",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m299",
+  "tr": "İki kristal kapı, hoparlörler ve pena.",
+  "kaynak": "src/maze_v3.js:71",
+  "yer": ""
+ },
+ {
+  "id": "m300",
+  "tr": "Rock Yıldızı",
+  "kaynak": "src/maze_v3.js:72",
+  "yer": "atolye"
+ },
+ {
+  "id": "m301",
+  "tr": "Büyük final konseri: ikiniz birlikte!",
+  "kaynak": "src/maze_v3.js:72",
+  "yer": ""
+ },
+ {
+  "id": "m302",
+  "tr": "Kızılay",
+  "kaynak": "src/maze_v3.js:74",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m303",
+  "tr": "Ankara'ya hoş geldin! Fındık ve Pamuk sokaklarda kayboldu, onları bul.",
+  "kaynak": "src/maze_v3.js:74",
+  "yer": ""
+ },
+ {
+  "id": "m304",
+  "tr": "Tunalı Hilmi",
+  "kaynak": "src/maze_v3.js:75",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m305",
+  "tr": "Kalabalık caddede alevlere dikkat.",
+  "kaynak": "src/maze_v3.js:75",
+  "yer": ""
+ },
+ {
+  "id": "m306",
+  "tr": "Kuğulu Park",
+  "kaynak": "src/maze_v3.js:76",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m307",
+  "tr": "Kuğuların gölünde buz tutmuş patikalar.",
+  "kaynak": "src/maze_v3.js:76",
+  "yer": ""
+ },
+ {
+  "id": "m308",
+  "tr": "Cebeci Kampüsü",
+  "kaynak": "src/maze_v3.js:77",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m309",
+  "tr": "Ankara Üniversitesi'nde ders arası! Öğrenci kartıyla turnikeleri aç.",
+  "kaynak": "src/maze_v3.js:77",
+  "yer": ""
+ },
+ {
+  "id": "m310",
+  "tr": "Sıhhiye",
+  "kaynak": "src/maze_v3.js:78",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m311",
+  "tr": "Dil ve Tarih-Coğrafya'nın önünden geçerken zamanla yarış.",
+  "kaynak": "src/maze_v3.js:78",
+  "yer": ""
+ },
+ {
+  "id": "m312",
+  "tr": "Tandoğan Kampüsü",
+  "kaynak": "src/maze_v3.js:79",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m313",
+  "tr": "Kampüsün koridorları labirent gibi. İki kart, iki turnike.",
+  "kaynak": "src/maze_v3.js:79",
+  "yer": ""
+ },
+ {
+  "id": "m314",
+  "tr": "Dikimevi",
+  "kaynak": "src/maze_v3.js:80",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m315",
+  "tr": "Güneş buzu eritsin, Bulut alevi söndürsün.",
+  "kaynak": "src/maze_v3.js:80",
+  "yer": ""
+ },
+ {
+  "id": "m316",
+  "tr": "Gençlik Parkı",
+  "kaynak": "src/maze_v3.js:81",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m317",
+  "tr": "Akşam oldu, parkta gölgeler dolaşıyor.",
+  "kaynak": "src/maze_v3.js:81",
+  "yer": ""
+ },
+ {
+  "id": "m318",
+  "tr": "Hamamönü",
+  "kaynak": "src/maze_v3.js:82",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m319",
+  "tr": "Tarihi sokaklarda ruhlar ve alevler.",
+  "kaynak": "src/maze_v3.js:82",
+  "yer": ""
+ },
+ {
+  "id": "m035",
+  "tr": "BÖLÜM 01 · KOLAY",
+  "kaynak": "src/sa_body.html:125",
+  "yer": "oyun-s1"
+ },
+ {
+  "id": "m036",
+  "tr": "Sisli Bahçe",
+  "kaynak": "src/sa_body.html:125",
+  "yer": "bolumler-s1"
+ },
+ {
+  "id": "m037",
+  "tr": "Çanta",
+  "kaynak": "src/sa_body.html:131",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m038",
+  "tr": "Hamle",
+  "kaynak": "src/sa_body.html:132",
+  "yer": ""
+ },
+ {
+  "id": "m039",
+  "tr": "Süre",
+  "kaynak": "src/sa_body.html:133",
+  "yer": ""
+ },
+ {
+  "id": "m040",
+  "tr": "Kalbe uzaklık",
+  "kaynak": "src/sa_body.html:134",
+  "yer": ""
+ },
+ {
+  "id": "m041",
+  "tr": "Islaklık",
+  "kaynak": "src/sa_body.html:135",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m042",
+  "tr": "Kuru",
+  "kaynak": "src/sa_body.html:135",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m043",
+  "tr": "Nasıl yürünür?",
+  "kaynak": "src/sa_body.html:139",
+  "yer": ""
+ },
+ {
+  "id": "m044",
+  "tr": "Kenardaki oklara dokun",
+  "kaynak": "src/sa_body.html:139",
+  "yer": ""
+ },
+ {
+  "id": "m045",
+  "tr": "Gitmek istediğin yöne dokun",
+  "kaynak": "src/sa_body.html:139",
+  "yer": ""
+ },
+ {
+  "id": "m046",
+  "tr": "Basılı tut: yürümeye devam eder",
+  "kaynak": "src/sa_body.html:139",
+  "yer": ""
+ },
+ {
+  "id": "m047",
+  "tr": "Ya da parmağını kaydır",
+  "kaynak": "src/sa_body.html:139",
+  "yer": ""
+ },
+ {
+  "id": "m048",
+  "tr": "Başlamak için dokun",
+  "kaynak": "src/sa_body.html:139",
+  "yer": ""
+ },
+ {
+  "id": "m049",
+  "tr": "Kenardaki oklara ya da gitmek istediğin yöne dokun · basılı tut, yürümeye devam et · kaydırmak da olur.",
+  "kaynak": "src/sa_body.html:141",
+  "yer": "oyun-s1"
+ },
+ {
+  "id": "m050",
+  "tr": "Duraklatıldı",
+  "kaynak": "src/sa_body.html:152",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m051",
+  "tr": "▶ Devam et",
+  "kaynak": "src/sa_body.html:156",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m052",
+  "tr": "↻ Yeniden başlat",
+  "kaynak": "src/sa_body.html:157",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m053",
+  "tr": "⚙️ Ayarlar",
+  "kaynak": "src/sa_body.html:158",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m054",
+  "tr": "❔ Nasıl oynanır",
+  "kaynak": "src/sa_body.html:159",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m055",
+  "tr": "🗺️ Bölümler",
+  "kaynak": "src/sa_body.html:160",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m056",
+  "tr": "YENİ REKOR",
+  "kaynak": "src/sa_body.html:167",
+  "yer": ""
+ },
+ {
+  "id": "m057",
+  "tr": "Kalbe ulaştın!",
+  "kaynak": "src/sa_body.html:168",
+  "yer": ""
+ },
+ {
+  "id": "m058",
+  "tr": "Elmas",
+  "kaynak": "src/sa_body.html:175",
+  "yer": "duraklat"
+ },
+ {
+  "id": "m059",
+  "tr": "Yanık",
+  "kaynak": "src/sa_body.html:176",
+  "yer": ""
+ },
+ {
+  "id": "m060",
+  "tr": "Sonraki bölüm →",
+  "kaynak": "src/sa_body.html:180",
+  "yer": ""
+ },
+ {
+  "id": "m061",
+  "tr": "🏆 Sıralama",
+  "kaynak": "src/sa_body.html:182",
+  "yer": ""
+ },
+ {
+  "id": "m062",
+  "tr": "↻ Tekrar",
+  "kaynak": "src/sa_body.html:183",
+  "yer": ""
+ },
+ {
+  "id": "m063",
+  "tr": "Kaç kişi oynuyorsunuz?",
+  "kaynak": "src/sa_body.html:192",
+  "yer": "oyuncu-secimi"
+ },
+ {
+  "id": "m064",
+  "tr": "1 Oyuncu",
+  "kaynak": "src/sa_body.html:196",
+  "yer": "oyuncu-secimi"
+ },
+ {
+  "id": "m065",
+  "tr": "Sevdiğine ulaş · 100 bölüm · 10 dünya",
+  "kaynak": "src/sa_body.html:197",
+  "yer": "oyuncu-secimi"
+ },
+ {
+  "id": "m066",
+  "tr": "2 Oyuncu",
+  "kaynak": "src/sa_body.html:202",
+  "yer": "oyuncu-secimi"
+ },
+ {
+  "id": "m067",
+  "tr": "Online ya da aynı cihazda · ayrı 100 bölüm · 10 dünya",
+  "kaynak": "src/sa_body.html:203",
+  "yer": "oyuncu-secimi"
+ },
+ {
+  "id": "m068",
+  "tr": "Vazgeç",
+  "kaynak": "src/sa_body.html:207",
+  "yer": "atolye"
+ },
+ {
+  "id": "m990",
+  "tr": "Ateş Kalbi",
+  "kaynak": "src/sa_online.js:13",
+  "yer": ""
+ },
+ {
+  "id": "m991",
+  "tr": "Buz ve Alev",
+  "kaynak": "src/sa_online.js:14",
+  "yer": ""
+ },
+ {
+  "id": "m992",
+  "tr": "Buz bloklarını yalnızca Güneş eritir; buzda bir şeye çarpana kadar kayarsınız.",
+  "kaynak": "src/sa_online.js:14",
+  "yer": ""
+ },
+ {
+  "id": "m993",
+  "tr": "Kaygan Zemin",
+  "kaynak": "src/sa_online.js:15",
+  "yer": "bolumler-macera"
+ },
+ {
+  "id": "m994",
+  "tr": "Buz Duvarı",
+  "kaynak": "src/sa_online.js:15",
+  "yer": ""
+ },
+ {
+  "id": "m995",
+  "tr": "Eriyen Kapılar",
+  "kaynak": "src/sa_online.js:15",
+  "yer": ""
+ },
+ {
+  "id": "m996",
+  "tr": "Kızak",
+  "kaynak": "src/sa_online.js:15",
+  "yer": ""
+ },
+ {
+  "id": "m997",
+  "tr": "Sıcak Nefes",
+  "kaynak": "src/sa_online.js:15",
+  "yer": ""
+ },
+ {
+  "id": "m998",
+  "tr": "Kar Tanesi",
+  "kaynak": "src/sa_online.js:15",
+  "yer": ""
+ },
+ {
+  "id": "m999",
+  "tr": "Buzul Kalbi",
+  "kaynak": "src/sa_online.js:15",
+  "yer": ""
+ },
+ {
+  "id": "m1000",
+  "tr": "Rock Festivali",
+  "kaynak": "src/sa_online.js:16",
+  "yer": ""
+ },
+ {
+  "id": "m1001",
+  "tr": "Kulis anahtarları, duman makineleri ve sahne kapıları. Rock'n'roll!",
+  "kaynak": "src/sa_online.js:16",
+  "yer": ""
+ },
+ {
+  "id": "m1002",
+  "tr": "Kulis Anahtarı",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1003",
+  "tr": "Ses Kontrol",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1004",
+  "tr": "Ampli Ateşi",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1005",
+  "tr": "Duman Makinesi",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1006",
+  "tr": "Bas Solo",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1007",
+  "tr": "Kalabalık",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1008",
+  "tr": "Gitar Teli",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1009",
+  "tr": "Bis!",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1010",
+  "tr": "Final Konseri",
+  "kaynak": "src/sa_online.js:17",
+  "yer": ""
+ },
+ {
+  "id": "m1011",
+  "tr": "Ankara Buluşması",
+  "kaynak": "src/sa_online.js:18",
+  "yer": ""
+ },
+ {
+  "id": "m1012",
+  "tr": "Kampüste zamanlı turnikeler ve kayıp kediler. Buluşma Kızılay'da!",
+  "kaynak": "src/sa_online.js:18",
+  "yer": ""
+ },
+ {
+  "id": "m571",
+  "tr": "Bu dünya yapım aşamasında.",
+  "kaynak": "src/sa_adventure.js:47",
+  "yer": ""
+ },
+ {
+  "id": "m572",
+  "tr": "🌐 Bölümü partnerin seçiyor",
+  "kaynak": "src/sa_adventure.js:96",
+  "yer": ""
+ },
+ {
+  "id": "m573",
+  "tr": "Bu bölüm yakında açılacak 🛠️",
+  "kaynak": "src/sa_adventure.js:100",
+  "yer": ""
+ },
+ {
+  "id": "m574",
+  "tr": "Hata yok",
+  "kaynak": "src/sa_adventure.js:119",
+  "yer": ""
+ },
+ {
+  "id": "m575",
+  "tr": "Sandık duvara dayandı",
+  "kaynak": "src/sa_adventure.js:195",
+  "yer": ""
+ },
+ {
+  "id": "m576",
+  "tr": "İki sandık birden itilemez",
+  "kaynak": "src/sa_adventure.js:196",
+  "yer": ""
+ },
+ {
+  "id": "m577",
+  "tr": "Kalbin üstüne sandık konmaz",
+  "kaynak": "src/sa_adventure.js:197",
+  "yer": ""
+ },
+ {
+  "id": "m578",
+  "tr": "Önce diğer karakter çekilsin",
+  "kaynak": "src/sa_adventure.js:198",
+  "yer": ""
+ },
+ {
+  "id": "m579",
+  "tr": "Kapı kapalı",
+  "kaynak": "src/sa_adventure.js:201",
+  "yer": ""
+ },
+ {
+  "id": "m580",
+  "tr": "Elmasın üstüne sandık itilmez",
+  "kaynak": "src/sa_adventure.js:202",
+  "yer": ""
+ },
+ {
+  "id": "m581",
+  "tr": "Demir sandık batar! Suya yalnız tahta sandık",
+  "kaynak": "src/sa_adventure.js:203",
+  "yer": ""
+ },
+ {
+  "id": "m582",
+  "tr": "Ayna kırılır! Suya ya da çukura itilmez",
+  "kaynak": "src/sa_adventure.js:204",
+  "yer": ""
+ },
+ {
+  "id": "m583",
+  "tr": "Sandık oraya gitmez",
+  "kaynak": "src/sa_adventure.js:205",
+  "yer": ""
+ },
+ {
+  "id": "m584",
+  "tr": "Portal bağlı değil",
+  "kaynak": "src/sa_adventure.js:208",
+  "yer": ""
+ },
+ {
+  "id": "m585",
+  "tr": "Portalın çıkışı kapalı",
+  "kaynak": "src/sa_adventure.js:210",
+  "yer": ""
+ },
+ {
+  "id": "m586",
+  "tr": "Ayna kırılır!",
+  "kaynak": "src/sa_adventure.js:212",
+  "yer": ""
+ },
+ {
+  "id": "m587",
+  "tr": "Demir sandık batar!",
+  "kaynak": "src/sa_adventure.js:213",
+  "yer": ""
+ },
+ {
+  "id": "m588",
+  "tr": "🌀 Çukur doldu!",
+  "kaynak": "src/sa_adventure.js:217",
+  "yer": ""
+ },
+ {
+  "id": "m589",
+  "tr": "🌀 Yüzen köprü!",
+  "kaynak": "src/sa_adventure.js:218",
+  "yer": ""
+ },
+ {
+  "id": "m590",
+  "tr": "🌀 Işınlandı!",
+  "kaynak": "src/sa_adventure.js:219",
+  "yer": ""
+ },
+ {
+  "id": "m703",
+  "tr": "👫 Bölümler",
+  "kaynak": "src/sa_app_tail.js:596",
+  "yer": ""
+ },
+ {
+  "id": "m704",
+  "tr": "🏠 Menü",
+  "kaynak": "src/sa_app_tail.js:596",
+  "yer": ""
+ },
+ {
+  "id": "m705",
+  "tr": "Süre doldu.",
+  "kaynak": "src/sa_app_tail.js:598",
+  "yer": ""
+ },
+ {
+  "id": "m706",
+  "tr": "Hamle hakkı bitti.",
+  "kaynak": "src/sa_app_tail.js:598",
+  "yer": ""
+ },
+ {
+  "id": "m707",
+  "tr": "Berabere! 🤝💞",
+  "kaynak": "src/sa_app_tail.js:618",
+  "yer": ""
+ },
+ {
+  "id": "m708",
+  "tr": "Kalpler eşit bölündü, tıpkı sizin gibi 💗",
+  "kaynak": "src/sa_app_tail.js:628",
+  "yer": ""
+ },
+ {
+  "id": "m709",
+  "tr": "Kaybeden kazanana bir dondurma borçlu 🍦",
+  "kaynak": "src/sa_app_tail.js:628",
+  "yer": ""
+ },
+ {
+  "id": "m710",
+  "tr": "⏳ Partnerin yeni yarışı açıyor…",
+  "kaynak": "src/sa_app_tail.js:632",
+  "yer": ""
+ },
+ {
+  "id": "m711",
+  "tr": "🏁 Rövanş",
+  "kaynak": "src/sa_app_tail.js:632",
+  "yer": ""
+ },
+ {
+  "id": "m712",
+  "tr": "Kalpte buluşun",
+  "kaynak": "src/sa_app_tail.js:663",
+  "yer": ""
+ },
+ {
+  "id": "m713",
+  "tr": "⏳ Süre doldu!",
+  "kaynak": "src/sa_app_tail.js:687",
+  "yer": ""
+ },
+ {
+  "id": "m714",
+  "tr": "👣 Hamle hakkın bitti!",
+  "kaynak": "src/sa_app_tail.js:687",
+  "yer": ""
+ },
+ {
+  "id": "m715",
+  "tr": "Çok yaklaştın! Elmaslarınla devam edebilirsin.",
+  "kaynak": "src/sa_app_tail.js:688",
+  "yer": ""
+ },
+ {
+  "id": "m716",
+  "tr": "Sevdiğin",
+  "kaynak": "src/sa_app_tail.js:734",
+  "yer": "nasil"
+ },
+ {
+  "id": "m717",
+  "tr": "Hedefin. Tek kişilik bölümlerde sevdiğin seni bekler; ona ulaşınca seni öper 💋. İkili bölümlerde ikiniz kalpte buluşursunuz.",
+  "kaynak": "src/sa_app_tail.js:734",
+  "yer": "nasil"
+ },
+ {
+  "id": "m718",
+  "tr": "Her biri +3 saniye ve 1 💎 kazandırır. Hepsini toplarsan yıldız. Bölümü bitirince çantadaki elmaslar cüzdanına geçer; elmasla ipucu ve ek hamle/süre alırsın.",
+  "kaynak": "src/sa_app_tail.js:735",
+  "yer": "nasil"
+ },
+ {
+  "id": "m719",
+  "tr": "Anahtar",
+  "kaynak": "src/sa_app_tail.js:736",
+  "yer": "nasil"
+ },
+ {
+  "id": "m720",
+  "tr": "Kilitli kapıyı açar. Her kapı bir anahtar ister.",
+  "kaynak": "src/sa_app_tail.js:736",
+  "yer": "nasil"
+ },
+ {
+  "id": "m721",
+  "tr": "Kilitli kapı",
+  "kaynak": "src/sa_app_tail.js:737",
+  "yer": "nasil"
+ },
+ {
+  "id": "m722",
+  "tr": "Anahtarın yoksa geçemezsin.",
+  "kaynak": "src/sa_app_tail.js:737",
+  "yer": "nasil"
+ },
+ {
+  "id": "m723",
+  "tr": "Su",
+  "kaynak": "src/sa_app_tail.js:738",
+  "yer": "editor"
+ },
+ {
+  "id": "m724",
+  "tr": "Basınca ıslanırsın. Islaklık her adımda azalır.",
+  "kaynak": "src/sa_app_tail.js:738",
+  "yer": "nasil"
+ },
+ {
+  "id": "m1172",
+  "tr": "Ceket",
+  "kaynak": "src/sa_skin_gen.js:23",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1173",
+  "tr": "Kazak",
+  "kaynak": "src/sa_skin_gen.js:23",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1174",
+  "tr": "Okul",
+  "kaynak": "src/sa_skin_gen.js:24",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1175",
+  "tr": "Spor",
+  "kaynak": "src/sa_skin_gen.js:24",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1176",
+  "tr": "Kışlık",
+  "kaynak": "src/sa_skin_gen.js:24",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1177",
+  "tr": "Takım",
+  "kaynak": "src/sa_skin_gen.js:24",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1178",
+  "tr": "Tulum",
+  "kaynak": "src/sa_skin_gen.js:25",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1179",
+  "tr": "Elbise",
+  "kaynak": "src/sa_skin_gen.js:25",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1180",
+  "tr": "Balo",
+  "kaynak": "src/sa_skin_gen.js:25",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1181",
+  "tr": "Deri",
+  "kaynak": "src/sa_skin_gen.js:25",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1182",
+  "tr": "Büyücü cüppesi",
+  "kaynak": "src/sa_skin_gen.js:26",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1183",
+  "tr": "Zırh",
+  "kaynak": "src/sa_skin_gen.js:26",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1184",
+  "tr": "Önlük",
+  "kaynak": "src/sa_skin_gen.js:26",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1185",
+  "tr": "Aşçı",
+  "kaynak": "src/sa_skin_gen.js:26",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1186",
+  "tr": "Astronot",
+  "kaynak": "src/sa_skin_gen.js:27",
+  "yer": "atolye"
+ },
+ {
+  "id": "m836",
+  "tr": "Sil",
+  "kaynak": "src/sa_global.js:113",
+  "yer": "editor"
+ },
+ {
+  "id": "m837",
+  "tr": "Başlangıç",
+  "kaynak": "src/sa_global.js:113",
+  "yer": "editor"
+ },
+ {
+  "id": "m838",
+  "tr": "Anahtar ve kapı",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m839",
+  "tr": "Kırmızı anahtar",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m840",
+  "tr": "Kırmızı kapı",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m841",
+  "tr": "Mavi anahtar",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m842",
+  "tr": "Mavi kapı",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m843",
+  "tr": "Sarı anahtar",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m844",
+  "tr": "Sarı kapı",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m845",
+  "tr": "Şalter",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m846",
+  "tr": "Şalter kapısı",
+  "kaynak": "src/sa_global.js:114",
+  "yer": "editor"
+ },
+ {
+  "id": "m847",
+  "tr": "Engeller",
+  "kaynak": "src/sa_global.js:115",
+  "yer": "editor"
+ },
+ {
+  "id": "m1262",
+  "tr": "Buzul Laboratuvarı'nda her şey donmuştu; anılar bile.",
+  "kaynak": "src/sa_story.js:10",
+  "yer": ""
+ },
+ {
+  "id": "m1263",
+  "tr": "Buzun üstünde küçük, soğuk ayak izleri vardı.",
+  "kaynak": "src/sa_story.js:10",
+  "yer": ""
+ },
+ {
+  "id": "m1264",
+  "tr": "Gölge titredi. İlk kez üşüdüğünü fark etti.",
+  "kaynak": "src/sa_story.js:11",
+  "yer": ""
+ },
+ {
+  "id": "m1265",
+  "tr": "Portal Fabrikası'nda Gölge bir kapıdan girip başka yerden çıktı.",
+  "kaynak": "src/sa_story.js:12",
+  "yer": ""
+ },
+ {
+  "id": "m1266",
+  "tr": "Gölge onların hep buluştuğunu gördü. Bunu hiç bilmiyordu.",
+  "kaynak": "src/sa_story.js:13",
+  "yer": ""
+ },
+ {
+  "id": "m1267",
+  "tr": "Dördüncü anı geri geldi. Gölge bir adım yaklaştı.",
+  "kaynak": "src/sa_story.js:13",
+  "yer": ""
+ },
+ {
+  "id": "m1268",
+  "tr": "Saat Kulesi'nde Gölge zamanı durdurmaya çalıştı.",
+  "kaynak": "src/sa_story.js:14",
+  "yer": ""
+ },
+ {
+  "id": "m933",
+  "tr": "Portal Saklambaç",
+  "kaynak": "src/sa_mini.js:9",
+  "yer": "mini-duraklat"
+ },
+ {
+  "id": "m934",
+  "tr": "Portallarla kaç, yakalanma.",
+  "kaynak": "src/sa_mini.js:9",
+  "yer": "mini-duraklat"
+ },
+ {
+  "id": "m935",
+  "tr": "Ritim Düellosu",
+  "kaynak": "src/sa_mini.js:10",
+  "yer": "mini-duraklat"
+ },
+ {
+  "id": "m936",
+  "tr": "Ritme uy, doğru anda bas.",
+  "kaynak": "src/sa_mini.js:10",
+  "yer": "mini-duraklat"
+ },
+ {
+  "id": "m937",
+  "tr": "Sandık Sumo",
+  "kaynak": "src/sa_mini.js:11",
+  "yer": "mini-duraklat"
+ },
+ {
+  "id": "m938",
+  "tr": "Sandığı rakibin kalesine it.",
+  "kaynak": "src/sa_mini.js:11",
+  "yer": "mini-duraklat"
+ },
+ {
+  "id": "m939",
+  "tr": "Boya Savaşı",
+  "kaynak": "src/sa_mini.js:12",
+  "yer": "mini-duraklat"
+ },
+ {
+  "id": "m1108",
+  "tr": "Pasta. Mumları üflemek için dokun.",
+  "kaynak": "src/sa_party.js:148",
+  "yer": "parti"
+ },
+ {
+  "id": "m1109",
+  "tr": "Güneş 💋",
+  "kaynak": "src/sa_party.js:168",
+  "yer": "parti"
+ },
+ {
+  "id": "m1110",
+  "tr": "Güneş. Öpmek için dokun.",
+  "kaynak": "src/sa_party.js:169",
+  "yer": "parti"
+ },
+ {
+  "id": "m1111",
+  "tr": "Bulut. Güneş ile öpüşmek için dokun.",
+  "kaynak": "src/sa_party.js:169",
+  "yer": "parti"
+ },
+ {
+  "id": "m1112",
+  "tr": "Fındık: mırrr 💕",
+  "kaynak": "src/sa_party.js:185",
+  "yer": ""
+ },
+ {
+  "id": "m1113",
+  "tr": "Pamuk: miyav 💕",
+  "kaynak": "src/sa_party.js:186",
+  "yer": ""
+ },
+ {
+  "id": "m898",
+  "tr": "At kuyruğu",
+  "kaynak": "src/sa_hd.js:13",
+  "yer": "atolye"
+ },
+ {
+  "id": "m899",
+  "tr": "Topuz",
+  "kaynak": "src/sa_hd.js:13",
+  "yer": "atolye"
+ },
+ {
+  "id": "m900",
+  "tr": "kıvırcık",
+  "kaynak": "src/sa_hd.js:13",
+  "yer": ""
+ },
+ {
+  "id": "m901",
+  "tr": "Kıvırcık",
+  "kaynak": "src/sa_hd.js:13",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1142",
+  "tr": "👩 Kız",
+  "kaynak": "src/sa_skin.js:187",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1143",
+  "tr": "👨 Erkek",
+  "kaynak": "src/sa_skin.js:187",
+  "yer": "atolye"
+ },
+ {
+  "id": "m1144",
+  "tr": "Bu filtrede karakter yok.",
+  "kaynak": "src/sa_skin.js:208",
+  "yer": ""
+ },
+ {
+  "id": "m673",
+  "tr": "Yüz labirentin her duvarını birlikte aştınız.nHer yol sonunda kalbe çıktı.nNice yeni maceraya, birlikte! ♥",
+  "kaynak": "src/sa_app_head.js:5",
+  "yer": ""
+ },
+ {
+  "id": "m674",
+  "tr": "— Kalbimin Labirenti",
+  "kaynak": "src/sa_app_head.js:6",
+  "yer": ""
+ },
+ {
+  "id": "m817",
+  "tr": "ArrowUp",
+  "kaynak": "src/sa_erisim.js:47",
+  "yer": ""
+ },
+ {
+  "id": "m920",
+  "tr": "💡 Bu düzen çözümden uzaklaştı · ↻ baştan dene",
+  "kaynak": "src/sa_hint.js:146",
+  "yer": ""
+ },
+ {
+  "id": "m1248",
+  "tr": "Keskin çizim",
+  "kaynak": "src/sa_stil.js:5",
+  "yer": "atolye"
+ }
+]
