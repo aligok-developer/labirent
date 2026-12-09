@@ -1,6 +1,6 @@
 {
-  "name": "kalbimin-labirenti",
-  "productName": "Kalbimin Labirenti",
+  "name": "labirent",
+  "productName": "Labirent",
   "version": "0.9.0",
   "description": "İki kişilik bulmaca-labirent oyunu",
   "main": "main.js",

@@ -1,4 +1,4 @@
-      // ===== Kalbimin Labirenti: temalı bölümler, ateş & su, engeller =====
+      // ===== Labirent: temalı bölümler, ateş & su, engeller =====
       // Her bölüm sonunda kalbin yanında çıkan küçük notlar. İstediğin gibi değiştirebilirsin.
       var MAZE_LOVE_NOTES = [];
 

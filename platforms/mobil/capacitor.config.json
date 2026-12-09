@@ -1,6 +1,6 @@
 {
   "appId": "com.kalbiminlabirenti.oyun",
-  "appName": "Kalbimin Labirenti",
+  "appName": "Labirent",
   "webDir": "www",
   "android": { "backgroundColor": "#0f1230", "allowMixedContent": false },
   "server": { "androidScheme": "https" }

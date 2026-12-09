@@ -12,7 +12,7 @@ fs.rmSync(path.join(oyun, "_kl_test.html"), { force: true });
   const { packager } = require("@electron/packager");
   const yollar = await packager({
     dir: __dirname, out: path.join(__dirname, "cikti"), platform, arch: "x64", overwrite: true, asar: true,
-    name: "Kalbimin Labirenti", executableName: "KalbiminLabirenti", appCopyright: "Kalbimin Labirenti",
+    name: "Labirent", executableName: "Labirent", appCopyright: "Labirent",
     ignore: [/^\/cikti/, /^\/paketle\.js$/, /^\/node_modules\/(?!$)/]
   });
   console.log("Paket hazır:", yollar.join(", "));

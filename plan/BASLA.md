@@ -1,4 +1,4 @@
-# BAŞLA — Kalbimin Labirenti
+# BAŞLA — Labirent
 
 Her yapay zekâ ajanı (Claude, Codex, Gemini, Copilot, Cursor…) işe **bu dosyayla** başlar. Bütün belgeler bu klasördedir; projede başka .md yoktur (kökte yalnız `README.md` ve ajan yönlendirmeleri `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`).
 

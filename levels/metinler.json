@@ -2,7 +2,7 @@
  "entries": [
   {
    "id": "m001",
-   "tr": "Kalbimin",
+   "tr": "Labirent",
    "kaynak": "src/sa_body.html:19",
    "kaynaklar": [
     "src/sa_body.html:19"
@@ -1727,7 +1727,7 @@
   },
   {
    "id": "m184",
-   "tr": "Kalbimin Labirenti",
+   "tr": "Labirent",
    "kaynak": "src/sa_body.html:139",
    "kaynaklar": [
     "src/sa_body.html:139"
@@ -6215,12 +6215,12 @@
   },
   {
    "id": "m674",
-   "tr": "— Kalbimin Labirenti",
+   "tr": "— Labirent",
    "kaynak": "src/sa_app_head.js:6",
    "kaynaklar": [
     "src/sa_app_head.js:6"
    ],
-   "baglam": "…ol sonunda kalbe çıktı.\\nNice yeni maceraya, birlikte! ♥\"; ⏎       var BIRTHDAY_SIGNATURE = \"— Kalbimin Labirenti\"; ⏎       // Genel sürümde gömülü şarkı yok. Nota Spreyi bulununca ren…"
+   "baglam": "…ol sonunda kalbe çıktı.\\nNice yeni maceraya, birlikte! ♥\"; ⏎       var BIRTHDAY_SIGNATURE = \"— Labirent\"; ⏎       // Genel sürümde gömülü şarkı yok. Nota Spreyi bulununca ren…"
   },
   {
    "id": "m675",

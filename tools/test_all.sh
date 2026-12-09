@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kalbimin Labirenti — tek komutluk regresyon testi.
+# Labirent — tek komutluk regresyon testi.
 # Kullanım: bash tools/test_all.sh [hizli]
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
