@@ -13,9 +13,9 @@
 
 ## 0. Sıradaki faz
 
-**→ Faz G — Ertelenen mekanikler.** (Faz F tamamlandı. Faz E'nin karakter kısmı bitti; kullanıcı yeni stilleri denedikten sonra geri bildirimi E2 olarak eklenir. Faz D'nin kalanı D1 cihaz testi kullanıcıda.)
+**→ Faz I — Bağımsız online.** (Faz G tamamlandı. Faz D'nin cihaz testi kullanıcıda.)
 
-**Aktif çalışma (kilit):** Codex · G (Ertelenen mekanikler) · 2026-12-09 17:56
+**Aktif çalışma (kilit):**
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
@@ -170,10 +170,10 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 - Görsel kontrol: bölüm 119’da yeni görünüm ve nesne katmanı incelendi.
 - **Kontrol kısıtı:** `python tools/build.py dist` ve `python tools/yapi_denetle.py` geçti. Tam `bash tools/test_all.sh` Windows oturumunda çalıştırılamadı (`bash` kurulu değil); `tests/hdtest.py` de `/usr/bin/google-chrome` sabit yolu nedeniyle başlatılamadı. Windows tarayıcısında oyun görsel olarak açılıp incelendi.
 
-### [~] Faz G — Ertelenen mekanikler (Faz 4)
+### [x] Faz G — Ertelenen mekanikler (Faz 4) — 9 Aralık 2026
 **Kapsam denetimi (başlangıç):** Bazı taslak maddelerinin parçaları mevcut, ancak hedef davranış eksik. Ritim yalnız mini oyunda var; Macera yetenekleri `mazeAbility` sarmalayıcısında kapalı; vantilatör şalteri yön değiştirmek yerine rüzgârı kapatıyor; bantlar tek global ters çevirme durumunu kullanıyor; portallar sabit eşleşiyor; 200. bölüm yükselen sudan kaçış olmadan bitiyor.
 **Kabul:** Kalan her mekanik için 3 öğretici bölüm, çözücü ve gerçek-oyun bot doğrulaması; final kaçış akışı 200. bölümden sonra tamamlanır. Var olan 101–200 bölüm aralığı korunur; yeni mekanikler ilgili dünyaların başlangıç bölümlerine yerleştirilir.
-**Uygulama notları (devam ediyor):** Faz F sonrası G kilidi Codex tarafından alındı. Çeviri arşivi projeye taşındı. Macera’da `@` harfli yön değiştiren vantilatör eklendi; yetenek kilidi kaldırıldı ve kurallı iki karelik `İleri atıl` yeteneği eklendi. 200. bölüm sonucu yükselen su kaçış sekansını başlatıyor. Yeni `V`/`C` bant sembolleri sırasıyla A/B şalterine bağlandı; çoklu portal grupları B şalteriyle döngüsel eşleşiyor. Oyun ve çözücü parser’ları güncellendi; 164/168 çözümleri, build ve YAPI OK.
+**Yapılan:** `@` yön değiştiren vantilatör, kurallı Macera `İleri atıl` yeteneği, A/B grubu yerel bantlar (`V`/`C`), B şalteriyle çoklu portal döngüsü ve 200 sonrası yükselen su kaçış sekansı eklendi. Çözücü parser’ları ve gerçek oyun akışları eşlendi. Öğretici/final veri zinciri 164/168/170, 188/189/190 ve 191/196/200 bölümlerinde korunuyor. `tests/gfaztest.py`, build ve YAPI denetimi geçti.
 
 ### [x] Faz H1 — Kontroller ve erişilebilirlik (Faz 5) — 9 Aralık 2026
 **Yapılan (uygulama notları):** `src/sa_erisim.js` (build.py'de `sa_story.js`'den sonra).
@@ -223,6 +223,7 @@ GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages
 |---|---|---|---|
 | 2026-12-09 | Codex | F | HD nesnelerine malzeme ayrıntıları eklendi (sandık/kasa, kapı, plaka, şalter, ayna, portal, buz/kristal); klasik görünüm korunuyor. Derleme + YAPI OK; tam test ortamın sabit Bash/Chrome yolları nedeniyle çalıştırılamadı, tarayıcıda bölüm 119 görsel kontrolü yapıldı. |
 | 2026-12-09 | Codex | G (devam) | `@` yön değiştiren vantilatör oyun ve çözücüye eklendi; 164. bölüm öğreticisi güncellendi. Gerçek oyun botu + ipucu özeti yenileme başarılı; derleme ve YAPI OK. |
+| 2026-12-09 | Codex | G | Rüzgâr yönü, Macera yeteneği, yerel bant grupları, döngüsel portallar ve 200 sonrası kaçış akışı tamamlandı. `tests/gfaztest.py`, build ve YAPI OK. |
 | 2026-12-09 | Gemini | H2 | İngilizce dil desteği tamamlandı: `sa_dil.js` (`MutationObserver` + `DIL_KALIP`), `levels/dil_en.json` (1579 girdi), `metin_cikar.py`/`ceviri_birlestir.py`, Ayarlar → Dil, İngilizce varsayılan adlar (`Cloud`/`Sun`), `diltest.py` (1409 görünür dizge 0 eksik, 0 taşma). |
 | 2026-12-08 | Claude | — | Faz planı oluşturuldu. Genel deponun git geçmişinden isimli görsel temizlendi (yedek alındı). |
 | 2026-12-09 | Claude | E2 | Kullanıcı stilleri göremedi: stil yalnız oyun alanında ve Görünüm panelindeydi, menüler piksel kalmıştı. Bütün menü resimleri seçili stile bağlandı, Atölye'ye stil seçici + önizleme eklendi. hdtest'e sembol ve Atölye denetimi. Yayın v42. |
