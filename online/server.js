@@ -57,7 +57,7 @@ wss.on('connection', (ws) => {
       if (typeof message.room !== 'string' || !/^[a-z0-9-]{1,32}$/i.test(message.room)) {
         return send(ws, { type: 'error', code: 'invalid-room' });
       }
-      if (message.role !== 'host' && message.role !== 'guest') {
+      if (message.role != null && message.role !== 'host' && message.role !== 'guest') {
         return send(ws, { type: 'error', code: 'invalid-role' });
       }
 
@@ -68,12 +68,12 @@ wss.on('connection', (ws) => {
         rooms.set(roomName, room);
       }
       if (room.peers.size >= 2) return send(ws, { type: 'error', code: 'room-full' });
-      if ([...room.peers].some((peer) => peer.role === message.role)) {
+      if (message.role && [...room.peers].some((peer) => peer.role === message.role)) {
         return send(ws, { type: 'error', code: 'role-taken' });
       }
 
       ws.roomName = roomName;
-      ws.role = message.role;
+      ws.role = message.role || null;
       room.peers.add(ws);
       room.presence.set(ws, {});
       send(ws, { type: 'joined', count: room.peers.size });
@@ -95,6 +95,15 @@ wss.on('connection', (ws) => {
 
     const room = rooms.get(ws.roomName);
     if (!room || !room.peers.has(ws)) return;
+    if (!ws.role && (message.presence.r === 'host' || message.presence.r === 'guest')) {
+      const advertisedRole = message.presence.r;
+      if ([...room.peers].some((peer) => peer !== ws && peer.role === advertisedRole)) {
+        send(ws, { type: 'error', code: 'role-taken' });
+        ws.close(4001, 'role-taken');
+        return;
+      }
+      ws.role = advertisedRole;
+    }
     const presence = mergePresence(room.presence.get(ws) || {}, message.presence);
     room.presence.set(ws, presence);
     for (const peer of room.peers) {
