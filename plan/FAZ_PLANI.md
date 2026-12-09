@@ -13,9 +13,9 @@
 
 ## 0. Sıradaki faz
 
-**→ Faz D — Android/iOS cihaz doğrulaması.** (Faz I tamamlandı. Ücretsiz web yayını öncelikli; imzalama ve mağaza adımları bütçe oluşana kadar ertelendi.)
+**→ Faz K1 — Dokunmatik yetenek çarkı.** (Android/iOS cihaz doğrulaması, K1–K6 web kalite ve içerik fazlarından sonra yapılacak.)
 
-**Aktif çalışma (kilit):** _boş_
+**Aktif çalışma (kilit):** Codex · K1 (dokunmatik yetenek çarkı) · 2026-12-10
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---

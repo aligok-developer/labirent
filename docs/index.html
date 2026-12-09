@@ -1201,6 +1201,18 @@
     .ability-btn b { position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:#c08bff; color:#1a1030; font:900 11px/20px system-ui,sans-serif; }
     .ability-btn.is-armed { box-shadow:0 0 0 3px rgba(255,211,77,.5),0 0 18px rgba(255,211,77,.6) !important; animation:beam-pulse .8s ease-in-out infinite; }
     .ability-btn:disabled { opacity:.45; }
+    .ability-wheel { position:fixed; z-index:120; left:50%; top:50%; width:min(290px,78vw); height:min(290px,78vw); transform:translate(-50%,-50%); border:2px solid rgba(192,139,255,.8); border-radius:50%; background:radial-gradient(circle,#24205e 0 35%,rgba(17,20,54,.97) 36%); box-shadow:0 0 0 9999px rgba(4,7,25,.62),0 0 32px rgba(192,139,255,.65); }
+    .ability-wheel[hidden] { display:none; }
+    .ability-wheel-title { position:absolute; top:28px; left:0; right:0; text-align:center; color:#fff; font-weight:900; font-size:14px; }
+    .ability-wheel-close { position:absolute; z-index:2; right:22px; top:18px; width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.45); background:#17183e; color:#fff; font-size:26px; line-height:1; }
+    .ability-wheel-use { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:104px; height:104px; border-radius:50%; border:3px solid #ffd34d; background:linear-gradient(160deg,#6240b4,#282065); color:#fff; display:grid; place-items:center; align-content:center; gap:2px; font-size:28px; box-shadow:0 0 22px rgba(255,211,77,.35); }
+    .ability-wheel-use b { font-size:14px; color:#ffd34d; }
+    .ability-wheel-use small { font-size:11px; font-weight:900; }
+    .ability-wheel-dirs button { position:absolute; width:48px; height:48px; border-radius:50%; border:2px solid rgba(143,224,138,.85); background:#203e48; color:#fff; font-size:20px; font-weight:900; }
+    .ability-wheel-dirs button[data-wheel-dir=up] { left:50%; top:62px; transform:translateX(-50%); }
+    .ability-wheel-dirs button[data-wheel-dir=down] { left:50%; bottom:28px; transform:translateX(-50%); }
+    .ability-wheel-dirs button[data-wheel-dir=left] { left:28px; top:50%; transform:translateY(-50%); }
+    .ability-wheel-dirs button[data-wheel-dir=right] { right:28px; top:50%; transform:translateY(-50%); }
     #mazeGrid.is-frozen { filter:saturate(.7) hue-rotate(-12deg) brightness(1.05); box-shadow:0 0 0 3px rgba(127,216,255,.55),0 0 30px rgba(127,216,255,.45) !important; }
     #mazeGrid.is-frozen .maze-wisp, #mazeGrid.is-frozen .maze-shadow { filter:grayscale(.4) brightness(1.4) drop-shadow(0 0 6px #7fd8ff); animation-play-state:paused !important; }
 
@@ -1773,6 +1785,12 @@
         <button id="btnPause" class="btn btn-icon" type="button" aria-label="Duraklat">❚❚</button>
         <div class="game-title"><small id="gameKicker">BÖLÜM 01 · KOLAY</small><strong id="gameStageName">Sisli Bahçe</strong></div>
         <button id="btnSwap" class="btn btn-icon swap-btn" type="button" aria-label="Karakter değiştir" hidden><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg></button><button id="btnAbility" class="btn btn-icon ability-btn" type="button" aria-label="Dünya yeteneği" hidden><span id="abilityIcon">✨</span><b id="abilityCount">2</b></button><button id="btnHint" class="btn btn-icon hint-btn" type="button" aria-label="İpucu (5 saniye)">💡<b id="hintCount">3</b></button><button id="btnMagnet" class="btn btn-icon magnet-btn" type="button" aria-label="Mıknatıs (E)" title="Mıknatıs (E): sonra yön seç" hidden>🧲</button><button id="btnUndo" class="btn btn-icon undo-btn" type="button" aria-label="Geri al (Z)" title="Geri al (Z)" hidden>↶<b id="undoCount"></b></button><button id="btnRestart" class="btn btn-icon" type="button" aria-label="Bölümü yeniden başlat">↻</button>
+      </div>
+      <div id="abilityWheel" class="ability-wheel" hidden role="dialog" aria-label="Yetenek seçimi">
+        <button type="button" class="ability-wheel-close" id="abilityWheelClose" aria-label="Yetenek çarkını kapat">×</button>
+        <div class="ability-wheel-title">Yetenek</div>
+        <button type="button" class="ability-wheel-use" id="abilityWheelUse"><span id="abilityWheelIcon">✨</span><b id="abilityWheelCount">0</b><small>Kullan</small></button>
+        <div class="ability-wheel-dirs" aria-label="Yetenek yönü"><button type="button" data-wheel-dir="up" aria-label="Yukarı">▲</button><button type="button" data-wheel-dir="left" aria-label="Sola">◀</button><button type="button" data-wheel-dir="right" aria-label="Sağa">▶</button><button type="button" data-wheel-dir="down" aria-label="Aşağı">▼</button></div>
       </div>
       <div id="mazeToast" class="maze-toast" hidden aria-live="polite"><span class="how-icon" aria-hidden="true"></span><span><b></b><small></small></span></div>
       <div class="maze-shell">
@@ -9486,6 +9504,8 @@ window.KLZZFX = (function () {
         if (!ab) return;
         $("abilityIcon").textContent = ab.icon;
         $("abilityCount").textContent = String(g.abilityLeft || 0);
+        $("abilityWheelIcon").textContent = ab.icon;
+        $("abilityWheelCount").textContent = String(g.abilityLeft || 0);
         btn.disabled = g.complete || (g.abilityLeft || 0) <= 0;
         btn.classList.toggle("is-armed", Boolean(g.dashArmed));
         btn.setAttribute("aria-label", ab.t + " · " + (g.abilityLeft || 0) + " hak");
@@ -9503,7 +9523,20 @@ window.KLZZFX = (function () {
         heroUse(g.duo ? (g.activeHero || 0) : 0);
         useMazeAbility();
       }
-      $("btnAbility").addEventListener("click", triggerAbility);
+      function closeAbilityWheel() { var w = $("abilityWheel"); if (w) w.hidden = true; }
+      function openAbilityWheel() { var w = $("abilityWheel"); if (!w || !mazeGame || mazeGame.complete) return; syncAbilityButton(); w.hidden = false; $("abilityWheelUse").focus({ preventScroll: true }); }
+      $("btnAbility").addEventListener("click", function () {
+        if (window.matchMedia && window.matchMedia("(hover:none), (pointer:coarse)").matches) openAbilityWheel(); else triggerAbility();
+      });
+      $("abilityWheelClose").addEventListener("click", closeAbilityWheel);
+      $("abilityWheelUse").addEventListener("click", function () { triggerAbility(); if (!(mazeGame && mazeGame.dashArmed)) closeAbilityWheel(); });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-wheel-dir]"), function (button) {
+        button.addEventListener("click", function () {
+          var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[button.dataset.wheelDir];
+          if (d && mazeGame && mazeGame.dashArmed) { moveMazePlayer(d[0], d[1]); closeAbilityWheel(); }
+        });
+      });
+      $("abilityWheel").addEventListener("pointerdown", function (event) { if (event.target === this) closeAbilityWheel(); });
       var HINT_PRICE = 4;
       function syncHintButton() {
         if (typeof hintSyncBtn === "function" && hintSyncBtn()) return;
@@ -10223,6 +10256,7 @@ window.KLZZFX = (function () {
       function canMove() { return Boolean(mazeGame && !mazeGame.complete && !mazeGame.paused && !screenGame.hidden && !anyOverlayOpen()); }
       document.addEventListener("keydown", function (event) {
         var key = event.key.toLowerCase();
+        if (key === "escape" && $("abilityWheel") && !$("abilityWheel").hidden) { event.preventDefault(); closeAbilityWheel(); return; }
         if (!$("ovPause").hidden && (key === "escape" || key === "p")) { event.preventDefault(); resumeGame(); return; }
         if (!$("ovSettings").hidden && key === "escape") { event.preventDefault(); $("settingsClose").click(); return; }
         if (!$("ovHow").hidden && key === "escape") { event.preventDefault(); $("howClose").click(); return; }

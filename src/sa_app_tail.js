@@ -247,6 +247,8 @@
         if (!ab) return;
         $("abilityIcon").textContent = ab.icon;
         $("abilityCount").textContent = String(g.abilityLeft || 0);
+        $("abilityWheelIcon").textContent = ab.icon;
+        $("abilityWheelCount").textContent = String(g.abilityLeft || 0);
         btn.disabled = g.complete || (g.abilityLeft || 0) <= 0;
         btn.classList.toggle("is-armed", Boolean(g.dashArmed));
         btn.setAttribute("aria-label", ab.t + " · " + (g.abilityLeft || 0) + " hak");
@@ -264,7 +266,20 @@
         heroUse(g.duo ? (g.activeHero || 0) : 0);
         useMazeAbility();
       }
-      $("btnAbility").addEventListener("click", triggerAbility);
+      function closeAbilityWheel() { var w = $("abilityWheel"); if (w) w.hidden = true; }
+      function openAbilityWheel() { var w = $("abilityWheel"); if (!w || !mazeGame || mazeGame.complete) return; syncAbilityButton(); w.hidden = false; $("abilityWheelUse").focus({ preventScroll: true }); }
+      $("btnAbility").addEventListener("click", function () {
+        if (window.matchMedia && window.matchMedia("(hover:none), (pointer:coarse)").matches) openAbilityWheel(); else triggerAbility();
+      });
+      $("abilityWheelClose").addEventListener("click", closeAbilityWheel);
+      $("abilityWheelUse").addEventListener("click", function () { triggerAbility(); if (!(mazeGame && mazeGame.dashArmed)) closeAbilityWheel(); });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-wheel-dir]"), function (button) {
+        button.addEventListener("click", function () {
+          var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[button.dataset.wheelDir];
+          if (d && mazeGame && mazeGame.dashArmed) { moveMazePlayer(d[0], d[1]); closeAbilityWheel(); }
+        });
+      });
+      $("abilityWheel").addEventListener("pointerdown", function (event) { if (event.target === this) closeAbilityWheel(); });
       var HINT_PRICE = 4;
       function syncHintButton() {
         if (typeof hintSyncBtn === "function" && hintSyncBtn()) return;
@@ -984,6 +999,7 @@
       function canMove() { return Boolean(mazeGame && !mazeGame.complete && !mazeGame.paused && !screenGame.hidden && !anyOverlayOpen()); }
       document.addEventListener("keydown", function (event) {
         var key = event.key.toLowerCase();
+        if (key === "escape" && $("abilityWheel") && !$("abilityWheel").hidden) { event.preventDefault(); closeAbilityWheel(); return; }
         if (!$("ovPause").hidden && (key === "escape" || key === "p")) { event.preventDefault(); resumeGame(); return; }
         if (!$("ovSettings").hidden && key === "escape") { event.preventDefault(); $("settingsClose").click(); return; }
         if (!$("ovHow").hidden && key === "escape") { event.preventDefault(); $("howClose").click(); return; }
