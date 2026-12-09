@@ -13,7 +13,7 @@
 
 ## 0. Sıradaki faz
 
-**→ Faz I — Bağımsız online.** (Faz G tamamlandı. Faz D'nin cihaz testi kullanıcıda.)
+**→ Faz I — Bağımsız online.** (Faz G tamamlandı. Ücretsiz web yayını öncelikli; Android/iOS ve mağaza adımları sona ertelendi.)
 
 **Aktif çalışma (kilit):** Codex · I (Bağımsız online) · 2026-12-09 18:30
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
@@ -197,10 +197,10 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 **Kapsam:** claude.ai oda API'sine bağlı mevcut online akışını bağımsız taşıma katmanına ayırmak; WebRTC eşler arası oda kodu, yeniden bağlanma ve mini oyun aktarımı.
 **Başlangıç denetimi:** `src/sa_online.js` içinde oda kodu, sıra numaralı giriş kuyruğu, host snapshot'ı, konumlanan misafir durumu ve bölüm geçişi mevcut. Eksik parça, `window.claude.use("room")` yokken kullanılacak bağımsız sinyalleşme/taşıma sağlayıcısıdır.
 **Kabul:** Claude oda API'si olmadan oda oluşturma/katılma, bağlantı kopup yeniden bağlanma, Macera ve mini oyun durum senkronu; iki tarayıcı botu.
-**Uygulama notları:** Faz I kilidi alındı. Windows uyumluluğu için online bot testindeki sabit `/tmp/advbot.py` yolu ve UTF-8 okuma düzeltildi. Edge ile iki sekme online denemesi 101/142/172/194 Macera bölümlerinde `ERR []` ve host/guest tamamlandı. Bağımsız WebRTC sinyalleşme sağlayıcısı henüz eklenmedi.
+**Uygulama notları:** Faz I kilidi alındı. Windows uyumluluğu için online bot testindeki sabit `/tmp/advbot.py` yolu ve UTF-8 okuma düzeltildi. Edge ile iki sekme online denemesi 101/142/172/194 Macera bölümlerinde `ERR []` ve host/guest tamamlandı. Ücretsiz dağıtım planı: statik oyun GitHub Pages veya Cloudflare Pages üzerinde, WebSocket/WebRTC sinyalleşme servisi ücretsiz Render Web Service üzerinde; özel alan adı ve mağaza hesabı alınmayacak. Render ücretsiz servisleri boşta uyuyabildiği için istemci yeniden bağlanması zorunlu. Android/iOS, imzalama ve mağazalar son aşamaya ertelendi.
 
-### [ ] Faz J — GitHub, web yayını ve mağazalar (Faz 0 + 9)
-GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages/itch.io, mağaza görselleri, gizlilik politikası, Play kapalı testi (12 kişi / 14 gün).
+### [ ] Faz J — GitHub ve ücretsiz web yayını (Faz 0 + 9)
+GitHub public repo, GitHub Pages veya Cloudflare Pages ücretsiz statik yayın, ücretsiz Render Web Service ile sinyalleşme, basit gizlilik metni ve yayın smoke testi. Özel alan adı, Android/iOS imzalama, Play/App Store ve ücretli mağaza işleri bütçe oluşunca yapılacak.
 
 ### Ertelenen teknik işler (fırsat olunca)
 - Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).
