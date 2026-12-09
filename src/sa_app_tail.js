@@ -1428,7 +1428,7 @@
       renderTitle();
       renderLevels();
       showScreen(screenTitle);
-      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, birthday: showBirthday, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, party: function () { startParty(); }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); } };
+      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, birthday: showBirthday, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, party: function () { startParty(); }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); }, objSvg: function (type, obj) { return mazeObjSvg(type, obj); } };
     }());
   </script>
 </body>

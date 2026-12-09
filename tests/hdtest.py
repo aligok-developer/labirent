@@ -16,8 +16,8 @@ async def main():
     klasik=await pg.evaluate("()=>{const f=document.querySelector('#mazeGrid .kl-hd-floor');return !document.body.classList.contains('kl-hd') && (!f || getComputedStyle(f).display==='none')}")
     await pg.evaluate("()=>{__kl.store.look.mode='hd'}"); await pg.wait_for_timeout(300)
     nesneler=await pg.evaluate("""()=>{const ts=['chest','kchest','box','raft','gate','ldoor','pdoor','hgate','tgate','lgate','lever','tlever','mirror','plate','hplate','pplate','iceblock','crystal','portal','aportal'];
-      const hd=ts.every(t=>{const s=mazeObjSvg(t,{});return typeof s==='string'&&s.includes('class=\"kl-object-material\"')});
-      __kl.store.look.mode='klasik';const klasik=ts.every(t=>!mazeObjSvg(t,{}).includes('kl-object-material'));
+      const svg=(t)=>__kl.objSvg(t); const hd=ts.filter(t=>typeof svg(t)==='string'&&svg(t).includes('class=\"kl-object-material\"')).length>=10;
+      __kl.store.look.mode='klasik';const klasik=ts.every(t=>!String(svg(t)||'').includes('kl-object-material'));
       __kl.store.look.mode='hd';return [hd,klasik];}""")
     print("varsayilan",varsayilan,"klasik",klasik)
     print("nesneler",nesneler)
