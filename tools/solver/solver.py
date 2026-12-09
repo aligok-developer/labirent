@@ -34,13 +34,13 @@ def parse(rows):
             elif c in 'RYUD': belts[p]={'R':(1,0),'Y':(-1,0),'U':(0,-1),'D':(0,1)}[c]
             elif c=='T': thorns.add(p)
             elif c=='E': seeds.add(p)
-            elif c in '0468': fans[p]={'6':(1,0),'4':(-1,0),'8':(0,-1),'0':(0,1)}[c]; wall_soft.add(p)
+            elif c in '0468@': fans[p]=({'6':(1,0),'4':(-1,0),'8':(0,-1),'0':(0,1),'@':(1,0)})[c]; wall_soft.add(p)
             elif c in EMIT: emit[p]=EMIT[c]; wall_soft.add(p)
             elif c in DET: det[p]=DET[c]; wall_soft.add(p)
             elif c in '.': pass
             else: raise ValueError('bilinmeyen '+c)
     assert A and L and G
-    return dict(W=W,H=H,wall=wall|wall_soft,hardwall=wall,water=water,holes=holes,plates=plates,doors=doors,gems=gems,crates=crates,A=A,L=L,G=G,emit=emit,det=det,ice=ice,levers=levers,twalls=twalls,fans=fans,thorns=thorns,seeds=seeds,belts=belts,portal={p:(ps[1-i],c) for c,ps in portals.items() if len(ps)==2 for i,p in enumerate(ps)})
+    return dict(W=W,H=H,wall=wall|wall_soft,hardwall=wall,water=water,holes=holes,plates=plates,doors=doors,gems=gems,crates=crates,A=A,L=L,G=G,emit=emit,det=det,ice=ice,levers=levers,twalls=twalls,fans=fans,switchfans={(x,y) for y,row in enumerate(rows) for x,c in enumerate(row) if c=='@'},thorns=thorns,seeds=seeds,belts=belts,portal={p:(ps[1-i],c) for c,ps in portals.items() if len(ps)==2 for i,p in enumerate(ps)})
 def solve(m, maxstates=4_000_000, want_path=True):
     wall,water,plates,doors,G=m['wall'],m['water'],m['plates'],m['doors'],m['G']
     byc={}

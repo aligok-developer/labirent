@@ -22,7 +22,7 @@
       var ADV_DET = { g: "green", u: "purple", o: "orange" };
       var ADV_PORTAL = { "1": "gunes", "2": "bulut", "3": "both" };
       var ADV_BELT = { "R": [1, 0], "Y": [-1, 0], "U": [0, -1], "D": [0, 1] };
-      var ADV_FAN = { "6": [1, 0], "4": [-1, 0], "8": [0, -1], "0": [0, 1] };
+      var ADV_FAN = { "6": [1, 0], "4": [-1, 0], "8": [0, -1], "0": [0, 1], "@": [1, 0] };
       var ADV_TWALL = { J: ["A", false], Z: ["A", true], X: ["B", false], W: ["B", true] }; // inv=false: şalter kapalıyken duvar yukarıda
       var ADV_PORTAL_HEX = { gunes: "#ff8a2a", bulut: "#2bb6ff", both: "#e8e6ff" };
       var ADV_COLOR_HEX = { green: "#3ad07a", purple: "#b06aff", orange: "#ff8a2a" };
@@ -63,7 +63,7 @@
             else if (c === "B" || c === "I") crates.push({ id: crates.length + 1, x: x, y: y, heavy: c === "I" });
             else if (c === "K") crates.push({ id: crates.length + 1, x: x, y: y, heavy: false, ice: true });
             else if (c === "=") objects[k] = { type: "ice" };
-            else if (ADV_FAN[c]) objects[k] = { type: "fan", d: ADV_FAN[c].slice() };
+            else if (ADV_FAN[c]) objects[k] = { type: "fan", d: ADV_FAN[c].slice(), switchable: c === "@" };
             else if (c === "j" || c === "k") objects[k] = { type: "tlever", grp: c === "j" ? "A" : "B", on: false };
             else if (ADV_TWALL[c]) objects[k] = { type: "twall", grp: ADV_TWALL[c][0], inv: ADV_TWALL[c][1], open: ADV_TWALL[c][1] };
             else if (ADV_PORTAL[c]) { objects[k] = { type: "aportal", pair: c, who: ADV_PORTAL[c] }; (portals[c] = portals[c] || []).push({ x: x, y: y }); }
@@ -314,6 +314,7 @@
           if (o.type === "twall" && o.grp === grp) { o.open = !advTwallUp(g, o); updateMazeCell(p[0], p[1]); }
           if (o.type === "tlever" && o.grp === grp) { o.on = next === 1; updateMazeCell(p[0], p[1]); }
           if (o.type === "abelt" && grp === "B") updateMazeCell(p[0], p[1]);
+          if (o.type === "fan" && o.switchable && grp === "A") updateMazeCell(p[0], p[1]);
         });
         showMazeFloatText((grp === "A" ? "🔴" : "🔵") + " Şalter " + (next ? "açık" : "kapalı"), lx, ly, "gold");
         sound(next ? 660 : 440, .07, "square"); window.setTimeout(function () { sound(next ? 990 : 330, .08, "square"); }, 70);
@@ -374,7 +375,8 @@
         if (g.adv.aim) { showMazeFloatText(heroIsGunes() ? "🧲 Çekme: yön seç" : "🧲 İtme: yön seç", g.player.x, g.player.y, "gold"); sound(700, .05, "sine"); }
       }
 
-      // ---------- Rüzgâr Vadisi: vantilatör hattı Bulut'u sürükler (Güneş ağır, etkilenmez). Kırmızı şalter vantilatörleri kapatır ----------
+      // ---------- Rüzgâr Vadisi: kırmızı şalter normal vantilatörleri kapatır, @ vantilatörünü tersine çevirir ----------
+      function advFanDir(g, o) { return o.switchable && g.adv.tog.A === 1 ? [-o.d[0], -o.d[1]] : o.d; }
       function advWindBlock(g, x, y) {
         if (!g.grid[y] || g.grid[y][x] !== 0) return true;
         if (advCrateAt(g, x, y)) return true;
@@ -386,12 +388,13 @@
       }
       function advWindMap(g) {
         var w = {};
-        if ((g.adv.tog && g.adv.tog.A) === 1) return w;
+        var redOn = Boolean(g.adv.tog && g.adv.tog.A === 1);
         Object.keys(g.objects).forEach(function (k) {
           var o = g.objects[k];
-          if (o.type !== "fan") return;
+          if (o.type !== "fan" || (redOn && !o.switchable)) return;
+          var d = advFanDir(g, o);
           var p = k.split(",").map(Number), x = p[0], y = p[1];
-          for (var i = 0; i < 30; i += 1) { x += o.d[0]; y += o.d[1]; if (advWindBlock(g, x, y)) break; w[mazeKey(x, y)] = o.d; }
+          for (var i = 0; i < 30; i += 1) { x += d[0]; y += d[1]; if (advWindBlock(g, x, y)) break; w[mazeKey(x, y)] = d; }
         });
         return w;
       }
@@ -666,7 +669,7 @@
           var lc = obj && obj.grp === "B" ? "#2bb6ff" : "#ff5a6a", on = obj && obj.on;
           return '<svg viewBox="0 0 32 32"><rect x="5" y="20" width="22" height="8" rx="3" fill="#3a3350" stroke="#1a1428" stroke-width="1.4"/><path d="M16 22 ' + (on ? "25 7" : "7 7") + '" stroke="#d8d4ea" stroke-width="3" stroke-linecap="round"/><circle cx="' + (on ? 25 : 7) + '" cy="7" r="4.2" fill="' + lc + '" stroke="#fff" stroke-width="1.4"/><circle cx="16" cy="22" r="2.6" fill="#1a1428"/></svg>';
         }
-        if (type === "fan") { var fr = { "1,0": 0, "0,1": 90, "-1,0": 180, "0,-1": 270 }[(obj && obj.d || [1, 0]).join(",")] || 0, off = mazeGame && mazeGame.adv && mazeGame.adv.tog && mazeGame.adv.tog.A === 1; return '<svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#2a3a4a" stroke="#9adcff" stroke-width="2"/><g transform="rotate(' + fr + ' 16 16)"><g class="' + (off ? "" : "fan-blades") + '" style="transform-origin:16px 16px"><path d="M16 16c-2-6 0-10 3-10s2 6-3 10ZM16 16c6-2 10 0 10 3s-6 2-10-3ZM16 16c2 6 0 10-3 10s-2-6 3-10ZM16 16c-6 2-10 0-10-3s6-2 10 3Z" fill="#cfeeff"/></g><circle cx="16" cy="16" r="2.4" fill="#2a3a4a"/><path d="M27 16l3-3v6z" fill="' + (off ? "#556" : "#9adcff") + '"/></g></svg>'; }
+        if (type === "fan") { var fd = obj && mazeGame && mazeGame.adv ? advFanDir(mazeGame, obj) : (obj && obj.d) || [1, 0], fr = { "1,0": 0, "0,1": 90, "-1,0": 180, "0,-1": 270 }[fd.join(",")] || 0, off = mazeGame && mazeGame.adv && mazeGame.adv.tog && mazeGame.adv.tog.A === 1 && !(obj && obj.switchable); return '<svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#2a3a4a" stroke="#9adcff" stroke-width="2"/><g transform="rotate(' + fr + ' 16 16)"><g class="' + (off ? "" : "fan-blades") + '" style="transform-origin:16px 16px"><path d="M16 16c-2-6 0-10 3-10s2 6-3 10ZM16 16c6-2 10 0 10 3s-6 2-10-3ZM16 16c2 6 0 10-3 10s-2-6 3-10ZM16 16c-6 2-10 0-10-3s6-2 10 3Z" fill="#cfeeff"/></g><circle cx="16" cy="16" r="2.4" fill="#2a3a4a"/><path d="M27 16l3-3v6z" fill="' + (off ? "#556" : "#9adcff") + '"/></g></svg>'; }
         if (type === "abelt") { var bd = mazeGame && mazeGame.adv ? advBeltDir(mazeGame, obj || { d: [1, 0] }) : (obj && obj.d) || [1, 0]; var br = { "1,0": 0, "0,1": 90, "-1,0": 180, "0,-1": 270 }[bd.join(",")] || 0; return '<svg viewBox="0 0 32 32" style="overflow:hidden"><rect x="1" y="3" width="30" height="26" rx="4" fill="#2a2f45" stroke="#7a86b8" stroke-width="1.4"/><g transform="rotate(' + br + ' 16 16)"><g class="belt-move"><path d="M3 10l6 6-6 6M12 10l6 6-6 6M21 10l6 6-6 6M30 10l6 6-6 6M-6 10l6 6-6 6" fill="none" stroke="#ffd36a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="1" y="3" width="30" height="3" fill="#4a5378"/><rect x="1" y="26" width="30" height="3" fill="#4a5378"/></svg>'; }
         if (type === "thorn") return '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="25" rx="12" ry="4" fill="#1a2a14" opacity=".55"/><path d="M5 25c2-8 5-12 11-14 6 2 9 6 11 14Z" fill="#3f6a2a" stroke="#1d3512" stroke-width="1.4"/><path d="M9 22c2-5 4-7 7-8M23 22c-2-5-4-7-7-8M16 25V12" stroke="#2a4a1a" stroke-width="1.4" fill="none"/><path d="M7 18l-3-2 4 0ZM25 18l3-2-4 0ZM12 13l-2-4 3 3ZM20 13l2-4-3 3ZM16 10l0-5 1.5 5Z" fill="#e8dcb0" stroke="#6a5a30" stroke-width=".6"/><circle cx="11" cy="20" r="1.6" fill="#c23a5a"/><circle cx="21" cy="19" r="1.6" fill="#c23a5a"/></svg>';
         if (type === "seed") return '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="24" rx="11" ry="5" fill="#5a3a22" stroke="#2a1a0a" stroke-width="1.2"/><ellipse cx="16" cy="22.5" rx="8" ry="2.6" fill="#7a5032"/><path d="M16 22c0-5 0-8 1-11" stroke="#4aa83a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 13c3-4 8-3 9-2-2 3-6 4-9 2ZM16.5 16c-3-3-7-2-8-1 2 3 5 3 8 1Z" fill="#7ad85a" stroke="#2a6a1a" stroke-width=".8"/><circle cx="24" cy="7" r="1.6" fill="#9adcff"/><circle cx="21" cy="5" r="1.1" fill="#9adcff"/></svg>';
