@@ -1,4 +1,5 @@
-import os`n"""Faz H2: İngilizce dil desteği — otomatik dil algılama, tüm ekranlarda sıfır çevrilmemiş metin,
+import os
+"""Faz H2: İngilizce dil desteği — otomatik dil algılama, tüm ekranlarda sıfır çevrilmemiş metin,
 Macera bölüm adları & hikâye sahneleri, TR↔EN geçişi ve telefon/yatay/PC taşma denetimi."""
 import asyncio, functools, http.server, json, os, tempfile, threading
 from playwright.async_api import async_playwright
