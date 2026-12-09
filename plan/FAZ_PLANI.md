@@ -13,7 +13,7 @@
 
 ## 0. Sıradaki faz
 
-**→ Faz H2 — İngilizce dil desteği.** (Faz E'nin karakter kısmı bitti; kullanıcı yeni stilleri denedikten sonra geri bildirimi E2 olarak eklenir.) Faz D'nin kalanı (D1 cihaz testi) kullanıcıda.
+**→ Faz F — Nesne çizimleri.** (Faz H2 bitti. Faz E'nin karakter kısmı bitti; kullanıcı yeni stilleri denedikten sonra geri bildirimi E2 olarak eklenir. Faz D'nin kalanı D1 cihaz testi kullanıcıda.)
 
 **Aktif çalışma (kilit):** _boş_
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
@@ -174,10 +174,15 @@ Ritimli kapılar, karakter yetenekleri (zaman dondurma / şalter geri sarma), ba
 - Oyun kolu (Gamepad API): 1. kol mavi kahraman (oklar), 2. kol turuncu kahraman (WASD); tek kolla ikili bölümde A ile kahraman değişir ve yön aktif kahramana gider. A = değiştir / menüde seç, B = geri al / menüde kapat, X = ipucu, Y = yetenek, Start = duraklat, Back = yeniden başlat; menülerde yönlerle odak gezer. Tuş olayları klavye işleyicisine gönderilerek yapılır (tek kontrol yolu).
 - Test: `tests/erisimtest.py`.
 
-### [ ] Faz H2 — İngilizce dil desteği
-**Tasarım:** `src/sa_dil.js` — `store.lang` ("tr"/"en", ilk açılışta tarayıcı dili). Türkçe metin kaynakta kalır; İngilizce sözlük (`DIL_EN`: tam metin → çeviri, ve kalıplar: `"Bölüm (\d+)" → "Level $1"`). Çevirmen: `MutationObserver` metin düğümlerini ve `aria-label`/`title`/`placeholder` niteliklerini sözlükten çevirir (oyun kodu değişmez). Bölüm adları/girişleri (`levels.json` name/intro), hikâye (`STORY`), dünya adları ayrı tablolarla. Kişisel metinler yalnız kişisel sürümde; genel sürümde `CONTENT` karşılıkları da sözlüğe girer.
-**Adımlar:** 1) Metin çıkarıcı `tools/metin_cikar.py` (sa_body.html + JS dizgeleri → `levels/dil_en.json` iskeleti, çevrilmemişleri listeler). 2) Çeviri (önce menü/ayarlar/HUD/sonuç, sonra bölüm adları ve hikâye). 3) Ayarlar → Dil. 4) Test: İngilizcede ekran taraması + taşma; çevrilmemiş görünür metin sayısı raporu (hedef 0 ana ekranlarda).
+### [x] Faz H2 — İngilizce dil desteği — 9 Aralık 2026
+**Tasarım:** `src/sa_dil.js` — `store.lang` ("tr"/"en", ilk açılışta tarayıcı dili). Türkçe metin kaynakta kalır; İngilizce sözlük (`DIL_SOZLUK`: tam metin → çeviri, ve `DIL_KALIP`: `"Bölüm (\d+)" → "Level $1"`, ipuçları, HUD, hikâye başlıkları, mini oyun ve online iletiler). Çevirmen: `MutationObserver` metin düğümlerini ve `aria-label`/`title`/`placeholder`/`alt` niteliklerini sözlükten çevirir (oyun kodu değişmez). Bölüm adları/girişleri (`levels.json` name/intro), hikâye (`STORY`), dünya adları ayrı tablolarla. Kişisel metinler yalnız kişisel sürümde; genel sürümde `CONTENT` karşılıkları da sözlüğe girer.
+**Adımlar:** 1) Metin çıkarıcı `tools/metin_cikar.py` (sa_body.html + JS dizgeleri → `levels/metinler.json`). 2) Çeviri birleştirici `tools/ceviri_birlestir.py` → `levels/dil_en.json` (1579 girdi). 3) Ayarlar → Dil (`#langPick`). 4) Test: `tests/diltest.py` İngilizcede ekran taraması + taşma + 100 Macera + 21 hikâye + TR↔EN geçişi.
 **Kabul:** Ana ekranlar, ayarlar, oyun HUD'u, sonuç, Macera bölüm adları ve hikâye İngilizce; taşma yok; test_all ✅.
+**Yapılan (uygulama notları):**
+- `src/sa_dil.js` (`tools/build.py` içinde `DIL_SOZLUK_JS` + `sa_dil.js` olarak `sa_genel.js` sonrasına eklenir). `dilNorm` hem oyuncunun verdiği kahraman adlarını (`NM`) hem de kaynakta sabit kalmış `"Bulut"`/`"Güneş"` adlarını `{A}`/`{L}` yer tutucularına çevirir; satır içi etiketler (`<b>`) arasındaki boşluklar korunur, `#erHand` içindeki `"Orta"` düğmesi bağlamsal olarak `"Center"` olur.
+- `src/sa_app_head.js` ve `src/sa_genel.js`: ilk açılış dili `en` ise ve özel isim girilmediyse varsayılan adlar `"Cloud"` / `"Sun"` olur; `dilSec` özelleştirilmemiş varsayılan adları `Bulut`/`Güneş` ↔ `Cloud`/`Sun` olarak günceller.
+- `src/maze_v3.css`: 420 px altında `.game-title small` (`🧭 ADVENTURE · LEVEL 101`) tek satıra sığacak şekilde ayarlandı.
+- Test: `tests/diltest.py` (`DILSONUC OK`: 1409 görünür dizge, 0 çevrilmemiş, 0 taşma, 0 hata) ve `tools/test_all.sh` içine eklendi.
 
 ### [ ] Faz I — Bağımsız online (Faz 6)
 claude.ai dışında WebRTC eşler arası oda kodu; yeniden bağlanma; mini oyunlar online.
@@ -207,6 +212,7 @@ GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages
 ## 7. İlerleme günlüğü
 | Tarih | Ajan | Faz | Not |
 |---|---|---|---|
+| 2026-12-09 | Gemini | H2 | İngilizce dil desteği tamamlandı: `sa_dil.js` (`MutationObserver` + `DIL_KALIP`), `levels/dil_en.json` (1579 girdi), `metin_cikar.py`/`ceviri_birlestir.py`, Ayarlar → Dil, İngilizce varsayılan adlar (`Cloud`/`Sun`), `diltest.py` (1409 görünür dizge 0 eksik, 0 taşma). |
 | 2026-12-08 | Claude | — | Faz planı oluşturuldu. Genel deponun git geçmişinden isimli görsel temizlendi (yedek alındı). |
 | 2026-12-09 | Claude | E2 | Kullanıcı stilleri göremedi: stil yalnız oyun alanında ve Görünüm panelindeydi, menüler piksel kalmıştı. Bütün menü resimleri seçili stile bağlandı, Atölye'ye stil seçici + önizleme eklendi. hdtest'e sembol ve Atölye denetimi. Yayın v42. |
 | 2026-12-09 | Claude | E | Yürüyüş titremesi düzeltildi; 7 karakter stili (piksel, yumuşak, keskin, önceki, gerçekçi, blok, oyuncak); Atölye karakteri her stile geçiyor. Yayın v41 (artık genel sürüm). |

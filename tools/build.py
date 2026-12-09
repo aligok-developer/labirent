@@ -1,8 +1,15 @@
-import re, os, sys
+import re, os, sys, json
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC=os.path.join(ROOT,'src')
 OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'dist')
 os.makedirs(OUT,exist_ok=True)
+# İngilizce sözlük (Faz H2): levels/dil_en.json → sozluk {türkçe: ingilizce}
+def dil_sozluk():
+    p=os.path.join(ROOT,'levels','dil_en.json')
+    if not os.path.exists(p): return {}
+    return json.load(open(p, encoding='utf-8')).get('sozluk', {})
+DIL_SOZLUK_JS = 'var DIL_SOZLUK = ' + json.dumps(dil_sozluk(), ensure_ascii=False) + ';\n'
+assert '</script' not in DIL_SOZLUK_JS
 syms = open(SRC+'/semboller.svg', encoding='utf-8').read().split('\n%%SEP%%\n')
 helpers = open(SRC+'/yardimcilar.js', encoding='utf-8').read()
 # core from maze_v3.js minus startMazeLevel
@@ -67,7 +74,7 @@ tail = open(SRC+'/sa_app_tail.js', encoding='utf-8').read()
 tail = tail.replace('%%SKIN_EDITOR%%', open(SRC+'/sa_skin_gen.js', encoding='utf-8').read() + open(SRC+'/sa_skin.js', encoding='utf-8').read())
 tail = tail.replace('%%MAPART%%', open(SRC+'/sa_mapart.js', encoding='utf-8').read())
 tail = tail.replace('%%ONLINE%%', open(SRC+'/sa_online.js', encoding='utf-8').read())
-tail = tail.replace('%%GLOBAL%%', open(SRC+'/sa_global.js', encoding='utf-8').read() + open(SRC+'/sa_scroll.js', encoding='utf-8').read() + (open(SRC+'/sa_adventure.js', encoding='utf-8').read() + open(SRC+'/sa_mini.js', encoding='utf-8').read() + open(SRC+'/sa_anim.js', encoding='utf-8').read() + open(SRC+'/sa_music.js', encoding='utf-8').read() + open(SRC+'/sa_hero.js', encoding='utf-8').read() + open(SRC+'/sa_arena.js', encoding='utf-8').read() + open(SRC+'/sa_hint.js', encoding='utf-8').read() + open(SRC+'/sa_story.js', encoding='utf-8').read() + open(SRC+'/sa_erisim.js', encoding='utf-8').read() + open(SRC+'/sa_stil.js', encoding='utf-8').read() + open(SRC+'/sa_hd.js', encoding='utf-8').read() + open(SRC+'/sa_genel.js', encoding='utf-8').read()).replace('%%ADVLEVELS%%', __import__('json').dumps({k: {kk: v[kk] for kk in ('name', 'intro', 't', 'map', 'macro', 'hs') if kk in v} for k, v in __import__('json').load(open(os.path.join(ROOT,'levels','levels.json'), encoding='utf-8')).items()}, ensure_ascii=False)))
+tail = tail.replace('%%GLOBAL%%', open(SRC+'/sa_global.js', encoding='utf-8').read() + open(SRC+'/sa_scroll.js', encoding='utf-8').read() + (open(SRC+'/sa_adventure.js', encoding='utf-8').read() + open(SRC+'/sa_mini.js', encoding='utf-8').read() + open(SRC+'/sa_anim.js', encoding='utf-8').read() + open(SRC+'/sa_music.js', encoding='utf-8').read() + open(SRC+'/sa_hero.js', encoding='utf-8').read() + open(SRC+'/sa_arena.js', encoding='utf-8').read() + open(SRC+'/sa_hint.js', encoding='utf-8').read() + open(SRC+'/sa_story.js', encoding='utf-8').read() + open(SRC+'/sa_erisim.js', encoding='utf-8').read() + open(SRC+'/sa_stil.js', encoding='utf-8').read() + open(SRC+'/sa_hd.js', encoding='utf-8').read() + open(SRC+'/sa_genel.js', encoding='utf-8').read() + DIL_SOZLUK_JS + open(SRC+'/sa_dil.js', encoding='utf-8').read()).replace('%%ADVLEVELS%%', __import__('json').dumps({k: {kk: v[kk] for kk in ('name', 'intro', 't', 'map', 'macro', 'hs') if kk in v} for k, v in __import__('json').load(open(os.path.join(ROOT,'levels','levels.json'), encoding='utf-8')).items()}, ensure_ascii=False)))
 tail = tail.replace('%%PARTY%%', open(SRC+'/sa_party.js', encoding='utf-8').read())
 pixi = open(SRC+'/vendor/pixi.min.js', encoding='utf-8').read()
 assert '</script' not in pixi

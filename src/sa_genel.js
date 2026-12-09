@@ -21,8 +21,8 @@
         overlays.push("ovNames");
         function clean(v) { return String(v || "").replace(/[<>]/g, "").trim().slice(0, 14); }
         function done() {
-          store.names.bulut = clean($("nmFirstA").value) || "Bulut";
-          store.names.gunes = clean($("nmFirstB").value) || "Güneş";
+          store.names.bulut = clean($("nmFirstA").value) || (store.lang === "en" ? "Cloud" : "Bulut");
+          store.names.gunes = clean($("nmFirstB").value) || (store.lang === "en" ? "Sun" : "Güneş");
           store.namesSet = true;
           saveStore();
           closeOverlay("ovNames");
