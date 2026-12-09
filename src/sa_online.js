@@ -161,9 +161,9 @@
         if (!window.WebSocket) return null;
         var api = { presence: function () {}, onPeers: function () { return function () {}; }, join: function (name) {
           return new Promise(function (resolve, reject) {
-            var ws = new WebSocket(SIGNAL_URL), callbacks = [], peer = { sameTab: false, kind: "viewer", presence: {} };
+            var ws = new WebSocket(SIGNAL_URL), callbacks = [], peer = { sameTab: false, kind: "viewer", presence: {} }, timer = window.setTimeout(function () { try { ws.close(); } catch (e) {} reject(new Error("signal-timeout")); }, 10000);
             var room = { presence: function (patch) { try { ws.send(JSON.stringify({ type: "presence", presence: patch })); } catch (e) {} }, onPeers: function (ok, fail) { callbacks.push({ ok: ok, fail: fail }); return function () { callbacks = callbacks.filter(function (x) { return x.ok !== ok; }); }; }, leave: function () { try { ws.close(); } catch (e) {} } };
-            ws.onopen = function () { ws.send(JSON.stringify({ type: "join", room: name })); resolve(room); };
+            ws.onopen = function () { window.clearTimeout(timer); ws.send(JSON.stringify({ type: "join", room: name })); resolve(room); };
             ws.onerror = function (e) { callbacks.forEach(function (x) { if (x.fail) x.fail(e); }); reject(e); };
             ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m.type === "presence") { peer.presence = m.presence || {}; callbacks.forEach(function (x) { x.ok({ peers: [peer] }); }); } };
             ws.onclose = function () { callbacks.forEach(function (x) { if (x.fail) x.fail(); }); };
