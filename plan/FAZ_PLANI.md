@@ -199,8 +199,8 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 **Kabul:** Claude oda API'si olmadan oda oluşturma/katılma, bağlantı kopup yeniden bağlanma, Macera ve mini oyun durum senkronu; iki tarayıcı botu.
 **Uygulama notları:** Faz I kilidi alındı. Windows uyumluluğu için online bot testindeki sabit `/tmp/advbot.py` yolu ve UTF-8 okuma düzeltildi. Edge ile iki sekme online denemesi 101/142/172/194 Macera bölümlerinde `ERR []` ve host/guest tamamlandı. Ücretsiz dağıtım planı: statik oyun GitHub Pages veya Cloudflare Pages üzerinde, WebSocket/WebRTC sinyalleşme servisi ücretsiz Render Web Service üzerinde; özel alan adı ve mağaza hesabı alınmayacak. Render ücretsiz servisleri boşta uyuyabildiği için istemci yeniden bağlanması zorunlu. Android/iOS, imzalama ve mağazalar son aşamaya ertelendi.
 
-### [~] Faz J — GitHub ve ücretsiz web yayını (Faz 0 + 9)
-GitHub public repo ve GitHub Pages ücretsiz statik yayın kuruldu. Depo: https://github.com/aligok-developer/labirent · Pages: https://aligok-developer.github.io/labirent/ . Pages ilk derlemesi GitHub tarafında devam ediyor; açıldıktan sonra smoke testi yapılacak. Bağımsız online sinyalleşme için ücretsiz Render Web Service sonraki alt adımdır. Özel alan adı, Android/iOS imzalama, Play/App Store ve ücretli mağaza işleri bütçe oluşunca yapılacak.
+### [x] Faz J — GitHub ve ücretsiz web yayını (Faz 0 + 9)
+GitHub public repo ve GitHub Pages ücretsiz statik yayın kuruldu. Depo: https://github.com/aligok-developer/labirent · Pages: https://aligok-developer.github.io/labirent/ . Pages build durumu `built`; canlı smoke kontrolü HTTP 200 ve giriş başlığı `Labirent` olarak doğrulandı. `tests/diltest.py` ve `tests/gfaztest.py` başarılı. Bağımsız online sinyalleşme için ücretsiz Render Web Service Faz I'in kalan dış-hesap adımıdır. Özel alan adı, Android/iOS imzalama, Play/App Store ve ücretli mağaza işleri bütçe oluşunca yapılacak.
 
 ### Ertelenen teknik işler (fırsat olunca)
 - Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).
