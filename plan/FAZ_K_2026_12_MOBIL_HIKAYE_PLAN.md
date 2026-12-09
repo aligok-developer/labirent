@@ -24,8 +24,8 @@ Mobil cihazda klavye kısayollarına ihtiyaç bırakmadan tüm yetenekleri kulla
 - Odayı kuran oyuncunun karakter stili, arena stili ve karakter tarifi oda durumuna eklenir.
 - Guest kendi yerel görünümünü oynanış boyunca kullanmaz; host’un görünüm paketini uygular.
 - Paket yalnız görsel alanları içerir; isim, kayıt ve kişisel ayarlar korunur.
-- Online hikâye kampanyası tek akıştır: 1. bölümden başlar, 200. bölümde biter.
-- 101–200 Macera bölümleri online akışta 1–100 sonrasına bağlanır; ayrı giriş veya ayrı başlangıç düğmesi olmayacak.
+- Online hikâye kampanyası tek akıştır: tek başlık, tek ilerleme çubuğu ve tek bölüm seçimiyle 1. bölümden başlar, 200. bölümde biter.
+- 101–200 içerikleri aynı kampanyanın sonraki bölümleridir; “Macera”, “Sezon 2” veya ayrı başlangıç başlığı online ekranda gösterilmez.
 - Host bölüm seçimini 1–200 ortak ilerleme kaydından yapar; guest her zaman host’un seçtiği bölüm ve stili izler.
 - Eski odalarda paket yoksa güvenli varsayılan görünüm kullanılır.
 
@@ -71,7 +71,7 @@ Mobil cihazda klavye kısayollarına ihtiyaç bırakmadan tüm yetenekleri kulla
 
 ## Karar bekleyen köşe
 
-1. Online hikâye modu kesin kararı: 1’den 200’e tek akış; 101–200 ayrı online başlangıç olmayacak.
+1. Online hikâye modu kesin kararı: 1’den 200’e tek başlık, tek akış; 101–200 ayrı online başlangıç veya başlık olmayacak.
 2. Hayvanların rastgele davranışları bulmaca çözümünü etkilemeyecek, yalnız güvenli alanlarda görsel ve küçük yan etkileşim üretecek şekilde planlandı. Hayvanın çözüm yolunu fiziksel olarak değiştirmesi istenirse her bölüm için deterministik davranış tohumu ve çözücü güncellemesi gerekir.
 
 ## Uygulama kaydı
