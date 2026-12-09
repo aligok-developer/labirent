@@ -19,11 +19,40 @@ async def main():
     # bütün arena × karakter stilleri hatasız çizilmeli
     stiller=[]
     for ar in ["diorama","pastel","gece"]:
-      for ch in ["v3","v2","v1"]:
+      for ch in ["v3","v2","v1","piksel","gercekci","blok","oyuncak"]:
         await pg.evaluate("([a,c])=>{__kl.store.look.arena=a;__kl.store.look.char=c;}",[ar,ch]); await pg.wait_for_timeout(250)
         stiller.append(await pg.evaluate("()=>{const f=document.querySelector('#mazeGrid .kl-hd-floor');return !!f&&f.width>100}"))
     await pg.evaluate("()=>{__kl.store.look.arena='diorama';__kl.store.look.char='v3';}")
     print("stiller", stiller)
+    # her karakter stili önden/yandan/arkadan, yürürken ve dururken boş olmayan çizim üretmeli
+    cizim=await pg.evaluate("""async()=>{const S=__kl.stil,out={};S.look().char='piksel';for(const d of [1,0,-1])S.hero(document.createElement('canvas').getContext('2d'),S.heroLook('bulut'),{key:'bulut',moving:false,dirY:d,face:1,hold:true},10,1000,'#333');await new Promise(r=>setTimeout(r,400));
+      for(const st of S.list){S.look().char=st[0];let ok=true;for(const d of [1,0,-1])for(const mv of [true,false]){const c=document.createElement('canvas');c.width=200;c.height=240;const x=c.getContext('2d');x.translate(100,225);
+        const a={key:'bulut',moving:mv,hold:true,dist:.3,tv:.3,phase:Math.PI*.3+Math.PI/2,face:1,dirY:d,sq:0,hairO:0,hairV:0,blink:0,cheer:0,live:true,lookX:0,turnK:0,hop:0,pers:{bob:1,hair:1,calm:0}};
+        try{S.hero(x,S.heroLook('bulut'),a,120,1000,'#333');}catch(e){ok=false;}
+        const px=x.getImageData(0,0,200,240).data;let n=0;for(let i=3;i<px.length;i+=4)if(px[i]>0)n++;if(n<800)ok=false;}
+       out[st[0]]=ok;} S.look().char='v3'; return out;}""")
+    print("cizim", cizim)
+    stiller += list(cizim.values())
+    # Atölye'de seçilen karakter (tarif) bütün stillere yansımalı
+    await pg.evaluate("""()=>{localStorage.setItem('kalbiminLabirenti.genel.v1.skins.r',JSON.stringify({bulut:{sex:'m',skin:1,hair:'sidepart',hairC:'#e8c46a',eye:1,outfit:'armor',colA:'#c3cadc',colB:'#d8263a',acc:'helmet'}}));localStorage.setItem('kalbiminLabirenti.genel.v1.skins.g',JSON.stringify({bulut:{front:true,back:true,side:true}}));}""")
+    await pg.reload(); await pg.wait_for_timeout(600)
+    tarif=await pg.evaluate("()=>{const L=__kl.stil.heroLook('bulut');return L.hair==='#e8c46a'&&L.cloth==='#c3cadc'&&L.pants==='#d8263a'}")
+    await pg.evaluate("()=>{localStorage.removeItem('kalbiminLabirenti.genel.v1.skins.r');localStorage.removeItem('kalbiminLabirenti.genel.v1.skins.g');}")
+    print("tarif", tarif); stiller.append(tarif)
+    # menü resimleri (#pixel-avatar-* sembolleri) seçili stile uymalı; piksel stilde ve klasik görünümde asıl piksel geri gelmeli
+    sembol=await pg.evaluate("""()=>{const S=__kl.stil,L=S.look(),q=id=>!!document.querySelector('#'+id+' [data-stil]');
+      const orj=S.orj('pixel-avatar-bulut');L.mode='hd';L.char='blok';S.semboller();
+      const a=q('pixel-avatar-bulut')&&q('pixel-avatar-gunes-side')&&q('pixel-avatar-bulut-back');
+      L.char='piksel';S.semboller();const b=!q('pixel-avatar-bulut')&&document.getElementById('pixel-avatar-bulut').innerHTML===orj;
+      L.char='v3';S.semboller();const c=q('pixel-avatar-bulut');L.mode='klasik';S.semboller();const d=!q('pixel-avatar-bulut');
+      L.mode='hd';S.semboller();return [a,b,c,d,orj.length>50];}""")
+    print("sembol", sembol); stiller += sembol
+    # Atölye'de stil seçici ve canlı önizleme
+    await pg.evaluate("()=>document.getElementById('btnSkin').click()"); await pg.wait_for_timeout(700)
+    atolye=await pg.evaluate("""()=>{const n=document.querySelectorAll('#skinStilChips .skin-chip').length;const c=document.getElementById('skinStilPrev');
+      const px=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let k=0;for(let i=3;i<px.length;i+=4)if(px[i]>0)k++;return [n===7,k>2000];}""")
+    await pg.evaluate("()=>{const b=document.getElementById('skinCancel');b&&b.click();}"); await pg.wait_for_timeout(300)
+    print("atolye", atolye); stiller += atolye
     # panel
     await pg.evaluate("()=>{document.getElementById('btnSettings')&&document.getElementById('btnSettings').click();}")
     await pg.wait_for_timeout(300)

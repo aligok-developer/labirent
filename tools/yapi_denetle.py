@@ -3,7 +3,7 @@ Kullanım: python tools/yapi_denetle.py   (proje kökü otomatik bulunur). Çık
 import os, re, sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 # araçların zorunlu kıldığı adlar ve üretilen/dış klasörler denetim dışı
-SKIP_DIRS = {'.git', '.github', 'node_modules', 'dist', '__pycache__', 'cikti', 'www'}
+SKIP_DIRS = {'.git', '.github', 'node_modules', 'dist', '__pycache__', 'cikti', 'www', 'paketler'}
 SKIP_PATHS = {'platforms/mobil/android', 'platforms/mobil/ios', 'platforms/masaustu/oyun'}
 FIXED = {'README.md', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.gitignore', 'package.json', 'package-lock.json', 'capacitor.config.json'}
 DIR_RE = re.compile(r'[a-z0-9_]+'); FILE_RE = re.compile(r'[a-z0-9_]+(\.[a-z0-9]+)+')

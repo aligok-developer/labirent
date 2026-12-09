@@ -7,13 +7,13 @@
 > 4. Bitirince bu dosyada fazın durumunu `[x]` yapar, **İlerleme günlüğü**ne tarihli bir satır ekler ve "Sıradaki faz"ı günceller.
 > 5. Plan yetersiz kalırsa (eksik adım, yanlış varsayım) önce bu dosyayı düzeltir, sonra devam eder.
 >
-> Son güncelleme: 9 Aralık 2026 · Yayındaki sürüm: v40 · Hazırlayan: Claude (Anthropic)
+> Son güncelleme: 9 Aralık 2026 · Yayındaki sürüm: v42 · Hazırlayan: Claude (Anthropic)
 
 ---
 
 ## 0. Sıradaki faz
 
-**→ Faz E — Görsel karar** (kullanıcının v39'u telefonda denemesini bekliyor). Beklerken ajan **Faz H2 — İngilizce dil desteği** ile ilerler. Faz D'nin kalanı (D1 cihaz testi) kullanıcıda.
+**→ Faz H2 — İngilizce dil desteği.** (Faz E'nin karakter kısmı bitti; kullanıcı yeni stilleri denedikten sonra geri bildirimi E2 olarak eklenir.) Faz D'nin kalanı (D1 cihaz testi) kullanıcıda.
 
 **Aktif çalışma (kilit):** _boş_
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
@@ -38,7 +38,7 @@
     src/  levels/  tests/  docs/gorsel/  dist/ (üretilir)  .github/workflows/ci.yml
     tools/                  ← build.py, test_all.sh, yapi_denetle.py, ipucu_hazirla.py, solver/
     platforms/web/  platforms/masaustu/  platforms/mobil/   ← ayrıntı: plan/PLATFORMLAR.md
-  paketler/windows/  paketler/android/  paketler/web/   ← derlenmiş paketler (depoya girmez)
+    paketler/<platform>/    ← derlenmiş yayın paketleri (git'e girmez, .gitignore)
 ```
 > 9 Aralık 2026'ya kadar bir "kişisel sürüm" (`ozel/`) ve ondan üretilen "genel sürüm" vardı. Kişisel sürüm kullanıcının arşivine alındı; **artık tek proje var** ve bütün geliştirme platformlara (web, masaüstü, mobil) yöneliktir. Eski kişisel/genel ayrımına dair notlar yalnız tarihçedir.
 
@@ -93,9 +93,9 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 **Amaç:** v37 görünümünü (yeni yürüyüş, ışık katmanı, stiller) Windows'ta denemek.
 **Adımlar:**
 1. `ozel/platforms/masaustu` → `npm install` → `npm run paket:windows` (kişisel) ve aynısını genel klasörde.
-2. `cikti/Kalbimin Labirenti-win32-x64/` klasörlerini zip'le: `kalbimin-labirenti_<sürüm>_windows_ozel.zip`, `kalbimin-labirenti_<sürüm>_windows.zip`. `11-labirent/paketler/windows/` altına koy.
+2. `cikti/Kalbimin Labirenti-win32-x64/` klasörlerini zip'le: `kalbimin-labirenti_<sürüm>_windows_ozel.zip`, `kalbimin-labirenti_<sürüm>_windows.zip`. `paketler/windows/` altına koy.
 3. Linux paketini xvfb ile açıp `KL_TEST=1` duman testi (oyun, PixiJS, ses yüklendi, hata yok).
-**Kabul:** Zip'ler `11-labirent/paketler/` içinde; genel zip'in `app.asar` dosyasında gerçek isim yok (`grep`). Kullanıcı Windows'ta açtığını teyit eder (teyit edilemezse not düş).
+**Kabul:** Zip'ler `paketler/windows/` içinde; genel zip'in `app.asar` dosyasında gerçek isim yok (`grep`). Kullanıcı Windows'ta açtığını teyit eder (teyit edilemezse not düş).
 
 ### [x] Faz B — İpucu sistemi (Faz 3 / 3–5 gün) — 8 Aralık 2026
 **Amaç:** Takılan oyuncuya cevabı hemen vermeden yardım. Araştırma: ipucu isteğe bağlı ve kademeli olmalı (Ateş ve Su şikâyeti: "imkânsız bölümler, ipucu yok").
@@ -150,11 +150,16 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 **Not/Risk:** Android SDK ve Gradle indirmesi Claude'un bulut ortamında engellenebilir. Engellenirse paket kullanıcının bilgisayarında Android Studio ile derlenir; ajan proje dosyalarını ve adım adım `BENIOKU.md`'yi hazırlar.
 **Kabul:** Emülatörde ya da telefonda bir Macera bölümü baştan sona; kayıt korunuyor; Play yükleme gereksinimleri (API 36, imzalama) belgelenmiş.
 
-### [ ] Faz E — Görsel karar ve ince ayar (kullanıcı geri bildirimine bağlı)
-- Kullanıcı v37'yi telefonda dener ve eksik olanın **hareket** mi **çizim** mi olduğunu söyler.
-- Hareket → yürüyüş/animasyon ince ayarı (`src/sa_hd.js` `hdUpdate`, `HD_BOB`; `src/sa_hero.js`).
-- Çizim → Spine Essential (69 $) ile rig ya da sanatçıdan parça çizimleri (bkz. `claude/gorsel-arastirma-raporu.md`). Lisans: Spine runtime'ı entegre eden kişinin Spine lisansı olmalı.
-- Varsayılan stil kararı (şu an Diorama + Yumuşak).
+### [x] Faz E — Karakter stilleri ve yürüyüş düzeltmesi — 9 Aralık 2026
+**Kullanıcı kararı:** Piksel görünüm kalsın; yeni çizim de güzel; ama (1) yürüyüş hatalı, (2) Atölye'de seçilen/rastgele karakterler yeni çizimde görünmüyor, (3) oyuncu stil seçebilsin: piksel, şimdiki çizim, gerçekçi, blok, oyuncak figür ("eski karakteri yeni grafikle gösterme").
+**Yapılan (uygulama notları):**
+- **Yürüyüş hatası:** Kahraman her karo arasında durunca hemen öne dönüyordu (yatay yürürken yan/ön titremesi). `sa_hd.js` `hdUpdate`: durunca `HD_HOLD` (0,9 sn) boyunca son yöne bakar (`a.hold`), sonra öne döner; `sa_hero.js` ve ayna çevirme `a.hold`'a bakar.
+- **Tek karakter tanımı → her stil:** `src/sa_stil.js` `hdHeroLook(type)`: Atölye tarifi (`skinRecipes`) > Atölye'de elle çizilmiş piksel ızgaradan okunan renkler (`stilFromGrid`: saç/ten/kıyafet/pantolon) > Görünüm panelindeki renkler. Tarif eşlemesi: saç rengi, saç modeli (`STIL_HAIR`), ten, göz rengi, kıyafet (`colA`), pantolon (`colB`), etek (`STIL_SKIRT`), aksesuar (`STIL_ACC`).
+- **Stiller** (`STIL_LIST`; Ayarlar → Görünüm ve karakterler → Karakter stili): Yumuşak çizim (v3, varsayılan), Keskin çizim (v2), Önceki çizim (v1), **Piksel** (Atölye'nin piksel çizimi, net büyütme + yürüme yaylanması), **Gerçekçi** (uzun oranlar, iki parçalı kol/bacak, gölgeli yüz), **Blok** (küp baş, dikdörtgen gövde/uzuvlar), **Oyuncak figür** (silindir baş, yamuk gövde, parlak plastik). Hepsi aynı hareket verisini kullanır (`stilMotion`: adım, yaylanma, ön/yan/arka, göz kırpma, sevinç). Marka karakteri kopyası yok; genel biçimler.
+- "Klasik piksel" **görünüm** (arena dahil eski görünüm) ayrı olarak duruyor.
+- Uzun stillerde isim etiketi yukarı alınır (`body.kl-stil-uzun`).
+- Test: `tests/hdtest.py` 7 stil × 3 arena, her stil 3 yön × yürürken/dururken boş olmayan çizim, Atölye tarifinin görünüme geçmesi.
+**E2:** [x] Atölye'de stil seçici + seçili stilde canlı önizleme; [x] başlık/menü/oyuncu seçimi/ayar avatarları seçili stilde (`#pixel-avatar-*` sembolleri `stilSemboller()` ile değişir, asıl piksel `STIL_ORJ`'de; piksel stil ve klasik görünüm aslını geri koyar). [ ] Hazır karakter galerisindeki küçük resimler hâlâ piksel. [ ] Stil başına ince ayar (kullanıcı geri bildirimiyle).
 
 ### [ ] Faz F — Nesne çizimleri (2–4 gün, Faz E'den sonra)
 Sandık, kasa, kapı, plaka, şalter, ayna, portal, buz blok… yeni stile özel çizimler (`MAZE_OBJ_SVG`, `src/maze_v3.js` ~1114). Klasik görünüm bozulmamalı (HD'ye özel çizim). Mini oyun arenalarına malzeme.
@@ -203,6 +208,9 @@ GitHub deposu (ad, açık/özel, lisans kararı kullanıcıda), CI, GitHub Pages
 | Tarih | Ajan | Faz | Not |
 |---|---|---|---|
 | 2026-12-08 | Claude | — | Faz planı oluşturuldu. Genel deponun git geçmişinden isimli görsel temizlendi (yedek alındı). |
+| 2026-12-09 | Claude | E2 | Kullanıcı stilleri göremedi: stil yalnız oyun alanında ve Görünüm panelindeydi, menüler piksel kalmıştı. Bütün menü resimleri seçili stile bağlandı, Atölye'ye stil seçici + önizleme eklendi. hdtest'e sembol ve Atölye denetimi. Yayın v42. |
+| 2026-12-09 | Claude | E | Yürüyüş titremesi düzeltildi; 7 karakter stili (piksel, yumuşak, keskin, önceki, gerçekçi, blok, oyuncak); Atölye karakteri her stile geçiyor. Yayın v41 (artık genel sürüm). |
+| 2026-12-09 | Claude | — | Paketler projeye alındı (`proje/paketler/`, git dışı). Windows paketi v40 (genel sürüm) yenilendi; eski v37 paketleri ve `ozel/` silindi, kişisel sürüm kullanıcıya tek HTML olarak verildi. |
 | 2026-12-09 | Claude | — | Tek proje: kişisel sürüm kullanıcı arşivine alındı; `11-labirent/proje` (git deposu) tek kaynak, belgeler `proje/plan/` içinde. Geliştirme yalnız platformlara yönelik. |
 | 2026-12-09 | Claude | H1 | Renk körlüğü simgeleri, sol/orta/sağ el yön tuşu, oyun kolu (iki kol, menü gezinme). `erisimtest.py`; test_all ✅. Faz H ikiye bölündü; H2 (İngilizce) sırada. Yayın v40. |
 | 2026-12-09 | Claude | C | Hikâye "Unutkan Gölge": 21 kod çizimi sahne (10 dünya başı/sonu + final), Gölge karakteri, atlanabilir, ayar + yeniden izle. `hikayetest.py`; test_all kişisel+genel ✅. Yayın v39. |

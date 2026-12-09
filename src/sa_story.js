@@ -84,14 +84,14 @@
       var storyHeroA = {};
       function storyHero(x, type, cx, cy, s, t, opt) {
         opt = opt || {};
-        var a = storyHeroA[type] || (storyHeroA[type] = { moving: false, still: 1, phase: 0, face: 1, dirY: 1, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 2, cheer: 0, live: true, dist: 0, tv: 0, turnK: 0, hop: 0, pers: HD_DEF[type].pers });
+        var a = storyHeroA[type] || (storyHeroA[type] = { key: type, moving: false, still: 1, phase: 0, face: 1, dirY: 1, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 2, cheer: 0, live: true, dist: 0, tv: 0, turnK: 0, hop: 0, pers: HD_DEF[type].pers });
         a.dirY = opt.side ? 0 : 1; a.face = 1; a.cheer = opt.cheer ? (t % 1.2) : 0;
         a.blinkT -= .016; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2 + Math.random() * 2; } a.blink = Math.max(0, a.blink - .016);
         x.save();
         x.fillStyle = "rgba(10,8,24,.3)"; x.beginPath(); x.ellipse(cx, cy + 2, s * .28, s * .07, 0, 0, 7); x.fill();
         x.translate(cx, cy);
         if (opt.flip) x.scale(-1, 1);
-        try { hdDrawHero(x, hdLook().heroes[type], a, s, performance.now(), hdEye(HD_DEF[type].light)); } catch (e) {}
+        try { hdDrawHero(x, hdHeroLook(type), a, s, performance.now(), hdEye(HD_DEF[type].light)); } catch (e) {}
         x.restore();
       }
       function storyDraw(c, key, idx, t) {

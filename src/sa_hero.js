@@ -20,7 +20,7 @@
         var hopY = a.hop > 0 ? Math.sin((1 - a.hop / .45) * Math.PI) * s * .07 : 0;
         var wince = a.sq > .18;
         var bob = (live ? bv * s * .03 * P.bob : 0) + jump + hopY;
-        var back = a.dirY < 0, side = a.dirY === 0 && a.moving;
+        var back = a.dirY < 0, side = a.dirY === 0 && (a.moving || a.hold);
         var sw = a.hairO * s;
         var pants = hdShade(look.cloth, -.45), clothD = hdShade(look.cloth, -.2), skinD = hdShade(look.skin, -.16), hairD = hdShade(look.hair, -.28), hairL = hdShade(look.hair, .38);
         var lookX = live && !a.moving ? (a.lookX || 0) : 0;
@@ -256,7 +256,7 @@
         var cheerJ = a.cheer > 0 ? Math.abs(Math.sin(a.cheer * 9)) * s * .22 : 0;
         var bob = (live ? walk2 * s * .05 : 0) + cheerJ;
         var lean = live && a.moving && a.dirY === 0 ? a.face * .07 : 0;
-        var back = a.dirY < 0, side = a.dirY === 0 && a.moving;
+        var back = a.dirY < 0, side = a.dirY === 0 && (a.moving || a.hold);
         var pants = hdShade(look.cloth, -.5), sw = a.hairO * s;
         x.save(); x.lineJoin = "round"; x.lineCap = "round"; x.strokeStyle = O; x.lineWidth = lw;
         x.translate(0, -bob);

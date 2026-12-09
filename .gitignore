@@ -4,6 +4,5 @@ __pycache__/
 node_modules/
 .DS_Store
 /tmp/
-# kişisel sürüm dosyaları bu depoya girmez
-ozel/
 *.mp3
+paketler/
