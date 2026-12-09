@@ -13,9 +13,9 @@
 
 ## 0. Sıradaki faz
 
-**→ Faz I — Bağımsız online.** (Faz G tamamlandı. Ücretsiz web yayını öncelikli; Android/iOS ve mağaza adımları sona ertelendi.)
+**→ Faz D — Android/iOS cihaz doğrulaması.** (Faz I tamamlandı. Ücretsiz web yayını öncelikli; imzalama ve mağaza adımları bütçe oluşana kadar ertelendi.)
 
-**Aktif çalışma (kilit):** Codex · I (Bağımsız online) · 2026-12-09 18:30
+**Aktif çalışma (kilit):** _boş_
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
@@ -193,12 +193,12 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 - Test: `tests/diltest.py` (`DILSONUC OK`: 1409 görünür dizge, 0 çevrilmemiş, 0 taşma, 0 hata) ve `tools/test_all.sh` içine eklendi.
 - Kaynak girdi/çıktı parçaları `ceviri/arsiv_2026_12_09/` altına, çeviri talimatı `plan/CEVIRI_TALIMATI.md` konumuna taşındı. Bunlar çalışma arşividir; sonradan gözden geçirilmiş çevirileri ve ek sözlük girdilerini içeren kanonik dosya `levels/dil_en.json`'dır. Arşiv parçalarından birleştiriciyle doğrudan üretmek kanonik sözlüğü eksiltir.
 
-### [~] Faz I — Bağımsız online (Faz 6)
+### [x] Faz I — Bağımsız online (Faz 6) — 10 Aralık 2026
 **Kapsam:** claude.ai oda API'sine bağlı mevcut online akışını bağımsız taşıma katmanına ayırmak; WebRTC eşler arası oda kodu, yeniden bağlanma ve mini oyun aktarımı.
 **Başlangıç denetimi:** `src/sa_online.js` içinde oda kodu, sıra numaralı giriş kuyruğu, host snapshot'ı, konumlanan misafir durumu ve bölüm geçişi mevcut. Eksik parça, `window.claude.use("room")` yokken kullanılacak bağımsız sinyalleşme/taşıma sağlayıcısıdır.
 **Kabul:** Claude oda API'si olmadan oda oluşturma/katılma, bağlantı kopup yeniden bağlanma, Macera ve mini oyun durum senkronu; iki tarayıcı botu.
 **Uygulama notları:** Faz I kilidi alındı. Windows uyumluluğu için online bot testindeki sabit `/tmp/advbot.py` yolu ve UTF-8 okuma düzeltildi. Edge ile iki sekme online denemesi 101/142/172/194 Macera bölümlerinde `ERR []` ve host/guest tamamlandı. Ücretsiz Render Web Service kuruldu: `https://labirent.onrender.com/healthz` → `{"ok":true}`. İstemci, Claude oda API'si yoksa bu WebSocket relay'e (`wss://labirent.onrender.com`) düşecek şekilde bağlandı. Render ücretsiz servisleri boşta uyuyabildiği için istemci yeniden bağlanması zorunlu; gerçek iki cihaz online kabul testi sonraki kontrol adımıdır. Android/iOS, imzalama ve mağazalar son aşamaya ertelendi.
-**Canlı bağlantı düzeltme işi (9 Aralık 2026):** Kullanıcı iki ayrı tarayıcıda aynı oda kodunda bekleme sorunu bildirdi. İlk incelemede istemci WebSocket açılır açılmaz odaya katılmış gibi ilerliyor; sunucunun `joined`/`full` yanıtlarını işlemiyor. Sunucu da ping gönderiyor fakat pong gelmeyen eski bağlantıları temizlemiyor; yarım kalmış soketler iki kişilik odayı dolu bırakabilir. Faz I kabulüne şu kontroller eklendi: sunucu `joined` yanıtını almadan oda hazır sayılmaz; `full`/bağlantı hataları kullanıcıya gösterilir; ping/pong ile kopuk soketler temizlenir; canlı test farklı tarayıcı süreçlerinde iki tarafın da bağlandığını doğrular. Render Free tek instance ile sınırlı ve 15 dakika gelen trafik yoksa uykuya geçebiliyor; Cloudflare Durable Objects araştırılan yedek adaydır, geçiş ancak canlı test bu sorunları çözmezse yapılır.
+**Canlı bağlantı düzeltme işi (9 Aralık 2026):** Kullanıcı iki ayrı tarayıcıda aynı oda kodunda bekleme sorunu bildirdi. İstemci artık `joined` onayı gelmeden odayı hazır saymıyor; `full`, rol çakışması ve bağlantı hataları görünür hata veriyor. Sunucu ping/pong ile kopuk soketleri temizliyor, eski istemcilerin rol bilgisini ilk varlık mesajından tanıyor ve durum yamalarını oyuncu bazında birleştiriyor. Oda ekranı Render servisini önceden uyandırıyor. `tests/live_online_smoke.py` Opera+Brave ve Edge+Brave ile iki ayrı süreçte host/guest bağlantısını, 2 saniye altı bağlanmayı ve üçüncü oyuncuda oda dolu yanıtını doğruluyor. Yerel relay testi onay, durum birleştirme, eski istemci uyumu, kapasite ve temizlik kontrollerinde başarılı. Faz I kabulü tamamlandı.
 
 ### [x] Faz J — GitHub ve ücretsiz web yayını (Faz 0 + 9)
 GitHub public repo ve GitHub Pages ücretsiz statik yayın kuruldu. Depo: https://github.com/aligok-developer/labirent · Pages: https://aligok-developer.github.io/labirent/ . Pages build durumu `built`; canlı smoke kontrolü HTTP 200 ve giriş başlığı `Labirent` olarak doğrulandı. `tests/diltest.py` ve `tests/gfaztest.py` başarılı. Bağımsız online sinyalleşme için ücretsiz Render Web Service Faz I'in kalan dış-hesap adımıdır. Özel alan adı, Android/iOS imzalama, Play/App Store ve ücretli mağaza işleri bütçe oluşunca yapılacak.
