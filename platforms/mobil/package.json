@@ -2,7 +2,7 @@
   "name": "kalbimin-labirenti-mobil",
   "version": "0.9.0",
   "private": true,
-  "description": "Kalbimin Labirenti — Android ve iOS paketi (Capacitor)",
+  "description": "Labirent — Android ve iOS paketi (Capacitor)",
   "scripts": {
     "hazirla": "node hazirla.js",
     "esitle": "node hazirla.js && npx cap sync",

@@ -1,6 +1,6 @@
 # Çeviri talimatı — Labirent (TR → EN)
 
-Proje: "Labirent" / "My Heart's Maze" — iki kahramanlı, aile dostu, sıcak tonlu bir bulmaca-labirent oyunu (tek dosya HTML). Arayüz Türkçe; şimdi İngilizce dil desteği (Faz H2) ekleniyor. Görevin: sana verilen JSON dosyasındaki Türkçe arayüz metinlerini **İngilizceye** çevirmek.
+Proje: "Labirent" / "Maze" — iki kahramanlı, aile dostu, sıcak tonlu bir bulmaca-labirent oyunu (tek dosya HTML). Arayüz Türkçe; şimdi İngilizce dil desteği (Faz H2) ekleniyor. Görevin: sana verilen JSON dosyasındaki Türkçe arayüz metinlerini **İngilizceye** çevirmek.
 
 ## Kurallar
 1. **Üslup:** sıcak, sevecen, kısa ve doğal oyun arayüzü dili. Emir kipi kısa ("Find the key", "Undo"). Ünlem/tutku abartısı yok, çeviri kokusu yok.
