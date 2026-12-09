@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 IDS=["gems","mirror","sled","hide","rhythm","sumo","paint","tag","tron"]
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    b=await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"),args=["--no-sandbox"])
     pg=await (await b.new_context(viewport={"width":390,"height":844},device_scale_factor=2)).new_page(); errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.goto(os.environ.get("KL_URL","http://127.0.0.1:8766/_kl_test.html")); await pg.wait_for_timeout(300)

@@ -24,7 +24,7 @@ JS = """async ()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const o={}
  return o; }"""
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
         pg = await b.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(500)
