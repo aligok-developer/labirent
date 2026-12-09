@@ -22,7 +22,7 @@ ALL = """async ()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); let panel
 FIT = """()=>{ const b=document.querySelector('#ovStory .story-box').getBoundingClientRect(); return {w:b.width,h:b.height,ok:b.top>=-1&&b.left>=-1&&b.bottom<=innerHeight+1&&b.right<=innerWidth+1}; }"""
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+        br = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         errs = []; res = {}; fails = []
         for name, vp in [("tel", {"width": 390, "height": 844}), ("yatay", {"width": 844, "height": 390}), ("pc", {"width": 1280, "height": 800})]:
             pg = await br.new_page(viewport=vp)

@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 URL=os.environ.get("KL_URL","http://127.0.0.1:8766/_kl_test.html")
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--autoplay-policy=no-user-gesture-required"])
+    b=await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"),args=["--no-sandbox","--autoplay-policy=no-user-gesture-required"])
     pg=await b.new_page(viewport={"width":390,"height":844})
     errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m: m.type=="error" and errs.append(m.text[:200]))
     await pg.goto(URL); await pg.wait_for_timeout(500)

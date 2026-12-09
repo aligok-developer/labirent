@@ -4,7 +4,7 @@ import os
 URL=os.environ.get("KL_URL","http://127.0.0.1:8766/_kl_test.html")
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
+    b=await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"),args=["--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
     out={}
     for name in ["iPhone 13","Pixel 7","iPhone SE","Galaxy Tab S4"]:
       for land in [False,True]:
