@@ -13,9 +13,9 @@
 
 ## 0. Sıradaki faz
 
-**→ L2–L4 görsel prototipleri (kullanıcı onayı bekleniyor).** L0 ve L1 bitti. Ardından L2–L4'ün görsel prototipleri kullanıcı onayına sunulur, onaydan sonra uygulanır. Faz K3'ün kalanları L5'e taşındı.
+**→ L5 — canlı iki cihaz denemesi ve L2'nin kalan mini oyunları.** L0, L1, L3, L4 bitti; L2 ilk 5 oyunla çalışıyor; tam test 34/34 (prototip 10 Aralık 20:11'de onaylandı, oyunun kendi görsel diline uyarlanarak uygulandı). Ardından L2–L4'ün görsel prototipleri kullanıcı onayına sunulur, onaydan sonra uygulanır. Faz K3'ün kalanları L5'e taşındı.
 
-**Aktif çalışma (kilit):** _boş_ (Claude, 10 Aralık 20:05: L2–L4 prototipleri kullanıcı onayında)
+**Aktif çalışma (kilit):** _boş_
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
@@ -111,27 +111,32 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 - **Kullanıcıya kalan:** Frankfurt servisi (Render hesabıyla; `online/render.yaml`) — doğrudan bağlanamayanlar ve ilk bağlantı için gecikmeyi ~200 ms → ~60 ms indirir.
 - **Durum ve sıradaki adım:** Kod + testler bitti, test_all koşusu ve canlı (Render) deneme L5'te. Sıradaki: L2–L4 prototipleri.
 
-#### [ ] L2 — Mini oyunlar: online, denge, yeni oyunlar (prototip önce)
+#### [~] L2 — Mini oyunlar: online, denge, yeni oyunlar (prototip önce)
 - **Mevcut:** 10 mini oyun yalnız aynı cihazda / bilgisayara karşı (Sezon 2, v32). "Mini oyunların online sürümü" ertelenmişti.
 - **Yapılacak:** Online iki oyuncu mini oyun (ev sahibi otoriter, aynı durum paketi). Bilgisayar rakibi dengesi (YOL_HARITASI açık #7). Her oyuna kısa öğretici kart. Görsel iyileştirmeler prototiple onaylanır.
 
 - **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
+- **Uygulama notları (onaylı, 10 Aralık):** `src/sa_online.js` `ONLINE_MINIS = gems, sled, paint, tag, tron`; ev sahibinin oda ekranında (arkadaş bağlıyken) "🎮 Mini oyunlar · online" düğmeleri. `onlineStartMini(id)`: `miniStart(id, "online")` + `miniMakeOnline` + `lastLv = {mini, ep, hc}`; 3-2-1 geri sayım (`g.miniWait` hamleleri yok sayar, efektler misafire gider). Misafir `lv.mini` ile aynı arenayı açar, kendi zamanlayıcısını durdurur, durumu (`g.mini`, skor, nesneler, sandıklar) anlık görüntüden alır; boya/iz sınıfları `miniReapply` ile çizilir. Sonuç: ev sahibinde "🔁 Rövanş (online)", misafirde kilitli; "🌐 Odaya dön". Kalan (sonraki tur): ayna, portal, ritim, sumo ve final turnuvasının online'ı; bilgisayar rakibine 3 zorluk; YENİ önerilen iki hayvanlı oyun. Test: `tests/onlineminitest.py`.
 
-#### [ ] L3 — Evcil hayvan davranışları (prototip önce)
+#### [x] L3 — Evcil hayvan davranışları (prototip önce)
 - **Mevcut:** Kediler rastgele gezer, ara sıra tek duvarın üstünden sıçrar. Köpek kahramanı izler, 5 sn durunca kazıp kemik bulur (+1 elmas). Online'da köpek kapalı.
 - **İstenen:** Kedilerin duvar üstlerine/oradan oraya atlaması, köpeğin labirentte kazması, köpeğin kedileri kovalaması (kediler kaçar, duvar üstüne çıkar), oyuncuya tepkiler. Kural: çözüm yolunu bozmaz. Online'da ev sahibinin tohumuyla deterministik olur.
 
 - **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
+- **Uygulama notları (onaylı, 10 Aralık):** `src/maze_v3.js`: `petRand()` bölüm tohumlu sözde rastgele (test: `window.__klPetRand`); kedi `z` (0 yer, 1 duvar üstü): yerden yandaki iç duvara çıkar, duvar üstünde duvardan duvara yürür, aradaki boşluğun üstünden öteki duvara atlar, yere iner; yerdeyken tek duvarın üstünden aşma korundu. Kaçan kedi (`flee`) hızlanır, yanında duvar varsa üstüne çıkar. Köpek (`mazeDogChaseTick`): görünür, yerdeki kedi 4 kare içindeyse kovalar (kendi konumu `dog.chase`, 250 ms'de bir BFS adımı), kedi duvara çıkınca 1,3 sn havlar ve 25 sn bekleme ile kahramanın yanına döner; 6 sn'de yakalayamazsa bırakır. Kazı sonunda zeminde 25 sn kalan `maze-dig-mark`. Hiçbiri ızgarayı/nesneleri değiştirmez; online'da köpek davranışı hâlâ kapalı (açılması L5 sonrasına). Test: `tests/animaltest.py` (aşma, duvara çıkma, kovalamaca→havlama→bırakma, kemik+iz).
 
-#### [ ] L4 — Sabit yetenek daireleri (LoL / Dead Cells düzeni) (prototip önce)
+#### [x] L4 — Sabit yetenek daireleri (LoL / Dead Cells düzeni) (prototip önce)
 - **Mevcut (K1):** Tek "yetenek" düğmesi bir çark açıyor.
 - **İstenen:** Ekranın sağ altında sürekli görünen yuvarlak yetenek düğmeleri: simge, bekleme süresi halkası, kalan hak, kısayol harfi. Mobilde dokunma, masaüstünde fare ya da klavye (Space/E/Y + 1-2-3). Yön isteyen yetenekte sürükleyerek nişan (mobil) ya da yön tuşu.
 
 - **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
+- **Uygulama notları (onaylı, 10 Aralık):** Prototipteki mor/turuncu yerine oyunun kenar oku dili (lacivert + altın kenar) kullanıldı; büyük dairenin rengi dünya yeteneğine göre (atılma turuncu, dondur buz mavisi, ışık altın, diğer mor). `src/sa_body.html` `#actionDial` (`.maze-board-area`'nın kardeşi): `btnUndo`, `btnHint`, `btnMagnet`, `btnAbility` (kimlikler aynı kaldı, eski kodlar çalışıyor); üst çubukta yalnız duraklat, karakter değiştir, yeniden başlat. Yetenek çarkı (K1) ve CSS'i kaldırıldı. `src/sa_app_tail.js`: `useAbilityToward(yön)`; işaretçi bırakılınca kullanılır, 22 px'ten uzun sürükleme yön seçer (`data-aim` ok gösterir, bakış yönü canlı döner); `dash` kurulur ve seçilen yöne atılır; misafir yönü `dialAimDir` ile gider. Yerleşim: dikey telefonda tahtanın altında sağa yaslı yay (70/52 px), en-boy ≥ 5/4'te tahtanın sağ altında dikey yay (80/56 px), sol el ayarında (`body.el-sol`) aynası. Kısayol rozetleri (E/H/Z) yalnız fareli cihazda. Oyun kolu: Y=yetenek, X=ipucu, B=geri al (değişmedi). Test: `tests/abilitymobiletest.py` (sürükle→sağa 2 kare, dokun→bakılan yöne, tahtayla çakışma yok).
 
-#### [ ] L5 — Tam test, optimizasyon, yayın
+#### [~] L5 — Tam test, optimizasyon, yayın
 - K3'ün kalanları (ipucu botu, tam Macera botları, S1 denetimi, editör/karakter ekran görüntüleri), Pages yayını, iki gerçek cihazla canlı online deneme.
-
+- **10 Aralık 21:50 test turu (L2–L4 sonrası):** `test_all.sh` 34/34 ✅ (bot 100/100, ekran taraması, mini oyunlar, online iki sekme/relay/uçtan uca/doğrudan/mini/tahmin/hikâye, yetenek dairesi, hayvanlar, ipucu, 10.200 seed, erişilebilirlik, dil, mobil, WebKit, S1 12/12).
+- **Bu turda bulunan ve düzeltilen hatalar:** (1) Online'da ağ rozeti ve emoji çubuğu tahta alanının *satırına* ekleniyordu, misafir ekranında tahta sola kayıp kırpılıyordu → tahta alanının altına alındı. (2) Ev sahibinin `g.banner` alanı (DOM düğümü, boşalınca `null`) anlık görüntüyle misafire gidip misafirin başlık kartı referansını siliyordu, kart ekranda kalıyordu → `SNAP_SKIP`'e `banner`. (3) `test_all.sh`: 8766 portunda kalmış eski bir test sunucusu eski derlemeyi sunuyordu ve testler yanlış koda karşı koşuyordu → port doluysa test başlamaz. (4) `diltest.py`: bulut ortamında relay'e ulaşılamamasından gelen `net::ERR_TUNNEL…` vb. hata sayılmaz.
+- **Kalan:** canlı iki cihaz denemesi (Render v3 yayınlandıktan sonra), L2'nin kalan 5 mini oyunu, Windows .exe gerçek cihaz teyidi.
 
 ### [x] Faz A — Windows paketlerini yenile (0,5 gün) — 8 Aralık 2026; Windows'ta açılış kullanıcı teyidi bekliyor
 **Amaç:** v37 görünümünü (yeni yürüyüş, ışık katmanı, stiller) Windows'ta denemek.
@@ -324,3 +329,4 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 | 2026-12-10 | Claude | K5 | Kişisel içerik tamamen çıkarıldı (parti, doğum günü finali ve melodisi, kişisel şarkı sistemi, Ankara/kampüs adları, gerçek evcil hayvan adları); gece denetiminin P0/P1 bulguları düzeltildi (Atölye düğmesi, Macera duraklatma süresi, H tuşu, Macera adları, ad ekleri, metin/terim tutarlılığı, 7 px yazılar, axe: main/h1/kaydırma/etiket uyumu); ekran taşmaları; DPR ≤ 2; meta etiketleri. |
 | 2026-12-10 | Claude | L | Faz L açıldı (gecikme/kapasite, mini oyun, hayvan, yetenek daireleri). Tespit: K5 değişiklikleri GitHub'a hiç push edilmemişti; önceki sohbette "commit/push yaptım" denmişti, doğru değildi. |
 | 2026-12-10 | Claude | L0–L1 | GitHub App kuruldu; K4+K5 ve L1 push edildi (CI yeşil). WebRTC doğrudan bağlantı: 150 ms gecikmeli relay testinde medyan 250 → 130 ms; kapasite ölçümü planda. L2–L4 prototipi sunuldu. |
+| 2026-12-10 | Claude | L2–L4 | Prototip onaylandı ve oyunun görsel diline uyarlanarak uygulandı: yetenek daireleri (çark kaldırıldı), duvar üstü kediler + köpek kovalaması + kazı izi, 5 online mini oyun (geri sayım, rövanş). Online rozet yerleşimi ve misafir başlık kartı hatası düzeltildi. test_all 34/34. |
