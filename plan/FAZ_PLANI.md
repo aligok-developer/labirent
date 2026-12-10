@@ -136,10 +136,10 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 **Yapılan (uygulama notları):**
 - `src/sa_story.js` (build.py'de `sa_hint.js`'den sonra). `STORY` tablosu: 10 dünya × başlangıç (`gNNa`) + son (`gNNb`) × 2 panel, `final` 3 panel = 21 sahne, 43 panel. Metinlerde `{A}`/`{L}` oyuncunun verdiği adlarla değişir (genel sürüm için `CONTENT` gerekmedi).
 - Çizim tamamen kod: dünya renkli arka plan + dünya simgesi + kahramanlar (`hdDrawHero`, HD karakterleri) + Gölge (`storyGolge`, `mood` 0→1 ile koyu mordan pembeye yumuşar) + elmaslar/yıldız. Sahne türleri: harita, kacis, bakis, iz, ani, veris, yildiz, son.
-- Tetik: `advStart` sarılır → dünyanın ilk bölümü ilk kez açılırken başlangıç sahnesi, kapanınca bölüm başlar. `finishMazeLevel` sarılır → dünyanın 10. bölümü ilk kez bitince sonuç penceresinin üstünde son sahnesi; 200'de ardından final. Her sahne bir kez (`store.storySeen`); online/yarışta yok.
+- Tetik: `advStart` sarılır → dünyanın ilk bölümü ilk kez açılırken başlangıç sahnesi, kapanınca bölüm başlar. `finishMazeLevel` sarılır → dünyanın 10. bölümü ilk kez bitince sonuç penceresinin üstünde son sahnesi; 200'de ardından final. Her sahne bir kez (`store.storySeen`); yarışta kapalıdır, online hikâyede host için 1. bölüm açılışı ve Macera dünya geçişleri aktiftir, guest aynı sahneyi tekrar oynatmaz.
 - Ayarlar: "Hikâye sahneleri" (`store.story`, `tglStory`), "Hikâyeyi yeniden izle" (`btnStoryList`, görülen sahneler listesi). Atla, ileri, tuval dokunuşu, Esc/Enter/→.
 - Test sayfasında (`_kl_test.html`) sahneler yalnız `__kl.storyTest=true` iken çıkar (botlar takılmasın). Test: `tests/hikayetest.py` (akış, atla, ayar, final, liste, 43 panel, 3 ekranda taşma yok).
-- **C2 (ertelendi):** Anı kartları (dünyanın elmasları toplanınca kart) ve "Anılar" koleksiyonu; Sezon 1 dünyaları için hikâye.
+- **C2 (ertelendi):** Anı kartları (dünyanın elmasları toplanınca kart) ve "Anılar" koleksiyonu; Sezon 1 dünyaları için hikâye. Online 1–200 açılış hikâyesi ve host tetikleri Faz K kapsamında tamamlandı.
 
 ### [~] Faz D — Platformlara ayırma + Android/iOS paketi (Faz 8b / 2–4 gün) — proje hazır, cihaz testi kullanıcıda
 **Amaç:** Telefona kurulabilir sürüm.
