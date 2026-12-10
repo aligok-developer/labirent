@@ -1743,6 +1743,9 @@
 "🔁 Rövanş (online)": "🔁 Rematch (online)",
 "⏳ Rövanşı ev sahibi başlatır": "⏳ The host starts the rematch",
 "🌐 Odaya dön": "🌐 Back to room",
-"Başla!": "Go!"
+"Başla!": "Go!",
+"Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene.": "Couldn't reach the server. Check your internet connection and try again.",
+"☁️ Sunucu uyanıyor…": "☁️ Server is waking up…",
+"Sunucu bir süre boşta kalınca uykuya geçer; ilk bağlantı 1 dakikayı bulabilir. Sonrakiler anında.": "The server sleeps when idle; the first connection can take up to a minute. After that it's instant."
 }
 }

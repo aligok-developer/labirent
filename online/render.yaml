@@ -1,13 +1,13 @@
-# Labirent online relay (Render Blueprint).
-# Gecikme: bölge yazılmazsa Render Oregon'u (ABD) seçer. Türkiye/Avrupa oyuncuları için Frankfurt çok daha hızlıdır.
-# Render mevcut servisin bölgesini değiştirmez: Frankfurt'ta yeni servis açıp src/sa_online.js'teki SIGNAL_URL'yi
-# ve .github/workflows/online_keepalive.yml adresini güncelle, eski servisi sil (iki ücretsiz servis 750 saati aşar).
-# Yeni servis için aşağıdaki "region" satırının başındaki # işaretini kaldır.
+# Labirent online relay (Render Blueprint) — 10 Aralık 2026 durumu:
+# - labirent-eu (Frankfurt, srv-dcdfi961egvs73a9mqjg): oyunun kullandığı relay. Kendi adresine 10 dk'da bir
+#   istek atarak uyumaz (server.js, RENDER_EXTERNAL_URL). Tek servis ayda ~744 saat < ücretsiz 750 saat.
+# - labirent (Oregon, srv-dccr193l550s739t4e3g): eski paketler için açık; KEEPALIVE=0, boştayken uyur.
+#   İkisi birden sürekli açık kalırsa ücretsiz saat aşılır; Oregon'da KEEPALIVE=0 kalmalı.
 services:
   - type: web
-    name: labirent-online
+    name: labirent-eu
     runtime: node
-    # region: frankfurt
+    region: frankfurt
     plan: free
     rootDir: online
     buildCommand: npm install

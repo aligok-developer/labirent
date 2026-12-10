@@ -142,6 +142,7 @@
     [/^Duvar çarpması\. (\d+) hamle kaldı\.$/, function (m) { return "Wall bump. " + m[1] + " moves left."; }],
     [/^Duvara çarptın\. (\d+) hamle cezası uygulandı\.$/, function (m) { return "Hit a wall. " + m[1] + " move penalty applied."; }],
     [/^(.+) (\d+) hamle ve (\d+) saniye kaybettin\.$/, function (m) { return dilCev(m[1]) + " Lost " + m[2] + " moves and " + m[3] + " seconds."; }],
+    [/^(\d+) sn$/, function (m) { return m[1] + " s"; }],
     [/^⏳ Kapılar (\d+) sn açık!$/, function (m) { return "⏳ Doors open " + m[1] + "s!"; }],
     [/^Plakaya bastın\. Kristal kapılar (\d+) saniye açık\.$/, function (m) { return "Pressed plate. Crystal doors open " + m[1] + "s."; }],
     [/^Islandın\. (\d+) adım boyunca ateşten korunursun\.$/, function (m) { return "You're wet. Protected from fire for " + m[1] + " steps."; }],

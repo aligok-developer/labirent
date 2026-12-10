@@ -193,23 +193,29 @@
         return s;
       }
       var roomApiPromise = null;
-      var SIGNAL_URL = "wss://labirent.onrender.com";
-      var SIGNAL_WAKE_URL = "https://labirent.onrender.com/healthz", signalWakePromise = null, signalWakeAt = 0;
+      // Relay: Render Frankfurt (Türkiye'den ~50 ms; uyumasın diye kendi kendine istek atar). Eski Oregon servisi
+      // (labirent.onrender.com) eski paketler için açık kalır ama uyur.
+      var SIGNAL_URL = "wss://labirent-eu.onrender.com";
+      var SIGNAL_WAKE_URL = "https://labirent-eu.onrender.com/healthz", signalWakePromise = null, signalWakeAt = 0;
       function wakeSignalServer() {
         if (signalWakePromise && Date.now() - signalWakeAt < 10 * 60 * 1000) return signalWakePromise;
         signalWakeAt = Date.now();
+        online.wakeAt = Date.now(); online.waking = true;
         signalWakePromise = new Promise(function (resolve) {
-          var deadline = Date.now() + 65000, done = false;
+          // Ücretsiz Render uykudan 30–90 sn'de kalkar; istek uyanana kadar bekletilir, erken kesip yeniden denemek uyanmayı yavaşlatır
+          var deadline = Date.now() + 150000, done = false;
           function finish(ok) {
             if (done) return;
             done = true;
+            online.waking = false;
             resolve(Boolean(ok));
             if (!ok) { signalWakePromise = null; signalWakeAt = 0; }
+            try { renderCoopOnline(); } catch (e) {}
           }
           function check() {
             if (done) return;
             var controller = typeof AbortController === "function" ? new AbortController() : null;
-            var timer = window.setTimeout(function () { if (controller) controller.abort(); }, 4000);
+            var timer = window.setTimeout(function () { if (controller) controller.abort(); }, 30000);
             var request;
             try { request = window.fetch(SIGNAL_WAKE_URL, { cache: "no-store", signal: controller ? controller.signal : undefined }); }
             catch (error) { window.clearTimeout(timer); retry(); return; }
@@ -564,7 +570,13 @@
         var name = "kl-" + code.toLowerCase();
         if (api.isSignal) return wakeSignalServer().then(function (ready) {
           if (!ready) throw new Error("signal-timeout");
-          return api.join(name, role, opts);
+          return api.join(name, role, opts).catch(function (error) {
+            var c = error && error.message;
+            if (c !== "signal-timeout" && c !== "signal-closed" && c !== "signal-error") throw error;
+            // Sunucu yeni uyandıysa ya da yeniden başlıyorsa bir kez daha dene
+            signalWakePromise = null; signalWakeAt = 0;
+            return wakeSignalServer().then(function (again) { if (!again) throw error; return api.join(name, role, opts); });
+          });
         });
         return api.join(name).catch(function () { return api; }); // claude odası desteklemiyorsa ortak lobiye dön
       }
@@ -573,7 +585,7 @@
         if (code === "room-full") return "Bu oda dolu. Ev sahibinden yeni bir oda kodu iste.";
         if (code === "server-full") return "Online odalar şu anda dolu. Biraz sonra tekrar dene.";
         if (code === "role-taken") return role === "host" ? "Bu oda kodu kullanımda. Yeniden oda kurmayı dene." : "Bu odada aynı oyuncu rolü zaten dolu.";
-        if (code === "signal-timeout" || code === "signal-closed") return "Sunucu yanıt vermedi. Bağlantı kurulamadı; yeniden dene.";
+        if (code === "signal-timeout" || code === "signal-closed") return "Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene.";
         if (code === "invalid-room" || code === "invalid-role") return "Oda bilgisi geçersiz. Kodu kontrol edip tekrar dene.";
         if (code === "no-room") return "Bu kodla açık oda yok. Kodu kontrol et ya da ev sahibinden yeni davet iste.";
         if (code === "rate-limit") return "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar dene.";
@@ -1465,7 +1477,11 @@
         if (online.status === "init") {
           html = '<p class="coop-status">⏳ Bağlantı hazırlanıyor…</p>';
         } else if (online.status === "connecting") {
-          html = '<p class="coop-status">⏳ Sunucuya bağlanılıyor…</p><p class="coop-mini">İlk açılışta sunucunun uyanması bir dakika kadar sürebilir.</p>';
+          var waited = online.waking && online.wakeAt ? Math.floor((Date.now() - online.wakeAt) / 1000) : 0;
+          html = waited >= 3
+            ? '<p class="coop-status">☁️ Sunucu uyanıyor… <b class="coop-wake">' + waited + ' sn</b></p><p class="coop-mini">Sunucu bir süre boşta kalınca uykuya geçer; ilk bağlantı 1 dakikayı bulabilir. Sonrakiler anında.</p>'
+            : '<p class="coop-status">⏳ Sunucuya bağlanılıyor…</p>';
+          if (!online.wakeTick) online.wakeTick = window.setInterval(function () { if (online.status !== "connecting") { window.clearInterval(online.wakeTick); online.wakeTick = null; return; } if (online.waking) renderCoopOnline(); }, 1000);
           html += '<button type="button" id="coopLeave" class="btn">' + (online.role ? "Odadan çık" : "Vazgeç") + "</button>";
         } else if (online.status === "unavailable") {
           html = '<p class="coop-status">Online bağlantı bu tarayıcıda açılamadı.</p><p class="coop-mini">İnternet bağlantını kontrol edip sayfayı yenile. Şimdilik aşağıdan aynı cihazda birlikte oynayabilirsiniz.</p>';
@@ -1586,4 +1602,6 @@
       });
       // Davet bağlantısıyla açıldıysa doğrudan Birlikte Oyna ekranına git
       if (pendingInvite) window.setTimeout(function () { try { getRoomApi(); goCoop(); } catch (e) {} }, 0);
+      // Oyun açılır açılmaz sunucuyu uyandırmaya başla: oyuncu Birlikte Oyna'ya gelene kadar hazır olsun
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname)) window.setTimeout(function () { try { wakeSignalServer(); } catch (e) {} }, 1200);
       $("coopBack").addEventListener("click", goTitle);
