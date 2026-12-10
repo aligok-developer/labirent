@@ -240,10 +240,7 @@
         if (!ab) return;
         $("abilityIcon").textContent = ab.icon;
         $("abilityCount").textContent = String(g.abilityLeft || 0);
-        $("abilityWheelIcon").textContent = ab.icon;
-        $("abilityWheelCount").textContent = String(g.abilityLeft || 0);
-        var title = $("abilityWheelTitle");
-        if (title) title.textContent = ab.id === "adv_dash" ? "İleri atıl · yön seç" : ab.t;
+        btn.dataset.ability = ab.id;
         btn.disabled = g.complete || (g.abilityLeft || 0) <= 0;
         btn.classList.toggle("is-armed", Boolean(g.dashArmed));
         btn.setAttribute("aria-label", ab.t + " · " + (g.abilityLeft || 0) + " hak");
@@ -257,7 +254,7 @@
         if (g.online) {
           if (g.online.role === "guest") {
             var vectors = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
-            var wheel = $("abilityWheel"), facing = wheel && !wheel.hidden && abilityWheelDir ? abilityWheelDir : g.facing;
+            var facing = dialAimDir || g.facing;
             var direction = vectors[facing] || [0, 0];
             sendInput("a", direction[0], direction[1]);
             return;
@@ -267,41 +264,63 @@
         heroUse(g.duo ? (g.activeHero || 0) : 0);
         useMazeAbility();
       }
-      var abilityWheelDir = "";
-      function closeAbilityWheel() { var w = $("abilityWheel"); if (w) w.hidden = true; abilityWheelDir = ""; }
-      function openAbilityWheel() {
-        var w = $("abilityWheel"); if (!w || !mazeGame || mazeGame.complete) return;
-        syncAbilityButton(); w.hidden = false;
-        var dirs = { up: "Yukarı", right: "Sağa", down: "Aşağı", left: "Sola" };
-        var title = $("abilityWheelTitle"), ability = mazeAbility(mazeGame), facing = mazeGame.facing || "down";
-        abilityWheelDir = facing;
-        if (title && ability && ability.id === "adv_dash") title.textContent = "İleri atıl · " + (dirs[facing] || "yön seç");
-        Array.prototype.forEach.call(document.querySelectorAll("[data-wheel-dir]"), function (b) { b.classList.toggle("is-selected", b.dataset.wheelDir === facing); b.setAttribute("aria-pressed", String(b.dataset.wheelDir === facing)); });
-        $("abilityWheelUse").focus({ preventScroll: true });
+      // ---------- Yetenek dairesi (Faz L4): dokun/tıkla = kullan, sürükle = yön seçip bırakınca kullan ----------
+      var dialAimDir = "";
+      var DIAL_VEC = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
+      function dialFace(name) {
+        var g = mazeGame; if (!g || !name) return;
+        g.facing = name;
+        if (g.heroes && g.heroes[g.ctx]) g.heroes[g.ctx].facing = name;
+        try { renderMazeGrid(); } catch (error) {}
       }
-      $("btnAbility").addEventListener("click", function () {
-        if (window.matchMedia && window.matchMedia("(hover:none), (pointer:coarse)").matches) openAbilityWheel(); else triggerAbility();
-      });
-      $("abilityWheelClose").addEventListener("click", closeAbilityWheel);
-      $("abilityWheelUse").addEventListener("click", function () { triggerAbility(); if (!(mazeGame && mazeGame.dashArmed)) closeAbilityWheel(); });
-      Array.prototype.forEach.call(document.querySelectorAll("[data-wheel-dir]"), function (button) {
-        button.addEventListener("click", function () {
-          var dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-          var d = dirs[button.dataset.wheelDir], g = mazeGame;
-          if (d && g && g.dashArmed) { moveMazePlayer(d[0], d[1]); closeAbilityWheel(); }
-          else if (d && g && mazeAbility(g) && mazeAbility(g).id === "adv_dash") {
-            var name = button.dataset.wheelDir;
-            abilityWheelDir = name;
-            g.facing = name;
-            if (g.heroes && g.heroes[g.ctx]) g.heroes[g.ctx].facing = name;
-            Array.prototype.forEach.call(document.querySelectorAll("[data-wheel-dir]"), function (b) { b.classList.toggle("is-selected", b === button); b.setAttribute("aria-pressed", String(b === button)); });
-            var labels = { up: "Yukarı", right: "Sağa", down: "Aşağı", left: "Sola" };
-            $("abilityWheelTitle").textContent = "İleri atıl · " + labels[name];
-            renderMazeGrid();
-          }
+      function useAbilityToward(name) {
+        var g = mazeGame; if (!g || g.complete) return;
+        var ab = mazeAbility(g); if (!ab) return;
+        if (name && ab.id === "dash") {
+          // Atılma: önce kur, sonra seçilen yöne at
+          dialAimDir = name;
+          if (!g.dashArmed) triggerAbility();
+          if (mazeGame && mazeGame.dashArmed && !(g.online && g.online.role === "guest")) moveMazePlayer(DIAL_VEC[name][0], DIAL_VEC[name][1]);
+          dialAimDir = "";
+          return;
+        }
+        if (name) { dialFace(name); dialAimDir = name; }
+        triggerAbility();
+        dialAimDir = "";
+        var b = $("btnAbility"); if (b) { b.classList.remove("is-fired"); void b.offsetWidth; b.classList.add("is-fired"); }
+      }
+      (function () {
+        var btn = $("btnAbility"), start = null, aim = "", moved = false;
+        function setAim(name) {
+          aim = name;
+          btn.dataset.aim = name || "";
+          if (name && mazeGame && mazeAbility(mazeGame) && mazeAbility(mazeGame).id !== "dash") dialFace(name);
+        }
+        btn.addEventListener("pointerdown", function (event) {
+          if (btn.disabled) return;
+          start = { x: event.clientX, y: event.clientY, id: event.pointerId }; moved = false; setAim("");
+          try { btn.setPointerCapture(event.pointerId); } catch (error) {}
         });
-      });
-      $("abilityWheel").addEventListener("pointerdown", function (event) { if (event.target === this) closeAbilityWheel(); });
+        btn.addEventListener("pointermove", function (event) {
+          if (!start || event.pointerId !== start.id) return;
+          var dx = event.clientX - start.x, dy = event.clientY - start.y;
+          if (Math.hypot(dx, dy) < 22) { if (moved) setAim(""); return; }
+          moved = true;
+          setAim(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+        });
+        function end(cancel) {
+          if (!start) return;
+          var a = aim; start = null; setAim("");
+          if (cancel) return;
+          btn.dataset.skipClick = "1";
+          window.setTimeout(function () { btn.dataset.skipClick = ""; }, 400);
+          useAbilityToward(a);
+        }
+        btn.addEventListener("pointerup", function () { end(false); });
+        btn.addEventListener("pointercancel", function () { end(true); });
+        // Klavye (Enter/Boşluk odakta) ve yardımcı teknolojiler click üretir
+        btn.addEventListener("click", function () { if (btn.dataset.skipClick) return; useAbilityToward(""); });
+      })();
       var HINT_PRICE = 4;
       function syncHintButton() {
         if (typeof hintSyncBtn === "function" && hintSyncBtn()) return;
@@ -1007,7 +1026,6 @@
       function canMove() { return Boolean(mazeGame && !mazeGame.complete && !mazeGame.paused && !screenGame.hidden && !anyOverlayOpen()); }
       document.addEventListener("keydown", function (event) {
         var key = event.key.toLowerCase();
-        if (key === "escape" && $("abilityWheel") && !$("abilityWheel").hidden) { event.preventDefault(); closeAbilityWheel(); return; }
         if (!$("ovPause").hidden && (key === "escape" || key === "p")) { event.preventDefault(); resumeGame(); return; }
         if (!$("ovSettings").hidden && key === "escape") { event.preventDefault(); $("settingsClose").click(); return; }
         if (!$("ovHow").hidden && key === "escape") { event.preventDefault(); $("howClose").click(); return; }
@@ -1346,7 +1364,7 @@
       });
       $("pauseResume").addEventListener("click", resumeGame);
       $("pauseRestart").addEventListener("click", restartCurrent);
-      $("pauseLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
+      $("pauseLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini" && mazeGame.online) { goCoop(); return; } if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
       $("pauseSettings").addEventListener("click", function () { overlayReturn = "ovPause"; closeOverlay("ovPause"); syncToggles(); openOverlay("ovSettings"); });
       $("pauseHow").addEventListener("click", function () { overlayReturn = "ovPause"; closeOverlay("ovPause"); openOverlay("ovHow"); });
       function backFromSub(id) {
@@ -1403,7 +1421,7 @@
         else startMazeLevel(g.level);
       });
       $("resRetry").addEventListener("click", restartCurrent);
-      $("resLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
+      $("resLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini" && mazeGame.online) { goCoop(); return; } if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
 
       function onKittenPet(kind) {
         store.stats.pets += 1;

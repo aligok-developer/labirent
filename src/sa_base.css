@@ -186,7 +186,6 @@
     .map-node[disabled] .ico { opacity:.55; filter:grayscale(.6); }
     .map-hero { position:absolute; z-index:3; width:40px; height:56px; margin:-60px 0 0 -82px; filter:drop-shadow(0 6px 4px rgba(0,0,0,.5)) drop-shadow(0 0 10px rgba(255,220,160,.4)); animation:hero-bob 1.8s ease-in-out infinite; pointer-events:none; }
     .hint-btn { position:relative; }
-    .hint-btn b { position:absolute; right:-6px; top:-6px; display:grid; min-width:20px; height:20px; place-items:center; border-radius:999px; background:var(--el-gold); color:#3a1600; font:900 11px/1 system-ui,sans-serif; }
     .hint-btn[disabled] { opacity:.45; cursor:not-allowed; }
     @media (max-width:560px) { .map-node { width:104px; } .map-node .num { width:60px; height:60px; font-size:21px; } }
     @media (prefers-reduced-motion: reduce) { .map-road-done,.map-hero,.map-node.is-current .num { animation:none !important; } }

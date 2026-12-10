@@ -1609,7 +1609,7 @@
           if (g.dog) {
             var dtr = g.trail[g.dog.hero] || [];
             var behind = g.cat && g.cat.hero === g.dog.hero ? 2 : 1;
-            var dpos = dtr[Math.min(behind, dtr.length - 1)] || heroPos(g.dog.hero);
+            var dpos = g.dog.chase ? { x: g.dog.chase.x, y: g.dog.chase.y } : (dtr[Math.min(behind, dtr.length - 1)] || heroPos(g.dog.hero));
             board.dog.style.setProperty("--wx", dpos.x);
             board.dog.style.setProperty("--wy", dpos.y);
             board.dog.classList.remove("is-hidden");
@@ -2154,6 +2154,16 @@
       }
 
       // ===== Yavru kediler: labirentte minnak minnak gezerler (zararsız)
+      // Faz L3: hayvan davranışları bölüm tohumundan gelen sözde rastgele sayılarla yürür (iki ekranda aynı sıra);
+      // hiçbiri ızgarayı, nesneleri ya da çözüm yolunu değiştirmez.
+      function petRand() {
+        var g = mazeGame;
+        if (typeof window.__klPetRand === "function") return window.__klPetRand(); // yalnız testler
+        if (g.petSeed == null) g.petSeed = ((g.level || 1) * 2654435761 + (g.size || 9) * 97) >>> 0 || 1;
+        g.petSeed = (g.petSeed * 1664525 + 1013904223) >>> 0;
+        return g.petSeed / 4294967296;
+      }
+      function petWall(x, y) { var g = mazeGame; return x > 0 && y > 0 && x < g.size - 1 && y < g.size - 1 && g.grid[y] && g.grid[y][x] === 1; }
       function spawnMazeKittens() {
         var g = mazeGame;
         g.kittens = [];
@@ -2166,8 +2176,8 @@
           free.push({ x: x, y: y });
         }
         for (var i = 0; i < n && free.length; i += 1) {
-          var p = free.splice(Math.floor(Math.random() * free.length), 1)[0];
-          g.kittens.push({ x: p.x, y: p.y, px: p.x, py: p.y, kind: (g.level + i) % 2, dir: 1, clock: Math.floor(Math.random() * 700), cool: 0, el: null });
+          var p = free.splice(Math.floor(petRand() * free.length), 1)[0];
+          g.kittens.push({ x: p.x, y: p.y, px: p.x, py: p.y, z: 0, kind: (g.level + i) % 2, dir: 1, clock: Math.floor(petRand() * 700), cool: 0, flee: 0, el: null });
         }
       }
       function kittenCanStep(x, y) {
@@ -2190,41 +2200,67 @@
           kt.el.style.setProperty("--wy", kt.y);
           kt.el.classList.toggle("is-left", kt.dir < 0);
           kt.el.classList.toggle("is-hopping", Boolean(kt.hopping));
+          kt.el.classList.toggle("is-on-wall", Boolean(kt.z));
+          kt.el.classList.toggle("is-fleeing", Boolean(kt.flee && g.worldMs < kt.flee));
           var visible = g.explored[kt.y] && g.explored[kt.y][kt.x];
           kt.el.classList.toggle("is-hidden", !visible);
           if (visible && typeof onMazeObjectSeen === "function") onMazeObjectSeen("kitten");
         });
       }
+      function kittenMove(kt, p, z, hop) {
+        var g = mazeGame;
+        if (p.x !== kt.x) kt.dir = p.x > kt.x ? 1 : -1;
+        kt.px = kt.x; kt.py = kt.y; kt.x = p.x; kt.y = p.y; kt.z = z ? 1 : 0;
+        kt.hopping = Boolean(hop);
+        if (kt.hopping) kt.hopUntil = g.worldMs + 700;
+      }
+      function kittenChoices(kt) {
+        var g = mazeGame, floor = [], walls = [], hops = [];
+        for (var d = 0; d < 4; d += 1) {
+          var dx = MAZE_DIRS[d].x, dy = MAZE_DIRS[d].y, nx = kt.x + dx, ny = kt.y + dy, jx = kt.x + dx * 2, jy = kt.y + dy * 2;
+          if (kittenCanStep(nx, ny)) floor.push({ x: nx, y: ny });
+          else if (petWall(nx, ny)) walls.push({ x: nx, y: ny });
+          // duvar üstündeyken: aradaki boşluğun üstünden öteki duvara atla; yerdeyken: tek duvarın üstünden aş
+          if (kt.z && !petWall(nx, ny) && petWall(jx, jy)) hops.push({ x: jx, y: jy, z: 1 });
+          if (!kt.z && petWall(nx, ny) && kittenCanStep(jx, jy)) hops.push({ x: jx, y: jy, z: 0 });
+        }
+        return { floor: floor, walls: walls, hops: hops };
+      }
+      function pickOne(list) { return list.length ? list[Math.floor(petRand() * list.length)] : null; }
       function mazeKittenTick() {
         var g = mazeGame;
         if (!g.kittens) spawnMazeKittens();
         var moved = false;
         g.kittens.forEach(function (kt) {
           kt.clock += 100;
-          if (kt.clock >= 850) {
-            kt.clock = Math.random() < .25 ? -600 : 0; // ara sıra durup etrafı koklar
-            var opts = [], hops = [];
-            for (var d = 0; d < 4; d += 1) {
-              var dx = MAZE_DIRS[d].x, dy = MAZE_DIRS[d].y, nx = kt.x + dx, ny = kt.y + dy;
-              if (kittenCanStep(nx, ny)) opts.push({ x: nx, y: ny });
-              else if (g.grid[ny] && g.grid[ny][nx] === 1) {
-                var jx = kt.x + dx * 2, jy = kt.y + dy * 2;
-                if (kittenCanStep(jx, jy)) hops.push({ x: jx, y: jy, hop: true });
+          var fleeing = kt.flee && g.worldMs < kt.flee;
+          if (kt.clock >= (fleeing ? 350 : 850)) {
+            kt.clock = !fleeing && petRand() < .22 ? -600 : 0; // ara sıra durup etrafı koklar
+            var c = kittenChoices(kt), pick = null, z = kt.z, hop = false;
+            if (fleeing && !kt.z) {
+              // Kaçış: yanında duvar varsa üstüne çık, yoksa köpekten uzaklaş
+              if (c.walls.length) { pick = pickOne(c.walls); z = 1; hop = true; }
+              else {
+                var dg = g.dog && g.dog.chase, best = -1;
+                c.floor.forEach(function (o) { var dd = dg ? Math.abs(o.x - dg.x) + Math.abs(o.y - dg.y) : 0; if (dd > best) { best = dd; pick = o; } });
               }
+            } else if (kt.z) {
+              var r = petRand();
+              if (!fleeing && c.floor.length && r < .22) { pick = pickOne(c.floor); z = 0; hop = true; }
+              else if (c.hops.length && r < .45) { var hp = pickOne(c.hops.filter(function (h) { return h.z; })); if (hp) { pick = hp; z = 1; hop = true; } }
+              if (!pick && c.walls.length) { var fw = c.walls.filter(function (o) { return o.x !== kt.px || o.y !== kt.py; }); pick = pickOne(fw.length ? fw : c.walls); z = 1; }
+              if (!pick && c.floor.length) { pick = pickOne(c.floor); z = 0; hop = true; }
+            } else {
+              var r2 = petRand();
+              if (c.walls.length && r2 < .13) { pick = pickOne(c.walls); z = 1; hop = true; }
+              else if (r2 < .3) { var over = pickOne(c.hops.filter(function (h) { return !h.z; })); if (over) { pick = over; z = 0; hop = true; } }
+              if (!pick) { var fwd = c.floor.filter(function (o) { return o.x !== kt.px || o.y !== kt.py; }); pick = pickOne(fwd.length ? fwd : c.floor); z = 0; }
             }
-            var fwd = opts.filter(function (o) { return o.x !== kt.px || o.y !== kt.py; });
-            var walk = fwd.length ? fwd : opts;
-            var pick = hops.length && Math.random() < .24 ? hops[Math.floor(Math.random() * hops.length)] : walk[Math.floor(Math.random() * walk.length)];
-            if (pick) {
-              if (pick.x !== kt.x) kt.dir = pick.x > kt.x ? 1 : -1;
-              kt.px = kt.x; kt.py = kt.y; kt.x = pick.x; kt.y = pick.y; moved = true;
-              kt.hopping = Boolean(pick.hop);
-              if (kt.hopping) kt.hopUntil = g.worldMs + 700;
-            }
+            if (pick) { kittenMove(kt, pick, z, hop); moved = true; }
           }
-          if (kt.hopUntil && g.worldMs >= kt.hopUntil) { kt.hopping = false; kt.hopUntil = 0; }
+          if (kt.hopUntil && g.worldMs >= kt.hopUntil) { kt.hopping = false; kt.hopUntil = 0; moved = true; }
           var near = false;
-          g.heroes.forEach(function (h, hi) { var p = heroPos(hi); if (p.x === kt.x && p.y === kt.y) near = true; });
+          g.heroes.forEach(function (h, hi) { var p = heroPos(hi); if (!kt.z && p.x === kt.x && p.y === kt.y) near = true; });
           if (near && g.worldMs >= kt.cool) {
             kt.cool = g.worldMs + 4000;
             showMazeFloatText("😺", kt.x, kt.y, "gold");
@@ -2234,11 +2270,88 @@
         if (moved) renderMazeKittens();
       }
 
+      function mazeDogSpot() {
+        var g = mazeGame, dog = g.dog;
+        if (dog.chase) return { x: dog.chase.x, y: dog.chase.y };
+        var tr = (g.trail && g.trail[dog.hero]) || [], behind = g.cat && g.cat.hero === dog.hero ? 2 : 1;
+        return tr[Math.min(behind, tr.length - 1)] || heroPos(dog.hero);
+      }
+      // Kazı izi: yalnız süs, 25 sn sonra kaybolur
+      function mazeDigMark(p) {
+        var g = mazeGame; if (!g.board || !g.board.petLayer || !p) return;
+        var m = document.createElement("span");
+        m.className = "maze-dig-mark";
+        m.style.setProperty("--wx", p.x); m.style.setProperty("--wy", p.y);
+        g.board.petLayer.appendChild(m);
+        window.setTimeout(function () { if (m.isConnected) m.remove(); }, 25000);
+      }
+      // Köpek kediyi görünce kovalar; kedi duvar üstüne çıkınca dibinde havlar ve döner
+      function mazeDogChaseTick(dog, el) {
+        var g = mazeGame;
+        if (!g.kittens || !g.kittens.length) return false;
+        var ch = dog.chase;
+        if (!ch) {
+          if (dog.digUntil || g.worldMs < (dog.chaseCool || 0) || !g.started) return false;
+          var me = mazeDogSpot(), target = null, bd = 99;
+          g.kittens.forEach(function (kt) {
+            if (kt.z || !(g.explored[kt.y] && g.explored[kt.y][kt.x])) return;
+            var d = Math.abs(kt.x - me.x) + Math.abs(kt.y - me.y);
+            if (d <= 4 && d < bd) { bd = d; target = kt; }
+          });
+          if (!target) return false;
+          dog.chase = { x: me.x, y: me.y, kt: target, until: g.worldMs + 6000, step: 0, bark: 0 };
+          target.flee = g.worldMs + 5000; target.clock = 900;
+          showMazeFloatText("🐕 Hav!", me.x, me.y, "gold");
+          announceMaze("Köpek bir kediyi gördü ve kovalıyor.");
+          if (el) el.classList.add("is-chasing");
+          return true;
+        }
+        var kt = ch.kt;
+        function endChase(msg) {
+          dog.chase = null; dog.chaseCool = g.worldMs + 25000; dog.idleMs = 0;
+          if (el) el.classList.remove("is-chasing", "is-barking");
+          if (msg) announceMaze(msg);
+          renderMazeGrid();
+        }
+        if (ch.bark) { if (g.worldMs >= ch.bark) endChase("Köpek pes etti, kuyruğunu sallayarak döndü."); return true; }
+        if (kt.z) {
+          ch.bark = g.worldMs + 1300;
+          if (el) el.classList.add("is-barking");
+          showMazeFloatText("Hav! Hav!", ch.x, ch.y, "gold");
+          sound(330, .06, "square"); window.setTimeout(function () { sound(300, .07, "square"); }, 140);
+          return true;
+        }
+        if (g.worldMs >= ch.until) { kt.flee = 0; endChase("Köpek yoruldu, kovalamayı bıraktı."); return true; }
+        ch.step += 100;
+        if (ch.step < 250) return true;
+        ch.step = 0;
+        // bir adım: kediye en kısa yol (yalnız zemin)
+        var prev = {}, q = [[ch.x, ch.y]], key = function (x, y) { return x + "," + y; }, found = false;
+        prev[key(ch.x, ch.y)] = null;
+        while (q.length && !found) {
+          var c = q.shift();
+          for (var d = 0; d < 4; d += 1) {
+            var nx = c[0] + MAZE_DIRS[d].x, ny = c[1] + MAZE_DIRS[d].y, k = key(nx, ny);
+            if (k in prev || !g.grid[ny] || g.grid[ny][nx] !== 0) continue;
+            prev[k] = c; q.push([nx, ny]);
+            if (nx === kt.x && ny === kt.y) { found = true; break; }
+          }
+        }
+        if (found) {
+          var cur = [kt.x, kt.y], back = prev[key(cur[0], cur[1])];
+          while (back && !(back[0] === ch.x && back[1] === ch.y)) { cur = back; back = prev[key(cur[0], cur[1])]; }
+          if (!(cur[0] === kt.x && cur[1] === kt.y)) { ch.x = cur[0]; ch.y = cur[1]; }
+          else { kt.flee = g.worldMs + 3000; kt.clock = 900; } // yetişti: kedi hemen kaçar
+        } else { kt.flee = 0; endChase(""); return true; }
+        if (el) { el.style.setProperty("--wx", ch.x); el.style.setProperty("--wy", ch.y); }
+        return true;
+      }
       function mazeDogTick() {
         var g = mazeGame, dog = g && g.dog;
         if (!dog || g.complete || g.online || g.kind === "race" || g.kind === "endless") return;
         var el = g.board && g.board.dog;
         if (el) el.classList.toggle("is-digging", Boolean(dog.digUntil && g.worldMs < dog.digUntil));
+        if (mazeDogChaseTick(dog, el)) return;
         if ((dog.bonesFound || 0) >= 2) return;
         if (dog.digUntil) {
           if (g.worldMs < dog.digUntil) return;
@@ -2246,9 +2359,10 @@
           dog.bonesFound = (dog.bonesFound || 0) + 1;
           dog.nextDigAt = g.worldMs + 45000;
           dog.idleMs = 0;
+          mazeDigMark(mazeDogSpot());
           if (el) { el.classList.remove("is-digging"); el.classList.add("is-bone-found"); window.setTimeout(function () { if (el.isConnected) el.classList.remove("is-bone-found"); }, 1800); }
           g.gemBag = (g.gemBag || 0) + 1;
-          var hp = heroPos(dog.hero), trail = g.trail[dog.hero] || [], at = trail[Math.min(g.cat && g.cat.hero === dog.hero ? 2 : 1, trail.length - 1)] || hp;
+          var at = mazeDogSpot();
           showMazeFloatText("🦴 Kemik buldu · 💎 +1", at.x, at.y, "gold");
           announceMaze("Köpek bir kemik buldu. +1 elmas.");
           sound(660, .08, "triangle"); window.setTimeout(function () { sound(990, .12, "triangle"); }, 80);

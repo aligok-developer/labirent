@@ -468,6 +468,7 @@
       moveMazePlayer = function (dx, dy) {
         var g = mazeGame;
         if (!g || g.kind !== "mini" || !g.mini || g.complete) return baseMoveMini(dx, dy);
+        if (g.miniWait) return; // online geri sayım sürüyor
         if (g.mini.id === "tron") {
           if (g.paused || g.transitioning) return;
           var i = g.ctx, cur = g.mini.dir[i];
@@ -510,6 +511,14 @@
           miniTour = null;
         } else { next.textContent = "🔁 Rövanş"; next.dataset.action = "mini-again"; }
         next.disabled = false;
+        if (g.online) {
+          // Online: rövanşı ev sahibi başlatır; misafir bekler
+          next.dataset.action = g.online.role === "host" ? "mini-online" : "";
+          next.textContent = g.online.role === "host" ? "🔁 Rövanş (online)" : "⏳ Rövanşı ev sahibi başlatır";
+          next.disabled = g.online.role !== "host";
+          $("resLevels").textContent = "🌐 Odaya dön";
+          return;
+        }
         $("resLevels").textContent = "🎮 Mini Oyunlar";
       };
       var baseStopMini = stopMazeActivity;
@@ -530,6 +539,7 @@
         var a = this.dataset.action, g = mazeGame;
         if (a === "mini-tour" && miniTour) { e.stopImmediatePropagation(); miniStart(miniTour.list[miniTour.idx], miniTour.who); }
         else if (a === "mini-final" && g && g.mini) { e.stopImmediatePropagation(); miniStart("final", g.mini.who); }
+        else if (a === "mini-online" && g && g.mini && typeof onlineStartMini === "function") { e.stopImmediatePropagation(); onlineStartMini(g.mini.id); }
       }, true);
       function miniReapply(g, only) {
         if (!g || !g.mini || !g.board) return;

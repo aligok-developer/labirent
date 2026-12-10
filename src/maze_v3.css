@@ -273,6 +273,21 @@
     #mazeGrid .maze-kitten.is-hopping svg { animation:maze-kitten-hop .65s cubic-bezier(.2,.65,.35,1) both; }
     @keyframes maze-kitten-hop { 0% { transform:translateY(0) scale(1); } 45% { transform:translateY(-90%) scale(1.12); } 100% { transform:translateY(0) scale(1); } }
     #mazeGrid .maze-kitten.is-hidden { opacity:0; }
+    /* Faz L3: duvar üstündeki kedi duvarın tepesine çıkar (gölgesi zeminde kalmaz, duvarın üstünde) */
+    #mazeGrid .maze-kitten.is-on-wall { z-index:7; }
+    #mazeGrid .maze-kitten.is-on-wall i { top:4%; bottom:34%; filter:drop-shadow(0 5px 2px rgba(0,0,0,.35)); }
+    #mazeGrid .maze-kitten.is-on-wall svg { animation-duration:.55s; }
+    #mazeGrid .maze-kitten.is-fleeing { transition:left .32s ease-out,top .32s ease-out,opacity .3s; }
+    #mazeGrid .maze-kitten.is-fleeing svg { animation:maze-kitten-walk .16s ease-in-out infinite alternate; }
+    #mazeGrid .maze-dog-follower.is-chasing { z-index:8; transition:left .24s linear,top .24s linear,opacity .3s; }
+    #mazeGrid .maze-dog-follower.is-chasing svg { animation:maze-dog-run .14s ease-in-out infinite alternate; }
+    #mazeGrid .maze-dog-follower.is-barking svg { animation:maze-dog-bark .18s ease-in-out infinite alternate; }
+    @keyframes maze-dog-run { from { transform:translateY(0) rotate(-4deg); } to { transform:translateY(-14%) rotate(4deg); } }
+    @keyframes maze-dog-bark { from { transform:translateY(0) scale(1); } to { transform:translateY(-8%) scale(1.08,.94); } }
+    #mazeGrid .maze-dig-mark { position:absolute; z-index:2; left:calc(var(--wx,0) * 100% / var(--maze-columns)); top:calc(var(--wy,0) * 100% / var(--maze-columns)); width:calc(100% / var(--maze-columns)); height:calc(100% / var(--maze-columns)); pointer-events:none; animation:maze-dig-fade 25s linear both; }
+    #mazeGrid .maze-dig-mark::before { content:""; position:absolute; left:24%; right:24%; top:58%; bottom:16%; border-radius:50%; background:radial-gradient(ellipse at 50% 40%,rgba(70,42,20,.85),rgba(120,80,45,.6) 60%,rgba(120,80,45,0) 72%); }
+    @keyframes maze-dig-fade { 0%,80% { opacity:1; } 100% { opacity:0; } }
+    @media (prefers-reduced-motion:reduce) { #mazeGrid .maze-kitten.is-fleeing svg,#mazeGrid .maze-dog-follower.is-chasing svg,#mazeGrid .maze-dog-follower.is-barking svg { animation:none; } }
     #mazeGrid .maze-dog-follower.is-digging { z-index:9; }
     #mazeGrid .maze-dog-follower.is-digging::before { content:""; position:absolute; left:14%; right:14%; bottom:5%; height:28%; border-radius:50%; background:rgba(180,110,65,.75); filter:blur(2px); animation:maze-dog-dirt .2s ease-in-out infinite alternate; }
     #mazeGrid .maze-dog-follower.is-digging svg { animation:maze-dog-dig .18s ease-in-out infinite alternate; }
@@ -345,6 +360,9 @@
     #mazeGrid .maze-actor.is-carrying::before { content:"📦"; position:absolute; left:50%; top:-34%; transform:translateX(-50%); font-size:clamp(11px,55%,22px); z-index:3; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)); animation:rheart-bob 1.4s ease-in-out infinite; }
     #mazeGrid .maze-actor.has-key::after { content:"🗝"; position:absolute; right:-6%; top:-10%; font-size:clamp(9px,40%,16px); z-index:3; filter:drop-shadow(0 0 3px rgba(255,220,90,.9)); }
     .coop-racebtn { background:linear-gradient(135deg,#ff6fa3,#ffb347); color:#fff; border-color:transparent; font-weight:800; }
+    .coop-minis { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr)); gap:6px; margin-top:4px; padding:10px; border:1px solid var(--el-line); border-radius:16px; background:rgba(21,25,54,.6); min-width:0; }
+    .coop-minis > b { grid-column:1 / -1; font:900 13px/1.2 system-ui,sans-serif; color:#ffe08a; }
+    .coop-minibtn { min-height:44px; font-weight:800; font-size:14px; min-width:0; overflow-wrap:anywhere; }
     @media (prefers-reduced-motion: reduce) { #mazeGrid .maze-obj-rheart svg, #mazeGrid .maze-actor.is-carrying::before { animation:none; } }
     /* Online işaret / emoji */
     #mazeGrid .maze-ping { position:absolute; z-index:7; left:calc(var(--ax) * 100% / var(--maze-columns)); top:calc(var(--ay) * 100% / var(--maze-columns)); width:calc(100% / var(--maze-columns)); height:calc(100% / var(--maze-columns)); pointer-events:none; }
@@ -562,22 +580,47 @@
       .game-top { gap:4px !important; }
       .game-top .btn-icon { width:40px !important; min-width:40px; height:40px; min-height:40px !important; font-size:17px; }
     }
-    .ability-btn { position:relative; background:linear-gradient(160deg,#3a2f8a,#22205a) !important; border-color:rgba(192,139,255,.6) !important; font-size:20px; }
-    .ability-btn b { position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:#c08bff; color:#1a1030; font:900 11px/20px system-ui,sans-serif; }
-    .ability-btn.is-armed { box-shadow:0 0 0 3px rgba(255,211,77,.5),0 0 18px rgba(255,211,77,.6) !important; animation:beam-pulse .8s ease-in-out infinite; }
-    .ability-btn:disabled { opacity:.45; }
-    .ability-wheel { position:fixed; z-index:120; left:50%; top:50%; width:min(290px,78vw); height:min(290px,78vw); transform:translate(-50%,-50%); border:2px solid rgba(192,139,255,.8); border-radius:50%; background:radial-gradient(circle,#24205e 0 35%,rgba(17,20,54,.97) 36%); box-shadow:0 0 0 9999px rgba(4,7,25,.62),0 0 32px rgba(192,139,255,.65); }
-    .ability-wheel[hidden] { display:none; }
-    .ability-wheel-title { position:absolute; top:28px; left:0; right:0; text-align:center; color:#fff; font-weight:900; font-size:14px; }
-    .ability-wheel-close { position:absolute; z-index:2; right:22px; top:18px; width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.45); background:#17183e; color:#fff; font-size:26px; line-height:1; }
-    .ability-wheel-use { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:104px; height:104px; border-radius:50%; border:3px solid #ffd34d; background:linear-gradient(160deg,#6240b4,#282065); color:#fff; display:grid; place-items:center; align-content:center; gap:2px; font-size:28px; box-shadow:0 0 22px rgba(255,211,77,.35); }
-    .ability-wheel-use b { font-size:14px; color:#ffd34d; }
-    .ability-wheel-use small { font-size:11px; font-weight:900; }
-    .ability-wheel-dirs button { position:absolute; width:48px; height:48px; border-radius:50%; border:2px solid rgba(143,224,138,.85); background:#203e48; color:#fff; font-size:20px; font-weight:900; }
-    .ability-wheel-dirs button[data-wheel-dir=up] { left:50%; top:62px; transform:translateX(-50%); }
-    .ability-wheel-dirs button[data-wheel-dir=down] { left:50%; bottom:28px; transform:translateX(-50%); }
-    .ability-wheel-dirs button[data-wheel-dir=left] { left:28px; top:50%; transform:translateY(-50%); }
-    .ability-wheel-dirs button[data-wheel-dir=right] { right:28px; top:50%; transform:translateY(-50%); }
+    /* ===== Yetenek dairesi (Faz L4) — kenar oklarıyla aynı lacivert + altın dil ===== */
+    .action-dial { position:relative; z-index:7; flex:none; align-self:stretch; display:flex; justify-content:flex-end; align-items:flex-end; gap:10px; padding:0 4px 2px; min-height:70px; pointer-events:none; }
+    .action-dial:not(:has(.dial-btn:not([hidden]))) { display:none; }
+    .dial-btn { pointer-events:auto; position:relative; display:grid; place-items:center; width:52px; height:52px; padding:0; border-radius:50%; border:1.5px solid rgba(255,224,138,.8); background:radial-gradient(circle at 34% 28%,rgba(96,108,170,.98),rgba(34,40,78,.98) 68%); box-shadow:0 3px 0 rgba(10,12,28,.9),0 6px 14px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.2); color:#ffe08a; font:400 22px/1 system-ui,sans-serif; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; transition:transform .08s ease,box-shadow .08s ease,filter .15s; }
+    .dial-btn[hidden] { display:none; }
+    .dial-btn:active { transform:translateY(2px) scale(.94); box-shadow:0 1px 0 rgba(10,12,28,.9),0 3px 8px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.2); }
+    .dial-btn:focus-visible { outline:3px solid #ffe08a; outline-offset:3px; }
+    .dial-btn[disabled] { filter:grayscale(.85) brightness(.7); cursor:not-allowed; }
+    .dial-btn .dial-ic { pointer-events:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+    .dial-btn > b { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; padding:0 5px; border-radius:11px; display:grid; place-items:center; background:var(--el-gold); color:#2a1800; font:900 12px/1 system-ui,sans-serif; box-shadow:0 2px 6px rgba(0,0,0,.4); pointer-events:none; }
+    .dial-btn > b:empty { display:none; }
+    .dial-btn kbd { position:absolute; bottom:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:6px; background:#0b0e24; border:1px solid rgba(255,224,138,.55); color:#f4dc9c; font:800 10px/17px system-ui,sans-serif; text-align:center; pointer-events:none; display:none; }
+    @media (hover:hover) and (pointer:fine) { .dial-btn kbd { display:block; } }
+    .dial-main { width:70px; height:70px; font-size:32px; border:2px solid #ffd34d; background:radial-gradient(circle at 34% 28%,#8a5cf0,#3a2380 70%); box-shadow:0 4px 0 rgba(20,10,48,.95),0 8px 20px rgba(0,0,0,.5),0 0 18px rgba(192,139,255,.45),inset 0 1px rgba(255,255,255,.25); }
+    .dial-main[data-ability="dash"],.dial-main[data-ability="adv_dash"] { background:radial-gradient(circle at 34% 28%,#ff9a4a,#b2340f 72%); box-shadow:0 4px 0 #4a1606,0 8px 20px rgba(0,0,0,.5),0 0 18px rgba(255,138,61,.45),inset 0 1px rgba(255,255,255,.25); }
+    .dial-main[data-ability="freeze"] { background:radial-gradient(circle at 34% 28%,#8fe6ff,#1d6fb0 72%); box-shadow:0 4px 0 #0a2a46,0 8px 20px rgba(0,0,0,.5),0 0 18px rgba(143,230,255,.45),inset 0 1px rgba(255,255,255,.25); }
+    .dial-main[data-ability="flare"] { background:radial-gradient(circle at 34% 28%,#ffe08a,#b07a10 72%); box-shadow:0 4px 0 #4a3204,0 8px 20px rgba(0,0,0,.5),0 0 18px rgba(255,211,77,.45),inset 0 1px rgba(255,255,255,.25); }
+    .dial-main.is-armed { box-shadow:0 0 0 4px rgba(255,211,77,.55),0 0 22px rgba(255,211,77,.7); animation:beam-pulse .8s ease-in-out infinite; }
+    .dial-main.is-fired::after { content:""; position:absolute; inset:-6px; border-radius:50%; border:3px solid #ffd34d; animation:dial-ring .45s ease-out both; pointer-events:none; }
+    @keyframes dial-ring { from { opacity:1; transform:scale(.85); } to { opacity:0; transform:scale(1.25); } }
+    .dial-aim { position:absolute; inset:-16px; pointer-events:none; opacity:0; transition:opacity .1s; }
+    .dial-aim::before { content:""; position:absolute; left:50%; top:0; width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent; border-bottom:13px solid #ffd34d; transform:translateX(-50%); filter:drop-shadow(0 0 4px rgba(255,211,77,.9)); }
+    .dial-main[data-aim]:not([data-aim=""]) .dial-aim { opacity:1; }
+    .dial-main[data-aim="right"] .dial-aim { transform:rotate(90deg); } .dial-main[data-aim="down"] .dial-aim { transform:rotate(180deg); } .dial-main[data-aim="left"] .dial-aim { transform:rotate(270deg); }
+    /* Yay düzeni: küçükler büyük dairenin çevresinde, dışa doğru yükselir */
+    .action-dial .hint-btn { margin-bottom:8px; } .action-dial .undo-btn { margin-bottom:22px; } .action-dial .magnet-btn { margin-bottom:2px; }
+    body.el-sol .action-dial { flex-direction:row-reverse; justify-content:flex-end; }
+    /* Yan boşluğu olan ekranlar (masaüstü, yatay): tahtanın sağ altında, akıştan çıkar */
+    @media (min-aspect-ratio:5/4) {
+      .action-dial { position:absolute; right:clamp(8px,2vw,22px); bottom:clamp(8px,2vw,22px); min-height:0; padding:0; align-self:auto; flex-direction:column; align-items:flex-end; gap:12px; }
+      .action-dial .undo-btn { margin:0 24px 0 0; } .action-dial .hint-btn { margin:0 8px 0 0; } .action-dial .magnet-btn { margin:0 2px 0 0; }
+      body.el-sol .action-dial { right:auto; left:clamp(8px,2vw,22px); flex-direction:column; align-items:flex-start; }
+      body.el-sol .action-dial .undo-btn { margin:0 0 0 24px; } body.el-sol .action-dial .hint-btn { margin:0 0 0 8px; } body.el-sol .action-dial .magnet-btn { margin:0 0 0 2px; }
+      .dial-btn { width:56px; height:56px; } .dial-main { width:80px; height:80px; font-size:36px; }
+    }
+    @media (orientation:landscape) and (max-height:560px) {
+      .dial-btn { width:48px; height:48px; font-size:20px; } .dial-main { width:64px; height:64px; font-size:28px; }
+      body:not(.ctl-edge) .action-dial { bottom:auto; top:6px; }
+    }
+    @media (max-height:700px) and (orientation:portrait) { .action-dial { min-height:60px; } .dial-btn { width:48px; height:48px; } .dial-main { width:62px; height:62px; font-size:28px; } }
+    @media (prefers-reduced-motion:reduce) { .dial-btn { transition:none; } .dial-main.is-armed,.dial-main.is-fired::after { animation:none; } }
     .ability-wheel-dirs button.is-selected { border-color:#ffd34d; background:#6544ad; box-shadow:0 0 14px rgba(255,211,77,.6); }
     #mazeGrid.is-frozen { filter:saturate(.7) hue-rotate(-12deg) brightness(1.05); box-shadow:0 0 0 3px rgba(127,216,255,.55),0 0 30px rgba(127,216,255,.45) !important; }
     #mazeGrid.is-frozen .maze-wisp, #mazeGrid.is-frozen .maze-shadow { filter:grayscale(.4) brightness(1.4) drop-shadow(0 0 6px #7fd8ff); animation-play-state:paused !important; }
@@ -673,8 +716,7 @@
     #mazeGrid.theme-workshop .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:linear-gradient(135deg,rgba(255,255,255,.05) 25%,transparent 25% 50%,rgba(255,255,255,.05) 50% 75%,transparent 75%) 0 0/12px 12px,linear-gradient(160deg,#2c2f3d,#22242f); }
     #mazeGrid.theme-workshop .maze-cell.obj-filled, #mazeGrid.theme-workshop .maze-cell.obj-pplate, #mazeGrid.theme-workshop .maze-cell.obj-pdoor { background:linear-gradient(160deg,#2c2f3d,#22242f); }
     #mazeGrid .maze-cell.obj-raft { background:#1f6fb0; }
-    .undo-btn { position:relative; font-size:22px; }
-    .undo-btn b { position:absolute; right:-6px; top:-6px; display:grid; min-width:20px; height:20px; padding:0 4px; place-items:center; border-radius:999px; background:#7fd8ff; color:#08243a; font:900 11px/1 system-ui,sans-serif; }
+    .undo-btn > b { background:#7fd8ff !important; color:#08243a !important; }
     .undo-btn b:empty { display:none; }
     .undo-btn[disabled] { opacity:.45; cursor:not-allowed; }
     #mazeTimeValue.is-over { color:#ff9aa8; }

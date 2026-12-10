@@ -7,6 +7,8 @@ DIST="$ROOT/dist"; PORT="${KL_PORT:-8766}"
 export KL_URL="http://127.0.0.1:$PORT/_kl_test.html" KL_SHOTS="${KL_SHOTS:-/tmp/kl_shots}"
 mkdir -p "$KL_SHOTS"
 python3 "$ROOT/tools/build.py" "$DIST" || exit 1
+# Port doluysa eski bir sunucu eski derlemeyi sunuyor olabilir: testler yanlış koda karşı koşmasın
+if python3 -c "import socket,sys;s=socket.socket();sys.exit(0 if s.connect_ex(('127.0.0.1',$PORT))==0 else 1)"; then echo "❌ Port $PORT dolu (eski test sunucusu?). Kapatıp yeniden çalıştır ya da KL_PORT ver."; exit 1; fi
 (cd "$DIST" && python3 -m http.server "$PORT" --bind 127.0.0.1 >/tmp/kl_http.log 2>&1) & SRV=$!
 trap 'kill $SRV 2>/dev/null' EXIT
 sleep 1
@@ -24,20 +26,21 @@ out=$(timeout 300 python3 "$ROOT/tests/sweep.py" 2>&1 | tail -1); echo "$out" | 
 out=$(timeout 300 python3 "$ROOT/tests/minitest.py" 2>&1 | tail -1); [ "$out" = "ERR []" ] && ok "Mini oyunlar" || bad "Mini oyunlar: $out"
 out=$(timeout 300 python3 "$ROOT/tests/onlinetest.py" 2>&1); echo "$out" | grep -q "^ERR \[\]" && [ "$(echo "$out" | grep -c "'complete': True, 'title'")" -ge 4 ] && ok "Online (iki sekme)" || bad "Online: $(echo "$out" | tail -2)"
 out=$(timeout 120 python3 "$ROOT/tests/hdtest.py" 2>&1 | grep HDSONUC); echo "$out" | grep -q "HDSONUC OK" && ok "Yeni görünüm (HD, PixiJS)" || bad "Yeni görünüm: $out"
-out=$(timeout 120 python3 "$ROOT/tests/animaltest.py" 2>&1 | grep ANIMALSONUC); echo "$out" | grep -q "ANIMALSONUC OK" && ok "Hayvan stilleri, kedi sıçrayışı ve köpek kazısı" || bad "Hayvanlar: $out"
+out=$(timeout 120 python3 "$ROOT/tests/animaltest.py" 2>&1 | grep ANIMALSONUC); echo "$out" | grep -q "ANIMALSONUC OK" && ok "Hayvanlar (stil, duvar üstü kedi, kovalamaca, kazı izi)" || bad "Hayvanlar: $out"
 out=$(timeout 120 python3 "$ROOT/tests/shadowtest.py" 2>&1 | grep GOLGETEST); echo "$out" | grep -q "GOLGETEST OK" && ok "Gölge takibi ve kaçış penceresi" || bad "Gölge davranışı: $out"
 if command -v node >/dev/null; then
   (cd "$ROOT/online" && npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1) || bad "Online relay bağımlılıkları kurulamadı"
   out=$(timeout 180 node "$ROOT/tests/relaycapacity.cjs" 2>&1 | tail -1); echo "$out" | grep -q "RELAYCAPACITY OK" && ok "Online relay (500 oda / 1.000 bağlantı, oda ve bağlantı sınırları)" || bad "Online relay kapasitesi: $out"
   out=$(timeout 120 node "$ROOT/tests/relayprotocol.cjs" 2>&1 | tail -1); echo "$out" | grep -q "RELAYPROTOCOL OK" && ok "Online relay protokolü (yanlış kod, yeniden bağlanma, ping, yama, hız/IP sınırı)" || bad "Online relay protokolü: $out"
   out=$(timeout 300 python3 "$ROOT/tests/onlinerelaytest.py" 2>&1 | grep ONLINERELAY); echo "$out" | grep -q "ONLINERELAY OK" && ok "Online uçtan uca (davet bağlantısı, gecikme, trafik, bekletme, kopma algılama, yenileme)" || bad "Online uçtan uca: $out"
+  out=$(timeout 300 python3 "$ROOT/tests/onlineminitest.py" 2>&1 | grep ONLINEMINI); echo "$out" | grep -q "ONLINEMINI OK" && ok "Online mini oyunlar (5 oyun, geri sayım, eşitleme, rövanş)" || bad "Online mini: $out"
   out=$(timeout 300 python3 "$ROOT/tests/onlinep2ptest.py" 2>&1 | grep ONLINEP2P); echo "$out" | grep -q "ONLINEP2P OK" && ok "Online doğrudan bağlantı (WebRTC, relay yedeği)" || bad "Online doğrudan: $out"
   out=$(timeout 240 python3 "$ROOT/tests/onlinepredtest.py" 2>&1 | grep ONLINEPRED); echo "$out" | grep -q "ONLINEPRED OK" && ok "Online hareket tahmini (gecikmeli relay), aynı ağdaki odalar, claude.ai'de ortak relay" || bad "Online tahmin: $out"
 fi
 out=$(timeout 120 python3 "$ROOT/tests/muziktest.py" 2>&1 | grep MUZIKSONUC); echo "$out" | grep -q "MUZIKSONUC OK" && ok "Müzik (ZzFXM, dünya temaları)" || bad "Müzik: $out"
 out=$(timeout 900 python3 "$ROOT/tests/ipucutest.py" 2>&1 | grep IPUCUSONUC); echo "$out" | grep -q "IPUCUSONUC OK" && ok "İpucu sistemi (100 bölüm, sapma, 3 kademe)" || bad "İpucu: $out"
 out=$(timeout 300 python3 "$ROOT/tests/gameplaytest.py" 2>&1 | grep OYUNSTANDARTSONUC); echo "$out" | grep -q "OYUNSTANDARTSONUC OK" && ok "Rastgele oynanış standartları (10.200 seed)" || bad "Oynanış standartları: $out"
-out=$(timeout 120 python3 "$ROOT/tests/abilitymobiletest.py" 2>&1 | grep YETENEKMOBILSONUC); echo "$out" | grep -q "YETENEKMOBILSONUC OK" && ok "Mobil web Macera yetenek çarkı" || bad "Mobil yetenek: $out"
+out=$(timeout 120 python3 "$ROOT/tests/abilitymobiletest.py" 2>&1 | grep YETENEKMOBILSONUC); echo "$out" | grep -q "YETENEKMOBILSONUC OK" && ok "Yetenek dairesi (dokun, sürükleyip nişan, tahtayla çakışmaz)" || bad "Mobil yetenek: $out"
 out=$(timeout 300 python3 "$ROOT/tests/hikayetest.py" 2>&1 | grep HIKAYESONUC); echo "$out" | grep -q "HIKAYESONUC OK" && ok "Hikâye sahneleri (41 sahne, 83 panel, akış, taşma)" || bad "Hikâye: $out"
 out=$(timeout 120 python3 "$ROOT/tests/hikayeonlinetest.py" 2>&1 | grep HIKAYEONLINE); echo "$out" | grep -q "HIKAYEONLINE OK" && ok "Online hikâye host/misafir eşitlemesi" || bad "Online hikâye: $out"
 out=$(timeout 200 python3 "$ROOT/tests/erisimtest.py" 2>&1 | grep ERISIMSONUC); echo "$out" | grep -q "ERISIMSONUC OK" && ok "Erişilebilirlik (renk simgeleri, el, oyun kolu)" || bad "Erişim: $out"

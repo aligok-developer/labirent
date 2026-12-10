@@ -3,6 +3,9 @@ import os
 Macera bölüm adları & hikâye sahneleri, TR↔EN geçişi ve telefon/yatay/PC taşma denetimi."""
 import asyncio, functools, http.server, json, os, tempfile, threading
 from playwright.async_api import async_playwright
+import re
+# Ağa çıkışı kısıtlı ortamlarda (bulut test makinesi) online sunucuya ulaşılamaması oyun hatası değildir
+NET_ENV = re.compile(r"net::ERR_(TUNNEL_CONNECTION_FAILED|NAME_NOT_RESOLVED|INTERNET_DISCONNECTED|PROXY_CONNECTION_FAILED|CONNECTION_REFUSED|CONNECTION_RESET|ADDRESS_UNREACHABLE)")
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 URL = os.environ.get("KL_URL")
@@ -106,7 +109,7 @@ async def main():
             ctx = await br.new_context(viewport={"width": 390, "height": 844}, locale="en-US", has_touch=True, is_mobile=True)
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.on("console", lambda m: m.type == "error" and "GL Driver" not in m.text and errs.append(m.text[:160]))
+            pg.on("console", lambda m: m.type == "error" and "GL Driver" not in m.text and not NET_ENV.search(m.text) and errs.append(m.text[:160]))
             await pg.goto(url); await bekle(pg, 600)
 
             init = await pg.evaluate("() => ({lang:__kl.dil.lang, hlang:document.documentElement.lang, title:document.title, dict:__kl.dil.sozlukBoyu(), a:document.getElementById('nameBulut').value, l:document.getElementById('nameGunes').value})")
