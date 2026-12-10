@@ -1,6 +1,15 @@
 # Labirent — Büyüme Yol Haritası (v1 · Aralık 2026)
 
-Bu belge projenin ana planıdır. Sezon 2 şartnamesinin (`SEZON2_PLAN.md`) yerine geçmez, onun üstüne kurulur. Her faz bitince buradaki **İlerleme** bölümü güncellenir ve projeye eşitlenir.
+Bu belge ürün hedeflerini ve geçmiş denetim notlarını tutar; güncel iş sırası `FAZ_PLANI.md` içindedir. Sezon 2 şartnamesinin (`SEZON2_PLAN.md`) yerine geçmez.
+
+## 0. Güncel durum · 10 Aralık 2026
+
+- Web sürümü ücretsiz GitHub Pages'te çalışır; bu turdaki kaynak değişiklikleri henüz push edilmedi. Android/iOS kullanıcı kararıyla en son aşamada.
+- Online hikâye 1–200 tek akış; mobil web yetenek çarkı, karakter/hayvan stili eşitlemesi ve hayvan davranışları uygulandı.
+- Kontroller: 10.200 rastgele üretim örneği, 8 mobil cihaz/yönü, iki tarayıcı online 1. bölüm ve 101/142/172/194 Macera bitirişleri geçti.
+- Kalan kalite kapıları `FAZ_PLANI.md` Faz K3'te izleniyor. Alt/üst labirent katları proje veri modelinde henüz yok; kedi şu an aynı katta tek duvar aşabiliyor. Katlı yapı tasarımı netleşmeli.
+
+> Bu belgenin 2. ve 4. bölümlerindeki “bugünkü durum” ve “eksikler” tabloları ilk denetimin tarihsel kaydıdır; güncel durum olarak okunmamalıdır.
 
 ---
 
@@ -11,7 +20,7 @@ Labirent'ni kişisel bir hediye oyunundan **web, mobil (Android/iOS) ve PC'de (W
 - **Tür:** Ateş ve Su gibi iki karakterli, It Takes Two gibi her dünyada yeni mekanik getiren, Portal 2 gibi iletişime dayalı ortak bulmaca oyunu.
 - **Ayırt edici yanımız:** Izgara tabanlı, el yapımı ve **çözücüyle kanıtlanmış** bulmacalar. Tek kişi karakter değiştirerek, iki kişi aynı cihazda ya da online oynayabiliyor.
 
-## 2. Bugünkü durum (envanter)
+## 2. İlk denetim envanteri (tarihsel kayıt)
 
 | Alan | Durum |
 |---|---|
@@ -86,7 +95,7 @@ Labirent'ni kişisel bir hediye oyunundan **web, mobil (Android/iOS) ve PC'de (W
 **Ton:** Sıcak, esprili, kısa. Pixar tadında ama It Takes Two'nun "zorla ders veren rehber" hatası yok. Metin en aza indirilir; anlatım çoğunlukla resimle.
 
 **Ana fikir — "Unutkan Gölge":** İki kahramanın (isimlerini oyuncular kendisi yazar) ortak anıları, anıların saklandığı Kalp Haritası'nda birer parlayan elmas olarak durur. Bir gece sessiz, aslında kötü olmayan **Unutkan Gölge** (her şeyi unutan, yalnız kalmış bir varlık) anıları toplayıp labirentlere saklar, çünkü kendi anısı yoktur.
-- **Sezon 1 (anılar):** Her dünya bir ortak anı. El Ele, Rock Festivali, Ankara Buluşması, Gölge Ormanı… Elmaslar anı kartlarını açar.
+- **Sezon 1 (anılar):** Her dünya bir ortak anı. El Ele, Rock Festivali, Şehir Buluşması, Gölge Ormanı… Elmaslar anı kartlarını açar.
 - **Sezon 2 (macera):** Gölge, anıları korumak için makinelerin ve tapınakların dünyasına kaçar: Çark Atölyesi'nden Kalbin Sarayı'na. Her dünyanın sonunda Gölge'den kısa bir sahne gelir; Gölge giderek yumuşar.
 - **Final (Kalbin Sarayı):** İkili, Gölge'ye kendi anılarından bir parça vererek onu iyileştirir. Gölge bir **yıldıza** dönüşür; final sahnesi.
 
@@ -302,11 +311,13 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
   - **Canlı çevre:** suyun üstünde kayan parıltılar; kahraman yaklaşınca toplanabilir ve etkileşimli nesneler büyüyüp parlar.
   - Ertelendi: arena + nesnelerin tek Pixi sahnesine taşınması (5–8 gün, riskli; ışık katmanı aynı görsel kazancın çoğunu verdi), poz düzenleme paneli, bloom/minyatür bulanıklığı.
 - [ ] Faz 1 kalanlar: en görünür nesnelerin (sandık, kasa, kapı, plaka) yeni stile özel çizimleri; mini oyun arenaları için özel malzemeler; nihai stil kararı.
-- [x] Faz 2 — Hikâye (9 Aralık 2026): "Unutkan Gölge", 21 kod çizimi sahne (Macera dünya başı/sonu + final), atlanabilir, ayarlardan kapatılır ve yeniden izlenir. Anı kartları ertelendi.
+- [x] Faz 2 — Hikâye: "Unutkan Gölge", online kampanyada bölüm 1–200'ü kapsayan 41 sahne/83 panel; atlanabilir, ayarlardan kapatılır ve yeniden izlenir. Anı kartları ertelendi.
 - [~] Faz 3 — Zorluk ve ipucu sistemi: **ipucu sistemi bitti** (8 Aralık 2026; `src/sa_hint.js`, 💡 üç kademe, sapmada "↶ N kez geri al", takılma parlaması, Ayarlar → İpuçları; `tests/ipucutest.py` 100/100). Kalan: dünya 17–20 ve 121–128 zorluk yeniden tasarımı. Ayrıntı ve sıra: masaüstündeki `FAZ_PLANI.md`.
 - [x] Faz 4 — Ertelenen mekanikler (Faz G; rüzgâr, yetenek, bant, portal ve 200 sonrası kaçış)
-- [~] Faz 5 — Kontroller, erişilebilirlik, dil: renk körlüğü simgeleri, sol/sağ el yön tuşu ve oyun kolu desteği bitti (9 Aralık 2026). İngilizce sırada.
+- [x] Faz 5 — Kontroller, erişilebilirlik, dil: renk körlüğü simgeleri, sol/sağ el yön tuşu, gamepad, mobil yetenek çarkı ve İngilizce arayüz.
 - [x] Faz 6 — Bağımsız online (relay, yeniden bağlanma, oda kapasitesi ve canlı smoke)
-- [~] Faz 7 — Ses ve müzik: ZzFX/ZzFXM (MIT) ile her dünyanın kendi kodla bestelenmiş müziği eklendi; telifli müzik yok.
+- [x] Faz 7 — Ses ve müzik: ZzFX/ZzFXM (MIT) ile her dünyanın kodla bestelenmiş müziği; telifli müzik yok. `muziktest.py` geçti.
 - [~] Faz 8 — Paketleme: **Windows .exe ve Linux paketi hazır** (`platforms/masaustu`, Electron 45). Linux paketi ekransız açılış testinden geçti; Windows .exe bu ortamda çalıştırılamadı, gerçek Windows'ta denenmeli. **Platformlar ayrıldı** (`platforms/web`, `platforms/masaustu`, `platforms/mobil`). Android + iOS Capacitor 9 projesi hazır; APK Android Studio'da derlenir (`platforms/mobil/BENIOKU.md`).
 - [x] Faz 9 — Yayın ve geri bildirim (GitHub Pages ücretsiz yayın; canlı HTTP ve smoke kontrolleri)
+- [x] Faz K1/K2 — Mobil web yetenek çarkı ve online 1–200 hikâye/görünüm eşitlemesi.
+- [~] Faz K3 — Son web regresyonları ve yayın sonrası canlı smoke: güncel sıra `FAZ_PLANI.md` içinde.

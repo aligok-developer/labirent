@@ -3,7 +3,7 @@
 %%SYMBOLS%%
   </defs></svg>
 
-  <section id="screenTitle" class="screen" aria-labelledby="gameLogo">
+  <section id="screenTitle" class="screen" role="main" aria-labelledby="gameLogo">
     <div class="title-bg" aria-hidden="true"></div>
     <div class="title-orb fire" aria-hidden="true"></div>
     <div class="title-orb water" aria-hidden="true"></div>
@@ -17,19 +17,18 @@
     </header>
     <div class="title-card">
       <h1 id="gameLogo" class="title-logo"><span class="l1">Labirent</span></h1>
-      <p class="title-tag">Labirentte yolunu bul, sevdiğine ulaş.</p>
+      <p class="title-tag">Labirentte yolunu bul, arkadaşına ulaş.</p>
       <div id="titleHeroBtn" class="title-hero" aria-hidden="true">
         <svg class="hero hero-gunes" viewBox="0 0 52 72"><use href="#pixel-avatar-gunes"></use></svg>
         <svg class="hero" viewBox="0 0 52 72"><use href="#pixel-avatar-bulut"></use></svg>
       </div>
       <div class="title-names" role="group" aria-label="Karakter isimleri">
-        <label class="name-tag is-fire"><input id="nameGunes" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Soldaki karakterin adı"><i aria-hidden="true">✏️</i></label>
-        <label class="name-tag is-water"><input id="nameBulut" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Sağdaki karakterin adı"><i aria-hidden="true">✏️</i></label>
+        <label class="name-tag is-fire"><input id="nameGunes" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Turuncu (ateş) kahramanın adı"><i aria-hidden="true">✏️</i></label>
+        <label class="name-tag is-water"><input id="nameBulut" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Mavi (su) kahramanın adı"><i aria-hidden="true">✏️</i></label>
       </div>
       <div class="title-actions">
         <button id="btnPlay" class="btn btn-gold btn-big" type="button">OYNA</button>
         <div id="titleProgress" class="title-progress" hidden></div>
-        <button id="btnGift" class="btn title-gift" type="button">🎉 Doğum günü partim</button>
       </div>
     </div>
     <nav class="title-nav" aria-label="Oyun modları">
@@ -41,7 +40,8 @@
     </nav>
   </section>
 
-  <section id="screenEditor" class="screen" hidden aria-labelledby="edTitle">
+  <section id="screenEditor" class="screen" role="main" hidden aria-labelledby="edTitle">
+    <h1 class="sr-only">Labirent</h1>
     <div class="ed-wrap">
       <header class="coop-head">
         <button id="edBack" class="btn coop-back" type="button" aria-label="Ana menü">←</button>
@@ -58,9 +58,9 @@
           <div id="edGrid" class="ed-grid" aria-label="Labirent ızgarası. Seçili aracı uygulamak için dokun ya da sürükle."></div>
           <p id="edInfo" class="ed-info"></p>
           <div class="ed-actions">
-            <button id="edTest" class="btn btn-gold" type="button">▶ Test et</button>
-            <button id="edGen" class="btn" type="button">🎲 Labirent</button>
-            <button id="edNew" class="btn" type="button">🗑️ Boş</button>
+            <button id="edTest" class="btn btn-gold" type="button">▶ Dene</button>
+            <button id="edGen" class="btn" type="button">🎲 Rastgele labirent</button>
+            <button id="edNew" class="btn" type="button">🗑️ Temizle</button>
           </div>
         </div>
         <div id="edPalette" class="ed-palette"></div>
@@ -79,14 +79,15 @@
     </div>
   </section>
 
-  <section id="screenCoop" class="screen" hidden aria-labelledby="coopTitle">
+  <section id="screenCoop" class="screen" role="main" hidden aria-labelledby="coopTitle">
+    <h1 class="sr-only">Labirent</h1>
     <div class="coop-wrap">
       <header class="coop-head">
         <button id="coopBack" class="btn coop-back" type="button" aria-label="Ana menü">←</button>
         <h2 id="coopTitle">👫 Birlikte Oyna</h2>
         <span class="coop-head-gap"></span>
       </header>
-      <p class="coop-intro tx">Her bölümün iki kişilik versiyonu: biri pembe plakada kapıyı tutarken diğeri geçer, Güneş 🔥 alevden ve buzdan, Bulut 💧 sudan geçer. İkiniz kalpte buluşunca bölüm biter 💋</p>
+      <p class="coop-intro tx">Her bölümün iki kişilik versiyonu: biri pembe plakada kapıyı tutarken diğeri geçer, Güneş 🔥 alevden ve buzdan, Bulut 💧 sudan geçer. İkiniz kalpte buluşunca bölüm biter 🎉</p>
       <div class="coop-cards">
         <div class="coop-card is-online">
           <h3>🌐 Online · uzaktan birlikte</h3>
@@ -103,7 +104,8 @@
     </div>
   </section>
 
-  <section id="screenLevels" class="screen" hidden aria-labelledby="levelsTitle">
+  <section id="screenLevels" class="screen" role="main" hidden aria-labelledby="levelsTitle">
+    <h1 class="sr-only">Labirent</h1>
     <div class="levels-wrap">
       <div class="topbar">
         <button id="levelsBack" class="btn btn-icon" type="button" aria-label="Ana ekrana dön">←</button>
@@ -114,11 +116,12 @@
       <div id="worldChips" class="world-chips" role="group" aria-label="Dünyalar"></div>
       <div id="worldTitle" class="world-title"></div>
       <div id="levelGrid" class="level-grid"></div>
-      <p id="levelsFoot" class="levels-foot">Tüm bölümler açık · aşağı kaydırdıkça yeni dünyalar. 💞 işaretli bölümler ikili oynanır.<br>★ Hedefe ulaş · ★ Tüm elmasları topla · ★ Hamle hedefini tut · Zorluk: Ayarlar</p>
+      <p id="levelsFoot" class="levels-foot">Tüm bölümler açık · aşağı kaydırdıkça yeni dünyalar. 👫 işaretli bölümler ikili oynanır.<br>★ Hedefe ulaş · ★ Tüm elmasları topla · ★ Hamle hedefini tut · Zorluğu Ayarlar'dan değiştirebilirsin</p>
     </div>
   </section>
 
-  <section id="screenGame" class="screen" hidden aria-label="Oyun">
+  <section id="screenGame" class="screen" role="main" hidden aria-label="Oyun">
+    <h1 class="sr-only">Labirent</h1>
     <div class="game-wrap">
       <div class="game-top">
         <button id="btnPause" class="btn btn-icon" type="button" aria-label="Duraklat">❚❚</button>
@@ -127,7 +130,7 @@
       </div>
       <div id="abilityWheel" class="ability-wheel" hidden role="dialog" aria-label="Yetenek seçimi">
         <button type="button" class="ability-wheel-close" id="abilityWheelClose" aria-label="Yetenek çarkını kapat">×</button>
-        <div class="ability-wheel-title">Yetenek</div>
+        <div id="abilityWheelTitle" class="ability-wheel-title">Yetenek seç</div>
         <button type="button" class="ability-wheel-use" id="abilityWheelUse"><span id="abilityWheelIcon">✨</span><b id="abilityWheelCount">0</b><small>Kullan</small></button>
         <div class="ability-wheel-dirs" aria-label="Yetenek yönü"><button type="button" data-wheel-dir="up" aria-label="Yukarı">▲</button><button type="button" data-wheel-dir="left" aria-label="Sola">◀</button><button type="button" data-wheel-dir="right" aria-label="Sağa">▶</button><button type="button" data-wheel-dir="down" aria-label="Aşağı">▼</button></div>
       </div>
@@ -200,13 +203,13 @@
         <button id="pickSolo" class="pick-card is-solo" type="button">
           <span class="pick-av" aria-hidden="true"><svg viewBox="0 0 52 72"><use href="#pixel-avatar-bulut"></use></svg></span>
           <b>1 Oyuncu</b>
-          <small>Sevdiğine ulaş · 100 bölüm · 10 dünya</small>
+          <small>Sezon 1 ve Macera · 200 bölüm · 20 dünya</small>
           <em id="pickSoloInfo"></em>
         </button>
         <button id="pickDuo" class="pick-card is-duo" type="button">
           <span class="pick-av" aria-hidden="true"><svg viewBox="0 0 52 72"><use href="#pixel-avatar-bulut"></use></svg><svg viewBox="0 0 52 72"><use href="#pixel-avatar-gunes"></use></svg></span>
           <b>2 Oyuncu</b>
-          <small>Online ya da aynı cihazda · ayrı 100 bölüm · 10 dünya</small>
+          <small>Online ya da aynı cihazda · 200 bölümlük hikâye</small>
           <em id="pickDuoInfo"></em>
         </button>
       </div>
@@ -214,35 +217,6 @@
     </div>
   </div>
 
-
-  <div id="ovParty" class="party" hidden role="dialog" aria-modal="true" aria-labelledby="partyCaption">
-    <div class="party-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <svg class="party-bunting" viewBox="0 0 1000 110" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path d="M0 14Q500 70 1000 14" stroke="#f3e9ff" stroke-width="2.5" fill="none"/><g transform="translate(40 31)"><path d="M-26 0h52L0 50Z" fill="#ff5f9e"/><text x="0" y="24" text-anchor="middle">İ</text></g><g transform="translate(117 34)"><path d="M-26 0h52L0 50Z" fill="#ffd34d"/><text x="0" y="24" text-anchor="middle">Y</text></g><g transform="translate(193 36)"><path d="M-26 0h52L0 50Z" fill="#2bb6ff"/><text x="0" y="24" text-anchor="middle">İ</text></g><g transform="translate(347 39)"><path d="M-26 0h52L0 50Z" fill="#ff6a2b"/><text x="0" y="24" text-anchor="middle">K</text></g><g transform="translate(423 40)"><path d="M-26 0h52L0 50Z" fill="#8fe08a"/><text x="0" y="24" text-anchor="middle">İ</text></g><g transform="translate(577 40)"><path d="M-26 0h52L0 50Z" fill="#ffd34d"/><text x="0" y="24" text-anchor="middle">D</text></g><g transform="translate(653 39)"><path d="M-26 0h52L0 50Z" fill="#2bb6ff"/><text x="0" y="24" text-anchor="middle">O</text></g><g transform="translate(730 38)"><path d="M-26 0h52L0 50Z" fill="#b58cff"/><text x="0" y="24" text-anchor="middle">Ğ</text></g><g transform="translate(807 36)"><path d="M-26 0h52L0 50Z" fill="#ff6a2b"/><text x="0" y="24" text-anchor="middle">D</text></g><g transform="translate(883 34)"><path d="M-26 0h52L0 50Z" fill="#8fe08a"/><text x="0" y="24" text-anchor="middle">U</text></g><g transform="translate(960 31)"><path d="M-26 0h52L0 50Z" fill="#ff5f9e"/><text x="0" y="24" text-anchor="middle">N</text></g></svg>
-    <div id="partyBalloons" class="party-balloons" aria-hidden="true"></div>
-    <div class="party-room">
-      <p id="partyCaption" class="party-caption" aria-live="polite"></p>
-      <div class="party-love" aria-hidden="true"><span id="partyLoveFill" class="party-love-fill"></span><b id="partyLoveText">💗 Sevgi 0%</b></div>
-      <div id="partyStage" class="party-stage"></div>
-      <p id="partyHint" class="party-hint"></p>
-      <div class="party-controls">
-        <button id="partyFeed" class="btn party-btn" type="button">🍖 Mama ver</button>
-        <button id="partyLetter" class="btn party-btn" type="button" hidden>💌 Mektubun</button>
-        <button id="partyPlay" class="btn party-btn" type="button">▶ Oyuna devam</button>
-        <button id="partyHome" class="btn party-btn" type="button">🏠 Ana menü</button>
-      </div>
-    </div>
-    <canvas id="partyFx" class="party-fx" aria-hidden="true"></canvas>
-    <div id="partyBig" class="party-big" hidden aria-live="assertive"></div>
-    <div id="partyCard" class="party-card" hidden>
-      <h2 id="partyTitle"></h2>
-      <p id="partyMsg" class="party-msg"></p>
-      <p id="partySign" class="party-sign"></p>
-      <div class="party-actions">
-        <button id="partyCardClose" class="btn btn-gold" type="button">🎉 Partiye dön</button>
-      </div>
-    </div>
-    <button id="partyClose" class="party-x" type="button" aria-label="Partiyi kapat">✕</button>
-  </div>
 
   <div id="coopToast" class="coop-toast" hidden role="status"></div>
 
@@ -254,7 +228,7 @@
       <p id="contWallet" class="cont-wallet"></p>
       <p id="contNote" class="cont-note" hidden>Yeterli elmasın yok. Elmasları labirentlerdeki 💎 ve 📦 sandıklardan toplarsın.</p>
       <div class="panel-actions">
-        <button id="contBuy" class="btn btn-gold btn-big" type="button">💎 5 · +12 hamle</button>
+        <button id="contBuy" class="btn btn-gold btn-big" type="button">💎 5 · +15 hamle</button>
         <button id="contGiveUp" class="btn" type="button">Pes et</button>
       </div>
     </div>
@@ -320,7 +294,7 @@
     <div class="panel">
       <h2 id="howTitle">Nasıl oynanır</h2>
       <p class="sub">Ok tuşları / WASD, tahtanın kenarındaki oklar, gitmek istediğin yere dokunarak ya da kaydırarak yürü (basılı tutarsan devam eder). Süre ilk adımında başlar. Takılırsan 💡 ipucu (H) sana yolu gösterir ama 5 saniye yer.</p>
-      <ul id="howList" class="how-list"></ul>
+      <ul id="howList" class="how-list" tabindex="0" aria-label="Oyun öğeleri"></ul>
       <div class="panel-actions"><button id="howClose" class="btn btn-gold" type="button">Anladım</button></div>
     </div>
   </div>
@@ -358,8 +332,8 @@
             <button type="button" class="skin-tool" id="skinMirror" aria-pressed="false"><i>🪞</i>Ayna</button>
           </div>
           <div class="skin-row">
-            <button type="button" class="btn skin-mini" id="skinUndo" aria-label="Geri al">↶ Geri</button>
-            <button type="button" class="btn skin-mini" id="skinRedo" aria-label="Yinele">↷ İleri</button>
+            <button type="button" class="btn skin-mini" id="skinUndo">↶ Geri al</button>
+            <button type="button" class="btn skin-mini" id="skinRedo">↷ Yinele</button>
             <button type="button" class="btn skin-mini" id="skinSize">Fırça 1</button>
           </div>
           <div class="skin-color-row">
@@ -391,9 +365,9 @@
       <div class="col-stats">
         <div class="col-stat"><span class="col-ico" id="colIcoGuitar"></span><b id="colGuitar">0</b><small>Elektro gitar</small></div>
         <div class="col-stat"><span class="col-ico" id="colIcoDye"></span><b id="colDye">0</b><small>Nota spreyi</small></div>
-        <div class="col-stat"><span class="col-ico" id="colIcoFindik"></span><b id="colFindik">0</b><small>Fındık</small></div>
-        <div class="col-stat"><span class="col-ico" id="colIcoPamuk"></span><b id="colPamuk">0</b><small>Pamuk</small></div>
-        <div class="col-stat"><span class="col-ico" id="colIcoDog"></span><b id="colDog">0</b><small>Golden</small></div>
+        <div class="col-stat"><span class="col-ico" id="colIcoFindik"></span><b id="colFindik">0</b><small>Boncuk</small></div>
+        <div class="col-stat"><span class="col-ico" id="colIcoPamuk"></span><b id="colPamuk">0</b><small>Minnoş</small></div>
+        <div class="col-stat"><span class="col-ico" id="colIcoDog"></span><b id="colDog">0</b><small>Karamel</small></div>
       </div>
         <p id="colStats" class="col-statsline"></p>
       <h3 class="col-h">🎸 Solo listesi</h3>
@@ -404,13 +378,4 @@
     </div>
   </div>
 
-  <div id="ovBirthday" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="bdayTitle">
-    <div id="confetti" class="confetti" aria-hidden="true"></div>
-    <div class="bday">
-      <div class="bday-cake" aria-hidden="true">🎂</div>
-      <h2 id="bdayTitle"></h2>
-      <p id="bdayMsg" class="bday-msg"></p>
-      <p id="bdaySign" class="bday-sign"></p>
-      <div class="panel-actions"><button id="bdayClose" class="btn btn-gold btn-big" type="button">♥ Ana menü</button></div>
-    </div>
   </div>

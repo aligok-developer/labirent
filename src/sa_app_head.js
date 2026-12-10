@@ -1,12 +1,7 @@
   <script>
     (function () {
       // ================= GENEL SÜRÜM AYARLARI =================
-      var BIRTHDAY_TITLE = "Kalp tamamlandı!";
-      var BIRTHDAY_MESSAGE = "Yüz labirentin her duvarını birlikte aştınız.\nHer yol sonunda kalbe çıktı.\nNice yeni maceraya, birlikte! ♥";
-      var BIRTHDAY_SIGNATURE = "— Labirent";
-      // Genel sürümde gömülü şarkı yok. Nota Spreyi bulununca renkli boya sıkılır ve o dünyanın ana temasından bir melodi çalar (sa_music.js).
-      var BLUE_HAIR_AUDIO_FILE = "%%BLUE_AUDIO%%";
-      var KL_GENEL = true; // genel (herkese açık) sürümde true: kişisel şarkı yerine Nota Kristali
+      // Nota Spreyi bulununca renkli boya sıkılır ve o dünyanın ana temasından bir melodi çalar (sa_music.js).
       // ============================================================================
 
       var SAVE_KEY = "kalbiminLabirenti.genel.v1";
@@ -25,16 +20,13 @@
           sound: data.sound !== false,
           music: data.music !== false,
           vibration: data.vibration !== false,
-          giftUnlocked: data.giftUnlocked === true,
           names: (function (n) {
             n = n && typeof n === "object" ? n : {};
             var clean = function (v, d) { v = typeof v === "string" ? v.replace(/[<>]/g, "").trim().slice(0, 14) : ""; return v || d; };
             return { bulut: clean(n.bulut, initLang === "en" ? "Cloud" : "Bulut"), gunes: clean(n.gunes, initLang === "en" ? "Sun" : "Güneş") };
           })(data.names),
-          coopPartySeen: data.coopPartySeen === true,
           namesSet: data.namesSet === true,
           look: data.look && typeof data.look === "object" ? data.look : {},
-          partySeen: data.partySeen === true,
           hints: data.hints !== false,
           story: data.story !== false,
           cbSymbols: data.cbSymbols !== false,
@@ -90,13 +82,14 @@
         var A = NM("bulut"), B = NM("gunes");
         if (A === "Bulut" && B === "Güneş") return text;
         function suffix(name, suf) {
-          var low = name.toLocaleLowerCase("tr-TR"), vs = low.match(/[aeıioöuü]/g), lv = vs ? vs[vs.length - 1] : "e";
+          var low = nameCore(name), vs = low.match(/[aeıioöuü]/g), lv = vs ? vs[vs.length - 1] : "e";
           var back = "aıou".indexOf(lv) >= 0, four = { a: "ı", ı: "ı", o: "u", u: "u", e: "i", i: "i", "ö": "ü", "ü": "ü" }[lv] || "i";
           var ev = /[aeıioöuü]$/.test(low), hard = /[çfhkpsşt]$/.test(low), ae = back ? "a" : "e";
           var s0 = suf.toLocaleLowerCase("tr-TR");
           if (/^y?[ae]$/.test(s0)) return (ev ? "y" : "") + ae;
           if (/^y?[ıiuü]$/.test(s0)) return (ev ? "y" : "") + four;
           if (/^n?[ıiuü]n$/.test(s0)) return (ev ? "n" : "") + four + "n";
+          if (/^n?[ıiuü]nki$/.test(s0)) return (ev ? "n" : "") + four + "nki";
           if (/^y?l[ae]$/.test(s0)) return (ev ? "y" : "") + "l" + ae;
           if (/^[dt][ae]$/.test(s0)) return (hard ? "t" : "d") + ae;
           if (/^[dt][ae]n$/.test(s0)) return (hard ? "t" : "d") + ae + "n";
@@ -107,8 +100,35 @@
           return pre + n + (suf ? "'" + suffix(n, suf) : "");
         });
       }
+      // Ekran okuyucu için onaltılık rengi Türkçe renk adına çevirir ("#2bb6ff" → "mavi")
+      function colorName(hex) {
+        var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(String(hex || ""));
+        if (!m) return String(hex || "");
+        var r = parseInt(m[1], 16) / 255, g = parseInt(m[2], 16) / 255, b = parseInt(m[3], 16) / 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+        if (d < .08) return l < .18 ? "siyah" : (l > .85 ? "beyaz" : "gri");
+        var s = d / (1 - Math.abs(2 * l - 1)), h;
+        if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+        h = (h * 60 + 360) % 360;
+        if (s < .25) return l < .3 ? "koyu gri" : "gri";
+        if (h < 15 || h >= 345) return l > .7 ? "pembe" : (l < .3 ? "bordo" : "kırmızı");
+        if (h < 40) return l < .4 ? "kahverengi" : (l > .75 ? "ten rengi" : "turuncu");
+        if (h < 65) return l < .35 ? "haki" : "sarı";
+        if (h < 160) return l < .3 ? "koyu yeşil" : "yeşil";
+        if (h < 200) return "turkuaz";
+        if (h < 250) return l < .3 ? "lacivert" : "mavi";
+        if (h < 290) return "mor";
+        return l > .6 ? "pembe" : "eflatun";
+      }
+      // Ek seçimi için adın "çekirdeği": sondaki rakam/emoji/boşluk atılır, aksanlı harfler Türkçe karşılığına indirilir
+      function nameCore(name) {
+        var low = String(name || "").toLocaleLowerCase("tr-TR")
+          .replace(/[ëéèê]/g, "e").replace(/[àáâä]/g, "a").replace(/[îíìï]/g, "i").replace(/[ôóò]/g, "o").replace(/[ûúù]/g, "u");
+        low = low.replace(/[^a-zçğıöşü]+$/, "");
+        return low || "e";
+      }
       function nameDat(type) {
-        var n = NM(type), low = n.toLocaleLowerCase("tr-TR");
+        var n = NM(type), low = nameCore(n);
         var vowels = low.match(/[aeıioöuü]/g);
         var last = vowels ? vowels[vowels.length - 1] : "e";
         var back = "aıou".indexOf(last) >= 0;
@@ -141,12 +161,12 @@
         hard: { label: "Zor", sizeOffset: 2, wallPenalty: 6, minGoalDistance: 12, maxGoalDistance: 48 }
       };
       var MAZE_STANDARD_SIZE = 15;
-      var STAGE_ICONS = ["💎", "🗝️", "🔥", "💧", "♨️", "👻", "🧊", "🌀", "🌑", "❤️", "🔮", "✨", "👤", "⏳", "❄️", "👥", "🌀", "🌘", "🌪️", "💖"];
+      var STAGE_ICONS = ["💎", "🗝️", "🔥", "💧", "♨️", "👻", "🧊", "🌀", "🌑", "❤️", "🔮", "✨", "👤", "⏳", "❄️", "👥", "🌀", "🌘", "🌪️", "🏆"];
       function stageIcon(level) {
         if (level <= 20) return STAGE_ICONS[level - 1];
         var st = getMazeStage(level), f = st.f;
         if (level === 100) return "🎂";
-        if (st.duo) return "💞";
+        if (st.duo) return "👫";
         if (f.cats) return "🐈";
         if (f.shadows) return "👤";
         if (f.portals) return "🌀";
@@ -313,22 +333,12 @@
         ice: { scale: [329.63, 392, 440, 493.88, 587.33, 659.25, 783.99, 880], wave: "sine" },
         forest: { scale: [196, 233.08, 261.63, 293.66, 349.23, 392, 466.16, 523.25], wave: "triangle" },
         portal: { scale: [261.63, 311.13, 349.23, 392, 466.16, 523.25, 622.25, 698.46], wave: "sine" },
-        chaos: { scale: [207.65, 220, 261.63, 277.18, 311.13, 329.63, 415.3, 440], wave: "square" }
+        chaos: { scale: [207.65, 220, 261.63, 277.18, 311.13, 329.63, 415.3, 440], wave: "square" },
+        heart: { scale: [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25], wave: "sine" }
       };
-      var bdayStep = 0;
       function musicTick() {
         if (!store.music || !audioCtx || screenGame.hidden || !mazeGame || mazeGame.complete || mazeGame.paused) return;
         var theme = getMazeStage(mazeGame.level).theme;
-        if (theme === "heart") {
-          if (musicStep % 2 === 0) {
-            var n = BIRTHDAY_TUNE[bdayStep % BIRTHDAY_TUNE.length];
-            tone(n[0], .8, "sine", .032, 0, musicBus);
-            tone(n[0] * 2, .5, "sine", .012, 0, musicBus);
-            bdayStep += 1;
-          }
-          musicStep += 1;
-          return;
-        }
         var m = WORLD_MUSIC[theme] || WORLD_MUSIC.temple;
         var note = m.scale[MUSIC_PATTERN[musicStep % MUSIC_PATTERN.length]];
         tone(note, .9, m.wave, m.wave === "square" ? .014 : .035, 0, musicBus);
@@ -430,114 +440,28 @@
         guitarNote(t + .66, root * 2, .34);
       }
 
-      // ---------- Özel melodi (genel sürümde dosya yok) ----------
-      var customBlueAudio = null;
-      try { customBlueAudio = window.localStorage.getItem(SAVE_KEY + ".blue") || null; } catch (error) {}
-      function playBlueOriginal() {
+      // ---------- Kısa melodi (Nota Spreyi müzik motoru yoksa) ----------
+      function playShortMelody() {
         if (!soundEnabled) return;
         var notes = [[659.25, 0], [783.99, .14], [987.77, .28], [1174.66, .42], [987.77, .6], [1318.5, .78], [1174.66, .98]];
         notes.forEach(function (n) { tone(n[0], .34, "triangle", .1, n[1]); tone(n[0] * 2, .22, "sine", .03, n[1] + .01); });
         tone(392, 1.2, "sine", .06, 0);
         tone(493.88, 1.2, "sine", .05, .02);
       }
-      var currentBlueAudio = null;
       function duckMusic(on) {
         if (!audioCtx || !musicBus) return;
         musicBus.gain.setTargetAtTime(on ? .05 : .5, audioCtx.currentTime, .15);
       }
-      // Şarkı, ses motoru (WebAudio) üzerinden çalınır: motor bir kez açıldıktan sonra
-      // mobilde de dokunuş beklemeden her an çalabilir (Audio öğesi bunu yapamıyor).
-      var blueBuffer = null, blueBufferSrc = null, blueDecoding = false, blueWaiters = [], blueNode = null;
-      function dataUrlBytes(src) {
-        var comma = src.indexOf(",");
-        if (comma < 0 || src.slice(0, comma).indexOf("base64") < 0) return null;
-        var bin = window.atob(src.slice(comma + 1));
-        var bytes = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-        return bytes.buffer;
-      }
-      function loadBlueBuffer(cb) {
-        var src = currentSongSrc();
-        if (blueBuffer && blueBufferSrc === src) { if (cb) cb(blueBuffer); return; }
-        if (cb) blueWaiters.push(cb);
-        if (blueDecoding) return;
-        var c = getAudio();
-        if (!c) { flushBlue(null); return; }
-        var bytes = null;
-        try { bytes = dataUrlBytes(src); } catch (error) { bytes = null; }
-        if (!bytes) { flushBlue(null); return; }
-        blueDecoding = true;
-        var settled = false;
-        function ok(buf) { if (settled) return; settled = true; blueDecoding = false; blueBuffer = buf; blueBufferSrc = src; flushBlue(buf); }
-        function bad() { if (settled) return; settled = true; blueDecoding = false; flushBlue(null); }
-        try {
-          var pr = c.decodeAudioData(bytes, ok, bad);
-          if (pr && pr.then) pr.then(ok, bad);
-        } catch (error) { bad(); }
-      }
-      function flushBlue(buf) { var w = blueWaiters; blueWaiters = []; w.forEach(function (fn) { try { fn(buf); } catch (error) {} }); }
-      function stopBlueHair() {
-        if (blueNode) { try { blueNode.stop(); } catch (error) {} blueNode = null; }
-        if (currentBlueAudio) { try { currentBlueAudio.pause(); } catch (error) {} currentBlueAudio = null; }
-      }
-      function playBlueHairHtml() {
-        // Son çare: Audio öğesi; o da olmazsa kısa melodi
-        var done = false;
-        function fallback() { if (done) return; done = true; duckMusic(false); playBlueOriginal(); }
-        try {
-          var src0 = currentSongSrc(); if (!src0) { fallback(); return; }
-          var audio = new Audio(src0);
-          currentBlueAudio = audio;
-          audio.volume = .3;
-          audio.onerror = fallback;
-          audio.onended = function () { if (currentBlueAudio === audio) currentBlueAudio = null; duckMusic(false); };
-          duckMusic(true);
-          var pr = audio.play();
-          if (pr && pr.then) pr.then(function () { done = true; }).catch(fallback);
-        } catch (error) { fallback(); }
-      }
-      // Çalma listesi: orijinal kesit + yüklenen şarkılar sırayla
-      var customSongs = [];
-      try { customSongs = JSON.parse(window.localStorage.getItem(SAVE_KEY + ".songs") || "[]") || []; } catch (error) { customSongs = []; }
-      if (!Array.isArray(customSongs)) customSongs = [];
-      var songIndex = 0;
-      function songList() { var list = [customBlueAudio || BLUE_HAIR_AUDIO_FILE]; customSongs.forEach(function (s) { if (typeof s === "string" && s.indexOf("data:audio") === 0) list.push(s); }); return list.filter(Boolean); }
-      function currentSongSrc() { var l = songList(); return l.length ? l[songIndex % l.length] : ""; }
-      function playBlueHair() {
-        if (!soundEnabled) return;
-        stopBlueHair();
-        if (!currentSongSrc()) { playBlueOriginal(); return; } // gömülü şarkı yoksa kısa melodi
-        var c = getAudio();
-        if (!c) { playBlueHairHtml(); return; }
-        var asked = Date.now();
-        loadBlueBuffer(function (buf) {
-          if (!buf) { playBlueHairHtml(); return; }
-          if (Date.now() - asked > 4000) return; // çok geç kaldıysa çalma
-          stopBlueHair();
-          var node = c.createBufferSource(), g = c.createGain();
-          node.buffer = buf;
-          g.gain.value = .3;
-          node.connect(g); g.connect(c.destination);
-          blueNode = node;
-          duckMusic(true);
-          node.onended = function () { if (blueNode === node) blueNode = null; duckMusic(false); };
-          node.start(c.currentTime + .02, 0, Math.min(buf.duration, 20));
-          songIndex += 1; // bir sonraki spreyde sıradaki şarkı
-        });
-      }
-      // İlk dokunuşta ses motorunu aç ve şarkıyı önceden hazırla
-      ["touchend", "click", "keydown"].forEach(function (ev) {
-        document.addEventListener(ev, function () { if (getAudio()) loadBlueBuffer(null); }, { passive: true });
-      });
-      function playKiss() {
+      // Buluşma sevinci: iki küçük "hop" sıçraması ve yükselen parıltı
+      function playHug() {
         if (!soundEnabled) return;
         var c = getAudio();
         if (!c) return;
-        noise(.04, 3400, .4);
-        window.setTimeout(function () { noise(.03, 2800, .28); }, 85);
-        tone(784, .3, "sine", .07, .18);
-        tone(1174.66, .4, "sine", .06, .28);
-        tone(1568, .5, "sine", .04, .4);
+        tone(523.25, .11, "triangle", .07);
+        tone(659.25, .11, "triangle", .07, .1);
+        tone(783.99, .14, "triangle", .07, .22);
+        tone(1046.5, .32, "sine", .05, .34);
+        tone(1318.5, .4, "sine", .035, .44);
       }
       // Tatlı "mi-yaav": burun sesi formantları + hafif vibrato
       function playMeow(pitch, vol) {
@@ -574,7 +498,7 @@
         [o, o2, vib].forEach(function (n) { n.start(t); n.stop(t + dur + .05); });
       }
       function playKittenMeow() { playMeow(1.45 + Math.random() * .2, .55); }
-      // Golden havlaması: iki kısa "hav hav"
+      // Köpek havlaması: iki kısa "hav hav"
       function playBark() {
         if (!soundEnabled) return;
         var c = getAudio();
@@ -597,21 +521,6 @@
           nb.buffer = buf; nb.connect(nf); nf.connect(ng); ng.connect(sfxBus); nb.start(t);
         });
       }
-      // "İyi ki doğdun" (Happy Birthday) — kamu malı geleneksel melodi
-      var BIRTHDAY_TUNE = [[392, .75], [392, .25], [440, 1], [392, 1], [523.25, 1], [493.88, 2], [392, .75], [392, .25], [440, 1], [392, 1], [587.33, 1], [523.25, 2], [392, .75], [392, .25], [783.99, 1], [659.25, 1], [523.25, 1], [493.88, 1], [440, 2], [698.46, .75], [698.46, .25], [659.25, 1], [523.25, 1], [587.33, 1], [523.25, 2.5]];
-      function playBirthdaySong() {
-        if (!soundEnabled) return;
-        var c = getAudio();
-        if (!c) return;
-        var t = 0, q = .42;
-        BIRTHDAY_TUNE.forEach(function (n) {
-          tone(n[0], n[1] * q * .95, "triangle", .12, t);
-          tone(n[0] * 2, n[1] * q * .6, "sine", .03, t);
-          t += n[1] * q;
-        });
-        [[261.63, 0], [196, 3], [261.63, 6], [174.61, 9]].forEach(function (b) { tone(b[0] / 2, 2.4, "sine", .06, b[1] * q * 1.33); });
-      }
-
       // ---------- Labirent üretimi (çekirdek) ----------
       function shuffleQuiz(list) {
         var copy = list.slice();

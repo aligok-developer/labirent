@@ -346,7 +346,7 @@
           b.type = "button";
           b.className = "skin-sw" + (col.toLowerCase() === skinEd.color.toLowerCase() ? " is-on" : "");
           b.style.background = col;
-          b.setAttribute("aria-label", "Renk " + col);
+          b.setAttribute("aria-label", "Renk: " + colorName(col));
           b.addEventListener("click", function () { skinSetColor(col); if (skinEd.tool === "eraser" || skinEd.tool === "picker") skinSetTool("pen"); });
           box.appendChild(b);
         });
@@ -630,7 +630,7 @@
         try { window.localStorage.setItem(SKIN_KEY, JSON.stringify(out)); window.localStorage.setItem(SKIN_R_KEY, JSON.stringify(skinRecipes)); window.localStorage.setItem(SKIN_G_KEY, JSON.stringify(skinGenViews)); } catch (error) {}
         applyAllSkins();
         closeOverlay("ovSkin");
-        playKiss();
+        playHug();
         haptic([20, 30, 20]);
       });
       window.addEventListener("resize", function () { if (!$("ovSkin").hidden) skinResize(); });

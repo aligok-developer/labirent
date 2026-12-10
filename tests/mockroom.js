@@ -1,3 +1,4 @@
+window.__klPreferClaudeRoom = true; // testler sahte claude odasını kullansın, gerçek relay yoklanmasın
 (function(){
   const myId = Math.random().toString(36).slice(2);
   function makeRoom(name){

@@ -13,7 +13,7 @@
         ov.id = "ovNames"; ov.className = "overlay"; ov.hidden = true;
         ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "ovNamesTitle");
         ov.innerHTML = '<div class="panel"><h2 id="ovNamesTitle">Kahramanlarına isim ver</h2>' +
-          '<p class="sub">İki kahraman birlikte kalbe ulaşacak. Kendi isimlerinizi yazın; sonra giriş ekranından da değiştirebilirsiniz.</p>' +
+          '<p class="sub">İki kahraman birlikte kalbe ulaşacak. Onlara ad verin (gerçek adınızı yazmanız gerekmez); sonra giriş ekranından da değiştirebilirsiniz.</p>' +
           '<label class="nm-row is-water"><span>💧 Mavi kahraman</span><input id="nmFirstA" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Bulut"></label>' +
           '<label class="nm-row is-fire"><span>🔥 Turuncu kahraman</span><input id="nmFirstB" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Güneş"></label>' +
           '<div class="panel-actions"><button id="nmFirstOk" class="btn btn-gold" type="button">Başla</button></div></div>';

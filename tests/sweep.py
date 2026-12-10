@@ -28,7 +28,7 @@ async def run(w,h,touch,tag):
       await pg.click(btn); await shot(pg,tag,name)
       await pg.go_back() if False else None
     await pg.evaluate("()=>{document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!=='screenTitle')}")
-    for ov in ["ovSettings","ovHow","ovCollection","ovBirthday"]:
+    for ov in ["ovSettings","ovHow","ovCollection"]:
       await pg.evaluate(f"()=>openOverlay('{ov}')") if await pg.evaluate("()=>typeof openOverlay==='function'") else await pg.evaluate(f"()=>{{document.getElementById('{ov}').hidden=false}}")
       await shot(pg,tag,ov)
       await pg.evaluate(f"()=>{{document.getElementById('{ov}').hidden=true}}")

@@ -7,22 +7,22 @@
 > 4. Bitirince bu dosyada fazın durumunu `[x]` yapar, **İlerleme günlüğü**ne tarihli bir satır ekler ve "Sıradaki faz"ı günceller.
 > 5. Plan yetersiz kalırsa (eksik adım, yanlış varsayım) önce bu dosyayı düzeltir, sonra devam eder.
 >
-> Son güncelleme: 9 Aralık 2026 · Yayındaki sürüm: v42 · Hazırlayan: Claude (Anthropic)
+> Son güncelleme: 10 Aralık 2026 · Yayındaki sürüm: v42 (bu turdaki değişiklikler henüz yayımlanmadı)
 
 ---
 
 ## 0. Sıradaki faz
 
-**→ Faz K1 — Dokunmatik yetenek çarkı.** (Android/iOS cihaz doğrulaması, K1–K6 web kalite ve içerik fazlarından sonra yapılacak.)
+**→ Faz K3 — Web yayını öncesi son kalite taraması ve canlı doğrulama.** K1 dokunmatik yetenek çarkı ve K2 çevrim içi 1–200 kampanyası tamamlandı. Kullanıcı kararı: Android/iOS en son; web yayını ücretsiz kalacak.
 
-**Aktif çalışma (kilit):** Codex · K1/K2 (dokunmatik ve online 1–200 akışı) · 2026-12-10
+**Aktif çalışma (kilit):** Codex · K3 (son web kalite taraması) · 2026-12-10
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
 
 ## 1. Proje özeti
 
-- **Oyun:** İki kahramanlı (mavi ve turuncu ışıklı), ızgara tabanlı, yukarıdan 3/4 bakışlı bulmaca-labirent oyunu. Sezon 1 (100 bölüm, rastgele üretimli) + Sezon 2 "Macera" (101–200, el yapımı, 10 dünya) + 10 mini oyun + online iki kişilik mod + parti modu.
+- **Oyun:** İki kahramanlı (mavi ve turuncu ışıklı), ızgara tabanlı, yukarıdan 3/4 bakışlı bulmaca-labirent oyunu. Sezon 1 (100 bölüm, rastgele üretimli) + Macera (101–200, el yapımı, 10 dünya); online hikâye kampanyası 1'den 200'e tek akış olarak ilerler.
 - **Teknoloji:** Tek dosyalık HTML. Kaynaklar parça parça (`src/*.js`, `src/*.css`, `src/sa_body.html`), `tools/build.py` hepsini tek dosyaya birleştirir. Çizim: Canvas 2D (arena) + PixiJS 8.23 (kahramanlar, ışık, parçacık) + DOM SVG (nesneler). Müzik/efekt: ZzFX/ZzFXM (kodla üretilir, dosya yok).
 - **Hedef platformlar:** Web, mobil (Android/iOS), Windows .exe.
 
@@ -134,12 +134,12 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 **Kabul:** 10 dünya × giriş/çıkış sahnesi; atlanabiliyor; genel sürümde isim yok; mobilde taşma yok; testler yeşil.
 
 **Yapılan (uygulama notları):**
-- `src/sa_story.js` (build.py'de `sa_hint.js`'den sonra). `STORY` tablosu: 10 dünya × başlangıç (`gNNa`) + son (`gNNb`) × 2 panel, `final` 3 panel = 21 sahne, 43 panel. Metinlerde `{A}`/`{L}` oyuncunun verdiği adlarla değişir (genel sürüm için `CONTENT` gerekmedi).
+- `src/sa_story.js` (build.py'de `sa_hint.js`'den sonra). `STORY` tablosu: 1–100 işbirliği akışı için 20 sahne, Macera 101–200 için 20 sahne ve final = **41 sahne, 83 panel**. Metinlerde `{A}`/`{L}` oyuncunun verdiği adlarla değişir.
 - Çizim tamamen kod: dünya renkli arka plan + dünya simgesi + kahramanlar (`hdDrawHero`, HD karakterleri) + Gölge (`storyGolge`, `mood` 0→1 ile koyu mordan pembeye yumuşar) + elmaslar/yıldız. Sahne türleri: harita, kacis, bakis, iz, ani, veris, yildiz, son.
 - Tetik: `advStart` sarılır → dünyanın ilk bölümü ilk kez açılırken başlangıç sahnesi, kapanınca bölüm başlar. `finishMazeLevel` sarılır → dünyanın 10. bölümü ilk kez bitince sonuç penceresinin üstünde son sahnesi; 200'de ardından final. Her sahne bir kez (`store.storySeen`); yarışta kapalıdır, online hikâyede host için 1. bölüm açılışı ve Macera dünya geçişleri aktiftir, guest aynı sahneyi tekrar oynatmaz.
 - Ayarlar: "Hikâye sahneleri" (`store.story`, `tglStory`), "Hikâyeyi yeniden izle" (`btnStoryList`, görülen sahneler listesi). Atla, ileri, tuval dokunuşu, Esc/Enter/→.
-- Test sayfasında (`_kl_test.html`) sahneler yalnız `__kl.storyTest=true` iken çıkar (botlar takılmasın). Test: `tests/hikayetest.py` (akış, atla, ayar, final, liste, 43 panel, 3 ekranda taşma yok).
-- **C2 (ertelendi):** Anı kartları (dünyanın elmasları toplanınca kart) ve "Anılar" koleksiyonu; Sezon 1 dünyaları için hikâye. Online 1–200 açılış hikâyesi ve host tetikleri Faz K kapsamında tamamlandı.
+- Test sayfasında (`_kl_test.html`) sahneler yalnız `__kl.storyTest=true` iken çıkar (botlar takılmasın). Test: `tests/hikayetest.py` (akış, atla, ayar, final, liste, 83 panel, 3 ekranda taşma yok).
+- **C2 (ertelendi):** Anı kartları (dünyanın elmasları toplanınca kart) ve "Anılar" koleksiyonu; Sezon 1 dünyaları için ayrı anı sahneleri. Online 1–200 açılış hikâyesi ve host tetikleri tamamlandı.
 
 ### [~] Faz D — Platformlara ayırma + Android/iOS paketi (Faz 8b / 2–4 gün) — proje hazır, cihaz testi kullanıcıda
 **Amaç:** Telefona kurulabilir sürüm.
@@ -190,7 +190,7 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 - `src/sa_dil.js` (`tools/build.py` içinde `DIL_SOZLUK_JS` + `sa_dil.js` olarak `sa_genel.js` sonrasına eklenir). `dilNorm` hem oyuncunun verdiği kahraman adlarını (`NM`) hem de kaynakta sabit kalmış `"Bulut"`/`"Güneş"` adlarını `{A}`/`{L}` yer tutucularına çevirir; satır içi etiketler (`<b>`) arasındaki boşluklar korunur, `#erHand` içindeki `"Orta"` düğmesi bağlamsal olarak `"Center"` olur.
 - `src/sa_app_head.js` ve `src/sa_genel.js`: ilk açılış dili `en` ise ve özel isim girilmediyse varsayılan adlar `"Cloud"` / `"Sun"` olur; `dilSec` özelleştirilmemiş varsayılan adları `Bulut`/`Güneş` ↔ `Cloud`/`Sun` olarak günceller.
 - `src/maze_v3.css`: 420 px altında `.game-title small` (`🧭 ADVENTURE · LEVEL 101`) tek satıra sığacak şekilde ayarlandı.
-- Test: `tests/diltest.py` (`DILSONUC OK`: 1409 görünür dizge, 0 çevrilmemiş, 0 taşma, 0 hata) ve `tools/test_all.sh` içine eklendi.
+- Test: `tests/diltest.py` son taraması (`DILSONUC OK`: 1.422 görünür metin, 0 çevrilmemiş, 0 taşma, 0 hata); `tools/test_all.sh` içine eklendi. Dar başlık alanında bölüm türü yerine kısa simge + bölüm numarası kullanılır.
 - Kaynak girdi/çıktı parçaları `ceviri/arsiv_2026_12_09/` altına, çeviri talimatı `plan/CEVIRI_TALIMATI.md` konumuna taşındı. Bunlar çalışma arşividir; sonradan gözden geçirilmiş çevirileri ve ek sözlük girdilerini içeren kanonik dosya `levels/dil_en.json`'dır. Arşiv parçalarından birleştiriciyle doğrudan üretmek kanonik sözlüğü eksiltir.
 
 ### [x] Faz I — Bağımsız online (Faz 6) — 10 Aralık 2026
@@ -202,6 +202,40 @@ Sandık/kasa, kapı, plaka, şalter, ayna, portal, kristal/buz nesnelerine yeni 
 
 ### [x] Faz J — GitHub ve ücretsiz web yayını (Faz 0 + 9)
 GitHub public repo ve GitHub Pages ücretsiz statik yayın kuruldu. Depo: https://github.com/aligok-developer/labirent · Pages: https://aligok-developer.github.io/labirent/ . Pages build durumu `built`; canlı smoke kontrolü HTTP 200 ve giriş başlığı `Labirent` olarak doğrulandı. `tests/diltest.py` ve `tests/gfaztest.py` başarılı. Bağımsız online sinyalleşme için ücretsiz Render Web Service Faz I'in kalan dış-hesap adımıdır. Özel alan adı, Android/iOS imzalama, Play/App Store ve ücretli mağaza işleri bütçe oluşunca yapılacak.
+
+### [x] Faz K1 — Mobil web yetenek çarkı — 10 Aralık 2026
+Macera `İleri atıl` yeteneğinin dokunmatik düğmesi görünür; çarktan yön seçilince kahramanın bakış yönü ve atılma yönü güncellenir. Çevrim içi misafir yön seçimini ev sahibine iletir. `tests/abilitymobiletest.py`: 390×844, 44×44 px düğme, yön seçimi ve iki karo atılma geçti.
+
+### [x] Faz K2 — 1–200 çevrim içi hikâye kampanyası ve görünüm eşitlemesi — 10 Aralık 2026
+1–100 birlikte oynama ile 101–200 Macera tek çevrim içi kampanya akışıdır. İlk sahne 1. bölümde açılır; host ve misafir ilk bölümde aynı seed, grid ve nesne imzasını alır. Dünya geçişi hosttan misafire eşitlenir. Oda sahibinin karakter ve hayvan görünümünü misafir de kullanır. `tests/hikayeonlinetest.py` ve `tests/onlinetest.py` iki tarayıcıda geçti.
+
+### [~] Faz K3 — Ücretsiz web yayını öncesi son kalite taraması
+Mobil web (8 cihaz/yön), hikâye, online akış, hayvanlar, İngilizce, erişilebilirlik, müzik, mini oyun, Faz G ve 10.200 rastgele seed taraması geçti. Kalan: ipucu botu, tam Macera botları, S1 denetimi, son editör/karakter ekran görüntüleri, Pages yayını ve canlı iki tarayıcı smoke testi.
+
+**Kapsam notu:** Harita şu anda tek katmanlı `grid[y][x]` kullanıyor. Kediye eklenen sıçrayış aynı katmanda tek duvarı aşar; alt/üst katman arasında gerçek geçiş için çok katmanlı harita ve editör/veri biçimi tasarımı gerekir. Bu bölüm dikey katlı harita olarak mı, yalnız evcil hayvanın kullanacağı ayrı üst geçit olarak mı tasarlanmalı, henüz kararlaştırılmadı.
+
+### [x] Faz K5 — Kişisel içeriğin tamamen çıkarılması ve tam denetim düzeltmeleri — 10 Aralık 2026
+Kullanıcı kararı: kişisel sürüm yalnız arşivde; genel projede parti/doğum günü dahil hiçbir öznel içerik kalmaz.
+- **Çıkarılanlar:** `src/sa_party.js` derlemeden ve projeden çıkarıldı (parti ekranı, kutlama yazısı, mektup, parti kedileri). 100. bölüm finali (`ovBirthday`, pasta, "Mutlu yıllar" melodisi `BIRTHDAY_TUNE`/`playBirthdaySong`), başlıktaki parti düğmesi, `giftUnlocked/partySeen/coopPartySeen` kayıt alanları, kişisel şarkı/çalma listesi sistemi (`BLUE_HAIR_AUDIO_FILE`, `customSongs`, `loadBlueBuffer`, gizli "Özel melodi" ayarı, `KL_GENEL` bayrağı) silindi. "Kalp" dünyasının arka plan müziği artık doğum günü melodisi değil, kendi dizisi (`WORLD_MUSIC.heart`). 100. bölüm bitince normal sonuç ekranı.
+- **Genelleştirilenler:** Dünya 5 "Ankara Sokakları" → "Şehir Sokakları" (Meydan, Uzun Cadde, Göl Parkı, Kampüs, Saat Kulesi, Kütüphane, Çarşı, Gece Parkı, Eski Sokaklar, Şehrin Kalbi); iki kişilik "Şehir Buluşması". Dünya 10 "Sonsuz Kalp" (doğum günü) → "Festival Kalbi" (Festival Sabahı, Şeker Kokusu, Fenerler Yanıyor, Sürpriz Kutusu, Festival Gecesi). Evcil hayvan adları: Fındık/Pamuk → Boncuk/Minnoş, Golden Paşa → Karamel (iç kimlikler `findik/pamuk` kayıt uyumu için aynı). Rock dünyasının İngilizce adları Türkçe. Bölüm 20'nin yinelenen adı "Mağaranın Sırrı".
+- **Denetimden düzeltilenler:** Atölye'de "Vazgeç" düğmesini tuvalin örtmesi (katman sırası), Macera duraklatmada "Kalan süre 16666666:40" (artık süre + ★ hedefi), Macera'da H tuşu ipucu açıyor, Macera ad/girişleri oyuncu adlarıyla (`TX`), `TX`/`nameDat` "-nki" eki ve harfle bitmeyen adlar (`nameCore`), 3. yıldız kuralı metni, elmas/mücevher, buz bloğu, kum saati, Rüzgâr, şalter/kol, ev sahibi/oda sahibi, `levels.json` 17 giriş (yazım, tekrar #114/#118, harita uyumsuzluğu #158, "durak taşı"), mini oyun kart metinleri kurallarla uyumlu, oyuncu seçimi sayıları (200 bölüm), günlük labirent tarihi okunur biçimde, ipucu duyurusu ("düşüldü"), isim penceresinde tek hitap ve gerçek ad uyarısı.
+- **Erişilebilirlik/okunabilirlik:** HUD etiketleri 7 px → 10 px, tahta ad etiketleri en az 10 px, her ekranda `role="main"` ve `h1`, "Nasıl oynanır" listesi klavyeyle kaydırılabilir, bölüm düğmelerinin adı görünen metinle başlar (WCAG 2.5.3), emoji/renk/düzenle/mini oyun düğmelerine anlamlı adlar (renkler "mavi" gibi okunur), Geri al/Yinele etiketleri, `aria-pressed`. "Nasıl oynanır" sayfasına Macera bölümü (16 mekanik); bildirim simgeleri (sensör, su) düzeltildi.
+- **Diğer:** Birlikte Oyna ve düzenleyici ekranlarındaki yatay taşma (360–390 px), yeni görünümde çizim DPR'si en fazla 2 (telefonda 2–3 kat hızlı), meta açıklama + Open Graph etiketleri.
+- **Açık kalan (kullanıcı kararı):** Uygulama kimliği `com.kalbiminlabirenti.oyun` ve paket adı `kalbimin-labirenti-*` hâlâ eski adı taşıyor (mağazaya çıkmadan önce değiştirilmeli). Atölye'de çok sayıda 34–40 px çip (dokunma hedefi önerisi 44 px) ve 11–12 px yardımcı yazılar.
+
+### [x] Faz K4 — Online sağlamlık, davet bağlantısı, genel sürüm için sarılma — 10 Aralık 2026
+Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgeleri).
+- **Anında gönderim + trafik:** Ev sahibi, partnerin hamlesini işler işlemez ve kendi hamlesinden hemen sonra durumu yollar (110 ms tur beklenmez). Saat alanları (`wispClock`, `secMs`, `worldMs`) tek başına gönderim sebebi değil; durum yalnız değişince, en geç 1 sn'de bir; yalnız değişen alanlar (5 sn'de bir tam durum, yeni/geri gelen partnere hemen tam durum). Misafir onaylanan hamleleri tekrar yollamaz (`ia`/`is`). Ölçüm (yerel): misafir adım gecikmesi 120–165 → 31–84 ms; boşta trafik 5 sn'de 74 KB → ~2,7 KB.
+- **Davet bağlantısı:** `…/#oda=KOD`; ev sahibinde 📤 Davet gönder (navigator.share) ve 🔗 Bağlantıyı kopyala. Bağlantıyla açılınca doğrudan Birlikte Oyna'da davet kartı. Windows paketi/claude.ai'den paylaşılan bağlantı herkese açık Pages adresini kullanır. Aynı sekmede sayfa yenilenirse "↩ Odaya geri dön".
+- **Kopma ve korumalar:** İstemci 4 sn'de bir ping; pong destekleyen sunucuda 9 sn sessizlik = kopuk (yarım açık bağlantı ~12 sn'de algılanır, önce dakikalar). Görünür olunca ve `online` olayında anında yoklama/yeniden bağlanma; artan bekleme (1,5–6 sn). Bağlanırken "Vazgeç/Odadan çık". Oyun içi bağlantı göstergesi (`#netChip`: bağlı + ms / yenileniyor / partner yok / partner ayrıldı). Partner kopunca ya da uygulamayı arka plana alınca (ve ev sahibi arka plandayken) oyun bekletilir, bekleme sırasındaki eski hamleler uygulanmaz. Ev sahibi sayfayı yenileyip dönerse misafir oda ekranına alınır.
+- **Sunucu (`online/server.js` v2):** ping/pong; aynı oturum kimliğiyle (`pid`, sekme başına) yeniden katılan oyuncu eski kopuk soketin yerine geçer (partnere "ayrıldı" gitmez); yeni misafir yanlış koda `no-room` alır (eski istemciler eskisi gibi); yalnız yama iletilir; ileti hız sınırı (40/sn, 80 yığın), IP başına 16 bağlantı ve dakikada 40 katılma; isteğe bağlı `ALLOWED_ORIGINS`; kapanışta 1012 ile istemcilere yeniden bağlan sinyali. Eski istemcilerle uyumlu. **Yayın için Render'da yeniden kurulum (deploy) gerekir.**
+- **Genel sürüm temizliği (romantik içerik):** Öpücük tamamen kaldırıldı; buluşma sahnesi yan yana gelip iki kez sevinçle hoplama (`hug-lean-*`), kalp yağmuru yerine ⭐ ve 🎉, ses `playHug` (neşeli hop melodisi). "Sevdiğin/sevdiğine" → "arkadaşın/arkadaşına", görünür "partner" → "arkadaş", "Kavuştunuz" → "Buluştunuz". 💞/💕/💖 işaretleri → 👫/🤝/😺/✨. Online emojiler: 👋 🎉 👍 😂 👀 🆘. Dünya/bölüm adları: Portal Aşkı → Portal Çılgınlığı, Sonsuza Dek → Büyük Final (Söz, Cesaret, Hatıralar, Yol Arkadaşı, Uzaklar Yakın, Buluşma, İki Kahraman, Sonsuz Yol, Fenerler, Final), Doğum Günü Sabahı → Kutlama Sabahı, Sonsuza Kadar → Son Kapı. 100. bölüm finali: 🏆, zafer sesi (doğum günü melodisi yok). Kalp, oyunun hedef nesnesi olarak (kalbe ulaş, kalp anahtarı, Kalp Avı) kaldı. İngilizce sözlük aynı şekilde güncellendi; `tools/metin_cikar.py` envanteri yenilendi. Kişisel sürüm yalnız `Arsiv\kalbimin_labirenti_ozel.html`.
+- **Ekran taşması:** Birlikte Oyna ekranı 390 px telefonda 21 px yana taşıyordu (ızgara öğeleri içeriğe göre genişliyordu); `minmax(0,1fr)` + `min-width:0` ile giderildi.
+- **Testler:** yeni `tests/relayprotocol.cjs` ve `tests/onlinerelaytest.py` (gerçek relay + iki profil: davet, yanlış kod, gecikme, trafik, bekletme, SIGSTOP ile yarım açık bağlantı, relay yeniden başlatma, yenileyip dönme) `test_all.sh`'ye eklendi. `relaycapacity.cjs` IP sınırını gevşeterek çalışır.
+- **Misafir hareket tahmini:** Misafir kesin güvenli adımları (boş zemin, elmas/anahtar/kristal/plaka; düşman/sandık yok, buzda değil) ev sahibini beklemeden çizer; ev sahibi yalnız *işlediği* hamleleri onaylar (`ia`), misafir onaylanmamış adımları her durumda yeniden uygular, tahmin edilemeyen adımdan sonra onay gelene kadar tahmin yapmaz. 150 ms gecikmeli relay ile görüntü gecikmesi ~300 ms → ~20–90 ms; 30 hızlı karışık tuştan sonra iki taraf aynı kare.
+- **Aynı ağdaki odalar:** Relay'de "Açık odalar" yerine `GET /nearby`: aynı genel IP'deki bekleyen odalar (aynı Wi-Fi'daki iki cihaz). Aynı IP'den 3'ten fazla oda varsa (kampüs, mobil operatör NAT'ı) yabancılar görünmesin diye liste boş.
+- **claude.ai ↔ web/Windows:** claude.ai'de relay'e 2,5 sn içinde ulaşılabiliyorsa ortak relay kullanılır (herkes aynı odalarda buluşur); ulaşılamazsa Claude oda API'si. Testler (`tests/mockroom.js`) `__klPreferClaudeRoom` ile sahte odada kalır.
+- **Kullanıcıya kalan tek adım:** Frankfurt'ta yeni Render servisi (hesap gerekir) — `online/render.yaml` başındaki talimat. Origin kısıtı (`ALLOWED_ORIGINS`) bilerek kapalı: Windows paketi/claude.ai kökenleri bozulmasın.
 
 ### Ertelenen teknik işler (fırsat olunca)
 - Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).
@@ -242,3 +276,5 @@ GitHub public repo ve GitHub Pages ücretsiz statik yayın kuruldu. Depo: https:
 | 2026-12-08 | Claude | B | İpucu sistemi: 💡 3 kademe, sapmada geri-al önerisi, takılma parlaması, ayar. `ipucutest.py` 100/100 bölüm + sapma 74/74 + arayüz; test_all 20/20 (kişisel ve genel). |
 | 2026-12-08 | Claude | A | v37 Windows paketleri `paketler/` içinde. Linux paketleri xvfb duman testinden geçti (oyun, PixiJS, ses, hata yok). Genel paket isim taraması 0. |
 | 2026-12-09 | Codex | I | Oda girişi sunucu `joined` onayını bekliyor; dolu oda hatası görünür; varlık yamaları oyuncu bazında birleştiriliyor; pong gelmeyen soketler temizleniyor. Önceki açık sekmeler için rol alanı olmadan katılım da destekleniyor. Online ekranı Render'ı erkenden uyandırıyor. Opera/Brave ve Edge/Brave canlı denemeleri iki tarafı da bağladı (2,08 sn ve 1,58 sn); oda doluyken hata doğrulandı. Yerel relay protokol testi: onay, durum birleştirme, eski istemci uyumu, kapasite ve temizlik OK. Tam test_all ilk denemesi Windows cp1254 JSON okuma hatasında kesildi; UTF-8 ayarıyla yeniden çalıştırılacak. |
+| 2026-12-10 | Claude | K4 | Genel sürüm temizliği: öpücük ve romantik metin/emoji kaldırıldı (buluşmada hoplama + yıldız, partner→arkadaş, dünya adları), kapalı parti ve final doğum günü içeriği nötr; Birlikte Oyna 21 px taşma giderildi. Online: anında durum gönderimi ve değişen-alan yamaları (misafir gecikmesi yerelde ~50 ms, boşta trafik ~%96 az), davet bağlantısı + paylaş/kopyala + odaya geri dön, ping/pong ile hızlı kopma algılama, oyun içi bağlantı göstergesi, partner yok/arka plandayken bekletme, sunucu v2 (yer değiştirme, no-room, hız/IP sınırı, yama iletimi). Genel sürümde öpücük → sarılma + hoplama. Yeni relayprotocol, onlinerelaytest ve onlinepredtest testleri. Misafir hareket tahmini, aynı ağdaki odalar, claude.ai'de ortak relay. |
+| 2026-12-10 | Claude | K5 | Kişisel içerik tamamen çıkarıldı (parti, doğum günü finali ve melodisi, kişisel şarkı sistemi, Ankara/kampüs adları, gerçek evcil hayvan adları); gece denetiminin P0/P1 bulguları düzeltildi (Atölye düğmesi, Macera duraklatma süresi, H tuşu, Macera adları, ad ekleri, metin/terim tutarlılığı, 7 px yazılar, axe: main/h1/kaydırma/etiket uyumu); ekran taşmaları; DPR ≤ 2; meta etiketleri. |

@@ -51,6 +51,8 @@
 
   // Sayı/isim/renk içeren dinamik metinler: [kalıp, işleyici(m)] — işleyici null dönerse sonraki denenir
   var DIL_KALIP = [
+    // Macera duraklatma: süre ve yıldız hedefi
+    [/^Bölüm (\d+) · (.+) · Süre (\d+:\d+)( · ★≤\d+:\d+)?$/, function (m) { return "Level " + m[1] + " · " + dilCev(m[2]) + " · Time " + m[3] + (m[4] || ""); }],
     // Başlık & harita etiketleri
     [/^(KOLAY|ORTA|ZOR) · BÖLÜM$/, function (m) { return { KOLAY: "EASY", ORTA: "MEDIUM", ZOR: "HARD" }[m[1]] + " · LEVEL"; }],
     [/^BÖLÜM (\d+) · (.+)$/, function (m) { return "LEVEL " + m[1] + " · " + dilCev(m[2]); }],
@@ -63,7 +65,10 @@
     [/^♾️ ODA (\d+) · (.+)$/, function (m) { return "♾️ ROOM " + m[1] + " · " + dilCev(m[2]); }],
     [/^Sonsuz Tapınak · Oda (\d+)$/, function (m) { return "Endless Temple · Room " + m[1]; }],
     [/^🧭 MACERA · BÖLÜM (\d+)$/, function (m) { return "🧭 ADVENTURE · LEVEL " + m[1]; }],
+    [/^🧭 MACERA (\d+)$/, function (m) { return "🧭 ADVENTURE " + m[1]; }],
     [/^🌐 ONLINE · MACERA · BÖLÜM (\d+)$/, function (m) { return "🌐 ONLINE · ADVENTURE · LEVEL " + m[1]; }],
+    [/^🌐 ONLINE · (\d+)$/, function (m) { return "🌐 ONLINE · LEVEL " + m[1]; }],
+    [/^İleri atıl · (\d+) (hak|left)$/, function (m) { return "Dash ahead · " + m[1] + " left"; }],
     [/^🧭 Macera · (.+) · Bölüm (\d+) · (.+)$/, function (m) { return "🧭 Adventure · " + dilCev(m[1]) + " · Level " + m[2] + " · " + dilCev(m[3]); }],
 
     // "1. DÜNYA", "11. Tapınak" gibi numaralı dünya etiketleri
@@ -101,15 +106,23 @@
     [/^İpucu, (\d+)\. kademe$/, function (m) { return "Hint, tier " + m[1]; }],
     [/^İpucu (\d+)\. kademe\. (.+)$/, function (m) { return "Hint tier " + m[1] + ". " + dilCev(m[2]); }],
     [/^(\{A\}|\{L\}): sandığı ([↑→↓←]) it$/, function (m) { return m[1] + ": push crate " + m[2]; }],
-    [/^(\{A\}|\{L\}): kolun üstüne bas$/, function (m) { return m[1] + ": step on the lever"; }],
+    [/^(\{A\}|\{L\}): şaltere bas$/, function (m) { return m[1] + ": step on the switch"; }],
     [/^(\{A\}|\{L\}): suya gir ([↑→↓←])$/, function (m) { return m[1] + ": enter water " + m[2]; }],
     [/^(\{A\}|\{L\}): dikenleri yak ([↑→↓←])$/, function (m) { return m[1] + ": burn thorns " + m[2]; }],
+    [/^(.+): aynı cihazda oyna$/, function (m) { return dilCev(m[1]) + ": play on one device"; }],
+    [/^(.+): bilgisayara karşı oyna$/, function (m) { return dilCev(m[1]) + ": play against the computer"; }],
+    [/^Oyna: (.+)$/, function (m) { return "Play: " + m[1]; }],
+    [/^Düzenle: (.+)$/, function (m) { return "Edit: " + m[1]; }],
+    [/^(?:· )?(\d+) yıldız$/, function (m) { return "· " + m[1] + (m[1] === "1" ? " star" : " stars"); }],
+    [/^Renk: (.+)$/, function (m) { var r = dilCev(m[1]); return r === m[1] ? null : "Colour: " + r; }],
+    [/^(.+ \(E\)) · (.+)$/, function (m) { var a = dilCev(m[1]), b = dilCev(m[2]); return a === m[1] || b === m[2] ? null : a + " · " + b; }],
+    [/^(.+) \(E\)$/, function (m) { var r = dilCev(m[1]); return r === m[1] ? null : r + " (E)"; }],
     [/^(\{A\}|\{L\}): 🧲 mıknatısı aç \(E\), sonra ([↑→↓←])$/, function (m) { return m[1] + ": turn on magnet (E), then " + m[2]; }],
     [/^(\{A\}|\{L\}): parlayan yere yürü$/, function (m) { return m[1] + ": walk to the glowing tile"; }],
     [/^💡 (.+) · tekrar dokun: daha fazla$/, function (m) { return "💡 " + dilCev(m[1]) + " · tap again: more"; }],
     [/^💡 Bu düzen çözümden uzaklaştı · ↶ (\d+) kez geri al$/, function (m) { return "💡 Off the solution path · ↶ undo " + m[1] + " times"; }],
     [/^İpucu: bu düzen çözümden uzaklaştı\. (\d+) kez geri al\.$/, function (m) { return "Hint: off the solution path. Undo " + m[1] + " times."; }],
-    [/^İpucu gösterildi\. 5 saniye eklendi\. (\d+) ipucu hakkın kaldı\.$/, function (m) { return "Hint shown. +5 seconds. " + m[1] + " hints left."; }],
+    [/^İpucu gösterildi\. Süreden 5 saniye düşüldü\. (\d+) ipucu hakkın kaldı\.$/, function (m) { return "Hint shown. 5 seconds taken off the clock. " + m[1] + " hints left."; }],
 
     // Oyun tahtası & kahramanlar & duyurular
     [/^(\d+) çarpı (\d+) labirent\. \{A\} kalbe doğru ilerler\. Sisli alanlar keşfedilmemiştir\. Ok tuşları, WASD, kaydırma veya yön düğmeleriyle ilerle\.$/, function (m) { return m[1] + " by " + m[2] + " maze. {A} moves toward the heart. Foggy areas are unexplored. Move with arrow keys, WASD, swipe, or direction buttons."; }],
@@ -117,8 +130,8 @@
     [/^(.+) seçildi\.$/, function (m) { return m[1] + " selected."; }],
     [/^\{A\} (uzaklık|mesafe)$/, function () { return "{A} distance"; }],
     [/^\{L\} (uzaklık|mesafe)$/, function () { return "{L} distance"; }],
-    [/^\{A\} ulaştın! 💋$/, function () { return "You reached {A}! 💋"; }],
-    [/^\{L\} ulaştın! 💋$/, function () { return "You reached {L}! 💋"; }],
+    [/^\{A\} ulaştın! 🎉$/, function () { return "You reached {A}! 🎉"; }],
+    [/^\{L\} ulaştın! 🎉$/, function () { return "You reached {L}! 🎉"; }],
     [/^\{A\} ulaş$/, function () { return "Reach {A}"; }],
     [/^\{L\} ulaş$/, function () { return "Reach {L}"; }],
     [/^İkili bölüm: ⇄ ile karakter değiştir\. Klavyede (.+) ok tuşları, (.+) WASD\.$/, function (m) { return "Two-player level: switch with ⇄. Keyboard: " + m[1] + " arrows, " + m[2] + " WASD."; }],
@@ -152,17 +165,17 @@
     [/^🔛 Şalter! ([🟪🟩]) kapılar açıldı$/, function (m) { return "🔛 Switch! " + m[1] + " doors opened"; }],
     [/^Kilitli! ([^ ]+) anahtar bul$/, function (m) { return "Locked! Find the " + m[1] + " key"; }],
     [/^🔒 ([^!]+) kafeste! 🔑 bul$/, function (m) { return "🔒 " + dilCev(m[1]) + " is caged! Find 🔑"; }],
-    [/^🔓 ([^!]+) kurtuldu! 🤚💕$/, function (m) { return "🔓 " + dilCev(m[1]) + " rescued! 🤚💕"; }],
-    [/^🤚💕 ([^!]+) seni takip ediyor!$/, function (m) { return "🤚💕 " + dilCev(m[1]) + " is following you!"; }],
+    [/^🔓 ([^!]+) kurtuldu! 🤚✨$/, function (m) { return "🔓 " + dilCev(m[1]) + " rescued! 🤚✨"; }],
+    [/^🤚✨ ([^!]+) seni takip ediyor!$/, function (m) { return "🤚✨ " + dilCev(m[1]) + " is following you!"; }],
     [/^(.+) seni buldu ve peşinden geliyor\.$/, function (m) { return dilCev(m[1]) + " found you and is following."; }],
     [/^(.+) kafesten kurtuldu ve peşinden geliyor\.$/, function (m) { return dilCev(m[1]) + " is freed from the cage and following."; }],
     [/^(.+) kafeste\. Altın anahtarla kurtarabilirsin\.$/, function (m) { return dilCev(m[1]) + " is caged. Rescue with the golden key."; }],
-    [/^Golden (.+) kuyruğunu sallayarak peşine takıldı\.$/, function (m) { return "Golden " + dilCev(m[1]) + " wagged its tail and followed you."; }],
+    [/^(.+) kuyruğunu sallayarak peşine takıldı\.$/, function (m) { return dilCev(m[1]) + " wagged its tail and followed you."; }],
 
     // Editör & Koleksiyon & Atölye & Parti
     [/^✅ Çözülebilir · en kısa yol (\d+) adım · (\d+) nesne$/, function (m) { return "✅ Solvable · shortest path " + m[1] + " steps · " + m[2] + " objects"; }],
     [/^✅ Bölüm yüklendi: (.+)$/, function (m) { return "✅ Level loaded: " + m[1]; }],
-    [/^👣 ([\d.,]+) adım · ⏱️ (.+) · 🏁 (\d+) bölüm · 🐾 (\d+) yavru sevgisi$/, function (m) { return "👣 " + m[1] + " steps · ⏱️ " + m[2] + " · 🏁 " + m[3] + " levels · 🐾 " + m[4] + " kitten love"; }],
+    [/^👣 ([\d.,]+) adım · ⏱️ (.+) · 🏁 (\d+) bölüm · 🐾 (\d+) kez sevdin$/, function (m) { return "👣 " + m[1] + " steps · ⏱️ " + m[2] + " · 🏁 " + m[3] + " levels · 🐾 " + m[4] + " pets"; }],
     [/^Solo (\d+) çal$/, function (m) { return "Play solo " + m[1]; }],
     [/^Çalma listesi: kısa melodi \+ (\d+) şarkı \(sprey buldukça sırayla çalar\)$/, function (m) { return "Playlist: short melody + " + m[1] + " songs (plays in order per spray)"; }],
     [/^(Ön|Arka|Yan) görünümünü düzenle$/, function (m) { return "Edit " + { Ön: "front", Arka: "back", Yan: "side" }[m[1]] + " view"; }],
@@ -175,7 +188,7 @@
     [/^(Saç|Ten|Gözler|Kıyafet|Alt|Aksesuar) (.+)$/, function (m) { return dilCev(m[1]) + " " + dilCev(m[2]); }],
     [/^Renk (#?[0-9a-zA-Z]+)$/, function (m) { return "Color " + m[1]; }],
     [/^(.+)\. Sevmek için dokun\.$/, function (m) { return dilCev(m[1]) + ". Tap to pet."; }],
-    [/^💗 Sevgi (\d+)%$/, function (m) { return "💗 Love " + m[1] + "%"; }],
+    [/^⭐ Neşe (\d+)%$/, function (m) { return "⭐ Joy " + m[1] + "%"; }],
 
     // Mini oyunlar & Online
     [/^💧 \{A\} (\d+) · (\d+) \{L\} 🔥$/, function (m) { return "💧 {A} " + m[1] + " · " + m[2] + " {L} 🔥"; }],
@@ -205,7 +218,7 @@
     [/^🛠️ Yakında · (.+) ile gelecek$/, function (m) { return "🛠️ Coming soon · arrives with " + dilCev(m[1]); }],
     [/^🔒 (.+) 5\. bölümü bitir$/, function (m) { return "🔒 Finish " + dilCev(m[1]) + " level 5"; }],
     [/^Emoji gönder (.+)$/, function (m) { return "Send emoji " + m[1]; }],
-    [/^Online: sen (.+) · partnerin (.+)\. Kalpte buluşun!$/, function (m) { return "Online: you " + m[1] + " · partner " + m[2] + ". Meet at the heart!"; }],
+    [/^Online: sen (.+) · arkadaşın (.+)\. Kalpte buluşun!$/, function (m) { return "Online: you " + m[1] + " · partner " + m[2] + ". Meet at the heart!"; }],
     [/^🌐 Online: yalnız kendi karakterini \((.+)\) yönetirsin\. Geri al kapalı; yeniden başlatmayı ev sahibi yapar\.$/, function (m) { return "🌐 Online: you only control your character (" + m[1] + "). Undo is off; host restarts."; }],
     [/^🌐 Online oyunda süre durmaz · (.+)$/, function (m) { return "🌐 Timer keeps running online · " + dilCev(m[1]); }],
     [/^(.+) odasına bağlanılıyor…$/, function (m) { return "Connecting to room " + m[1] + "…"; }],
@@ -215,7 +228,7 @@
     [/^Dünya (\d+)$/, function (m) { return "World " + m[1]; }],
     [/^(\d+)\. Bölüm$/, function (m) { return m[1] + ". Level"; }],
 
-    // Başta tek emoji olan ifadeler ("💞 İlk İtiş", "💎 Elmas Kapışması", "💡 {A}: ...")
+    // Başta tek emoji olan ifadeler ("👫 İlk İtiş", "💎 Elmas Kapışması", "💡 {A}: ...")
     [/^([^\w\sÇĞİÖŞÜçğıöşü]+)\s+(.+)$/, function (m) {
       var r = DIL_ETKIN && Object.prototype.hasOwnProperty.call(DIL_SOZLUK, m[2]) ? DIL_SOZLUK[m[2]] : dilKalip(m[2]);
       return r != null ? m[1] + " " + r : null;

@@ -1,9 +1,20 @@
+# Labirent online relay (Render Blueprint).
+# Gecikme: bölge yazılmazsa Render Oregon'u (ABD) seçer. Türkiye/Avrupa oyuncuları için Frankfurt çok daha hızlıdır.
+# Render mevcut servisin bölgesini değiştirmez: Frankfurt'ta yeni servis açıp src/sa_online.js'teki SIGNAL_URL'yi
+# ve .github/workflows/online_keepalive.yml adresini güncelle, eski servisi sil (iki ücretsiz servis 750 saati aşar).
+# Yeni servis için aşağıdaki "region" satırının başındaki # işaretini kaldır.
 services:
   - type: web
     name: labirent-online
     runtime: node
+    # region: frankfurt
     plan: free
     rootDir: online
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz
+    envVars:
+      - key: MAX_ROOMS
+        value: '500'
+      - key: MAX_CLIENTS
+        value: '1000'

@@ -115,13 +115,13 @@
           '<rect x="44" y="38" width="12" height="60" fill="#c0c6e0"/><rect x="44" y="38" width="4" height="60" fill="#e0e4f6"/><ellipse cx="50" cy="33" rx="19" ry="10" fill="#e8ecff"/><rect x="31" y="30" width="38" height="6" fill="#7fb6ff"/><rect x="48" y="4" width="4" height="18" fill="#c0c6e0"/><ellipse cx="50" cy="24" rx="11" ry="5" fill="#d4d8f0"/><rect x="30" y="94" width="40" height="4" fill="#8a90b0"/>',
           // Anıtkabir
           '<rect x="4" y="88" width="92" height="8" fill="#bfb398"/><rect x="10" y="80" width="80" height="8" fill="#d0c4a6"/><rect x="14" y="42" width="72" height="38" fill="#e6dcc0"/><rect x="10" y="34" width="80" height="9" fill="#d8ccb0"/>' + [18, 26, 34, 42, 50, 58, 66, 74, 82].map(function (x) { return '<rect x="' + (x - 1.5) + '" y="44" width="3" height="36" fill="#bfb398"/>'; }).join("") + '<rect x="30" y="28" width="40" height="6" fill="#cfc2a4"/>',
-          // Ankara Kalesi + bayrak
+          // Şehir kalesi + bayrak
           '<path d="M4 96V52h10v-8h8v8h10v-8h8v8h10V42h8v-8h8v8h10v18h8v36z" fill="#8a7a6a"/><path d="M4 96V60h92v36z" fill="#76685a"/><rect x="44" y="70" width="12" height="26" rx="6" fill="#3a2f28"/>' + ANK_FLAG,
           // Simit
           '<path fill-rule="evenodd" d="M50 22a32 30 0 1 1 0 60 32 30 0 1 1 0-60zm0 19a13 11 0 1 0 0 22 13 11 0 1 0 0-22z" fill="#c8843a"/><path fill-rule="evenodd" d="M50 26a28 26 0 1 1 0 52 28 26 0 1 1 0-52zm0 15a13 11 0 1 0 0 22 13 11 0 1 0 0-22z" fill="#b5702a" opacity=".5"/>' + [[34, 36], [58, 30], [70, 50], [30, 60], [52, 76], [66, 68], [40, 48]].map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="2" ry="1.2" fill="#fff3d6"/>'; }).join(""),
           // Sokak kedisi
           '<path d="M28 96c0-22 6-36 20-42l-4-16 11 10h10l11-10-4 16c10 6 12 20 12 32v10z" fill="#f2efe8"/><circle cx="56" cy="52" r="2.6" fill="#2f9e5b"/><circle cx="68" cy="52" r="2.6" fill="#2f9e5b"/><path d="M60 58h4l-2 2z" fill="#ff8fbf"/><path d="M28 90c-14 0-18-14-10-18" stroke="#f2efe8" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M42 70c4 0 6 4 10 4" stroke="#d8a26a" stroke-width="4" fill="none"/>',
-          // Kuğulu Park kuğusu
+          // Park gölü kuğusu
           '<ellipse cx="50" cy="88" rx="44" ry="8" fill="#2b5c8a"/><path d="M30 82c0-12 10-18 26-18 10 0 18 4 18 14 0 4-4 6-10 6H34c-2 0-4-1-4-2z" fill="#fff"/><path d="M56 66c-2-14 0-28 8-30 6-2 10 4 8 8" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M72 44l8 3-8 2z" fill="#ff8a2a"/>'
         ],
         ice: [

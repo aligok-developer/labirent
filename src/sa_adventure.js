@@ -45,7 +45,8 @@
       function advBuilt(level) { return Boolean(ADV_LEVELS[String(level)]); }
       function advStageFor(level) {
         var d = ADV_LEVELS[String(level)], w = advWorldOf(level);
-        return { name: d ? d.name : "Yakında", intro: d ? d.intro : "Bu dünya yapım aşamasında.", f: {}, theme: w.theme, duo: true, adv: true };
+        // Ad ve girişler oyuncunun verdiği kahraman adlarıyla (doğru eklerle) gösterilir
+        return { name: d ? TX(d.name) : "Yakında", intro: d ? TX(d.intro) : "Bu dünya yapım aşamasında.", f: {}, theme: w.theme, duo: true, adv: true };
       }
 
       // ---------- Harita okuma ----------
@@ -96,7 +97,7 @@
       function advStart(level) {
         level = Number(level);
         if (!advOnlineInternal && typeof online !== "undefined" && online.role && online.partner) {
-          if (online.role === "guest") { advToast("🌐 Bölümü partnerin seçiyor"); return; }
+          if (online.role === "guest") { advToast("🌐 Bölümü arkadaşın seçiyor"); return; }
           onlineStartAdv(level); return;
         }
         var def = ADV_LEVELS[String(level)];
@@ -117,12 +118,12 @@
         g.player = { x: P.A.x, y: P.A.y }; g.prevCell = { x: P.A.x, y: P.A.y };
         mazeGrid.classList.remove("is-foggy");
         if (g.banner) {
-          var bk = g.banner.querySelector("small"); if (bk) bk.textContent = "🧭 MACERA · BÖLÜM " + level;
+          var bk = g.banner.querySelector("small"); if (bk) bk.textContent = "🧭 " + level;
           var bg = g.banner.querySelector(".maze-banner-goals");
           if (bg) { var tt = g.adv.target, mm = Math.floor(tt / 60), ss = tt % 60; bg.textContent = "★ Buluş  ·  ★ " + (P.shards ? P.shards + " elmas" : "Hata yok") + "  ·  ★ ≤ " + mm + ":" + String(ss).padStart(2, "0"); }
         }
-        $("gameKicker").textContent = "🧭 MACERA · BÖLÜM " + level;
-        $("gameStageName").textContent = "💞 " + TX(def.name);
+        $("gameKicker").textContent = "🧭 " + level;
+        $("gameStageName").textContent = "👫 " + TX(def.name);
         $("touchHint").textContent = "↶ Geri al (Z) · ⇄ karakter değiştir · Klavyede " + NM("bulut") + " ok tuşları, " + NM("gunes") + " WASD.";
         advSyncDoors(g);
         renderMazeGrid();
@@ -140,8 +141,8 @@
       }
       function advToast(msg) {
         var t = document.createElement("div");
-        t.className = "adv-toast"; t.textContent = msg;
-        document.body.appendChild(t);
+        t.className = "adv-toast"; t.textContent = msg; t.setAttribute("role", "status");
+        ($("screenGame") || document.body).appendChild(t);
         window.setTimeout(function () { t.classList.add("is-out"); }, 1800);
         window.setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2300);
       }
@@ -203,7 +204,7 @@
         if (o) {
           if (o.type === "pdoor" && !o.open) return { ok: false, msg: "Kapı kapalı" };
           if (o.type === "shard") return { ok: false, msg: "Elmasın üstüne sandık itilmez" };
-          if (o.type === "water" && c.heavy) return { ok: false, msg: "Demir sandık batar! Suya yalnız tahta sandık" };
+          if (o.type === "water" && c.heavy) return { ok: false, msg: "Demir sandık batar! Suya yalnız tahta sandık itilebilir." };
           if (c.mirror && (o.type === "water" || o.type === "hole")) return { ok: false, msg: "Ayna kırılır! Suya ya da çukura itilmez" };
           if (o.type === "emitter" || o.type === "detector" || o.type === "fan") return { ok: false, msg: "Sandık oraya gitmez" };
           if (o.type === "aportal") {
@@ -248,7 +249,7 @@
         return { ok: true };
       }
 
-      // Buz blok: Güneş dokununca erir; Bulut itince engele kadar kayar. Suya girerse suyu dondurur, çukura girerse doldurur.
+      // Buz bloğu: Güneş dokununca erir; Bulut itince engele kadar kayar. Suya girerse suyu dondurur, çukura girerse doldurur.
       function advIceBlocked(g, x, y) {
         if (!g.grid[y] || g.grid[y][x] !== 0) return true;
         if (advCrateAt(g, x, y)) return true;
@@ -268,7 +269,7 @@
           announceMaze(NM("gunes") + " buz bloğunu eritti.");
           return { ok: true, stay: true };
         }
-        if (advIceBlocked(g, c.x + dx, c.y + dy)) return { ok: false, msg: "Buz blok kımıldamıyor" };
+        if (advIceBlocked(g, c.x + dx, c.y + dy)) return { ok: false, msg: "Buz bloğu kımıldamıyor" };
         var x = c.x, y = c.y, guard = 0;
         while (guard < 40) {
           guard += 1;
@@ -289,7 +290,7 @@
             c.x = x; c.y = y; updateMazeCell(x, y);
             spawnMazeBurst(x, y, "splash", 12);
             showMazeFloatText("❄️ Su dondu!", x, y, "water"); sound(1200, .08, "sine"); window.setTimeout(function () { sound(1500, .1, "sine"); }, 70);
-            announceMaze("Buz blok suyu dondurdu: artık iki kahraman da üstünden kayarak geçebilir.");
+            announceMaze("Buz bloğu suyu dondurdu: artık iki kahraman da üstünden kayarak geçebilir.");
             return { ok: true };
           }
         }
@@ -864,9 +865,9 @@
         saveStore();
         renderMissions($("resMissions"), g, success);
         var next = $("resNext"), stage = advStageFor(lv), w = advWorldOf(lv);
-        $("resultTitle").textContent = success ? "Buluştunuz! 💋" : "Bölüm bitti";
+        $("resultTitle").textContent = success ? "Buluştunuz! 🎉" : "Bölüm bitti";
         $("resultSub").textContent = "🧭 Macera · " + w.name + " · Bölüm " + lv + " · " + TX(stage.name);
-        if (g.online && g.online.role === "guest") { next.textContent = success ? "⏳ Partnerin sonraki bölümü açıyor…" : "⏳ Partnerin tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
+        if (g.online && g.online.role === "guest") { next.textContent = success ? "⏳ Arkadaşın sonraki bölümü açıyor…" : "⏳ Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
         else if (success && advBuilt(lv + 1)) { next.textContent = lv % 10 === 0 ? "Yeni dünya: " + advWorldOf(lv + 1).name + " →" : "Sonraki bölüm →"; next.dataset.action = "adv-next"; }
         else if (success) { next.textContent = "🗺️ Macera haritası"; next.dataset.action = "adv-map"; }
         else { next.textContent = "↻ Tekrar dene"; next.dataset.action = "adv-retry"; }
@@ -880,13 +881,13 @@
         $("resultRecord").hidden = !(success && isRecord);
         $("resultNote").hidden = true;
         if (success && lv === 200) {
-          $("resultTitle").textContent = "Kalbin Sarayı sizin! 👑💞";
-          $("resultNote").textContent = "Yirmi dünya, iki yüz bölüm… Şimdi yükselen sudan kaçış başlıyor. " + NM("gunes") + " ile " + NM("bulut") + " kalbin sarayından birlikte çıkmalı. 💞";
+          $("resultTitle").textContent = "Kalbin Sarayı sizin! 👑";
+          $("resultNote").textContent = "Macera'nın on dünyası tamam! Şimdi yükselen sudan kaçış başlıyor. " + NM("gunes") + " ile " + NM("bulut") + " kalbin sarayından birlikte çıkmalı.";
           $("resultNote").hidden = false;
           window.setTimeout(function () {
             if (mazeGame !== g || !g.complete) return;
             announceMaze("🌊 Kaçış yolu açıldı! Sarayın suyu yükseliyor; Macera tamamlandı.");
-            $("resultTitle").textContent = "Saraydan kaçtınız! 🌊💞";
+            $("resultTitle").textContent = "Saraydan kaçtınız! 🌊";
             $("resultNote").textContent = NM("gunes") + " ve " + NM("bulut") + " kalbi koruyarak yükselen sudan kurtuldu. Sezon 2 tamamlandı.";
             try { for (var ex = 0; ex < 10; ex += 1) window.setTimeout(function () { if (mazeGame === g) spawnMazeBurst(7, 7, "splash", 20); }, ex * 180); } catch (e2) {}
           }, 1200);
@@ -909,7 +910,7 @@
         adv_iron: { icon: ADV_IRON_SVG, t: "Demir sandık", d: "Çok ağır: yalnız Güneş itebilir. Suya itilirse batar, köprü olmaz." },
         hole: { icon: "hole", t: "Çukur", d: "Kimse geçemez. İçine bir sandık itince dolar ve üstünden yürünür." },
         pplate: { icon: '<svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="5" fill="#1b1f36" stroke="#3ad07a" stroke-width="2"/><rect x="8" y="10" width="16" height="12" rx="3.5" fill="#3ad07a"/></svg>', t: "Basınç plakası", d: "Üstünde bir kahraman ya da sandık durdukça aynı renkteki kapı açık. Aynı renkten birden çok plaka varsa hepsi basılı olmalı." },
-        adv_ice: { icon: ADV_ICE_SVG, t: "Buz blok", d: "Bulut itince bir engele çarpana kadar kayar; suya girerse suyu dondurur. Güneş dokunursa erir." },
+        adv_ice: { icon: ADV_ICE_SVG, t: "Buz bloğu", d: "Bulut itince bir engele çarpana kadar kayar; suya girerse suyu dondurur. Güneş dokunursa erir." },
         ice: { icon: "ice", t: "Buzlu zemin", d: "Üstüne basan kayar ve bir engele kadar durmaz. Plakalar ve normal zemin kaymayı durdurur." },
         aportal: { icon: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="12" ry="14" fill="#2bb6ff" stroke="#fff" stroke-width="2"/><ellipse cx="16" cy="16" rx="6" ry="8" fill="#fff" opacity=".7"/></svg>', t: "Portal", d: "Aynı numaralı iki portal birbirine bağlı. 🟠 portalı yalnız Güneş, 🔵 portalı yalnız Bulut, ⚪ portalı ikisi de kullanır. Sandıklar ve ışık her portaldan geçer." },
         tlever: { icon: '<svg viewBox="0 0 32 32"><rect x="5" y="20" width="22" height="8" rx="3" fill="#3a3350"/><path d="M16 22 7 7" stroke="#d8d4ea" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="7" r="4.2" fill="#ff5a6a"/></svg>', t: "Şalter ve kule duvarları", d: "Şaltere her basışta aynı renkteki duvarlar yer değiştirir: yukarıdakiler iner, aşağıdakiler yükselir. Yükselecek bir duvarın üstünde biri ya da bir sandık varsa şalter dönmez." },
@@ -921,6 +922,25 @@
         adv_mirror: { icon: advMirrorSvg("/"), t: "İtilebilir ayna", d: "Işığı 90° çevirir. İterek ışığın yoluna koy; ışın sensöre ulaşınca aynı renkteki kapı açılır. Sandıklar ışını keser." },
         detector: { icon: "detector", t: "Işık sensörü", d: "Üstüne ışık düştüğü sürece aynı renkteki kapı açık kalır. Işık kesilirse kapı kapanır." },
         water: { icon: "water", t: "Su kanalı", d: "Bulut yüzer, Güneş giremez. Tahta sandığı suya it: Güneş'in geçeceği bir sal olur." }
+      };
+      // "Nasıl oynanır" sayfasına Macera mekaniklerini de ekle (önceden yalnız tek seferlik bildirimdi)
+      var baseRenderHowAdv = renderHow;
+      renderHow = function () {
+        baseRenderHowAdv();
+        var list = $("howList");
+        if (!list) return;
+        var head = document.createElement("li");
+        head.className = "how-head";
+        head.textContent = "🧭 Macera (Sezon 2)";
+        list.appendChild(head);
+        Object.keys(ADV_HELP).forEach(function (k) {
+          var item = ADV_HELP[k], li = document.createElement("li");
+          var svg = howIconSvg(item.icon);
+          li.innerHTML = '<span class="how-icon" aria-hidden="true">' + svg + '</span><span><b></b><small></small></span>';
+          li.querySelector("b").textContent = TX(item.t);
+          li.querySelector("small").textContent = TX(item.d);
+          list.appendChild(li);
+        });
       };
       var baseSeenAdv = onMazeObjectSeen;
       onMazeObjectSeen = function (type) {
@@ -948,7 +968,7 @@
         var k = e.key.toLowerCase();
         if (k === "z" || k === "u" || k === "backspace") { e.preventDefault(); e.stopImmediatePropagation(); advUndo(); }
         else if ((k === "e" || k === "m") && g.adv.magnet) { e.preventDefault(); e.stopImmediatePropagation(); advArmMagnet(); }
-        else if (k === "h") { e.preventDefault(); e.stopImmediatePropagation(); advToast("Macerada ipucu yok: ↶ Geri al ve baştan başla senin dostun 💪"); }
+        else if (k === "h" && typeof advHintUse === "function" && !g.online) { e.preventDefault(); e.stopImmediatePropagation(); advHintUse(); }
       }, true);
 
       // ---------- Bölümler ekranı: Sezon 1 / Sezon 2 sekmeleri ----------

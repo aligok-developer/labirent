@@ -32,18 +32,18 @@ TOPLA = """()=>{
 OVERFLOW_CHECK = """()=>{
  const out={overflowX: document.documentElement.scrollWidth>innerWidth+1, clipped:[]};
  for(const el of document.querySelectorAll('h1,h2,h3,p,small,b,span,button')){
-   if(el.closest('[hidden],.sr-only,.world-chips,.skin-presets,.ready-cats,.ed-themes,.party-balloon,.party-hero')) continue;
+   if(el.closest('[hidden],.sr-only,.world-chips,.skin-presets,.ready-cats,.ed-themes')) continue;
    const r=el.getBoundingClientRect(); if(!r.width) continue;
    if(el.scrollWidth>el.clientWidth+2 && getComputedStyle(el).overflow!=='visible')
      out.clipped.push((el.id||el.className||el.tagName).toString().slice(0,30)+':'+el.textContent.trim().slice(0,25));
-   if(!el.closest('#partyStage') && (r.right>innerWidth+1 || r.left<-1))
+   if((r.right>innerWidth+1 || r.left<-1))
      out.clipped.push('offscreen:'+(el.id||el.className||el.tagName).toString().slice(0,30));
  }
  out.clipped=[...new Set(out.clipped)].slice(0,12);
  return out;
 }"""
 
-PROPER_TR = {"Kızılay", "Tunalı Hilmi", "Kuğulu Park", "Sıhhiye", "Tandoğan Campus", "Gençlik Park", "Hamamönü", "Seğmenler Park"}
+PROPER_TR = set()  # genel sürümde özel yer adı yok
 TR_CHARS = set("çğıöşüÇĞİÖŞÜâîû")
 
 
@@ -168,7 +168,7 @@ async def main():
             await pg.evaluate("()=>{__kl.start(1)}"); await bekle(pg, 500); await tara(pg, "oyun_s1", sonuc, overflows)
             await pg.evaluate("()=>{__kl.ui.finish(true)}"); await bekle(pg, 450); await tara(pg, "sonuc_s1", sonuc, overflows)
             await pg.evaluate("()=>{__kl.mini('gems','bot')}"); await bekle(pg, 500); await tara(pg, "mini_oyun", sonuc, overflows)
-            await pg.evaluate("()=>{__kl.birthday()}"); await bekle(pg, 300); await tara(pg, "parti", sonuc, overflows)
+            await pg.evaluate("()=>{__kl.start(100); __kl.ui.finish(true)}"); await bekle(pg, 450); await tara(pg, "final_100", sonuc, overflows)
 
             # Macera 100 bölüm adları/girişleri + 21 hikâye metni sözlük denetimi
             lv_data = json.load(open(os.path.join(ROOT, "levels", "levels.json"), encoding="utf-8"))

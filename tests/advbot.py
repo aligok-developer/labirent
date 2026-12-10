@@ -1,7 +1,9 @@
 import os
 import asyncio, json, sys
 from playwright.async_api import async_playwright
-L=json.load(open(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'levels','w11_final.json')))
+LEVEL_PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'levels', 'w11_final.json')
+with open(LEVEL_PATH, encoding='utf-8-sig') as f:
+    L=json.load(f)
 BOT="""async ({lv, macro})=>{
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  __kl.start(lv); await sleep(150);

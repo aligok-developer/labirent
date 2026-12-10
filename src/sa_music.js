@@ -176,14 +176,13 @@
         if (!window.KLZZFX) return musBaseTick();
         if (!store.music || !audioCtx || screenGame.hidden || !mazeGame || mazeGame.complete || mazeGame.paused) { musStop(true); return; }
         var key = musKeyNow();
-        if (key === "heart" && !KL_GENEL) { musStop(true); return musBaseTick(); }
         musPlay(key);
       };
       // Nota Spreyi melodisi: o dünyanın ana temasından kısa bir cümle çalar
       function playNoteMelody() {
         if (!soundEnabled) return;
         var c = getAudio();
-        if (!c || !window.KLZZFX) { playBlueOriginal(); return; }
+        if (!c || !window.KLZZFX) { playShortMelody(); return; }
         try {
           var key = musKeyNow();
           if (!MUS.motif[key]) MUS.motif[key] = musCompose(key);
@@ -200,7 +199,7 @@
           duckMusic(true);
           src.onended = function () { duckMusic(false); };
           src.start();
-        } catch (error) { playBlueOriginal(); }
+        } catch (error) { playShortMelody(); }
       }
       // Nota Spreyi: sprey kutusu; sıkınca renkli boya bulutu ve melodi çıkar
       var NOTE_SPRAY_SVG = '<svg viewBox="0 0 32 32"><defs><linearGradient id="nsb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a3cff"/><stop offset=".45" stop-color="#c77dff"/><stop offset=".7" stop-color="#ff7ac8"/><stop offset="1" stop-color="#8a2be2"/></linearGradient><linearGradient id="nsc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd6e6"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa3b8"/></linearGradient></defs>' +
@@ -243,9 +242,9 @@
         Array.prototype.forEach.call(actor.querySelectorAll(".kl-spray,.kl-mist"), function (o) { o.parentNode.removeChild(o); });
         var can = document.createElement("span");
         can.className = "kl-spray";
-        can.innerHTML = KL_GENEL ? NOTE_SPRAY_SVG : MAZE_OBJ_SVG.dye;
+        can.innerHTML = NOTE_SPRAY_SVG;
         actor.appendChild(can);
-        var cols = KL_GENEL ? ["#ff5fa8", "#c77dff", "#61c5ff", "#ffd36a", "#9dff8a", "#ff8a5c"] : ["#2b8cff", "#61c5ff", "#9fd8ff", "#1f64ff"];
+        var cols = ["#ff5fa8", "#c77dff", "#61c5ff", "#ffd36a", "#9dff8a", "#ff8a5c"];
         var notes = ["♪", "♫", "♩", "♬"];
         for (var i = 0; i < 26; i += 1) {
           (function (i) {
@@ -269,7 +268,7 @@
       function playSprayMelody() {
         heroSprays();
         playSprayHiss();
-        window.setTimeout(function () { if (KL_GENEL) playNoteMelody(); else playBlueHair(); }, 260);
+        window.setTimeout(playNoteMelody, 260);
       }
-      if (KL_GENEL) MAZE_OBJ_SVG.dye = NOTE_SPRAY_SVG;
+      MAZE_OBJ_SVG.dye = NOTE_SPRAY_SVG;
       window.setTimeout(function () { if (window.__kl) { window.__kl.mus = MUS; window.__kl.musRender = musRender; window.__kl.noteMelody = playNoteMelody; window.__kl.spray = playSprayMelody; } }, 0);

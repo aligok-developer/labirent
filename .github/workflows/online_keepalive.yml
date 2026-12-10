@@ -1,0 +1,23 @@
+name: Online relay keepalive
+
+on:
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: online-relay-keepalive
+  cancel-in-progress: false
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Wake and verify the online relay
+        run: |
+          response="$(curl --fail --silent --show-error --max-time 90 https://labirent.onrender.com/healthz)"
+          printf '%s' "$response" | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data.get("ok") is True, data'

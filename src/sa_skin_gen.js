@@ -16,8 +16,8 @@
       var GEN_HAIRS = [
         { id: "short", t: "Kısa" }, { id: "spiky", t: "Diken" }, { id: "buzz", t: "Kazınmış" }, { id: "mohawk", t: "Mohikan" }, { id: "curly", t: "Kıvırcık" },
         { id: "long", t: "Uzun" }, { id: "bob", t: "Küt" }, { id: "pony", t: "At kuyruğu" }, { id: "buns", t: "Topuz" }, { id: "braids", t: "Örgü" },
-        { id: "sidepart", t: "Yana tarama" }, { id: "undercut", t: "Undercut" }, { id: "manbun", t: "Erkek topuzu" }, { id: "afro", t: "Afro" },
-        { id: "wavy", t: "Dalgalı" }, { id: "twintails", t: "İkiz kuyruk" }, { id: "sidepony", t: "Yan kuyruk" }, { id: "pixie", t: "Pixie" }
+        { id: "sidepart", t: "Yana tarama" }, { id: "undercut", t: "Yanları kazınmış" }, { id: "manbun", t: "Arka topuz" }, { id: "afro", t: "Afro" },
+        { id: "wavy", t: "Dalgalı" }, { id: "twintails", t: "İkiz kuyruk" }, { id: "sidepony", t: "Yan kuyruk" }, { id: "pixie", t: "Kısa kesim" }
       ];
       var GEN_OUTFITS = [
         { id: "tee", t: "Günlük", e: "👕" }, { id: "hoodie", t: "Kapüşonlu", e: "🧥" }, { id: "jacket", t: "Ceket", e: "🧑‍🎤" }, { id: "sweater", t: "Kazak", e: "🧶" },
@@ -35,7 +35,7 @@
         { id: "catears", t: "Kedi kulağı", e: "🐱" }, { id: "halo", t: "Hale", e: "😇" }, { id: "eyepatch", t: "Göz bandı", e: "🏴‍☠️" }, { id: "partyhat", t: "Parti şapkası", e: "🥳" },
         { id: "goggles", t: "Kayak gözlüğü", e: "🥽" }, { id: "wings", t: "Kanatlar", e: "🪽" }, { id: "detective", t: "Fötr şapka", e: "🎩" }
       ];
-      var GEN_CATS = [{ id: "all", t: "Tümü" }, { id: "gunluk", t: "☕ Günlük" }, { id: "fantastik", t: "🪄 Fantastik" }, { id: "meslek", t: "🧑‍🔬 Meslekler" }, { id: "spor", t: "🎤 Spor & Sahne" }, { id: "ozel", t: "🎉 Özel Gün" }];
+      var GEN_CATS = [{ id: "all", t: "Tümü" }, { id: "gunluk", t: "☕ Günlük" }, { id: "fantastik", t: "🪄 Fantastik" }, { id: "meslek", t: "🧑‍🔬 Meslekler" }, { id: "spor", t: "🎤 Spor ve Sahne" }, { id: "ozel", t: "🎉 Özel Gün" }];
       var GEN_PRESETS = [
         { t: "Mavi Dalga", c: "gunluk", r: { sex: "f", skin: 1, hair: "long", hairC: "#2bb6ff", eye: 1, outfit: "dress", colA: "#ffd34d", colB: "#ff8a2a", acc: "flower" } },
         { t: "Ateş Çocuğu", c: "gunluk", r: { sex: "m", skin: 2, hair: "spiky", hairC: "#d4562a", eye: 0, outfit: "hoodie", colA: "#ff8a2a", colB: "#3b5a8c", acc: "none" } },
@@ -67,8 +67,8 @@
         { t: "Kayakçı", c: "spor", r: { sex: "f", skin: 1, hair: "twintails", hairC: "#e8c46a", eye: 1, outfit: "winter", colA: "#ff5f9e", colB: "#ffffff", acc: "goggles" } },
         { t: "Samuray", c: "spor", r: { sex: "m", skin: 2, hair: "manbun", hairC: "#141018", eye: 0, outfit: "kimono", colA: "#8a1a2a", colB: "#141018", acc: "none" } },
         { t: "Parti Kraliçesi", c: "ozel", r: { sex: "f", skin: 3, hair: "twintails", hairC: "#ff6fb0", eye: 3, outfit: "dress", colA: "#ffd34d", colB: "#7a3cff", acc: "partyhat" } },
-        { t: "Doğum Günü Çocuğu", c: "ozel", r: { sex: "m", skin: 1, hair: "short", hairC: "#8a5a2b", eye: 1, outfit: "suit", colA: "#26283a", colB: "#ff5f9e", acc: "partyhat" } },
-        { t: "Sevgililer Günü", c: "ozel", r: { sex: "f", skin: 2, hair: "wavy", hairC: "#d4562a", eye: 2, outfit: "dress", colA: "#d8263a", colB: "#ff8fbf", acc: "flower" } },
+        { t: "Parti Çocuğu", c: "ozel", r: { sex: "m", skin: 1, hair: "short", hairC: "#8a5a2b", eye: 1, outfit: "suit", colA: "#26283a", colB: "#ff5f9e", acc: "partyhat" } },
+        { t: "Pembe Şıklık", c: "ozel", r: { sex: "f", skin: 2, hair: "wavy", hairC: "#d4562a", eye: 2, outfit: "dress", colA: "#d8263a", colB: "#ff8fbf", acc: "flower" } },
         { t: "Bayram Kimonosu", c: "ozel", r: { sex: "f", skin: 0, hair: "buns", hairC: "#141018", eye: 0, outfit: "kimono", colA: "#ff8fbf", colB: "#ffd34d", acc: "flower" } },
         { t: "Saray Prensi", c: "ozel", r: { sex: "m", skin: 2, hair: "sidepart", hairC: "#141018", eye: 1, outfit: "suit", colA: "#2a3f9a", colB: "#ffd34d", acc: "crown" } }
       ];
