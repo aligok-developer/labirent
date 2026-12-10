@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Labirent · Faz L prototipleri (onay için)</title>
+<style>
+  :root { --bg:#0e1128; --panel:#151936; --line:rgba(140,160,255,.2); --text:#eef0ff; --muted:#9aa4d6; --fire:#ff6a2b; --fire2:#ffb238; --water:#2bb6ff; --water2:#8fe6ff; --gold:#ffd34d; --ok:#7dffb0; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { padding:14px 16px 8px; }
+  header h1 { margin:0; font-size:19px; }
+  header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+  nav { display:flex; gap:6px; padding:0 12px 10px; overflow-x:auto; }
+  nav button { flex:0 0 auto; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; font-weight:600; cursor:pointer; }
+  nav button[aria-selected="true"] { background:linear-gradient(135deg,#3b4bd8,#6a3bd8); border-color:transparent; }
+  section { display:none; padding:0 12px 24px; } section.on { display:block; }
+  .note { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 14px; color:var(--muted); font-size:13px; margin:10px 0; }
+  .note b { color:var(--text); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .row button, .row label { min-height:40px; padding:0 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; font-size:13px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+  .row button.on { border-color:var(--gold); }
+
+  /* ---------- L4: yetenek daireleri ---------- */
+  .stage { position:relative; margin:0 auto; border-radius:18px; overflow:hidden; border:1px solid var(--line); background:#0a0d22; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .stage.mobile { width:min(390px,100%); height:640px; }
+  .stage.desktop { width:100%; max-width:980px; height:560px; }
+  .stage canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .hud-top { position:absolute; left:10px; right:10px; top:10px; display:flex; justify-content:space-between; font-size:12px; color:var(--muted); pointer-events:none; }
+  .hud-top span { background:rgba(10,13,34,.7); padding:4px 10px; border-radius:10px; }
+  .abil { position:absolute; right:14px; bottom:18px; width:190px; height:190px; pointer-events:none; }
+  .stage.left .abil { right:auto; left:14px; transform:scaleX(-1); }
+  .stage.left .abil .btn > * { transform:scaleX(-1); }
+  .btn { position:absolute; border-radius:50%; display:grid; place-items:center; pointer-events:auto; cursor:pointer; background:radial-gradient(circle at 35% 30%,#2b3170,#151936 70%); border:2px solid rgba(160,180,255,.35); box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); transition:transform .08s; }
+  .btn:active, .btn.press { transform:scale(.92); }
+  .btn .ic { font-size:26px; line-height:1; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  .btn .key { position:absolute; bottom:-2px; right:-2px; min-width:20px; height:20px; padding:0 5px; border-radius:7px; background:#0b0e24; border:1px solid rgba(160,180,255,.4); font:700 11px/18px system-ui; color:var(--muted); text-align:center; }
+  .btn .cnt { position:absolute; top:-3px; right:-3px; min-width:22px; height:22px; border-radius:11px; background:var(--gold); color:#1d1606; font:800 12px/22px system-ui; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  .btn svg.cd { position:absolute; inset:-5px; width:calc(100% + 10px); height:calc(100% + 10px); transform:rotate(-90deg); pointer-events:none; }
+  .btn .shade { position:absolute; inset:0; border-radius:50%; background:conic-gradient(rgba(5,7,20,.72) var(--p,0%), transparent 0); pointer-events:none; }
+  .btn .sec { position:absolute; font:800 18px system-ui; color:#fff; text-shadow:0 1px 3px #000; pointer-events:none; }
+  .btn.main { width:92px; height:92px; right:0; bottom:0; border-color:rgba(255,178,56,.7); background:radial-gradient(circle at 35% 30%,#ff8a3d,#b23a12 72%); }
+  .btn.main .ic { font-size:40px; }
+  .btn.s1 { width:58px; height:58px; right:104px; bottom:6px; }
+  .btn.s2 { width:58px; height:58px; right:78px; bottom:84px; }
+  .btn.s3 { width:58px; height:58px; right:6px; bottom:110px; }
+  .btn.off { filter:grayscale(.8) brightness(.7); }
+  .tip { position:absolute; left:50%; transform:translateX(-50%); bottom:220px; background:rgba(10,13,34,.9); border:1px solid var(--line); padding:6px 12px; border-radius:10px; font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
+  .tip.show { opacity:1; }
+  .pad { position:absolute; left:16px; bottom:22px; width:150px; height:150px; pointer-events:none; }
+  .stage.left .pad { left:auto; right:16px; }
+  .pad .b { position:absolute; width:50px; height:50px; border-radius:14px; background:rgba(21,25,54,.85); border:1px solid var(--line); display:grid; place-items:center; font-size:20px; pointer-events:auto; color:var(--muted); }
+  .stage.desktop .pad { display:none; }
+
+  /* ---------- L3: hayvanlar ---------- */
+  #petStage { width:min(560px,100%); aspect-ratio:1; height:auto; }
+  .log { font:12px/1.5 ui-monospace,monospace; color:var(--muted); background:#0a0d22; border:1px solid var(--line); border-radius:12px; padding:8px 10px; height:96px; overflow:auto; margin-top:8px; }
+
+  /* ---------- L2: mini oyunlar ---------- */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; position:relative; min-height:118px; cursor:pointer; }
+  .card .e { font-size:30px; } .card h3 { margin:6px 0 2px; font-size:15px; } .card p { margin:0; color:var(--muted); font-size:12px; }
+  .badge { position:absolute; top:10px; right:10px; font-size:11px; font-weight:700; padding:2px 8px; border-radius:8px; }
+  .badge.on { background:rgba(125,255,176,.15); color:var(--ok); } .badge.new { background:rgba(255,211,77,.15); color:var(--gold); }
+  .lobby { margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px; max-width:520px; }
+  .players { display:flex; gap:10px; margin:10px 0; }
+  .pl { flex:1; border-radius:14px; padding:10px; text-align:center; border:2px solid var(--line); }
+  .pl.w { border-color:var(--water); } .pl.f { border-color:var(--fire); }
+  .pl .r { font-size:12px; color:var(--muted); } .pl.ready .r { color:var(--ok); font-weight:700; }
+  .steps { display:flex; gap:8px; margin:8px 0; } .steps div { flex:1; background:#0e1128; border-radius:12px; padding:8px; font-size:12px; text-align:center; color:var(--muted); } .steps span { display:block; font-size:24px; }
+  .big { width:100%; min-height:50px; border-radius:14px; border:0; background:linear-gradient(135deg,#ff8a3d,#ff5f9e); color:#fff; font:800 16px system-ui; cursor:pointer; }
+  .count { font:900 64px system-ui; text-align:center; color:var(--gold); height:76px; }
+  @media (prefers-reduced-motion:reduce) { .btn { transition:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 Labirent · Faz L prototipleri</h1>
+  <p>Oyuna aktarılmadan önce onay için hazırlandı. Kod oyundaki çizimlerden bağımsızdır, yalnız görünüm ve davranışı göstermek içindir. Her sekmenin altında "onaylanırsa ne yapılacak" yazar.</p>
+</header>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-t="tAbil">🎯 Yetenek daireleri</button>
+  <button role="tab" aria-selected="false" data-t="tPet">🐾 Hayvan davranışları</button>
+  <button role="tab" aria-selected="false" data-t="tMini">🎮 Mini oyunlar online</button>
+</nav>
+
+<!-- ================= L4 ================= -->
+<section id="tAbil" class="on">
+  <div class="row">
+    <button id="vMob" class="on">📱 Telefon</button><button id="vDesk">🖥️ Masaüstü</button>
+    <button id="vLeft">🫲 Sol el düzeni</button>
+  </div>
+  <div class="stage mobile" id="abilStage">
+    <canvas id="abilCv"></canvas>
+    <div class="hud-top"><span>Bölüm 112 · Kızgın Tapınak</span><span id="abilMsg">⏱ 00:14 · ★≤01:20</span></div>
+    <div class="pad" aria-hidden="true">
+      <div class="b" data-d="0,-1" style="left:50px;top:0">▲</div><div class="b" data-d="-1,0" style="left:0;top:50px">◀</div>
+      <div class="b" data-d="1,0" style="left:100px;top:50px">▶</div><div class="b" data-d="0,1" style="left:50px;top:100px">▼</div>
+    </div>
+    <div class="abil">
+      <div class="btn main" id="bMain" role="button" aria-label="Alev Atılması, 3 hak, kısayol Boşluk"><span class="ic">🔥</span><span class="shade"></span><span class="sec"></span><span class="cnt">3</span><span class="key">␣</span></div>
+      <div class="btn s1" id="bHint" role="button" aria-label="İpucu, kısayol H"><span class="ic">💡</span><span class="shade"></span><span class="sec"></span><span class="key">H</span></div>
+      <div class="btn s2" id="bUndo" role="button" aria-label="Geri al, kısayol Z"><span class="ic">↶</span><span class="shade"></span><span class="sec"></span><span class="key">Z</span></div>
+      <div class="btn s3" id="bEmo" role="button" aria-label="İfade gönder, kısayol Q"><span class="ic">😊</span><span class="shade"></span><span class="sec"></span><span class="key">Q</span></div>
+    </div>
+    <div class="tip" id="abilTip"></div>
+  </div>
+  <div class="note"><b>Nasıl denenir:</b> Telefonda büyük 🔥 daireye <b>dokun</b> (bakılan yöne atılır) ya da <b>basılı tutup sürükle</b> (sürüklediğin yöne nişan alır, bırakınca atılır). Masaüstünde fareyle tıkla/sürükle ya da klavye: <b>Boşluk</b> atıl, <b>H</b> ipucu, <b>Z</b> geri al, <b>Q</b> ifade, yön tuşları yürü. Atılmadan sonra dairenin üstünde bekleme halkası döner, hak sayısı azalır, hak bitince daire griye döner.</div>
+  <div class="note"><b>Onaylanırsa:</b> K1'deki "düğmeye bas, çark açılsın" yerine bu sabit daire kümesi gelir (çark yalnız birden fazla yetenek olan dünyalarda kısa basışla açılır). Daire boyutları 92 / 58 px (dokunma hedefi ≥ 44 px), sol el düzeni ayarlardaki el tercihine bağlanır, oyun kolu ile A/X/Y/B tuşları aynı dairelere eşlenir. Online misafirin nişanı ev sahibine yön olarak gider.</div>
+</section>
+
+<!-- ================= L3 ================= -->
+<section id="tPet">
+  <div class="row">
+    <button id="pChase">🐕 Köpeği kedilere sal</button>
+    <button id="pDig">⛏️ Köpek kazsın</button>
+    <button id="pCall">📣 Kedileri çağır</button>
+    <button id="pSpeed">⏩ Hız: 1×</button>
+  </div>
+  <div class="stage" id="petStage"><canvas id="petCv"></canvas></div>
+  <div class="log" id="petLog" aria-live="polite"></div>
+  <div class="note"><b>Gösterilen davranışlar (durum makinesi):</b> Kediler <b>gezer</b>, ara sıra <b>duvarın üstüne zıplar</b> ve duvar üstünde yürür (gölgesi zeminde kalır), <b>bir duvardan ötekine atlar</b>, durup <b>yalanır/uyur</b>. Köpek <b>kahramanı izler</b>, sıkılınca <b>yer kazar</b> (toprak saçılır, bazen 🦴 bulur). Kediyi 4 kare içinde görünce <b>kovalar</b>. Kedi <b>kaçar</b> ve en yakın duvarın üstüne çıkar, köpek dibinde <b>havlar</b>, sonra pes edip döner. Kahraman yakına gelince kedi <b>sürtünür</b> (😺), köpek <b>kuyruk sallar</b>. Kahramanı ok tuşları/dokunarak yürütebilirsin.</div>
+  <div class="note"><b>Onaylanırsa:</b> Hayvanlar çözüm yolunu hiç değiştirmez: kazı yalnız zeminde süsleme ve isteğe bağlı +1 elmastır, kediler kahramanın ve nesnelerin bulunduğu kareye çıkmaz. Rastgelelik bölüm tohumundan gelir, online'da iki ekranda aynı davranır (bugün online'da köpek kapalı, açılacak). Gerçek duvar içinden tünel kazma bulmacayı bozacağı için önerilmez. İstenirse yalnız özel "kazı" kareleri olan yeni bir Macera mekaniği olarak ayrıca tasarlanır.</div>
+</section>
+
+<!-- ================= L2 ================= -->
+<section id="tMini">
+  <div class="note"><b>Bugün:</b> 10 mini oyun aynı cihazda iki kişi ya da bilgisayara karşı oynanıyor. <b>Online'da mini oyun yok.</b> Öneri: aşağıdaki kartlarda <span style="color:var(--ok)">ONLINE</span> rozetliler ilk turda online'a açılır. Kartlara dokununca online bekleme odası görünümü açılır.</div>
+  <div class="grid" id="miniGrid"></div>
+  <div class="lobby" id="lobby">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b id="lbTitle">💎 Elmas Kapışması</b><span style="font-size:12px;color:var(--ok)">🟢 Bağlı · ⚡ doğrudan · 38 ms</span></div>
+    <div class="steps" id="lbSteps"></div>
+    <div class="players">
+      <div class="pl w" id="plW"><div style="font-size:28px">💧</div><b>Bulut</b><div class="r">Hazırlanıyor…</div></div>
+      <div class="pl f ready" id="plF"><div style="font-size:28px">🔥</div><b>Güneş</b><div class="r">✓ Hazır</div></div>
+    </div>
+    <div class="count" id="lbCount"></div>
+    <button class="big" id="lbReady">✓ Hazırım</button>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Süre 60 sn · Kazanan Güneş–Bulut skoruna işlenir · Ev sahibi oyunu yönetir, misafirin hamleleri doğrudan bağlantıyla gider.</p>
+  </div>
+  <div class="note"><b>Onaylanırsa:</b> (1) Online mini oyun: ev sahibi otoriter, mevcut durum paketi + doğrudan bağlantı. Önce 5 oyun (💎 🛷 🎨 🏃 🐍), sonra kalanlar. (2) Her oyunda 3 adımlı öğretici kart (yukarıdaki gibi) ve "Hazırım" eşleşmesi. (3) Bilgisayar rakibine 3 zorluk. (4) <span style="color:var(--gold)">YENİ</span> rozetli 2 öneri: hayvanlarla oynanan küçük oyunlar. Hangilerini istediğini söylemen yeterli.</div>
+</section>
+
+<script>
+"use strict";
+// ---------- sekmeler
+document.querySelectorAll("nav button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.querySelectorAll("nav button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+    document.querySelectorAll("section").forEach(function (s) { s.classList.toggle("on", s.id === b.dataset.t); });
+    resizeAll();
+  });
+});
+var DIRS = [[0,-1],[1,0],[0,1],[-1,0]];
+function mazeGen(n, seed) {
+  var r = seed; function rnd() { r = (r * 1103515245 + 12345) & 0x7fffffff; return r / 0x7fffffff; }
+  var g = []; for (var y = 0; y < n; y++) { g.push([]); for (var x = 0; x < n; x++) g[y].push(1); }
+  var st = [[1,1]]; g[1][1] = 0;
+  while (st.length) {
+    var c = st[st.length-1], opts = [];
+    DIRS.forEach(function (d) { var nx = c[0]+d[0]*2, ny = c[1]+d[1]*2; if (nx>0&&ny>0&&nx<n-1&&ny<n-1&&g[ny][nx]) opts.push([nx,ny,d]); });
+    if (!opts.length) { st.pop(); continue; }
+    var o = opts[Math.floor(rnd()*opts.length)]; g[c[1]+o[2][1]][c[0]+o[2][0]] = 0; g[o[1]][o[0]] = 0; st.push([o[0],o[1]]);
+  }
+  for (var i = 0; i < n*1.6; i++) { var x2 = 1+Math.floor(rnd()*(n-2)), y2 = 1+Math.floor(rnd()*(n-2)); if (g[y2][x2] && ((g[y2][x2-1]===0&&g[y2][x2+1]===0)||(g[y2-1][x2]===0&&g[y2+1][x2]===0))) g[y2][x2] = 0; }
+  return g;
+}
+function drawBoard(ctx, g, cs, ox, oy, t) {
+  var n = g.length;
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+    var px = ox + x*cs, py = oy + y*cs;
+    if (g[y][x] === 0) { ctx.fillStyle = (x+y)%2 ? "#1d2350" : "#1a1f49"; ctx.fillRect(px, py, cs, cs); }
+  }
+  for (var y2 = 0; y2 < n; y2++) for (var x2 = 0; x2 < n; x2++) {
+    if (g[y2][x2] !== 1) continue;
+    var px2 = ox + x2*cs, py2 = oy + y2*cs, h = cs*.28;
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(px2+2, py2+4, cs, cs);
+    ctx.fillStyle = "#3b2f6e"; ctx.fillRect(px2, py2+cs-h, cs, h);
+    var gr = ctx.createLinearGradient(0, py2-h, 0, py2+cs-h); gr.addColorStop(0, "#7d6fd6"); gr.addColorStop(1, "#5a4bb0");
+    ctx.fillStyle = gr; ctx.fillRect(px2, py2-h, cs, cs);
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(px2, py2-h, cs, 2);
+  }
+}
+function hero(ctx, x, y, cs, col, col2, face, bob) {
+  var r = cs*.34, cx = x, cy = y - cs*.18 - bob;
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x, y+cs*.22, r*.9, r*.35, 0, 0, 7); ctx.fill();
+  var g = ctx.createRadialGradient(cx-r*.3, cy-r*.4, r*.1, cx, cy, r*1.3); g.addColorStop(0, col2); g.addColorStop(1, col);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff"; var ex = face[0]*r*.35, ey = face[1]*r*.3;
+  ctx.beginPath(); ctx.arc(cx-r*.3+ex, cy-r*.1+ey, r*.18, 0, 7); ctx.arc(cx+r*.3+ex, cy-r*.1+ey, r*.18, 0, 7); ctx.fill();
+  ctx.fillStyle = "#101020"; ctx.beginPath(); ctx.arc(cx-r*.3+ex*1.3, cy-r*.1+ey*1.3, r*.09, 0, 7); ctx.arc(cx+r*.3+ex*1.3, cy-r*.1+ey*1.3, r*.09, 0, 7); ctx.fill();
+}
+function fitCanvas(cv) { var d = Math.min(2, window.devicePixelRatio || 1), b = cv.getBoundingClientRect(); cv.width = Math.round(b.width*d); cv.height = Math.round(b.height*d); var c = cv.getContext("2d"); c.setTransform(d,0,0,d,0,0); return { c: c, w: b.width, h: b.height }; }
+
+// =============== L4 yetenek daireleri ===============
+(function () {
+  var stage = document.getElementById("abilStage"), cv = document.getElementById("abilCv"), V, G = mazeGen(11, 7);
+  var me = { x:1, y:1, fx:1, fy:1, face:[1,0], dashT:0, trail:[] }, pal = { x:9, y:9 }, aim = null, fx = [];
+  var tip = document.getElementById("abilTip"), tipT = 0;
+  function say(s) { tip.textContent = s; tip.classList.add("show"); clearTimeout(tipT); tipT = setTimeout(function () { tip.classList.remove("show"); }, 1400); }
+  var cds = { bMain: { cd:2500, t:0, n:3 }, bHint: { cd:4000, t:0 }, bUndo: { cd:600, t:0 }, bEmo: { cd:1500, t:0 } };
+  var hist = [];
+  function free(x, y) { return G[y] && G[y][x] === 0; }
+  function move(dx, dy) { me.face = [dx,dy]; if (free(me.x+dx, me.y+dy)) { hist.push([me.x,me.y]); me.x += dx; me.y += dy; } }
+  function ready(id) { return performance.now() >= cds[id].t && (cds[id].n === undefined || cds[id].n > 0); }
+  function use(id, dir) {
+    var c = cds[id], el = document.getElementById(id);
+    el.classList.add("press"); setTimeout(function () { el.classList.remove("press"); }, 120);
+    if (!ready(id)) { say(c.n === 0 ? "Hak kalmadı" : "Bekleniyor…"); return; }
+    c.t = performance.now() + c.cd;
+    if (id === "bMain") {
+      var d = dir || me.face; me.face = d; c.n -= 1; el.querySelector(".cnt").textContent = c.n;
+      var steps = 0; hist.push([me.x,me.y]);
+      for (var i = 0; i < 2; i++) if (free(me.x+d[0], me.y+d[1])) { me.trail.push([me.x,me.y,performance.now()]); me.x += d[0]; me.y += d[1]; steps++; }
+      me.dashT = performance.now(); say(steps ? "🔥 Alev Atılması · " + steps + " kare" : "🔥 Önü kapalı");
+      for (var k = 0; k < 14; k++) fx.push({ x: me.x, y: me.y, vx:(Math.random()-.5)*3, vy:(Math.random()-.5)*3, t: performance.now() });
+      if (c.n === 0) el.classList.add("off");
+    } else if (id === "bHint") say("💡 Sağdaki sandığa bak");
+    else if (id === "bUndo") { var h = hist.pop(); if (h) { me.x = h[0]; me.y = h[1]; say("↶ Geri alındı"); } else say("Geri alınacak hamle yok"); }
+    else if (id === "bEmo") say("😊 → arkadaşına gönderildi");
+  }
+  // dokunma/fare: kısa dokunuş = kullan, sürükle = nişan
+  ["bMain","bHint","bUndo","bEmo"].forEach(function (id) {
+    var el = document.getElementById(id), start = null;
+    el.addEventListener("pointerdown", function (e) { e.preventDefault(); el.setPointerCapture(e.pointerId); start = [e.clientX, e.clientY]; aim = null; });
+    el.addEventListener("pointermove", function (e) {
+      if (!start || id !== "bMain") return;
+      var dx = e.clientX - start[0], dy = e.clientY - start[1];
+      if (stage.classList.contains("left")) dx = dx; // ekran yönü korunur
+      if (Math.hypot(dx, dy) > 22) aim = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx),0] : [0,Math.sign(dy)];
+    });
+    el.addEventListener("pointerup", function () { if (!start) return; var a = aim; start = null; aim = null; use(id, a); });
+    el.addEventListener("pointercancel", function () { start = null; aim = null; });
+  });
+  stage.querySelectorAll(".pad .b").forEach(function (b) { b.addEventListener("pointerdown", function (e) { e.preventDefault(); var d = b.dataset.d.split(",").map(Number); move(d[0], d[1]); }); });
+  window.addEventListener("keydown", function (e) {
+    if (!document.getElementById("tAbil").classList.contains("on")) return;
+    var k = e.key, m = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] };
+    if (m[k]) { e.preventDefault(); move(m[k][0], m[k][1]); }
+    else if (k === " ") { e.preventDefault(); use("bMain"); }
+    else if (k === "h" || k === "H") use("bHint"); else if (k === "z" || k === "Z") use("bUndo"); else if (k === "q" || k === "Q") use("bEmo");
+  });
+  function setView(v) {
+    stage.classList.toggle("mobile", v === "m"); stage.classList.toggle("desktop", v === "d");
+    document.getElementById("vMob").classList.toggle("on", v === "m"); document.getElementById("vDesk").classList.toggle("on", v === "d");
+    resizeAll();
+  }
+  document.getElementById("vMob").onclick = function () { setView("m"); };
+  document.getElementById("vDesk").onclick = function () { setView("d"); };
+  document.getElementById("vLeft").onclick = function () { stage.classList.toggle("left"); this.classList.toggle("on"); };
+  window.__abilResize = function () { V = fitCanvas(cv); };
+  function frame(now) {
+    if (V && document.getElementById("tAbil").classList.contains("on")) {
+      var c = V.c, n = G.length, cs = Math.floor(Math.min(V.w / (n + .4), (V.h - 60) / (n + .6))), ox = (V.w - cs*n)/2, oy = 46 + cs*.3;
+      c.clearRect(0, 0, V.w, V.h); drawBoard(c, G, cs, ox, oy, now);
+      me.fx += (me.x - me.fx) * .35; me.fy += (me.y - me.fy) * .35;
+      me.trail = me.trail.filter(function (t) { return now - t[2] < 350; });
+      me.trail.forEach(function (t) { c.fillStyle = "rgba(255,140,60," + (.5 - (now - t[2]) / 700) + ")"; c.beginPath(); c.arc(ox + t[0]*cs + cs/2, oy + t[1]*cs + cs/2 - cs*.18, cs*.3, 0, 7); c.fill(); });
+      hero(c, ox + pal.x*cs + cs/2, oy + pal.y*cs + cs/2, cs, "#0d6fb0", "#8fe6ff", [-1,0], Math.sin(now/300)*1.5);
+      hero(c, ox + me.fx*cs + cs/2, oy + me.fy*cs + cs/2, cs, "#c4400f", "#ffb238", me.face, Math.abs(Math.sin(now/160))*2);
+      if (aim) { // nişan oku
+        var ax = ox + me.x*cs + cs/2, ay = oy + me.y*cs + cs/2 - cs*.18;
+        c.strokeStyle = "rgba(255,211,77,.95)"; c.lineWidth = 4; c.setLineDash([6,5]); c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + aim[0]*cs*2.2, ay + aim[1]*cs*2.2); c.stroke(); c.setLineDash([]);
+        c.fillStyle = "rgba(255,211,77,.25)"; for (var s = 1; s <= 2; s++) c.fillRect(ox + (me.x + aim[0]*s)*cs + 3, oy + (me.y + aim[1]*s)*cs + 3, cs - 6, cs - 6);
+      }
+      fx = fx.filter(function (p) { return now - p.t < 500; });
+      fx.forEach(function (p) { var a = (now - p.t) / 500; c.fillStyle = "rgba(255," + (180 - a*100|0) + ",60," + (1 - a) + ")"; c.beginPath(); c.arc(ox + (p.x + .5 + p.vx*a*.4)*cs, oy + (p.y + .3 + p.vy*a*.4)*cs, cs*.08*(1-a)+1, 0, 7); c.fill(); });
+      Object.keys(cds).forEach(function (id) {
+        var cdx = cds[id], el = document.getElementById(id), left = Math.max(0, cdx.t - now), p = left / cdx.cd;
+        el.querySelector(".shade").style.setProperty("--p", (p*100).toFixed(1) + "%");
+        el.querySelector(".sec").textContent = left > 0 ? (left/1000).toFixed(1) : "";
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+// =============== L3 hayvanlar ===============
+(function () {
+  var cv = document.getElementById("petCv"), V, N = 13, G = mazeGen(N, 42), speed = 1, log = document.getElementById("petLog");
+  function say(s) { var d = document.createElement("div"); d.textContent = "• " + s; log.prepend(d); while (log.children.length > 30) log.lastChild.remove(); }
+  function img(svg) { var i = new Image(); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')); return i; }
+  var CAT = [img('<svg viewBox="0 0 32 24"><path d="M24.5 13c3 .2 5-1.8 5.4-4.4" stroke="#8a7864" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="17.5" cy="14.5" rx="8" ry="5" fill="#8a7864" stroke="#2c241c" stroke-width="1"/><path d="M14 13l1-2.6M17.5 12.2v-2.8M21 13l-1-2.6" stroke="#2f2820" stroke-width="1.1" stroke-linecap="round"/><path d="M12 18.4v3.2M15.2 18.8v3M20.4 18.6v3M23.4 18v3" stroke="#fbfaf6" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.2" r="5" fill="#8a7864" stroke="#2c241c" stroke-width="1"/><path d="M4.6 7.8 4.8 2.8l3.6 3.2ZM12.4 7.8l-.2-5-3.6 3.2Z" fill="#8a7864" stroke="#2c241c" stroke-width=".9"/><path d="M8.5 6.2 7.8 9.6c-1.6.6-2.8 1.8-2.8 3 1 1.4 2.2 2.2 3.5 2.2s2.5-.8 3.5-2.2c0-1.2-1.2-2.4-2.8-3Z" fill="#fbfaf6"/><circle cx="6.6" cy="9.6" r="1" fill="#141410"/><circle cx="10.4" cy="9.6" r="1" fill="#141410"/></svg>'),
+             img('<svg viewBox="0 0 32 24"><path d="M24.5 13c3 .2 5-1.8 5.4-4.4" stroke="#8c8571" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="17.5" cy="14.5" rx="8" ry="5" fill="#8c8571" stroke="#2c2a20" stroke-width="1"/><path d="M12 18.4v3.2M15.2 18.8v3M20.4 18.6v3M23.4 18v3" stroke="#7a735e" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.4" r="5.2" fill="#8c8571" stroke="#2c2a20" stroke-width="1"/><path d="M4.6 7 6 4.4l2 2.2ZM12.4 7 11 4.4l-2 2.2Z" fill="#7a735e" stroke="#2c2a20" stroke-width=".9"/><circle cx="6.5" cy="10" r="1.4" fill="#e2aa36"/><circle cx="10.5" cy="10" r="1.4" fill="#e2aa36"/><circle cx="6.5" cy="10.1" r=".8" fill="#16120a"/><circle cx="10.5" cy="10.1" r=".8" fill="#16120a"/></svg>')];
+  var DOG = img('<svg viewBox="0 0 32 24"><path d="M25 12c3-1 5-3 5.5-6" stroke="#e0a64e" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="17.5" cy="14" rx="8.5" ry="5" fill="#e0a64e" stroke="#5a3a14" stroke-width="1"/><path d="M12 18.4v3.4M15.4 18.8v3M20.4 18.6v3.2M23.6 18v3.2" stroke="#c07c2e" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.4" cy="10" r="5.2" fill="#e0a64e" stroke="#5a3a14" stroke-width="1"/><path d="M5 7.2c-2 .4-3 3-2 5.6 1.6 0 2.6-2 2.8-4.2Z" fill="#c07c2e" stroke="#5a3a14" stroke-width=".8"/><path d="M8 12.6c0-1 1-1.6 2.2-1.6h1.8c.8 0 1.2.8.6 1.6-.6.8-1.6 1.2-2.6 1.2S8 13.4 8 12.6Z" fill="#f6dba6"/><circle cx="12.6" cy="11.4" r=".9" fill="#1c140e"/><circle cx="8.8" cy="8.8" r=".9" fill="#2a1a0a"/></svg>');
+  var heroP = { x:1, y:1, fx:1, fy:1 };
+  function freeCells() { var a = []; for (var y = 1; y < N-1; y++) for (var x = 1; x < N-1; x++) if (G[y][x] === 0) a.push([x,y]); return a; }
+  function isWall(x, y) { return G[y] && G[y][x] === 1 && x > 0 && y > 0 && x < N-1 && y < N-1; }
+  var fc = freeCells();
+  function pick(a) { return a[Math.floor(Math.random()*a.length)]; }
+  var cats = [0,1].map(function (k) { var p = pick(fc.filter(function (c) { return c[0]+c[1] > 10; })); return { k:k, x:p[0], y:p[1], fx:p[0], fy:p[1], z:0, fz:0, dir:1, st:"gez", t:0, name:k ? "Minnoş" : "Boncuk", bubble:"", bt:0 }; });
+  var dog = { x:2, y:1, fx:2, fy:1, dir:1, st:"izle", t:0, target:null, bubble:"", bt:0, dirt:[], bored:0 };
+  function bub(a, s) { a.bubble = s; a.bt = performance.now() + 1300; }
+  function bfs(sx, sy, tx, ty) {
+    var q = [[sx,sy]], prev = {}; prev[sx+","+sy] = null;
+    while (q.length) { var c = q.shift(); if (c[0] === tx && c[1] === ty) break;
+      DIRS.forEach(function (d) { var nx = c[0]+d[0], ny = c[1]+d[1], k = nx+","+ny; if (G[ny] && G[ny][nx] === 0 && !(k in prev)) { prev[k] = c; q.push([nx,ny]); } }); }
+    var k2 = tx+","+ty; if (!(k2 in prev)) return null; var path = [], cur = [tx,ty];
+    while (cur && !(cur[0] === sx && cur[1] === sy)) { path.unshift(cur); cur = prev[cur[0]+","+cur[1]]; } return path;
+  }
+  function catStep(c) {
+    // duvar üstündeyse: duvarlar arasında yürür ya da yere iner
+    var opts = [], walls = [], jumps = [];
+    DIRS.forEach(function (d) {
+      var nx = c.x+d[0], ny = c.y+d[1];
+      if (c.z) { if (isWall(nx, ny)) walls.push([nx,ny]); else if (G[ny] && G[ny][nx] === 0) opts.push([nx,ny]); if (isWall(c.x+d[0]*2, c.y+d[1]*2) && !isWall(nx,ny)) jumps.push([c.x+d[0]*2, c.y+d[1]*2]); }
+      else { if (G[ny] && G[ny][nx] === 0) opts.push([nx,ny]); else if (isWall(nx, ny)) walls.push([nx,ny]); }
+    });
+    if (c.z) {
+      if (c.st === "kaç" && performance.now() < c.t) { if (walls.length && Math.random() < .5) go(c, pick(walls), 1); return; }
+      if (jumps.length && Math.random() < .25) { go(c, pick(jumps), 1); bub(c, "🐾 hop!"); say(c.name + " bir duvardan ötekine atladı"); return; }
+      if (walls.length && Math.random() < .6) { go(c, pick(walls), 1); return; }
+      if (opts.length) { go(c, pick(opts), 0); say(c.name + " duvardan indi"); c.st = "gez"; return; }
+      return;
+    }
+    if (walls.length && Math.random() < .14) { go(c, pick(walls), 1); bub(c, "⤴"); say(c.name + " duvarın üstüne zıpladı"); return; }
+    if (Math.random() < .08) { c.st = "uyu"; c.t = performance.now() + 2600; bub(c, "💤"); say(c.name + " kıvrılıp uyudu"); return; }
+    if (opts.length) go(c, pick(opts), 0);
+  }
+  function go(a, p, z) { if (p[0] !== a.x) a.dir = p[0] > a.x ? 1 : -1; a.x = p[0]; a.y = p[1]; if (z !== undefined) a.z = z; }
+  function dist(a, b) { return Math.abs(a.x-b.x) + Math.abs(a.y-b.y); }
+  function startChase(force) {
+    var vis = cats.filter(function (c) { return !c.z; }).sort(function (a, b) { return dist(dog, a) - dist(dog, b); });
+    if (!vis.length) { if (force) say("Bütün kediler duvar üstünde, köpek ulaşamıyor"); return; }
+    if (!force && dist(dog, vis[0]) > 4) return;
+    dog.st = "kovala"; dog.target = vis[0]; dog.t = performance.now() + 6000; bub(dog, "Hav! Hav!"); say("Karamel " + vis[0].name + "'u gördü ve kovalıyor!");
+    vis[0].st = "kaç"; vis[0].t = performance.now() + 5000; bub(vis[0], "🙀");
+  }
+  function catFlee(c) {
+    var walls = []; DIRS.forEach(function (d) { if (isWall(c.x+d[0], c.y+d[1])) walls.push([c.x+d[0], c.y+d[1]]); });
+    if (walls.length) { go(c, pick(walls), 1); bub(c, "⤴ kaçtı!"); say(c.name + " duvarın üstüne kaçtı, köpek yetişemedi"); return; }
+    var best = null, bd = -1; DIRS.forEach(function (d) { var nx = c.x+d[0], ny = c.y+d[1]; if (G[ny] && G[ny][nx] === 0) { var dd = Math.abs(nx-dog.x)+Math.abs(ny-dog.y); if (dd > bd) { bd = dd; best = [nx,ny]; } } });
+    if (best) go(c, best, 0);
+  }
+  function dogTick(now) {
+    if (dog.st === "kaz") { if (now > dog.t) { dog.st = "izle"; if (Math.random() < .5) { bub(dog, "🦴 +1💎"); say("Karamel kazdı ve bir kemik buldu (+1 elmas)"); } else { bub(dog, "…"); say("Karamel kazdı, bir şey çıkmadı"); } } else { for (var i = 0; i < 2; i++) dog.dirt.push({ x: dog.x, y: dog.y, vx:(Math.random()-.5)*1.6, vy:-Math.random()*1.4, t: now }); } return; }
+    if (dog.st === "havla") { if (now > dog.t) { dog.st = "izle"; say("Karamel pes etti, kuyruk sallayarak geri döndü"); } return; }
+    if (dog.st === "kovala") {
+      var c = dog.target;
+      if (c.z) { dog.st = "havla"; dog.t = now + 1600; bub(dog, "Hav! Hav! Hav!"); return; }
+      if (now > dog.t) { dog.st = "izle"; c.st = "gez"; say("Karamel yoruldu, kovalamayı bıraktı"); return; }
+      var path = bfs(dog.x, dog.y, c.x, c.y); if (path && path.length) { go(dog, path[0]); if (dist(dog, c) <= 1) { c.st = "kaç"; catFlee(c); } }
+      return;
+    }
+    // izle: kahramanın arkasında 1–2 kare
+    var dH = dist(dog, heroP);
+    if (dH > 2) { var p = bfs(dog.x, dog.y, heroP.x, heroP.y); if (p && p.length > 1) go(dog, p[0]); dog.bored = 0; }
+    else { dog.bored++; if (dog.bored > 14 && Math.random() < .3) { dog.st = "kaz"; dog.t = now + 1400; dog.bored = 0; bub(dog, "⛏️"); say("Karamel sıkıldı, yeri kazıyor"); } }
+    if (Math.random() < .12) startChase(false);
+  }
+  var last = 0, acc = 0;
+  document.getElementById("pChase").onclick = function () { startChase(true); };
+  document.getElementById("pDig").onclick = function () { dog.st = "kaz"; dog.t = performance.now() + 1400; bub(dog, "⛏️"); say("Karamel yeri kazıyor"); };
+  document.getElementById("pCall").onclick = function () { cats.forEach(function (c) { c.st = "gel"; }); say("Kediler kahramana doğru geliyor"); };
+  document.getElementById("pSpeed").onclick = function () { speed = speed === 1 ? 2 : speed === 2 ? .5 : 1; this.textContent = "⏩ Hız: " + speed + "×"; };
+  function heroMove(dx, dy) { if (G[heroP.y+dy] && G[heroP.y+dy][heroP.x+dx] === 0) { heroP.x += dx; heroP.y += dy; } }
+  window.addEventListener("keydown", function (e) {
+    if (!document.getElementById("tPet").classList.contains("on")) return;
+    var m = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] }[e.key]; if (m) { e.preventDefault(); heroMove(m[0], m[1]); }
+  });
+  cv.addEventListener("pointerdown", function (e) { var b = cv.getBoundingClientRect(), cs = Math.min(b.width, b.height) / N; var tx = Math.floor((e.clientX-b.left)/cs), ty = Math.floor((e.clientY-b.top)/cs); var p = bfs(heroP.x, heroP.y, tx, ty); if (p && p.length) { var i = 0; var iv = setInterval(function () { if (i >= p.length) return clearInterval(iv); heroP.x = p[i][0]; heroP.y = p[i][1]; i++; }, 140); } });
+  window.__petResize = function () { V = fitCanvas(cv); };
+  function frame(now) {
+    if (V && document.getElementById("tPet").classList.contains("on")) {
+      acc += (now - last) * speed; last = now;
+      while (acc > 380) {
+        acc -= 380;
+        cats.forEach(function (c) {
+          if (c.st === "uyu") { if (now > c.t) c.st = "gez"; return; }
+          if (c.st === "kaç" && dog.st === "kovala" && dog.target === c && !c.z) { catFlee(c); return; }
+          if (c.st === "gel") { if (c.z) { c.z = 0; } var p = bfs(c.x, c.y, heroP.x, heroP.y); if (p && p.length > 1) go(c, p[0]); else { c.st = "gez"; bub(c, "😺 mır"); say(c.name + " kahramana sürtündü"); } return; }
+          catStep(c);
+          if (!c.z && dist(c, heroP) === 0) { bub(c, "😺"); }
+        });
+        dogTick(now);
+      }
+      var c = V.c, cs = Math.min(V.w, V.h) / N;
+      c.clearRect(0, 0, V.w, V.h); drawBoard(c, G, cs, 0, 0, now);
+      heroP.fx += (heroP.x - heroP.fx) * .3; heroP.fy += (heroP.y - heroP.fy) * .3;
+      dog.dirt = dog.dirt.filter(function (d) { return now - d.t < 600; });
+      dog.dirt.forEach(function (d) { var a = (now - d.t) / 600; c.fillStyle = "rgba(150,105,60," + (1-a) + ")"; c.fillRect((d.x + .5 + d.vx*a)*cs, (d.y + .75 + d.vy*a + a*a*1.2)*cs, 3, 3); });
+      var ents = [];
+      cats.forEach(function (k) { ents.push(k); }); ents.push(dog);
+      ents.forEach(function (a) { a.fx += (a.x - a.fx) * .22; a.fy += (a.y - a.fy) * .22; a.fz = (a.fz || 0) + ((a.z || 0) - (a.fz || 0)) * .25; });
+      ents.sort(function (a, b) { return a.fy - b.fy; });
+      hero(c, (heroP.fx+.5)*cs, (heroP.fy+.5)*cs, cs, "#c4400f", "#ffb238", [0,1], 0);
+      ents.forEach(function (a) {
+        var isDog = a === dog, w = cs*1.0, h = w*.75, lift = (a.fz||0) * cs*.28 + (a.fz > .05 && a.fz < .95 ? Math.sin(a.fz*Math.PI)*cs*.5 : 0);
+        var bx = (a.fx+.5)*cs, by = (a.fy+.5)*cs;
+        c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(bx, by + cs*.3, w*.35, w*.12, 0, 0, 7); c.fill();
+        var sq = isDog && a.st === "kaz" ? 1 + Math.sin(now/60)*.08 : 1, sleep = a.st === "uyu";
+        c.save(); c.translate(bx, by - lift - (sleep ? -h*.1 : 0)); c.scale(a.dir < 0 ? -sq : sq, sleep ? .8 : 1);
+        if (isDog && a.st === "kaz") c.rotate(.25);
+        var im = isDog ? DOG : CAT[a.k]; if (im.complete) c.drawImage(im, -w/2, -h*.7, w, h);
+        c.restore();
+        if (a.bubble && now < a.bt) { c.font = "600 " + Math.max(11, cs*.32) + "px system-ui"; var tw = c.measureText(a.bubble).width + 10; c.fillStyle = "rgba(10,13,34,.9)"; c.fillRect(bx - tw/2, by - lift - h - cs*.25, tw, cs*.42); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(a.bubble, bx, by - lift - h + cs*.08); }
+      });
+    } else last = now;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(function (t) { last = t; frame(t); });
+  say("Kahramanı ok tuşlarıyla ya da haritaya dokunarak yürüt");
+})();
+
+// =============== L2 mini oyunlar ===============
+(function () {
+  var games = [
+    ["💎","Elmas Kapışması","Sandık it, elmas topla",1,["💎 Elmasları topla","📦 Sandığı it, yol aç","⏱ 60 sn, çok toplayan kazanır"]],
+    ["🛷","Kızak Yarışı","Buzda kayarak elmas topla",1,["❄️ Buzda durana kadar kayarsın","💎 Elmasları topla","🧱 Duvara çarparak dur"]],
+    ["🎨","Boya Savaşı","En çok kareyi boya",1,["👣 Bastığın kare senin renginde","🔁 Rakibin karesini geri boya","⏱ Süre bitince çok boyayan kazanır"]],
+    ["🏃","Ebelemece","Ebe değilken puan topla",1,["🏃 Ebeden kaç","👆 Dokunursan ebe sen olursun","⏱ Ebe değilken her saniye +1"]],
+    ["🐍","Işık Yılanları","İz bırak, çarpan kaybeder",1,["✨ Arkanda ışık izi kalır","🚫 İze çarpan kaybeder","🧠 Rakibin önünü kes"]],
+    ["🪞","Ayna Düellosu","Işını rakibe çevir",0], ["🌀","Portal Saklambaç","Portallı ebelemece",0], ["🥁","Ritim Düellosu","Duvarlar ritimle iner",0], ["🧲","Sandık Sumo","Sandığı rakibe it",0], ["🏆","Final Turnuvası","Rastgele 3 oyun",0],
+    ["🐈","Kedi Yakala","Duvar üstündeki kedileri ilk yakalayan",2,["🐈 Kediler duvarlarda zıplar","🙌 Yanına gidip yakala","🐕 Köpek kedileri senin tarafına sürer"]],
+    ["🦴","Kemik Avı","Köpekle gömülü kemikleri bul",2,["🐕 Köpeğin koklayınca titrer","⛏️ Doğru karede kaz","🦴 En çok kemik bulan kazanır"]]
+  ];
+  var grid = document.getElementById("miniGrid");
+  games.forEach(function (g, i) {
+    var d = document.createElement("div"); d.className = "card"; d.tabIndex = 0;
+    d.innerHTML = '<div class="e">' + g[0] + '</div><h3>' + g[1] + '</h3><p>' + g[2] + '</p>' + (g[3] === 1 ? '<span class="badge on">ONLINE</span>' : g[3] === 2 ? '<span class="badge new">YENİ</span>' : '');
+    d.onclick = function () { open(i); }; d.onkeydown = function (e) { if (e.key === "Enter") open(i); };
+    grid.appendChild(d);
+  });
+  var timer = 0;
+  function open(i) {
+    var g = games[i]; clearInterval(timer);
+    document.getElementById("lbTitle").textContent = g[0] + " " + g[1];
+    var steps = g[4] || ["🎮 " + g[2], "👥 İki kişi online", "🏆 Skora işlenir"];
+    document.getElementById("lbSteps").innerHTML = steps.map(function (s) { var p = s.split(" "); return "<div><span>" + p[0] + "</span>" + p.slice(1).join(" ") + "</div>"; }).join("");
+    var w = document.getElementById("plW"); w.classList.remove("ready"); w.querySelector(".r").textContent = "Hazırlanıyor…";
+    document.getElementById("lbCount").textContent = ""; document.getElementById("lbReady").disabled = false;
+    document.getElementById("lobby").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  document.getElementById("lbReady").onclick = function () {
+    var w = document.getElementById("plW"); w.classList.add("ready"); w.querySelector(".r").textContent = "✓ Hazır"; this.disabled = true;
+    var n = 3, el = document.getElementById("lbCount"); el.textContent = n;
+    timer = setInterval(function () { n--; el.textContent = n > 0 ? n : "Başla!"; if (n <= 0) clearInterval(timer); }, 800);
+  };
+  open(0);
+})();
+
+function resizeAll() { requestAnimationFrame(function () { window.__abilResize && window.__abilResize(); window.__petResize && window.__petResize(); }); }
+window.addEventListener("resize", resizeAll); resizeAll();
+</script>
+</body>
+</html>

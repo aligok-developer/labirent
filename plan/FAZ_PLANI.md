@@ -15,7 +15,7 @@
 
 **→ L2–L4 görsel prototipleri (kullanıcı onayı bekleniyor).** L0 ve L1 bitti. Ardından L2–L4'ün görsel prototipleri kullanıcı onayına sunulur, onaydan sonra uygulanır. Faz K3'ün kalanları L5'e taşındı.
 
-**Aktif çalışma (kilit):** Claude · L2–L4 prototipleri · 2026-12-10 19:50
+**Aktif çalışma (kilit):** _boş_ (Claude, 10 Aralık 20:05: L2–L4 prototipleri kullanıcı onayında)
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
@@ -115,13 +115,19 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 - **Mevcut:** 10 mini oyun yalnız aynı cihazda / bilgisayara karşı (Sezon 2, v32). "Mini oyunların online sürümü" ertelenmişti.
 - **Yapılacak:** Online iki oyuncu mini oyun (ev sahibi otoriter, aynı durum paketi). Bilgisayar rakibi dengesi (YOL_HARITASI açık #7). Her oyuna kısa öğretici kart. Görsel iyileştirmeler prototiple onaylanır.
 
+- **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
+
 #### [ ] L3 — Evcil hayvan davranışları (prototip önce)
 - **Mevcut:** Kediler rastgele gezer, ara sıra tek duvarın üstünden sıçrar. Köpek kahramanı izler, 5 sn durunca kazıp kemik bulur (+1 elmas). Online'da köpek kapalı.
 - **İstenen:** Kedilerin duvar üstlerine/oradan oraya atlaması, köpeğin labirentte kazması, köpeğin kedileri kovalaması (kediler kaçar, duvar üstüne çıkar), oyuncuya tepkiler. Kural: çözüm yolunu bozmaz. Online'da ev sahibinin tohumuyla deterministik olur.
 
+- **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
+
 #### [ ] L4 — Sabit yetenek daireleri (LoL / Dead Cells düzeni) (prototip önce)
 - **Mevcut (K1):** Tek "yetenek" düğmesi bir çark açıyor.
 - **İstenen:** Ekranın sağ altında sürekli görünen yuvarlak yetenek düğmeleri: simge, bekleme süresi halkası, kalan hak, kısayol harfi. Mobilde dokunma, masaüstünde fare ya da klavye (Space/E/Y + 1-2-3). Yön isteyen yetenekte sürükleyerek nişan (mobil) ya da yön tuşu.
+
+- **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
 
 #### [ ] L5 — Tam test, optimizasyon, yayın
 - K3'ün kalanları (ipucu botu, tam Macera botları, S1 denetimi, editör/karakter ekran görüntüleri), Pages yayını, iki gerçek cihazla canlı online deneme.
@@ -317,3 +323,4 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 | 2026-12-10 | Claude | K4 | Genel sürüm temizliği: öpücük ve romantik metin/emoji kaldırıldı (buluşmada hoplama + yıldız, partner→arkadaş, dünya adları), kapalı parti ve final doğum günü içeriği nötr; Birlikte Oyna 21 px taşma giderildi. Online: anında durum gönderimi ve değişen-alan yamaları (misafir gecikmesi yerelde ~50 ms, boşta trafik ~%96 az), davet bağlantısı + paylaş/kopyala + odaya geri dön, ping/pong ile hızlı kopma algılama, oyun içi bağlantı göstergesi, partner yok/arka plandayken bekletme, sunucu v2 (yer değiştirme, no-room, hız/IP sınırı, yama iletimi). Genel sürümde öpücük → sarılma + hoplama. Yeni relayprotocol, onlinerelaytest ve onlinepredtest testleri. Misafir hareket tahmini, aynı ağdaki odalar, claude.ai'de ortak relay. |
 | 2026-12-10 | Claude | K5 | Kişisel içerik tamamen çıkarıldı (parti, doğum günü finali ve melodisi, kişisel şarkı sistemi, Ankara/kampüs adları, gerçek evcil hayvan adları); gece denetiminin P0/P1 bulguları düzeltildi (Atölye düğmesi, Macera duraklatma süresi, H tuşu, Macera adları, ad ekleri, metin/terim tutarlılığı, 7 px yazılar, axe: main/h1/kaydırma/etiket uyumu); ekran taşmaları; DPR ≤ 2; meta etiketleri. |
 | 2026-12-10 | Claude | L | Faz L açıldı (gecikme/kapasite, mini oyun, hayvan, yetenek daireleri). Tespit: K5 değişiklikleri GitHub'a hiç push edilmemişti; önceki sohbette "commit/push yaptım" denmişti, doğru değildi. |
+| 2026-12-10 | Claude | L0–L1 | GitHub App kuruldu; K4+K5 ve L1 push edildi (CI yeşil). WebRTC doğrudan bağlantı: 150 ms gecikmeli relay testinde medyan 250 → 130 ms; kapasite ölçümü planda. L2–L4 prototipi sunuldu. |
