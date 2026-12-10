@@ -1,0 +1,12 @@
+name = "labirent-relay"
+main = "cf_worker.js"
+compatibility_date = "2026-12-01"
+
+[durable_objects]
+bindings = [
+  { name = "MAZE_ROOM", class_name = "MazeRoom" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MazeRoom"]
