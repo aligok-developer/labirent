@@ -76,4 +76,5 @@ Mobil cihazda klavye kısayollarına ihtiyaç bırakmadan tüm yetenekleri kulla
 
 ## Uygulama kaydı
 
-- 10 Aralık 2026: Kullanıcının mobil yetenek, online görünüm, başlangıç, tehdit, hikâye, müzik, hayvan ve editör istekleri bu plan altında toplandı. K1’den başlanacak.
+- 10 Aralık 2026: Kullanıcının mobil yetenek, online görünüm, başlangıç, tehdit, hikâye, müzik, hayvan ve editör istekleri bu plan altında toplandı.
+- 10 Aralık 2026: K1 mobil yetenek çarkı, K2 host görünümü ve tek 1–200 online hikâye akışı uygulandı; `FAZ_K_DENETIM_MATRISI.md` ile kanıt/test eşlemesi kaydedildi. Hikâye testi yeni `coopIntro` panellerine göre güncellendi; derleme, yapı, GFAZ, hikâye ve müzik kontrolleri tekrarlandı.
