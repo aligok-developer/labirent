@@ -790,4 +790,48 @@
     #mazeGrid .step-dust.is-leaf { --dc:#8fe08a; }
     @keyframes step-dust { 0% { opacity:.9; transform:translate(0,0) scale(1); } 100% { opacity:0; transform:translate(calc(var(--mx,0) * 9px), calc(var(--my,0) * 6px - 7px)) scale(.6); } }
     @media (prefers-reduced-motion: reduce) { #mazeGrid .maze-actor .walk-rig { animation:none !important; transition:none; } }
+
+    /* ===== Editör + Karakter Atölyesi görsel düzeni ===== */
+    #screenEditor .ed-wrap { gap:16px; }
+    #screenEditor .ed-top, #screenEditor .ed-share { padding:14px 16px; border:1px solid rgba(244,214,146,.24); border-radius:18px; background:linear-gradient(145deg,rgba(38,45,98,.92),rgba(18,22,55,.94)); box-shadow:0 14px 32px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08); }
+    #screenEditor .ed-top { position:sticky; top:0; z-index:8; }
+    #screenEditor .ed-name { background:rgba(6,10,32,.35); border-color:rgba(255,255,255,.16); min-height:42px; }
+    #screenEditor .ed-name input { font-size:16px; }
+    #screenEditor .ed-themes { padding:2px 2px 6px; scrollbar-width:thin; }
+    #screenEditor .ed-theme, #screenEditor .ed-chip { min-height:38px; }
+    #screenEditor .ed-main { gap:18px; }
+    #screenEditor .ed-board-col, #screenEditor .ed-palette { padding:14px; border:1px solid rgba(244,214,146,.2); border-radius:20px; background:linear-gradient(160deg,rgba(22,28,69,.94),rgba(12,16,43,.94)); box-shadow:0 16px 34px rgba(0,0,0,.22); }
+    #screenEditor .ed-grid { border-width:4px; border-color:#ffd36a; border-radius:15px; box-shadow:0 0 0 1px rgba(255,255,255,.15),0 14px 28px rgba(0,0,0,.35); }
+    #screenEditor .ed-cell { transition:filter .12s,transform .12s; }
+    #screenEditor .ed-cell:hover { filter:brightness(1.22); z-index:1; }
+    #screenEditor .ed-info { min-height:36px; display:grid; place-items:center; padding:5px 10px; border-radius:10px; background:rgba(0,0,0,.18); }
+    #screenEditor .ed-tools { grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); gap:8px; }
+    #screenEditor .ed-tool { min-height:62px; padding:8px 4px; border-radius:14px; background:rgba(255,255,255,.055); }
+    #screenEditor .ed-tool[aria-pressed="true"] { transform:translateY(-1px); box-shadow:0 0 0 2px rgba(255,211,77,.22),0 8px 18px rgba(0,0,0,.2); }
+    #screenEditor .ed-share { margin-top:0; }
+    #ovSkin .skin-panel { width:min(980px,calc(100vw - 24px)); max-height:min(92vh,900px); overflow:auto; padding:20px; border:1px solid rgba(244,214,146,.3); background:linear-gradient(145deg,#202762,#111535 72%); box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.1); }
+    #ovSkin #skinTitle { margin:0 0 14px; font-size:clamp(22px,3vw,30px); letter-spacing:-.02em; }
+    #ovSkin .skin-top { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:10px; border-radius:16px; background:rgba(0,0,0,.16); }
+    #ovSkin .skin-seg { padding:4px; border-radius:13px; background:rgba(255,255,255,.06); }
+    #ovSkin .skin-chip { min-height:42px; border-radius:11px; transition:transform .12s,background .12s; }
+    #ovSkin .skin-chip[aria-pressed="true"] { transform:translateY(-1px); box-shadow:0 5px 14px rgba(0,0,0,.22); }
+    #ovSkin .skin-main { gap:18px; align-items:start; }
+    #ovSkin .skin-canvas-wrap { border:1px solid rgba(255,211,77,.28); border-radius:20px; padding:12px; background:radial-gradient(circle at 50% 25%,rgba(255,211,120,.22),rgba(8,12,38,.18) 58%),rgba(4,8,26,.32); box-shadow:inset 0 1px rgba(255,255,255,.1),0 14px 28px rgba(0,0,0,.2); }
+    #ovSkin #skinCanvas { border-radius:13px; }
+    #ovSkin .skin-side { gap:12px; }
+    #ovSkin .skin-tools { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    #ovSkin .skin-tool { min-height:52px; border-radius:13px; background:rgba(255,255,255,.06); }
+    #ovSkin .skin-tool[aria-pressed="true"] { background:linear-gradient(145deg,rgba(255,211,77,.28),rgba(255,150,80,.12)); border-color:#ffd36a; }
+    #ovSkin .skin-palette { gap:8px; padding:9px; border-radius:14px; background:rgba(0,0,0,.14); }
+    #ovSkin .skin-actions { gap:8px; }
+    @media (max-width:720px) {
+      #screenEditor .ed-top { position:static; }
+      #screenEditor .ed-main { gap:12px; }
+      #screenEditor .ed-board-col, #screenEditor .ed-palette { padding:10px; border-radius:16px; }
+      #ovSkin .skin-panel { padding:12px; width:calc(100vw - 12px); }
+      #ovSkin .skin-top { grid-template-columns:1fr; }
+      #ovSkin .skin-main { grid-template-columns:1fr; }
+      #ovSkin .skin-canvas-wrap { max-width:320px; margin:auto; }
+      #ovSkin .skin-tools { grid-template-columns:repeat(3,1fr); }
+    }
   </style>
