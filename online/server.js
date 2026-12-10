@@ -265,7 +265,7 @@ wss.on('connection', (ws, req) => {
 // Bu yüzden gece 03:00–07:00 (Türkiye saati, UTC+3) uyanık tutmaz: ayda ~620 saat, eski Oregon servisine pay kalır.
 // O saatlerde oynayan olursa ilk bağlantı ~1 dk sürer (istemci "Sunucu uyanıyor…" gösterir). KEEPALIVE=0 ile kapanır.
 const selfUrl = process.env.RENDER_EXTERNAL_URL || process.env.SELF_URL || '';
-const quiet = String(process.env.KEEPALIVE_QUIET_TR || '3-7').split('-').map(Number); // [başlangıç, bitiş) saat
+const quiet = String(process.env.KEEPALIVE_QUIET_TR || '5-6').split('-').map(Number); // [başlangıç, bitiş) saat
 function quietNow(date = new Date()) {
   const h = (date.getUTCHours() + 3) % 24;
   const [a, b] = quiet;

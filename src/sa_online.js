@@ -197,39 +197,19 @@
       // (labirent.onrender.com) eski paketler için açık kalır ama uyur.
       var SIGNAL_URL = "wss://labirent-eu.onrender.com";
       var SIGNAL_WAKE_URL = "https://labirent-eu.onrender.com/healthz", signalWakePromise = null, signalWakeAt = 0;
+      // Arka planda sessiz ısıtma: bağlantıyı ASLA bloklamaz (WebSocket doğrudan açılır).
       function wakeSignalServer() {
-        if (signalWakePromise && Date.now() - signalWakeAt < 10 * 60 * 1000) return signalWakePromise;
+        if (signalWakePromise && Date.now() - signalWakeAt < 60 * 1000) return signalWakePromise;
         signalWakeAt = Date.now();
-        online.wakeAt = Date.now(); online.waking = true;
         signalWakePromise = new Promise(function (resolve) {
-          // Ücretsiz Render uykudan 30–90 sn'de kalkar; istek uyanana kadar bekletilir, erken kesip yeniden denemek uyanmayı yavaşlatır
-          var deadline = Date.now() + 150000, done = false;
-          function finish(ok) {
-            if (done) return;
-            done = true;
-            online.waking = false;
-            resolve(Boolean(ok));
-            if (!ok) { signalWakePromise = null; signalWakeAt = 0; }
-            try { renderCoopOnline(); } catch (e) {}
-          }
-          function check() {
-            if (done) return;
-            var controller = typeof AbortController === "function" ? new AbortController() : null;
-            var timer = window.setTimeout(function () { if (controller) controller.abort(); }, 30000);
-            var request;
-            try { request = window.fetch(SIGNAL_WAKE_URL, { cache: "no-store", signal: controller ? controller.signal : undefined }); }
-            catch (error) { window.clearTimeout(timer); retry(); return; }
-            request.then(function (response) { if (!response.ok) return null; return response.json(); }).then(function (status) {
-              window.clearTimeout(timer);
-              if (status && status.ok) { finish(true); return; }
-              retry();
-            }, function () { window.clearTimeout(timer); retry(); });
-          }
-          function retry() {
-            if (Date.now() >= deadline) { finish(false); return; }
-            window.setTimeout(check, 1800);
-          }
-          check();
+          if (typeof window.fetch !== "function") { resolve(false); return; }
+          var controller = typeof AbortController === "function" ? new AbortController() : null;
+          var timer = window.setTimeout(function () { if (controller) controller.abort(); resolve(false); }, 5000);
+          try {
+            window.fetch(SIGNAL_WAKE_URL, { cache: "no-store", signal: controller ? controller.signal : undefined })
+              .then(function (r) { window.clearTimeout(timer); resolve(Boolean(r && r.ok)); },
+                function () { window.clearTimeout(timer); resolve(false); });
+          } catch (e) { window.clearTimeout(timer); resolve(false); }
         });
         return signalWakePromise;
       }
@@ -240,7 +220,7 @@
           return new Promise(function (resolve, reject) {
             var ws, callbacks = [], joined = false, settled = false, seenPresence = false, dead = false;
             var lastRx = Date.now(), pongSeen = false, pingTimer = null;
-            try { ws = new WebSocket(SIGNAL_URL); } catch (e) { reject(new Error("signal-error")); return; }
+            try { ws = new WebSocket(SIGNAL_URL + "?room=" + encodeURIComponent(name)); } catch (e) { reject(new Error("signal-error")); return; }
             var peer = { sameTab: false, kind: "viewer", presence: {} };
             // ---- Doğrudan bağlantı (WebRTC DataChannel). Relay buluşma, kayıt ve yedek yoludur.
             // Her yama bir sıra numarası (_s) taşır; iki yoldan gelen yamalar anahtar bazında en yeniyle birleşir.
@@ -299,7 +279,7 @@
               rtcClose();
               if (!(serverV >= 3 && typeof window.RTCPeerConnection === "function") || window.__klNoRtc || dead) return null;
               var pc;
-              try { pc = new window.RTCPeerConnection({ iceServers: window.__klRtcIce || RTC_ICE }); } catch (e) { return null; }
+              try { pc = new window.RTCPeerConnection({ iceServers: window.__klRtcIce || RTC_ICE, iceCandidatePoolSize: 2 }); } catch (e) { return null; }
               rtc = { pc: pc, dc: null, open: false, cands: [] };
               var me = rtc;
               pc.onicecandidate = function (e) { if (e.candidate && rtc === me) rawSend({ type: "rtc", data: { c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate } }); };
@@ -334,7 +314,7 @@
                 if (rtc.remote) rtcAddCands(rtc);
               }
             }
-            var timer = window.setTimeout(function () { failJoin("signal-timeout"); }, 12000);
+            var timer = window.setTimeout(function () { failJoin("signal-timeout"); }, 6000);
             function failJoin(code) {
               if (settled) return;
               settled = true;
@@ -439,7 +419,7 @@
               else if (m.type === "peer-joined") {
                 keySeq = {};
                 // Karşı taraf (yeniden) geldi: ev sahibi doğrudan bağlantı teklif eder
-                if (role === "host" && joined) window.setTimeout(function () { if (!dead) rtcStart(true); }, 150);
+                if (role === "host" && joined && !dead) rtcStart(true);
               } else if (m.type === "peer-left") {
                 rtcClose();
                 keySeq = {};
@@ -480,9 +460,11 @@
               window.claude.use("room").then(function (api) { window.clearTimeout(timer); resolve(api || makeSignalApi()); }, function () { window.clearTimeout(timer); resolve(makeSignalApi()); });
               return;
             }
-            if (/\.github\.io$|^localhost$|^127\.0\.0\.1$/i.test(window.location.hostname)) { resolve(makeSignalApi()); return; }
+            var h = window.location.hostname || "", ref = "";
+            try { ref = document.referrer || ""; } catch (e) {}
+            if (!/claude|anthropic/i.test(h) && !/claude|anthropic/i.test(ref)) { resolve(makeSignalApi()); return; }
             tries += 1;
-            if (tries > 30) { resolve(makeSignalApi()); return; }
+            if (tries > 3) { resolve(makeSignalApi()); return; }
             window.setTimeout(wait, 100);
           })();
         });
@@ -500,22 +482,24 @@
 
       // Lobi: açık odaları listele (oda kuran lobide kendini duyurur)
       // Relay: aynı ağdaki (aynı genel IP) bekleyen odalar
-      var nearbyTimer = null;
+      var nearbyTimer = null, nearbyAt = 0, nearbyBusy = false;
       function pollNearby() {
         if (nearbyTimer) { window.clearTimeout(nearbyTimer); nearbyTimer = null; }
         if (!online.api || !online.api.isSignal || online.role || screenCoop.hidden) return;
+        if (nearbyBusy || Date.now() - nearbyAt < 1500) { nearbyTimer = window.setTimeout(pollNearby, 4000); return; }
+        nearbyBusy = true; nearbyAt = Date.now();
         var controller = typeof AbortController === "function" ? new AbortController() : null;
         var t = window.setTimeout(function () { if (controller) controller.abort(); }, 4000);
         try {
           window.fetch(SIGNAL_URL.replace(/^ws/, "http") + "/nearby", { cache: "no-store", signal: controller ? controller.signal : undefined })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) {
-              window.clearTimeout(t);
+              window.clearTimeout(t); nearbyBusy = false;
               var list = j && Array.isArray(j.rooms) ? j.rooms.filter(function (r) { return r && /^[A-Z0-9]{4}$/.test(r.code); }).map(function (r) { return { code: r.code, ch: r.ch === "gunes" ? "gunes" : "bulut", busy: false }; }) : [];
               var sig = JSON.stringify(list);
               if (sig !== JSON.stringify(online.rooms)) { online.rooms = list; if (!screenCoop.hidden && !online.role && online.status === "idle") renderCoopOnline(); }
-            }, function () { window.clearTimeout(t); });
-        } catch (e) {}
+            }, function () { window.clearTimeout(t); nearbyBusy = false; });
+        } catch (e) { nearbyBusy = false; }
         nearbyTimer = window.setTimeout(pollNearby, 4000);
       }
       function watchLobby() {
@@ -564,21 +548,43 @@
         } catch (error) {}
       }
 
-      function joinRoom(code, role, opts) {
+      function joinRoom(code, role, opts, token) {
         var api = online.api;
         if (!api) return Promise.reject(new Error("no-api"));
         var name = "kl-" + code.toLowerCase();
-        if (api.isSignal) return wakeSignalServer().then(function (ready) {
-          if (!ready) throw new Error("signal-timeout");
-          return api.join(name, role, opts).catch(function (error) {
-            var c = error && error.message;
-            if (c !== "signal-timeout" && c !== "signal-closed" && c !== "signal-error") throw error;
-            // Sunucu yeni uyandıysa ya da yeniden başlıyorsa bir kez daha dene
-            signalWakePromise = null; signalWakeAt = 0;
-            return wakeSignalServer().then(function (again) { if (!again) throw error; return api.join(name, role, opts); });
-          });
+        if (!api.isSignal) return api.join(name).catch(function () { return api; }); // claude odası desteklemiyorsa ortak lobiye dön
+        // Doğrudan WebSocket aç (önden /healthz bekleme yok: uyanık sunucuda ~0,2 sn, fetch engellense bile çalışır).
+        // Yalnız sunucu uyuyorsa / ağ gecikirse 2,5 sn sonra "Sunucu uyanıyor…" gösterip 120 sn'ye kadar dener.
+        var startAt = Date.now(), deadline = startAt + 120000;
+        online.wakeAt = startAt; online.waking = false;
+        return new Promise(function (resolve, reject) {
+          var slowTimer = window.setTimeout(function () {
+            if (token != null && token !== online.joinToken) return;
+            if (online.status === "connecting") { online.waking = true; try { renderCoopOnline(); } catch (e) {} }
+          }, 2500);
+          function done(ok, val) {
+            window.clearTimeout(slowTimer);
+            online.waking = false;
+            if (ok) resolve(val); else reject(val);
+          }
+          function attempt(n) {
+            if (token != null && token !== online.joinToken) { done(false, new Error("cancelled")); return; }
+            api.join(name, role, opts).then(function (room) { done(true, room); }, function (error) {
+              var c = error && error.message;
+              var transient = c === "signal-timeout" || c === "signal-closed" || c === "signal-error";
+              if (!transient || Date.now() >= deadline || (token != null && token !== online.joinToken)) {
+                done(false, error);
+                return;
+              }
+              online.waking = true;
+              try { renderCoopOnline(); } catch (e) {}
+              // Arka planda uyanma dürtüsü (bloklamaz)
+              try { signalWakePromise = null; signalWakeAt = 0; wakeSignalServer(); } catch (e) {}
+              window.setTimeout(function () { attempt(n + 1); }, n === 0 ? 500 : 1400);
+            });
+          }
+          attempt(0);
         });
-        return api.join(name).catch(function () { return api; }); // claude odası desteklemiyorsa ortak lobiye dön
       }
       function roomJoinError(error, role) {
         var code = error && error.message;
@@ -599,7 +605,7 @@
         var token = ++online.joinToken;
         online.status = "connecting";
         renderCoopOnline();
-        joinRoom(code, "host").then(function (room) {
+        joinRoom(code, "host", null, token).then(function (room) {
           if (token !== online.joinToken) { try { room.leave(); } catch (e) {} return; }
           online.room = room;
           online.role = "host";
@@ -634,7 +640,7 @@
         var token = ++online.joinToken;
         online.status = "connecting";
         renderCoopOnline();
-        joinRoom(code, "guest", { strict: !rejoin }).then(function (room) {
+        joinRoom(code, "guest", { strict: !rejoin }, token).then(function (room) {
           if (token !== online.joinToken) { try { room.leave(); } catch (e) {} return; }
           online.room = room;
           online.role = "guest";
@@ -661,6 +667,7 @@
       function leaveRoom() {
         var wasInGame = mazeGame && mazeGame.online;
         online.joinToken += 1;
+        online.waking = false;
         sessSet("kl.room", null);
         clearInviteHash();
         if (online.reconnectTimer) { window.clearTimeout(online.reconnectTimer); online.reconnectTimer = null; }
@@ -706,7 +713,7 @@
         oldUnsub.forEach(function (u) { try { u(); } catch (error) {} });
         online.unsub = [];
         try { if (online.room && online.room !== online.api && online.room.leave) online.room.leave(); } catch (error) {}
-        joinRoom(code, role).then(function (newRoom) {
+        joinRoom(code, role, null, token).then(function (newRoom) {
           if (token !== online.joinToken || !online.role) { try { newRoom.leave(); } catch (e) {} return; }
           online.room = newRoom;
           online.role = role;
