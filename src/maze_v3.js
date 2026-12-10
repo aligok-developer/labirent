@@ -155,6 +155,16 @@
 
       var mazeWorldTimerId = null;
       var MAZE_DIRS = [{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
+      // Rastgele bölüm üretiminde oynanabilirlik sözleşmesi. Bu değerler yalnız
+      // görsel yerleşimi değil, oyuncunun çözümü okuyabilmesi için gerekli ritmi korur.
+      var GAMEPLAY_STANDARDS = {
+        minKeyGatePathGap: 3,
+        minGoldKeyChestDistance: 6,
+        minGoalPath: 8,
+        maxMandatoryDensity: .42,
+        maxStartHazardDistance: 3,
+        minCollectibleBranches: 1
+      };
 
       function getMazeStage(level) {
         return MAZE_STAGES[Math.max(0, Math.min(MAZE_STAGES.length - 1, (Number(level) || 1) - 1))];
@@ -278,7 +288,7 @@
           var cell = path[s.index];
           if (reserved(cell.x, cell.y)) return;
           if (s.type === "gate") {
-            var keyCandidates = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach < s.index && ci2.attach > prevPlaced && ci2.attach > 0 && !reserved(ci2.x, ci2.y); });
+              var keyCandidates = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach <= s.index - GAMEPLAY_STANDARDS.minKeyGatePathGap && ci2.attach > prevPlaced && ci2.attach > 0 && !reserved(ci2.x, ci2.y); });
             var keyCell = null;
             if (keyCandidates.length) {
               var maxDepth = keyCandidates.reduce(function (a, b) { return Math.max(a, b.depth); }, 0);
@@ -286,7 +296,8 @@
               var pool = deep.length ? deep : keyCandidates;
               keyCell = pool[Math.floor(Math.random() * pool.length)];
             } else {
-              for (var pi = s.index - 1; pi > prevPlaced && pi >= 1 && !keyCell; pi -= 1) if (!reserved(path[pi].x, path[pi].y)) keyCell = info[mazeKey(path[pi].x, path[pi].y)];
+              var fallbackGap = Math.min(GAMEPLAY_STANDARDS.minKeyGatePathGap, Math.max(1, s.index - prevPlaced - 1));
+              for (var pi = s.index - fallbackGap; pi > prevPlaced && pi >= 1 && !keyCell; pi -= 1) if (!reserved(path[pi].x, path[pi].y)) keyCell = info[mazeKey(path[pi].x, path[pi].y)];
             }
             if (!keyCell) return;
             var kc = level >= 10 ? KEY_COLORS[gateNo % KEY_COLORS.length] : "any";
@@ -1057,7 +1068,27 @@
           Object.keys(objects).forEach(function (k) { if (objects[k].type === "shard") { objects[k].color = gemN % 2 ? "gunes" : "bulut"; gemN += 1; } });
         }
         required += detours;
-        return { objects: objects, vents: vents, wisps: wisps, shadows: shadows, shards: shards, required: required, pathLength: L - 1, portals: portals, duo: duo, optExtra: optExtra };
+        // Üretim kalitesi: her bölümde ölçülebilir kabul bilgisi saklanır.
+        // Bu alan testlerde ve hata ayıklamada kullanılır; oyunun deterministik
+        // çözümünü değiştirmez.
+        var keyGateGaps = [], goldChestGaps = [], branchCount = 0;
+        Object.keys(objects).forEach(function (ok) {
+          var oo = objects[ok], inf = info[ok];
+          if (inf && !inf.onPath && inf.depth >= 1) branchCount += 1;
+          if (!oo || oo.type !== "gate") return;
+          var gateAttach = inf ? inf.attach : 0;
+          var kc = Object.keys(objects).map(function (kk) { return { k: kk, o: objects[kk], i: info[kk] }; }).filter(function (z) { return z.o && z.o.type === "key" && z.o.c === oo.c && z.i; });
+          if (kc.length) keyGateGaps.push(gateAttach - kc[0].i.attach);
+        });
+        Object.keys(objects).forEach(function (ck2) {
+          if (objects[ck2].type !== "chest") return;
+          var xy = ck2.split(",").map(Number), dist2 = {}, q2 = [{ x: xy[0], y: xy[1] }]; dist2[ck2] = 0;
+          for (var qi2 = 0; qi2 < q2.length; qi2 += 1) MAZE_DIRS.forEach(function (d2) { var nx2 = q2[qi2].x + d2.x, ny2 = q2[qi2].y + d2.y, nk2 = mazeKey(nx2, ny2); if (open(nx2, ny2) && !(nk2 in dist2)) { dist2[nk2] = dist2[mazeKey(q2[qi2].x, q2[qi2].y)] + 1; q2.push({ x: nx2, y: ny2 }); } });
+          Object.keys(objects).forEach(function (gk2) { if (objects[gk2].type === "gkey" && dist2[gk2] != null) goldChestGaps.push(dist2[gk2]); });
+        });
+        var quality = { minKeyGateGap: keyGateGaps.length ? Math.min.apply(Math, keyGateGaps) : null, minGoldKeyChestDistance: goldChestGaps.length ? Math.min.apply(Math, goldChestGaps) : null, pathLength: L - 1, branchCells: branchCount };
+        quality.ok = quality.pathLength >= (level >= 3 ? GAMEPLAY_STANDARDS.minGoalPath : 1) && (quality.minKeyGateGap == null || quality.minKeyGateGap >= GAMEPLAY_STANDARDS.minKeyGatePathGap) && (quality.minGoldKeyChestDistance == null || quality.minGoldKeyChestDistance >= GAMEPLAY_STANDARDS.minGoldKeyChestDistance);
+        return { objects: objects, vents: vents, wisps: wisps, shadows: shadows, shards: shards, required: required, pathLength: L - 1, portals: portals, duo: duo, optExtra: optExtra, quality: quality };
       }
 
       function mazeHash(x, y, seed) {
@@ -2552,6 +2583,7 @@
           grid: grid,
           start: start,
           goal: goal,
+          quality: plan.quality || null,
           player: { x: start.x, y: start.y },
           prevCell: { x: start.x, y: start.y },
           facing: "down",
