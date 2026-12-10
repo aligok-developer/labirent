@@ -1,0 +1,58 @@
+name: Canlı çok tarayıcılı test
+
+# Yayındaki siteyi ve Frankfurt relay'ini GitHub'ın makinesinden (ABD, Linux) Chromium, Firefox ve WebKit ile dener.
+# pair : bu makinede tarayıcı çiftleri birbiriyle oynar (chromium→firefox, firefox→webkit, webkit→chromium).
+# guest: başka bir makinede (ör. Türkiye'deki bir bilgisayarda) kurulmuş odalara misafir olarak katılır.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'pair ya da guest'
+        default: 'pair'
+      browsers:
+        description: 'pair için tarayıcılar'
+        default: 'chromium,firefox,webkit'
+      code:
+        description: 'guest için oda kod(lar)ı, virgülle'
+        default: ''
+      browser:
+        description: 'guest için tarayıcı(lar), virgülle (kodlarla sırayla eşleşir)'
+        default: 'firefox'
+      sure:
+        description: 'guest: ev sahibinin bölümü başlatmasını en çok kaç sn bekle'
+        default: '240'
+
+permissions:
+  contents: read
+
+jobs:
+  canli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright ve tarayıcılar
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Relay sağlık
+        run: curl -s --max-time 90 https://labirent-eu.onrender.com/healthz; echo
+      - name: Canlı test
+        env:
+          KL_SHOTS: canli_shots
+        run: |
+          if [ "${{ inputs.mode }}" = "guest" ]; then
+            python tests/canlitest.py --mode guest --code "${{ inputs.code }}" --browser "${{ inputs.browser }}" --sure "${{ inputs.sure }}"
+          else
+            python tests/canlitest.py --mode pair --browsers "${{ inputs.browsers }}"
+          fi
+      - name: Ekran görüntüleri
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canli-ekranlar
+          path: canli_shots
+          if-no-files-found: ignore
