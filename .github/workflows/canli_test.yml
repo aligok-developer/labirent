@@ -36,6 +36,7 @@ jobs:
           python-version: '3.12'
       - name: Playwright ve tarayıcılar
         run: |
+          sudo apt-get update -qq
           pip install playwright
           python -m playwright install --with-deps chromium firefox webkit
       - name: Relay sağlık
