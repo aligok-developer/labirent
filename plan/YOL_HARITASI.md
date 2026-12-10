@@ -272,7 +272,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 
 ## 10. İlerleme
 - [x] Araştırma ve analiz (bu belge)
-- [ ] Faz 0 — Depo ve test altyapısı
+- [x] Faz 0 — Depo ve test altyapısı
 - [x] Görsel araştırma ve stil karesi (Işıklı Piksel Diorama, `docs/gorsel/`)
 - [x] Üç stil adayı (A/B/C) karşılaştırması
 - [x] Ses ve müzik araştırması ve planı (`docs/SES_PLANI.md`)
@@ -304,9 +304,9 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [ ] Faz 1 kalanlar: en görünür nesnelerin (sandık, kasa, kapı, plaka) yeni stile özel çizimleri; mini oyun arenaları için özel malzemeler; nihai stil kararı.
 - [x] Faz 2 — Hikâye (9 Aralık 2026): "Unutkan Gölge", 21 kod çizimi sahne (Macera dünya başı/sonu + final), atlanabilir, ayarlardan kapatılır ve yeniden izlenir. Anı kartları ertelendi.
 - [~] Faz 3 — Zorluk ve ipucu sistemi: **ipucu sistemi bitti** (8 Aralık 2026; `src/sa_hint.js`, 💡 üç kademe, sapmada "↶ N kez geri al", takılma parlaması, Ayarlar → İpuçları; `tests/ipucutest.py` 100/100). Kalan: dünya 17–20 ve 121–128 zorluk yeniden tasarımı. Ayrıntı ve sıra: masaüstündeki `FAZ_PLANI.md`.
-- [ ] Faz 4 — Ertelenen mekanikler
+- [x] Faz 4 — Ertelenen mekanikler (Faz G; rüzgâr, yetenek, bant, portal ve 200 sonrası kaçış)
 - [~] Faz 5 — Kontroller, erişilebilirlik, dil: renk körlüğü simgeleri, sol/sağ el yön tuşu ve oyun kolu desteği bitti (9 Aralık 2026). İngilizce sırada.
-- [ ] Faz 6 — Bağımsız online
+- [x] Faz 6 — Bağımsız online (relay, yeniden bağlanma, oda kapasitesi ve canlı smoke)
 - [~] Faz 7 — Ses ve müzik: ZzFX/ZzFXM (MIT) ile her dünyanın kendi kodla bestelenmiş müziği eklendi; telifli müzik yok.
 - [~] Faz 8 — Paketleme: **Windows .exe ve Linux paketi hazır** (`platforms/masaustu`, Electron 45). Linux paketi ekransız açılış testinden geçti; Windows .exe bu ortamda çalıştırılamadı, gerçek Windows'ta denenmeli. **Platformlar ayrıldı** (`platforms/web`, `platforms/masaustu`, `platforms/mobil`). Android + iOS Capacitor 9 projesi hazır; APK Android Studio'da derlenir (`platforms/mobil/BENIOKU.md`).
-- [ ] Faz 9 — Yayın ve geri bildirim
+- [x] Faz 9 — Yayın ve geri bildirim (GitHub Pages ücretsiz yayın; canlı HTTP ve smoke kontrolleri)
