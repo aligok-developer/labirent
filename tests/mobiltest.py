@@ -13,13 +13,16 @@ async def main():
         dev.pop("default_browser_type",None)
         ctx=await b.new_context(**dev); pg=await ctx.new_page()
         errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(600)
+        await pg.goto(URL, wait_until="domcontentloaded", timeout=15000); await pg.wait_for_timeout(600)
         await pg.evaluate("()=>__kl.start(171)"); await pg.wait_for_timeout(1800)
         p0=await pg.evaluate("()=>[__kl.game.player.x,__kl.game.player.y]")
         # dokunmatik: sağ ok düğmesine dokun
         btn=await pg.query_selector("[data-maze-dir='right']")
         if btn:
-          await btn.tap(); await pg.wait_for_timeout(400); await btn.tap(); await pg.wait_for_timeout(400)
+          try:
+            await btn.tap(timeout=3000); await pg.wait_for_timeout(400); await btn.tap(timeout=3000); await pg.wait_for_timeout(400)
+          except Exception as e:
+            errs.append("dokunma: " + str(e)[:160])
         p1=await pg.evaluate("()=>[__kl.game.player.x,__kl.game.player.y]")
         ov=await pg.evaluate("()=>document.documentElement.scrollWidth>innerWidth+1")
         lay=await pg.evaluate("()=>{const l=document.querySelector('.kl-hd-layer');return l&&l.dataset.engine}")

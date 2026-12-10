@@ -36,7 +36,8 @@ async def main():
                     if not f.get(k): fails.append(k)
                 if f.get("finalPanels") != 5: fails.append("final %s" % f.get("finalPanels"))
                 if f.get("listItems", 0) < 4: fails.append("liste %s" % f.get("listItems"))
-                if res["panel"] != 43: fails.append("panel %s" % res["panel"])
+                # coopIntro, online kampanyanın 1. bölümden başlamasını doğrulayan iki yeni paneldir.
+                if res["panel"] != 45: fails.append("panel %s" % res["panel"])
             await pg.evaluate("()=>{__kl.storyTest=true; __kl.storyShow(['g18a']);}"); await pg.wait_for_timeout(700)
             fit = await pg.evaluate(FIT); res[name] = fit
             if not fit["ok"]: fails.append("tasma " + name)
