@@ -618,7 +618,7 @@
         if (!b) return;
         b.hidden = !(g && g.adv) || Boolean(g && (g.online || g.race));
         var mb = $("btnMagnet");
-        if (mb) { mb.hidden = !(g && g.adv && g.adv.magnet); mb.classList.toggle("is-armed", Boolean(g && g.adv && g.adv.aim)); mb.textContent = g && g.adv && g.adv.magnet ? (heroIsGunes() ? "🧲" : "🧲") : "🧲"; mb.dataset.mode = g && g.adv && g.adv.magnet ? (heroIsGunes() ? "pull" : "push") : ""; }
+        if (mb) { mb.hidden = !(g && g.adv && g.adv.magnet); mb.classList.toggle("is-armed", Boolean(g && g.adv && g.adv.aim)); mb.dataset.mode = g && g.adv && g.adv.magnet ? (heroIsGunes() ? "pull" : "push") : ""; }
         if (g && g.adv) { b.disabled = !g.adv.undo.length || g.complete; $("undoCount").textContent = g.adv.undo.length ? String(Math.min(99, g.adv.undo.length)) : ""; }
       }
 

@@ -831,7 +831,8 @@
           });
           bar.appendChild(b);
         });
-        var stage = mazeGrid.parentNode;
+        // Tahtanın altına (sütun akışına) koy: tahta alanının satırına girerse tahtayı daraltıp kaydırıyordu
+        var stage = mazeGrid.parentNode.parentNode;
         stage.parentNode.insertBefore(bar, stage.nextSibling);
         var chip = document.createElement("p");
         chip.id = "netChip";
@@ -941,6 +942,44 @@
         roomPresence({ lv: online.lastLv, st: null });
         hostPushSnapshot(true);
       }
+      // ---------- Mini oyunlar online (Faz L2) ----------
+      // Ev sahibi oyunu yönetir; misafirin hamleleri "m" girdisi olarak gelir, durum aynı anlık görüntüyle döner.
+      // Başlangıçta 3-2-1 geri sayım: iki taraf aynı anda başlar.
+      var ONLINE_MINIS = ["gems", "sled", "paint", "tag", "tron"];
+      function miniMakeOnline(g, role, myIdx) {
+        g.online = { role: role, myIdx: myIdx };
+        g.ctx = null; heroUse(myIdx); g.activeHero = myIdx;
+        $("gameKicker").textContent = "🌐 MİNİ OYUN · ONLINE";
+        $("touchHint").textContent = "🌐 Online: yalnız kendi karakterini (" + chEmoji(online.ch) + " " + chName(online.ch) + ") yönetirsin. " + ((MINI_RULES[g.mini.id] || {}).how || "");
+        syncSwapButton(); syncAdvButtons(); syncEmoBar();
+        renderMazeGrid(); updateMazeHud();
+      }
+      function onlineStartMini(id) {
+        if (online.role !== "host" || ONLINE_MINIS.indexOf(id) < 0) return;
+        online.ep = Date.now();
+        online.fx = []; online.fxSeq = 0; online.end = null; online.lastSt = ""; online.pending = [];
+        miniStart(id, "online");
+        var g = mazeGame;
+        if (!g || g.kind !== "mini") return;
+        miniMakeOnline(g, "host", myIdxFor(online.ch));
+        g.miniWait = true;
+        online.lastLv = { mini: id, ep: online.ep, hc: online.ch };
+        online.sentKeys = null;
+        roomPresence({ lv: online.lastLv, st: null });
+        hostPushSnapshot(true);
+        var ep = online.ep, n = 3, cx = Math.floor(g.size / 2), cy = Math.floor(g.size / 2);
+        (function count() {
+          if (mazeGame !== g || online.ep !== ep || g.complete) return;
+          if (g.paused) { window.setTimeout(count, 300); return; }
+          if (n > 0) { showMazeFloatText(String(n), cx, cy, "gold"); sound(440, .08, "sine"); n -= 1; hostPushSnapshot(false); window.setTimeout(count, 800); return; }
+          g.miniWait = false; g.started = true;
+          showMazeFloatText("Başla!", cx, cy, "gold"); sound(880, .12, "sine");
+          try { dismissMazeBanner(); } catch (error) {}
+          if (g.readyChip && g.readyChip.parentNode) g.readyChip.parentNode.removeChild(g.readyChip);
+          g.readyChip = null;
+          hostPushSnapshot(true);
+        })();
+      }
       function advMakeOnline(g, role, myIdx) {
         g.online = { role: role, myIdx: myIdx };
         g.ctx = null; heroUse(myIdx); g.activeHero = myIdx;
@@ -1015,7 +1054,7 @@
         // Arkadaşın hamlesi işlenir işlenmez sonucu gönder (110 ms'lik turu bekleme)
         if (did) hostPushSnapshot(false);
       }
-      var SNAP_SKIP = { adv: 1, board: 1, grid: 1, explored: 1, visited: 1, readyChip: 1, bannerTimeout: 1, kittens: 1, trail: 1, ctx: 1, player: 1, prevCell: 1, heroType: 1, activeHero: 1, wet: 1, facing: 1, paused: 1, transitioning: 1, complete: 1, online: 1, noContinue: 1, kind: 1, level: 1, mode: 1, size: 1, start: 1, goal: 1, dateKey: 1, bannerKicker: 1, goalPartner: 1, duo: 1, theme: 1, seed: 1, chestWarnAt: 1 };
+      var SNAP_SKIP = { adv: 1, banner: 1, miniWaitT: 1, board: 1, grid: 1, explored: 1, visited: 1, readyChip: 1, bannerTimeout: 1, kittens: 1, trail: 1, ctx: 1, player: 1, prevCell: 1, heroType: 1, activeHero: 1, wet: 1, facing: 1, paused: 1, transitioning: 1, complete: 1, online: 1, noContinue: 1, kind: 1, level: 1, mode: 1, size: 1, start: 1, goal: 1, dateKey: 1, bannerKicker: 1, goalPartner: 1, duo: 1, theme: 1, seed: 1, chestWarnAt: 1 };
       var IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
       function snapEnc(v, depth) {
         if (depth > 6) return null;
@@ -1157,7 +1196,19 @@
       // ---------- Misafir tarafı ----------
       function guestReadHost(pr) {
         var lv = pr && pr.lv;
-        if (lv && lv.adv && typeof lv.ep === "number" && lv.ep !== online.curEp) {
+        if (lv && lv.mini && typeof lv.ep === "number" && lv.ep !== online.curEp) {
+          online.curEp = lv.ep;
+          online.lastFx = 0;
+          online.hugShown = true;
+          online.lastSnapN = 0; online.pred = []; online.predBlock = 0;
+          online.ch = lv.hc === "gunes" ? "bulut" : "gunes";
+          if (ONLINE_MINIS.indexOf(lv.mini) >= 0) {
+            miniStart(lv.mini, "online");
+            if (mazeGame && mazeGame.kind === "mini") { miniStopBot(); miniMakeOnline(mazeGame, "guest", myIdxFor(online.ch)); stopMazeWorld(); }
+          }
+          if (online.guestTimer) window.clearInterval(online.guestTimer);
+          online.guestTimer = window.setInterval(guestTick, 100);
+        } else if (lv && lv.adv && typeof lv.ep === "number" && lv.ep !== online.curEp) {
           online.curEp = lv.ep;
           online.lastFx = 0;
           online.hugShown = true;
@@ -1228,7 +1279,7 @@
         heroUse(g.online.myIdx);
         g.activeHero = g.online.myIdx;
         guestReconcile(g);
-        if (g.started && !wasStarted) {
+        if (g.started && (!wasStarted || g.banner)) {
           dismissMazeBanner();
           if (g.readyChip && g.readyChip.parentNode) g.readyChip.parentNode.removeChild(g.readyChip);
           g.readyChip = null;
@@ -1261,7 +1312,7 @@
           try { celebrateMazeHeart(g.goal.x, g.goal.y, g.level); } catch (error) {}
           baseHug();
         }
-        if (st.end && !g.complete) (g.kind === "adv" ? finishMazeLevel : baseFinish)(Boolean(st.end.s), st.end.r || "goal");
+        if (st.end && !g.complete) (g.kind === "adv" || g.kind === "mini" ? finishMazeLevel : baseFinish)(Boolean(st.end.s), st.end.r || "goal");
       }
       function sendInput(kind, a, b) {
         var g = mazeGame;
@@ -1387,6 +1438,22 @@
         box.appendChild(cont);
         box.appendChild(map);
         box.appendChild(race);
+        // Faz L2: online mini oyunlar (yalnız arkadaş bağlıyken ev sahibinde)
+        if (online.role === "host" && online.partner && typeof miniStart === "function") {
+          var mw = document.createElement("div");
+          mw.className = "coop-minis";
+          var mh = document.createElement("b");
+          mh.textContent = "🎮 Mini oyunlar · online";
+          mw.appendChild(mh);
+          ONLINE_MINIS.forEach(function (id) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "btn coop-minibtn"; b.dataset.mini = id;
+            b.textContent = miniName(id);
+            b.addEventListener("click", function () { onlineStartMini(id); });
+            mw.appendChild(b);
+          });
+          box.appendChild(mw);
+        }
         $("coopLevelsHint").textContent = online.role === "host" && online.partner ? "Seçtiğin bölüm ikinizde aynı anda başlar 🌐" : (online.role === "host" ? "Arkadaşın bağlanınca online başlar; şimdi başlarsan bu cihazda oynarsın." : "Bu cihazda iki kişi oynarsınız 🎮 (online için yukarıdan oda kur).");
       }
       function renderCoopOnline() {

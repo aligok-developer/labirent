@@ -1,4 +1,5 @@
-"""Mobil web yetenek çarkı: Macera yeteneği görünür, yön seçilir ve atılma çalışır."""
+"""Yetenek dairesi (Faz L4): mobilde büyük daire görünür (≥44 px), sürükleyerek yön seçilir ve atılma çalışır;
+dokunuş bakılan yöne kullanır; tahtayla çakışmaz; masaüstünde E tuşu aynı işi yapar."""
 import asyncio, json, os
 from playwright.async_api import async_playwright
 
@@ -24,18 +25,27 @@ async def main():
           [[1,1],[2,1],[3,1]].forEach(([x,y])=>{g.grid[y][x]=0;delete g.objects[x+','+y];});
           return {adv:Boolean(g.adv), hidden:b.hidden, display:getComputedStyle(b).display, rect:{x:r.x,y:r.y,w:r.width,h:r.height}, wheel:!!document.getElementById('abilityWheel')};
         }""")
-        await page.locator("#btnAbility").tap()
-        await page.wait_for_timeout(80)
-        opened = await page.evaluate("()=>!document.getElementById('abilityWheel').hidden")
-        await page.locator("#abilityWheel [data-wheel-dir=right]").tap()
-        await page.wait_for_timeout(60)
-        selected = await page.evaluate("()=>({dir:__kl.game.facing,pressed:document.querySelector('#abilityWheel [data-wheel-dir=right]').getAttribute('aria-pressed')})")
-        await page.locator("#abilityWheelUse").tap()
+        # Sürükle → sağa nişan → bırak: 2 kare atılır
+        r = before["rect"]; cx, cy = r["x"] + r["w"] / 2, r["y"] + r["h"] / 2
+        await page.evaluate("""([cx,cy])=>{const b=document.getElementById('btnAbility');const o={pointerId:7,pointerType:'touch',isPrimary:true,bubbles:true,clientX:cx,clientY:cy};
+          b.dispatchEvent(new PointerEvent('pointerdown',o));
+          b.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:cx+30}));
+          b.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:cx+60}));}""", [cx, cy])
+        opened = await page.evaluate("()=>document.getElementById('btnAbility').dataset.aim")
+        selected = await page.evaluate("()=>({dir:__kl.game.facing,pressed:document.getElementById('btnAbility').dataset.aim})")
+        await page.evaluate("""([cx,cy])=>{const b=document.getElementById('btnAbility');b.dispatchEvent(new PointerEvent('pointerup',{pointerId:7,pointerType:'touch',isPrimary:true,bubbles:true,clientX:cx+60,clientY:cy}));}""", [cx, cy])
         await page.wait_for_timeout(500)
-        after = await page.evaluate("()=>({x:__kl.game.player.x,y:__kl.game.player.y,left:__kl.game.abilityLeft,wheelHidden:document.getElementById('abilityWheel').hidden})")
-        result = {"before": before, "opened": opened, "selected": selected, "after": after, "errors": errors[:4]}
+        after = await page.evaluate("""()=>{const g=__kl.game,a=document.getElementById('btnAbility').getBoundingClientRect(),m=document.getElementById('mazeGrid').getBoundingClientRect();
+          const hit=!(a.right<=m.left||a.left>=m.right||a.bottom<=m.top||a.top>=m.bottom);
+          return {x:g.player.x,y:g.player.y,left:g.abilityLeft,noOverlap:!hit,aimCleared:!document.getElementById('btnAbility').dataset.aim}}""")
+        # Dokunuş: bakılan yöne (sol) kullanır
+        await page.evaluate("()=>{const g=__kl.game;g.facing='left';if(g.heroes[g.ctx])g.heroes[g.ctx].facing='left';}")
+        await page.locator("#btnAbility").tap()
+        await page.wait_for_timeout(500)
+        tap = await page.evaluate("()=>({x:__kl.game.player.x,left:__kl.game.abilityLeft})")
+        result = {"before": before, "aim": opened, "selected": selected, "after": after, "tap": tap, "errors": errors[:4]}
         print(json.dumps(result, ensure_ascii=False))
-        ok = before["adv"] and not before["hidden"] and before["display"] != "none" and before["rect"]["w"] >= 40 and opened and selected["dir"] == "right" and selected["pressed"] == "true" and after["x"] == 3 and after["left"] == 1 and after["wheelHidden"] and not errors
+        ok = before["adv"] and not before["hidden"] and before["display"] != "none" and before["rect"]["w"] >= 40 and before["rect"]["h"] >= 44 and opened == "right" and selected["dir"] == "right" and after["x"] == 3 and after["left"] == 1 and after["noOverlap"] and after["aimCleared"] and tap["x"] == 1 and tap["left"] == 0 and not errors
         print("YETENEKMOBILSONUC", "OK" if ok else "HATA")
         await browser.close()
         raise SystemExit(0 if ok else 1)

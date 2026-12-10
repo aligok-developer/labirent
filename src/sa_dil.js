@@ -220,6 +220,7 @@
     [/^Emoji gönder (.+)$/, function (m) { return "Send emoji " + m[1]; }],
     [/^Online: sen (.+) · arkadaşın (.+)\. Kalpte buluşun!$/, function (m) { return "Online: you " + m[1] + " · partner " + m[2] + ". Meet at the heart!"; }],
     [/^🌐 Online: yalnız kendi karakterini \((.+)\) yönetirsin\. Geri al kapalı; yeniden başlatmayı ev sahibi yapar\.$/, function (m) { return "🌐 Online: you only control your character (" + m[1] + "). Undo is off; host restarts."; }],
+    [/^🌐 Online: yalnız kendi karakterini \((.+)\) yönetirsin\. (.+)$/, function (m) { return "🌐 Online: you only control your character (" + m[1] + "). " + dilCev(m[2]); }],
     [/^🌐 Online oyunda süre durmaz · (.+)$/, function (m) { return "🌐 Timer keeps running online · " + dilCev(m[1]); }],
     [/^(.+) odasına bağlanılıyor…$/, function (m) { return "Connecting to room " + m[1] + "…"; }],
     [/^Bu bölümde: (.+)$/, function (m) { return "In this level: " + dilCev(m[1]); }],
