@@ -236,6 +236,98 @@
             var lastRx = Date.now(), pongSeen = false, pingTimer = null;
             try { ws = new WebSocket(SIGNAL_URL); } catch (e) { reject(new Error("signal-error")); return; }
             var peer = { sameTab: false, kind: "viewer", presence: {} };
+            // ---- Doğrudan bağlantı (WebRTC DataChannel). Relay buluşma, kayıt ve yedek yoludur.
+            // Her yama bir sıra numarası (_s) taşır; iki yoldan gelen yamalar anahtar bazında en yeniyle birleşir.
+            var serverV = 0, sendSeq = 0, keySeq = {}, rtc = null, rtcPend = {}, rtcPendSeq = 0, rtcFlushTimer = null, rtcPingTimer = null;
+            var RTC_ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
+            function nextSeq() { sendSeq = Math.max(sendSeq + 1, Date.now()); return sendSeq; }
+            function applyPresence(next) {
+              next = next || {};
+              var sq = typeof next._s === "number" ? next._s : 0;
+              Object.keys(next).forEach(function (key) {
+                if (key === "_s") return;
+                if (sq && (keySeq[key] || 0) > sq) return; // daha yenisi öteki yoldan geldi
+                if (sq) keySeq[key] = sq;
+                if (next[key] === null) delete peer.presence[key]; else peer.presence[key] = next[key];
+              });
+              seenPresence = true;
+              notifyPeers([peer]);
+            }
+            function rawSend(obj) { try { if (ws.readyState === WebSocket.OPEN) { ws.send(JSON.stringify(obj)); return true; } } catch (e) {} return false; }
+            function rtcOpen() { return Boolean(rtc && rtc.open && rtc.dc && rtc.dc.readyState === "open"); }
+            function flushPend(quiet) {
+              if (rtcFlushTimer) { window.clearTimeout(rtcFlushTimer); rtcFlushTimer = null; }
+              if (!Object.keys(rtcPend).length) return;
+              var patch = rtcPend; patch._s = rtcPendSeq; rtcPend = {};
+              rawSend(quiet ? { type: "presence", presence: patch, quiet: 1 } : { type: "presence", presence: patch });
+            }
+            function setPath(p) { online.netPath = p; try { renderNet(); } catch (e) {} }
+            function rtcClose() {
+              if (!rtc) return;
+              var was = rtc.open, r = rtc; rtc = null;
+              if (rtcPingTimer) { window.clearInterval(rtcPingTimer); rtcPingTimer = null; }
+              try { if (r.dc) r.dc.close(); } catch (e) {}
+              try { r.pc.close(); } catch (e) {}
+              // Doğrudan yoldan gidip sunucuya yalnız kaydedilenleri şimdi karşıya da ilet (kayıp olmasın)
+              if (was) flushPend(false);
+              setPath("relay");
+            }
+            function rtcSetupDc(dc) {
+              rtc.dc = dc;
+              dc.onopen = function () {
+                if (!rtc || rtc.dc !== dc) return;
+                rtc.open = true;
+                setPath("p2p");
+                var ping = function () { try { if (dc.readyState === "open") dc.send(JSON.stringify({ type: "ping", t: Date.now() })); } catch (e) {} };
+                ping(); rtcPingTimer = window.setInterval(ping, 2000);
+              };
+              dc.onclose = function () { if (rtc && rtc.dc === dc) rtcClose(); };
+              dc.onmessage = function (ev) {
+                var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+                if (m.type === "presence") applyPresence(m.presence);
+                else if (m.type === "ping") { try { dc.send(JSON.stringify({ type: "pong", t: m.t })); } catch (e) {} }
+                else if (m.type === "pong" && typeof m.t === "number") { online.rtt = Math.max(1, Date.now() - m.t); renderNet(); }
+              };
+            }
+            function rtcStart(initiator) {
+              rtcClose();
+              if (!(serverV >= 3 && typeof window.RTCPeerConnection === "function") || window.__klNoRtc || dead) return null;
+              var pc;
+              try { pc = new window.RTCPeerConnection({ iceServers: window.__klRtcIce || RTC_ICE }); } catch (e) { return null; }
+              rtc = { pc: pc, dc: null, open: false, cands: [] };
+              var me = rtc;
+              pc.onicecandidate = function (e) { if (e.candidate && rtc === me) rawSend({ type: "rtc", data: { c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate } }); };
+              pc.onconnectionstatechange = function () { if (rtc === me && (pc.connectionState === "failed" || pc.connectionState === "closed")) rtcClose(); };
+              if (initiator) {
+                rtcSetupDc(pc.createDataChannel("kl", { ordered: true }));
+                pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
+                  .then(function () { if (rtc === me) rawSend({ type: "rtc", data: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } } }); })
+                  .catch(function () { if (rtc === me) rtcClose(); });
+              } else pc.ondatachannel = function (e) { if (rtc === me) rtcSetupDc(e.channel); };
+              // NAT geçilemezse (simetrik NAT vb.) 10 sn sonra vazgeç: relay yolu zaten çalışıyor
+              window.setTimeout(function () { if (rtc === me && !me.open) rtcClose(); }, 10000);
+              return me;
+            }
+            function rtcAddCands(r) {
+              var list = r.cands; r.cands = [];
+              list.forEach(function (c) { try { r.pc.addIceCandidate(c).catch(function () {}); } catch (e) {} });
+            }
+            function onRtc(data) {
+              if (!data || dead) return;
+              if (data.sdp && data.sdp.type === "offer") {
+                var r = rtcStart(false); if (!r) return;
+                r.pc.setRemoteDescription(data.sdp).then(function () { r.remote = true; rtcAddCands(r); return r.pc.createAnswer(); })
+                  .then(function (a) { return r.pc.setLocalDescription(a); })
+                  .then(function () { if (rtc === r) rawSend({ type: "rtc", data: { sdp: { type: r.pc.localDescription.type, sdp: r.pc.localDescription.sdp } } }); })
+                  .catch(function () { if (rtc === r) rtcClose(); });
+              } else if (data.sdp && data.sdp.type === "answer" && rtc && !rtc.remote) {
+                var r2 = rtc;
+                r2.pc.setRemoteDescription(data.sdp).then(function () { r2.remote = true; rtcAddCands(r2); }).catch(function () { if (rtc === r2) rtcClose(); });
+              } else if (data.c && rtc) {
+                rtc.cands.push(data.c);
+                if (rtc.remote) rtcAddCands(rtc);
+              }
+            }
             var timer = window.setTimeout(function () { failJoin("signal-timeout"); }, 12000);
             function failJoin(code) {
               if (settled) return;
@@ -248,6 +340,7 @@
               if (dead) return;
               dead = true;
               if (pingTimer) { window.clearInterval(pingTimer); pingTimer = null; }
+              rtcClose();
               callbacks.slice().forEach(function (x) { if (x.fail) { try { x.fail(error); } catch (e) {} } });
             }
             function sendPing() {
@@ -268,7 +361,22 @@
               callbacks.slice().forEach(function (x) { try { x.ok({ peers: peers }); } catch (e) {} });
             }
             var room = {
-              presence: function (patch) { try { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "presence", presence: patch })); } catch (e) {} },
+              presence: function (patch) {
+                var sq = nextSeq(), body = {};
+                Object.keys(patch || {}).forEach(function (k) { body[k] = patch[k]; });
+                body._s = sq;
+                if (rtcOpen()) {
+                  try { rtc.dc.send(JSON.stringify({ type: "presence", presence: body })); }
+                  catch (e) { rtcClose(); rawSend({ type: "presence", presence: body }); return; }
+                  // Sunucu da son durumu bilsin (yeniden katılan için) ama karşıya ikinci kez yollamasın
+                  Object.keys(patch || {}).forEach(function (k) { rtcPend[k] = patch[k]; });
+                  rtcPendSeq = sq;
+                  if (!rtcFlushTimer) rtcFlushTimer = window.setTimeout(function () { rtcFlushTimer = null; flushPend(true); }, 600);
+                  return;
+                }
+                flushPend(false);
+                rawSend({ type: "presence", presence: body });
+              },
               onPeers: function (ok, fail) {
                 var entry = { ok: ok, fail: fail };
                 callbacks.push(entry);
@@ -277,6 +385,7 @@
               },
               leave: function () {
                 dead = true;
+                rtcClose();
                 if (pingTimer) { window.clearInterval(pingTimer); pingTimer = null; }
                 try { ws.close(); } catch (e) {}
                 return Promise.resolve();
@@ -303,24 +412,31 @@
               var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
               if (m.type === "pong") {
                 pongSeen = true;
-                if (typeof m.t === "number" && m.t > 0) { online.rtt = Math.max(1, Date.now() - m.t); renderNet(); }
+                if (typeof m.v === "number") serverV = m.v;
+                if (!rtcOpen() && typeof m.t === "number" && m.t > 0) { online.rtt = Math.max(1, Date.now() - m.t); renderNet(); }
                 return;
               }
               if (m.type === "joined") {
+                if (typeof m.v === "number") serverV = m.v;
                 if (!settled) {
                   joined = true; settled = true; window.clearTimeout(timer);
+                  setPath("relay");
+                  // Odada zaten biri varsa (misafir sonradan geldi) ev sahibi teklif yapar; burada yalnız bekle
                   pingTimer = window.setInterval(checkAlive, 4000);
                   sendPing();
                   resolve(room);
                 }
               } else if (m.type === "full" || (m.type === "error" && m.code === "room-full")) failJoin("room-full");
               else if (m.type === "error") failJoin(m.code || "signal-error");
-              else if (m.type === "presence") {
-                var next = m.presence || {};
-                Object.keys(next).forEach(function (key) { if (next[key] === null) delete peer.presence[key]; else peer.presence[key] = next[key]; });
-                seenPresence = true;
-                notifyPeers([peer]);
+              else if (m.type === "presence") applyPresence(m.presence);
+              else if (m.type === "rtc") onRtc(m.data);
+              else if (m.type === "peer-joined") {
+                keySeq = {};
+                // Karşı taraf (yeniden) geldi: ev sahibi doğrudan bağlantı teklif eder
+                if (role === "host" && joined) window.setTimeout(function () { if (!dead) rtcStart(true); }, 150);
               } else if (m.type === "peer-left") {
+                rtcClose();
+                keySeq = {};
                 peer.presence = {};
                 seenPresence = false;
                 notifyPeers([]);
@@ -771,7 +887,7 @@
         chip.hidden = !show;
         if (!show) return;
         var st = netState();
-        var key = st + "|" + (st === "ok" ? Math.round(online.rtt / 10) : "");
+        var key = st + "|" + (st === "ok" ? Math.round(online.rtt / 10) + "|" + (online.netPath || "") : "");
         if (chip.dataset.k === key) return;
         chip.dataset.k = key;
         chip.className = "net-chip is-" + st;
@@ -780,6 +896,13 @@
         var t = document.createElement("span");
         t.textContent = txt;
         chip.appendChild(t);
+        if (st === "ok" && online.netPath) {
+          var np = document.createElement("span");
+          np.className = "net-path is-" + online.netPath;
+          np.textContent = online.netPath === "p2p" ? "⚡ doğrudan" : "☁️ sunucu";
+          np.title = online.netPath === "p2p" ? "Arkadaşınla doğrudan bağlısın (en düşük gecikme)" : "Bağlantı sunucu üzerinden gidiyor";
+          chip.appendChild(np);
+        }
         if (st === "ok" && online.rtt) {
           var ms = document.createElement("span");
           ms.className = "net-ms";

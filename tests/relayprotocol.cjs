@@ -75,6 +75,23 @@ async function main() {
     const patch = await waitFor(guest, (x) => x.type === 'presence');
     assert.deepEqual(patch.presence, { st: { n: 1 } }, 'yalnız yama iletilmeli');
 
+    // 3b) v3: WebRTC sinyali yalnız odadaki diğer oyuncuya iletilir; quiet yama saklanır ama iletilmez
+    assert.equal(pong.v, 3, 'sunucu sürümü 3 olmalı');
+    host.send(JSON.stringify({ type: 'rtc', data: { sdp: { type: 'offer', sdp: 'v=0' } } }));
+    const sig = await waitFor(guest, (x) => x.type === 'rtc');
+    assert.deepEqual(sig.data, { sdp: { type: 'offer', sdp: 'v=0' } });
+    host.send(JSON.stringify({ type: 'rtc', data: { c: 'x'.repeat(20000) } }));
+    host.send(JSON.stringify({ type: 'presence', presence: { q: 7, _s: 99 }, quiet: 1 }));
+    await sleep(250);
+    assert.ok(!guest.inbox.some((x) => x.type === 'rtc' || (x.type === 'presence' && x.presence.q === 7)), 'büyük sinyal ve quiet yama iletilmemeli');
+    const qh = await join(url, 'kl-qqqq', 'host', { pid: 'qhostpid0001' }); all.push(qh);
+    qh.send(JSON.stringify({ type: 'presence', presence: { kl: 1, q: 7 }, quiet: 1 }));
+    await sleep(100);
+    const late = await join(url, 'kl-qqqq', 'guest', { strict: 1, pid: 'qguestpid001' }); all.push(late);
+    const stored = await waitFor(late, (x) => x.type === 'presence');
+    assert.equal(stored.presence.q, 7, 'quiet yama sonradan katılana tam durumda gelmeli');
+    late.close(); qh.close(); await sleep(100);
+
     // 4) Aynı oyuncu yeniden bağlanır (eski soket henüz kapanmadı): eskisinin yerine geçer, partnere "ayrıldı" gitmez
     guest.inbox.length = 0;
     const host2 = await join(url, 'kl-abcd', 'host', { pid: 'hostpid00001' }); all.push(host2);
@@ -120,7 +137,7 @@ async function main() {
     all.push(...extra);
     assert.ok(refused >= 1, 'IP sınırı aşılınca bağlantı reddedilmeli');
 
-    console.log('RELAYPROTOCOL OK no-room=1 pong=1 patch=1 replace=1 nearby=1 rate=' + got + ' ip-refused=' + refused);
+    console.log('RELAYPROTOCOL OK no-room=1 pong=1 patch=1 rtc=1 quiet=1 replace=1 nearby=1 rate=' + got + ' ip-refused=' + refused);
   } finally {
     for (const c of all) { try { c.close(); } catch {} }
     server.kill();

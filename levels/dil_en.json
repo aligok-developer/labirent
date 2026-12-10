@@ -1732,6 +1732,10 @@
 "💎 5 · +15 hamle": "💎 5 · +15 moves",
 "★ Hedefe ulaş · ★ Tüm elmasları topla · ★ Hamle hedefini tut · Zorluğu Ayarlar'dan değiştirebilirsin": "★ Reach the target · ★ Collect all gems · ★ Stay within the move limit · Change difficulty in Settings",
 "🧭 Macera (Sezon 2)": "🧭 Adventure (Season 2)",
-"Bölüm": "Level"
+"Bölüm": "Level",
+"⚡ doğrudan": "⚡ direct",
+"☁️ sunucu": "☁️ server",
+"Arkadaşınla doğrudan bağlısın (en düşük gecikme)": "Directly connected to your friend (lowest latency)",
+"Bağlantı sunucu üzerinden gidiyor": "Connection goes through the server"
 }
 }

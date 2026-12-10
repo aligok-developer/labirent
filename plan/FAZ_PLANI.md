@@ -13,9 +13,9 @@
 
 ## 0. Sıradaki faz
 
-**→ Faz K3 — Web yayını öncesi son kalite taraması ve canlı doğrulama.** K1 dokunmatik yetenek çarkı ve K2 çevrim içi 1–200 kampanyası tamamlandı. Kullanıcı kararı: Android/iOS en son; web yayını ücretsiz kalacak.
+**→ L2–L4 görsel prototipleri (kullanıcı onayı bekleniyor).** L0 ve L1 bitti. Ardından L2–L4'ün görsel prototipleri kullanıcı onayına sunulur, onaydan sonra uygulanır. Faz K3'ün kalanları L5'e taşındı.
 
-**Aktif çalışma (kilit):** Codex · K3 (son web kalite taraması) · 2026-12-10
+**Aktif çalışma (kilit):** Claude · L2–L4 prototipleri · 2026-12-10 19:50
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
@@ -88,6 +88,44 @@ Testlerin süresi ~20 dk. **Test sürerken kaynak dosyaları değiştirme.**
 ## 4. Fazlar (öncelik sırasıyla)
 
 Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
+
+### Faz L — Kullanıcı istekleri, 10 Aralık 2026 akşamı (tek sıra: L0 → L5)
+
+**Kaynak:** Kullanıcının 10 Aralık 17:35–19:30 mesajları. **Kural:** Çizim/görsel tasarım gerektiren fazlarda (L2, L3, L4) kod yazılmadan önce `docs/gorsel/prototip_*.html` prototipi kullanıcıya sunulur. Kullanıcı onay vermeden oyuna aktarılmaz.
+
+**Devralan ajan için:** Bu bölümdeki "Durum ve sıradaki adım" satırları her adımdan sonra güncellenir. Kaldığın yer en üstteki `[~]` fazın son satırıdır. Kod değişikliği ayrı commit'tir (mesaj: `L<n>: <ne> — <neden>`).
+
+#### [x] L0 — GitHub eşitleme ve izlenebilir iş akışı
+- **Sorun:** 10 Aralık K5 temizliği masaüstüne yazıldı ama commit/push edilmedi. GitHub'da hâlâ `💞 Labirent`, final kartında `👑💞` var. Keepalive iş akışı da GitHub'a hiç çıkmadı (sunucu uyuyor).
+- **Yapılacak:** (1) K5 + L işleri commit'lenir ve push edilir. (2) `.github/workflows/ci.yml`: her push'ta derleme, `yapi_denetle.py`, relay protokol/kapasite testleri. Kullanıcı sonuçları GitHub Actions'ta görür. (3) `online_keepalive.yml` GitHub'a çıkar.
+- **Engel:** Claude'un bu depoya push yetkisi yok (GitHub App kurulu değil). Kullanıcı ya uygulamayı kurar ya da masaüstünde `git add -A && git commit && git push` çalıştırır.
+- **Durum ve sıradaki adım:** Bitti (10 Aralık 19:45): Claude GitHub uygulaması kuruldu, K4+K5 push edildi, `ci.yml` her push'ta derleme + yapı + içerik taraması + relay testlerini koşuyor. Bundan sonra her adım ayrı commit.
+
+#### [x] L1 — Online gecikme ve eşzamanlı oda kapasitesi
+- **Ölçülen nedenler:** Relay Render Oregon'da (İstanbul'dan gidiş-dönüş ≈ 200 ms). Misafir hamlesi misafir → relay → ev sahibi → relay → misafir yolunu izler; onay ≈ 2 RTT ≈ 400 ms. Ücretsiz Render 15 dk boşta uyur (ilk bağlantı 30–60 sn); keepalive push edilmediği için çalışmadı.
+- **Çözüm:** (a) Relay yalnız buluşma/yedek olur. İki oyuncu WebRTC DataChannel ile doğrudan bağlanır (ücretsiz STUN). NAT geçilemezse otomatik relay'e döner. (b) Ağ göstergesi yolu gösterir: `⚡ Doğrudan` / `☁️ Sunucu`. (c) Frankfurt servisi kullanıcı hesabıyla açılır (`online/render.yaml`). (d) Yük testi: ücretsiz makinede kaç eşzamanlı oda taşınır ölçülür ve buraya yazılır.
+- **Kabul:** İki tarayıcıda yerel relay ile DataChannel açılır, oyun durumu onunla akar. Relay kapatılırsa oyun sürer. DataChannel kapanırsa relay'e düşer, veri kaybı olmaz. Eski sunucu sürümüyle eski davranış korunur. `test_all.sh` online testleri ✅.
+- **Uygulama notları:** `online/server.js` v3: `rtc` iletisi (16 KB sınırı) yalnız odadaki öteki oyuncuya gider; `presence` + `quiet:1` saklanır ama iletilmez. `src/sa_online.js` `makeSignalApi`: ev sahibi `peer-joined` gelince teklif (offer) yapar; ICE için Google + Cloudflare STUN; 10 sn'de açılmazsa relay'de kalınır. Açıkken her yama DataChannel'dan gider, sunucuya 600 ms'de bir yalnız kayıt yaması (`quiet`) gider. Her yama `_s` sıra numarası taşır; alıcı anahtar bazında en yeniyi tutar (iki yoldan gelenler karışmaz). DataChannel kapanınca biriken yama relay'den iletilir. `window.__klNoRtc=true` RTC'yi kapatır (test/eski davranış). Ağ göstergesi: `⚡ doğrudan` / `☁️ sunucu`; doğrudan yolda ms değeri iki oyuncu arasıdır.
+- **Ölçüm (`tests/onlinep2ptest.py`, relay her iletiyi 150 ms geciktirir):** ev sahibi hamlesinin misafirde görünmesi medyan doğrudan ≈ 130 ms, relay ≈ 250 ms (aynı makinede iki tarayıcı, CPU paylaşımlı; gerçek ağda fark daha büyük: İstanbul–Oregon relay ≈ 200–400 ms, Türkiye içi doğrudan ≈ 20–60 ms). Zorla kapatınca relay'e düşüp akış sürüyor; RTC'siz istemci relay ile oynuyor.
+- **Kapasite (`node tools/relay_yuk_olc.cjs <oda> relay|p2p`):** Bu makinede 300 oda relay modunda 1 çekirdeğin %13,5'i (oda başına ≈ 0,00045 çekirdek), doğrudan modda %4,4 (≈ 0,00015). Render ücretsiz (0,1 çekirdek, %70 hedef) tahmini: relay ≈ 150 eşzamanlı oda (300 oyuncu), doğrudan bağlantılarla ≈ 450 oda; yazılım sınırı 500 oda / 1000 bağlantı. Doğrudan bağlanamayan oyuncu oranı (simetrik NAT, ~%10–20) relay'de kalır.
+- **Kullanıcıya kalan:** Frankfurt servisi (Render hesabıyla; `online/render.yaml`) — doğrudan bağlanamayanlar ve ilk bağlantı için gecikmeyi ~200 ms → ~60 ms indirir.
+- **Durum ve sıradaki adım:** Kod + testler bitti, test_all koşusu ve canlı (Render) deneme L5'te. Sıradaki: L2–L4 prototipleri.
+
+#### [ ] L2 — Mini oyunlar: online, denge, yeni oyunlar (prototip önce)
+- **Mevcut:** 10 mini oyun yalnız aynı cihazda / bilgisayara karşı (Sezon 2, v32). "Mini oyunların online sürümü" ertelenmişti.
+- **Yapılacak:** Online iki oyuncu mini oyun (ev sahibi otoriter, aynı durum paketi). Bilgisayar rakibi dengesi (YOL_HARITASI açık #7). Her oyuna kısa öğretici kart. Görsel iyileştirmeler prototiple onaylanır.
+
+#### [ ] L3 — Evcil hayvan davranışları (prototip önce)
+- **Mevcut:** Kediler rastgele gezer, ara sıra tek duvarın üstünden sıçrar. Köpek kahramanı izler, 5 sn durunca kazıp kemik bulur (+1 elmas). Online'da köpek kapalı.
+- **İstenen:** Kedilerin duvar üstlerine/oradan oraya atlaması, köpeğin labirentte kazması, köpeğin kedileri kovalaması (kediler kaçar, duvar üstüne çıkar), oyuncuya tepkiler. Kural: çözüm yolunu bozmaz. Online'da ev sahibinin tohumuyla deterministik olur.
+
+#### [ ] L4 — Sabit yetenek daireleri (LoL / Dead Cells düzeni) (prototip önce)
+- **Mevcut (K1):** Tek "yetenek" düğmesi bir çark açıyor.
+- **İstenen:** Ekranın sağ altında sürekli görünen yuvarlak yetenek düğmeleri: simge, bekleme süresi halkası, kalan hak, kısayol harfi. Mobilde dokunma, masaüstünde fare ya da klavye (Space/E/Y + 1-2-3). Yön isteyen yetenekte sürükleyerek nişan (mobil) ya da yön tuşu.
+
+#### [ ] L5 — Tam test, optimizasyon, yayın
+- K3'ün kalanları (ipucu botu, tam Macera botları, S1 denetimi, editör/karakter ekran görüntüleri), Pages yayını, iki gerçek cihazla canlı online deneme.
+
 
 ### [x] Faz A — Windows paketlerini yenile (0,5 gün) — 8 Aralık 2026; Windows'ta açılış kullanıcı teyidi bekliyor
 **Amaç:** v37 görünümünü (yeni yürüyüş, ışık katmanı, stiller) Windows'ta denemek.
@@ -278,3 +316,4 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 | 2026-12-09 | Codex | I | Oda girişi sunucu `joined` onayını bekliyor; dolu oda hatası görünür; varlık yamaları oyuncu bazında birleştiriliyor; pong gelmeyen soketler temizleniyor. Önceki açık sekmeler için rol alanı olmadan katılım da destekleniyor. Online ekranı Render'ı erkenden uyandırıyor. Opera/Brave ve Edge/Brave canlı denemeleri iki tarafı da bağladı (2,08 sn ve 1,58 sn); oda doluyken hata doğrulandı. Yerel relay protokol testi: onay, durum birleştirme, eski istemci uyumu, kapasite ve temizlik OK. Tam test_all ilk denemesi Windows cp1254 JSON okuma hatasında kesildi; UTF-8 ayarıyla yeniden çalıştırılacak. |
 | 2026-12-10 | Claude | K4 | Genel sürüm temizliği: öpücük ve romantik metin/emoji kaldırıldı (buluşmada hoplama + yıldız, partner→arkadaş, dünya adları), kapalı parti ve final doğum günü içeriği nötr; Birlikte Oyna 21 px taşma giderildi. Online: anında durum gönderimi ve değişen-alan yamaları (misafir gecikmesi yerelde ~50 ms, boşta trafik ~%96 az), davet bağlantısı + paylaş/kopyala + odaya geri dön, ping/pong ile hızlı kopma algılama, oyun içi bağlantı göstergesi, partner yok/arka plandayken bekletme, sunucu v2 (yer değiştirme, no-room, hız/IP sınırı, yama iletimi). Genel sürümde öpücük → sarılma + hoplama. Yeni relayprotocol, onlinerelaytest ve onlinepredtest testleri. Misafir hareket tahmini, aynı ağdaki odalar, claude.ai'de ortak relay. |
 | 2026-12-10 | Claude | K5 | Kişisel içerik tamamen çıkarıldı (parti, doğum günü finali ve melodisi, kişisel şarkı sistemi, Ankara/kampüs adları, gerçek evcil hayvan adları); gece denetiminin P0/P1 bulguları düzeltildi (Atölye düğmesi, Macera duraklatma süresi, H tuşu, Macera adları, ad ekleri, metin/terim tutarlılığı, 7 px yazılar, axe: main/h1/kaydırma/etiket uyumu); ekran taşmaları; DPR ≤ 2; meta etiketleri. |
+| 2026-12-10 | Claude | L | Faz L açıldı (gecikme/kapasite, mini oyun, hayvan, yetenek daireleri). Tespit: K5 değişiklikleri GitHub'a hiç push edilmemişti; önceki sohbette "commit/push yaptım" denmişti, doğru değildi. |
