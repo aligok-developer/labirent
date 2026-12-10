@@ -3,6 +3,7 @@
       // Bütün hikâye metinleri burada (çeviriye hazır). {A} = mavi kahraman, {L} = turuncu kahraman (oyuncunun verdiği adlar).
       // Sahneler kodla çizilir: arka plan + dünya simgesi + kahramanlar (sa_hero) + Gölge (aşağıda).
       var STORY = {
+        coopIntro: [["harita", "Kalp Haritası'nın ilk kapısı açıldı. {A} ile {L} aynı labirentte buluştu; bu macera 1. bölümden başlayıp 200. bölüme kadar birlikte sürecek."], ["kacis", "Her dünya yeni bir anıyı saklıyor. Kapıları, gölgeleri ve yolları birlikte aşın; hikâye yol boyunca yeniden şekillenecek."]],
         g11a: [["harita", "Bir gece Unutkan Gölge, Kalp Haritası'ndaki bütün anıları topladı."], ["kacis", "Anıları alıp Çark Atölyesi'ne kaçtı. Peşinden! Her dünya bir anıyı geri getirir."]],
         g11b: [["bakis", "Gölge dişlilerin arasından baktı: \"Neden bu kadar uğraşıyorlar?\""], ["ani", "İlk anı geri geldi. {A} ile {L} gülümsedi; Gölge biraz şaşırdı."]],
         g12a: [["kacis", "Gölge Ayna Sarayı'na kaçtı. Her aynada yüzlerce Gölge vardı."], ["bakis", "{L} fısıldadı: \"Hangisi gerçek?\" {A}: \"Işığı takip edelim.\""]],
@@ -28,6 +29,7 @@
       var STORY_ORDER = ["g11a", "g11b", "g12a", "g12b", "g13a", "g13b", "g14a", "g14b", "g15a", "g15b", "g16a", "g16b", "g17a", "g17b", "g18a", "g18b", "g19a", "g19b", "g20a", "g20b", "final"];
       var STORY_BG = [["#2b2140", "#6b4a3a"], ["#1f2450", "#7a6fb8"], ["#14324a", "#9fd3e8"], ["#251a45", "#5b3a8a"], ["#2a2238", "#a8855a"], ["#1d1f2a", "#5d5f6e"], ["#1e3a4a", "#8fc9b8"], ["#1d3320", "#7fb86a"], ["#0b0f2a", "#3a3f7a"], ["#3a1530", "#d98aa8"]];
       function storyTitle(key) {
+        if (key === "coopIntro") return "💞 Hikâye kampanyası · Başlangıç";
         if (key === "final") return "Final";
         var w = ADV_WORLDS[Number(key.slice(1, 3)) - 11];
         return w.icon + " " + w.name + (key.slice(-1) === "a" ? " · Başlangıç" : " · Son");
@@ -256,7 +258,8 @@
       function storyAllowed(key) {
         if (!storyOn() || storySeen()[key]) return false;
         if (window.__kl && !window.__kl.storyTest) return false;
-        if (mazeGame && (mazeGame.online || mazeGame.race)) return false;
+        if (mazeGame && mazeGame.race) return false;
+        if (mazeGame && mazeGame.online && (!mazeGame.online || mazeGame.online.role !== "host")) return false;
         return true;
       }
       (function storyInit() {
@@ -266,11 +269,21 @@
         var baseAdvStart = advStart;
         advStart = function (level) {
           var key = "g" + (11 + Math.floor((level - 101) / 10)) + "a", self = this, args = arguments;
-          if ((level - 101) % 10 === 0 && storyAllowed(key) && !(typeof online !== "undefined" && online && online.role)) {
+          if ((level - 101) % 10 === 0 && storyAllowed(key) && !(typeof online !== "undefined" && online && online.role === "guest")) {
             storyShow([key], function () { baseAdvStart.apply(self, args); });
             return;
           }
           return baseAdvStart.apply(this, arguments);
+        };
+        var baseStartCoop = startCoop;
+        startCoop = function (level) {
+          var onlineHost = typeof online !== "undefined" && online && online.role === "host";
+          if (Number(level) === 1 && storyAllowed("coopIntro") && (!mazeGame || !mazeGame.online || onlineHost)) {
+            var self = this, args = arguments;
+            storyShow(["coopIntro"], function () { baseStartCoop.apply(self, args); });
+            return;
+          }
+          return baseStartCoop.apply(this, arguments);
         };
         // dünya sonu (ve 200'de final): sonuç penceresinin üstünde
         var baseFinish = finishMazeLevel;
