@@ -94,7 +94,7 @@ const server = http.createServer((req, res) => {
   res.setHeader('access-control-allow-origin', '*');
   if (req.url === '/healthz') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-    return res.end(JSON.stringify({ ok: true, v: VERSION, rooms: rooms.size, connections: wss.clients.size, maxRooms }));
+    return res.end(JSON.stringify({ ok: true, v: VERSION, rooms: rooms.size, connections: wss.clients.size, maxRooms, up: Math.round(process.uptime()) }));
   }
   if (req.url === '/nearby') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -258,6 +258,25 @@ wss.on('connection', (ws, req) => {
     leaveRoom(ws, true);
   });
 });
+
+// Uyku önleme: Render ücretsiz hizmeti 15 dk gelen istek olmazsa uyur, ilk bağlantı ~1 dk sürer.
+// Kendi genel adresine 10 dk'da bir istek atar (istek Render'ın önünden geçtiği için "gelen trafik" sayılır).
+// Ücretsiz kota çalışma alanı başına ayda 750 saat ve aşılırsa bütün ücretsiz servisler ay sonuna kadar durur.
+// Bu yüzden gece 03:00–07:00 (Türkiye saati, UTC+3) uyanık tutmaz: ayda ~620 saat, eski Oregon servisine pay kalır.
+// O saatlerde oynayan olursa ilk bağlantı ~1 dk sürer (istemci "Sunucu uyanıyor…" gösterir). KEEPALIVE=0 ile kapanır.
+const selfUrl = process.env.RENDER_EXTERNAL_URL || process.env.SELF_URL || '';
+const quiet = String(process.env.KEEPALIVE_QUIET_TR || '3-7').split('-').map(Number); // [başlangıç, bitiş) saat
+function quietNow(date = new Date()) {
+  const h = (date.getUTCHours() + 3) % 24;
+  const [a, b] = quiet;
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a === b) return false;
+  return a < b ? h >= a && h < b : h >= a || h < b;
+}
+if (selfUrl && process.env.KEEPALIVE !== '0') {
+  const ping = () => { if (!quietNow()) fetch(selfUrl.replace(/\/$/, '') + '/healthz', { cache: 'no-store' }).catch(() => {}); };
+  setInterval(ping, 10 * 60 * 1000 + Math.floor(Math.random() * 30000)).unref();
+  setTimeout(ping, 60 * 1000).unref();
+}
 
 // Eski IP kayıtlarını temizle
 setInterval(() => {

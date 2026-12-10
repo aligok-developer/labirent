@@ -2,7 +2,8 @@ name: Online relay keepalive
 
 on:
   schedule:
-    - cron: '3-58/5 * * * *'
+    # Yalnız 07:00–03:00 Türkiye saati (UTC 04–23); sunucu da kendini aynı aralıkta uyanık tutar (online/server.js)
+    - cron: '7-57/10 4-23 * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,5 +20,5 @@ jobs:
     steps:
       - name: Wake and verify the online relay
         run: |
-          response="$(curl --fail --silent --show-error --max-time 90 https://labirent.onrender.com/healthz)"
+          response="$(curl --fail --silent --show-error --max-time 90 https://labirent-eu.onrender.com/healthz)"
           printf '%s' "$response" | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data.get("ok") is True, data'
