@@ -117,7 +117,7 @@
         { g: "Ödüller", items: [{ id: "shard", t: "Elmas" }, { id: "chest", t: "Sandık" }, { id: "gkey", t: "Altın anahtar" }, { id: "boots", t: "Hız ayakkabısı" }, { id: "guitar", t: "Gitar" }] }
       ];
       var ED_THEMES = ["temple", "crystal", "duo", "rock", "ankara", "ice", "forest", "portal", "chaos", "heart"];
-      var ED_THEME_NAMES = { temple: "🔥 Tapınak", crystal: "🔮 Kristal", duo: "💞 İkimiz", rock: "🎸 Rock", ankara: "🐈 Ankara", ice: "❄️ Buz", forest: "🌲 Orman", portal: "🌀 Portal", chaos: "⚡ Kaos", heart: "🎂 Kalp" };
+      var ED_THEME_NAMES = { temple: "🔥 Tapınak", crystal: "🔮 Kristal", duo: "👫 İkimiz", rock: "🎸 Rock", ankara: "🐈 Şehir", ice: "❄️ Buz", forest: "🌲 Orman", portal: "🌀 Portal", chaos: "⚡ Kaos", heart: "🎂 Kalp" };
       var DIRV = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] };
       var ed = null, edTool = "wall", lastCustom = null, edPainting = null;
       var ED_KEY = SAVE_KEY + ".editor";
@@ -458,6 +458,8 @@
               row.querySelector("b").textContent = String(it.name || "Labirent").slice(0, 32);
               row.querySelector("small").textContent = "👤 " + String((ps && ps[it.id] && ps[it.id].name) || it.nick || "Oyuncu").slice(0, 24) + (it.id === GL.uid ? " (sen)" : "");
               var btns = row.querySelectorAll("button");
+              var nm = String(it.name || "Labirent").slice(0, 32);
+              btns[0].setAttribute("aria-label", "Oyna: " + nm); btns[1].setAttribute("aria-label", "Düzenle: " + nm); btns[1].title = "Düzenle";
               btns[0].addEventListener("click", function () { try { playCustom(decodeLevel(it.code)); } catch (error) { box.insertAdjacentHTML("afterbegin", '<p class="board-empty">Bu bölüm açılamadı.</p>'); } });
               btns[1].addEventListener("click", function () { try { ed = decodeLevel(it.code); edSave(); renderEditor(); $("edCommWrap").hidden = true; } catch (error) {} });
               box.appendChild(row);

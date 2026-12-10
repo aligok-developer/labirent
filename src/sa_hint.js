@@ -71,7 +71,7 @@
         var who = NM(hero === 0 ? "bulut" : "gunes"), a = HINT_AR[m[3]] || "";
         switch (m[1]) {
           case "push": return who + ": sandığı " + a + " it";
-          case "lever": return who + ": kolun üstüne bas";
+          case "lever": return who + ": şaltere bas";
           case "water": return who + ": suya gir " + a;
           case "burn": return who + ": dikenleri yak " + a;
           case "mag": return who + ": 🧲 mıknatısı aç (E), sonra " + a;

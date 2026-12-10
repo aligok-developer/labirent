@@ -26,5 +26,9 @@ Bu sözleşme, Android/iOS paketlerinden bağımsız olarak web, masaüstü ve o
 1. 1–100 rastgele tek oyunculu bölüm: her seed için `quality.ok` ve çözüm yolu.
 2. 1–100 co-op bölüm: aynı seed ile host/guest grid ve nesne özeti eşit.
 3. 101–200 Macera: mevcut macro/solver testleri ve ipucu testleri yeşil.
-4. 10.000 seed sweep: kalite ihlali, başlangıç tehdidi ve erişilemeyen zorunlu nesne sayısı sıfır.
+4. En az 10.000 seed sweep: kalite ihlali, başlangıç tehdidi ve erişilemeyen zorunlu nesne sayısı sıfır.
+
+## Son doğrulama · 10 Aralık 2026
+
+`tests/gameplaytest.py`: **10.200/10.200** örnek geçti (tek oyunculu 5.100, co-op 5.100); kalite ihlali ve aynı tohum tekrarı 0. En yüksek yeniden deneme solo 11, co-op 18 oldu; sınır 24.
 

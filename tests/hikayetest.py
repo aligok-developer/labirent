@@ -1,5 +1,5 @@
-"""Faz C hikâye testi: dünya başı/sonu sahneleri, atla, ayar, final, yeniden izle listesi;
-21 sahnenin her paneli hatasız çiziliyor; telefon (dikey/yatay) ve bilgisayarda taşma yok."""
+"""Hikâye testi: online kampanyada 1–200 dünya başı/sonu, atla, ayar ve final;
+41 sahnenin 83 paneli hatasız çiziliyor; telefon (dikey/yatay) ve bilgisayarda taşma yok."""
 import os, asyncio
 from playwright.async_api import async_playwright
 URL = os.environ.get("KL_URL", "http://127.0.0.1:8766/_kl_test.html")
@@ -36,8 +36,9 @@ async def main():
                     if not f.get(k): fails.append(k)
                 if f.get("finalPanels") != 5: fails.append("final %s" % f.get("finalPanels"))
                 if f.get("listItems", 0) < 4: fails.append("liste %s" % f.get("listItems"))
-                # coopIntro, online kampanyanın 1. bölümden başlamasını doğrulayan iki yeni paneldir.
-                if res["panel"] != 45: fails.append("panel %s" % res["panel"])
+                if res["panel"] != 83: fails.append("panel %s" % res["panel"])
+                keys = await pg.evaluate("()=>Object.keys(__kl.STORY)")
+                if len(keys) != 41 or not all(k in keys for k in ("coopIntro", "c10b", "g11a", "g20b", "final")): fails.append("hikaye araligi %s" % len(keys))
             await pg.evaluate("()=>{__kl.storyTest=true; __kl.storyShow(['g18a']);}"); await pg.wait_for_timeout(700)
             fit = await pg.evaluate(FIT); res[name] = fit
             if not fit["ok"]: fails.append("tasma " + name)

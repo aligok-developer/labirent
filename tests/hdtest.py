@@ -63,10 +63,15 @@ async def main():
     await pg.wait_for_timeout(300)
     ok=await pg.evaluate("()=>!!document.getElementById('btnLook')")
     await pg.evaluate("()=>{document.getElementById('btnLook').click();}"); await pg.wait_for_timeout(400)
+    pet=await pg.evaluate("()=>{const bs=[...document.querySelectorAll('#lkPet .lk-chip')];if(bs.length!==4)return false;bs[2].click();return __kl.stil.look().petStyle==='moon'&&document.body.dataset.petStyle==='moon'}")
     await pg.evaluate("()=>{[...document.querySelectorAll('#lkMode .lk-chip')][1].click(); [...document.querySelectorAll('#lkAcc .lk-chip')][1].click();}")
     await pg.wait_for_timeout(600); await pg.screenshot(path=os.environ.get("KL_SHOTS","/tmp")+"/hd_panel.png")
     mode=await pg.evaluate("()=>__kl.store.look.mode+'/'+__kl.store.look.heroes.bulut.acc")
-    await pg.evaluate("()=>{document.getElementById('lkClose').click();}")
+    await pg.evaluate("()=>{document.getElementById('lkClose').click();document.getElementById('settingsClose').click();document.getElementById('btnEditor').click();}")
+    await pg.wait_for_timeout(350)
+    editor=await pg.evaluate("()=>{const s=document.getElementById('screenEditor'),g=document.querySelector('#screenEditor .ed-grid'),t=document.querySelector('#edThemes .ed-chip'),c=document.querySelector('#screenEditor .ed-fog .ed-chip'),tool=document.querySelector('#screenEditor .ed-tool');return {visible:!!s&&!s.hidden,grid:!!g&&g.clientWidth>160,overflow:document.documentElement.scrollWidth>innerWidth+1,theme:t&&t.getBoundingClientRect().height,chip:c&&c.getBoundingClientRect().height,tool:tool&&tool.getBoundingClientRect().height}}")
+    await pg.screenshot(path=os.environ.get("KL_SHOTS","/tmp")+"/editor_mobile.png")
+    await pg.evaluate("()=>document.getElementById('edBack').click()")
     await pg.evaluate("()=>__kl.start(171)"); await pg.wait_for_timeout(2500)
     eng=await pg.evaluate("()=>{const l=document.querySelector('.kl-hd-layer');return l&&l.dataset.engine}")
     shots=0
@@ -75,7 +80,8 @@ async def main():
     # mini oyun
     await pg.evaluate("()=>__kl.mini('gems','bulut')"); await pg.wait_for_timeout(1500)
     await pg.screenshot(path=os.environ.get("KL_SHOTS","/tmp")+"/hd_mini.png")
-    print("btnLook",ok,"mode",mode,"engine",eng)
-    print("HDSONUC", "OK" if (ok and mode=="hd/kurdele" and eng=="pixi" and varsayilan==["hd",True] and klasik and nesneler==[True,True] and all(stiller) and not errs) else "HATA", errs)
+    editorok=editor["visible"] and editor["grid"] and not editor["overflow"] and editor["theme"]>=44 and editor["chip"]>=44 and editor["tool"]>=62
+    print("btnLook",ok,"mode",mode,"engine",eng,"pet",pet,"editor",editor)
+    print("HDSONUC", "OK" if (ok and pet and editorok and mode=="hd/kurdele" and eng=="pixi" and varsayilan==["hd",True] and klasik and nesneler==[True,True] and all(stiller) and not errs) else "HATA", errs)
     await b.close()
 asyncio.run(main())

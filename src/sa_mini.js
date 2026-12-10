@@ -4,11 +4,11 @@
       // ===================================================================
       var MINI_GAMES = [
         { id: "gems", world: 11, icon: "💎", name: "Elmas Kapışması", d: "45 saniye: sandıkları itip rakibinin yolunu kes, en çok elması topla!" },
-        { id: "mirror", world: 12, icon: "🪞", name: "Ayna Düellosu", d: "Işığı rakibin kristaline yansıt." },
-        { id: "sled", world: 13, icon: "🛷", name: "Kızak Yarışı", d: "Buzda kayarak bayrağa ilk ulaş." },
+        { id: "mirror", world: 12, icon: "🪞", name: "Ayna Düellosu", d: "Elmas topla, ışından kaç; aynaları rakibe çevir." },
+        { id: "sled", world: 13, icon: "🛷", name: "Kızak Yarışı", d: "Her yer buz: kayarak elmasları topla." },
         { id: "hide", world: 14, icon: "🌀", name: "Portal Saklambaç", d: "Portallarla kaç, yakalanma." },
-        { id: "rhythm", world: 15, icon: "🥁", name: "Ritim Düellosu", d: "Ritme uy, doğru anda bas." },
-        { id: "sumo", world: 16, icon: "🧲", name: "Sandık Sumo", d: "Sandığı rakibin kalesine it." },
+        { id: "rhythm", world: 15, icon: "🥁", name: "Ritim Düellosu", d: "Ritimle inen duvarlardan doğru anda geç, elmasları topla." },
+        { id: "sumo", world: 16, icon: "🧲", name: "Sandık Sumo", d: "Sandıkları rakibin çukurlarına it, gol at." },
         { id: "paint", world: 17, icon: "🎨", name: "Boya Savaşı", d: "En çok kareyi kendi rengine boya." },
         { id: "tag", world: 18, icon: "🏃", name: "Ebelemece", d: "Ebe olma, kaç!" },
         { id: "tron", world: 19, icon: "🐍", name: "Işık Yılanları", d: "Arkanda iz bırak, duvara çarpma." },
@@ -199,11 +199,12 @@
           li.innerHTML = '<span class="mini-ico" aria-hidden="true"></span><span class="mini-txt"><b></b><small></small></span><span class="mini-btns"></span>';
           li.querySelector(".mini-ico").textContent = m.icon;
           li.querySelector("b").textContent = m.name;
-          li.querySelector("small").textContent = !ready ? "🛠️ Yakında · " + advWorldOf((m.world - 1) * 10 + 1).name + " ile gelecek" : (open ? m.d : "🔒 " + advWorldOf((m.world - 1) * 10 + 1).name + " 5. bölümü bitir");
+          li.querySelector("small").textContent = !ready ? "🛠️ Yakında · " + advWorldOf((m.world - 1) * 10 + 1).name + " ile gelecek" : (open ? m.d : "🔒 Açmak için: " + advWorldOf((m.world - 1) * 10 + 1).name + " · 5. bölüm");
           if (open) {
             [["duo", "👫 Aynı cihaz"], ["bot", "🤖 Bilgisayar"]].forEach(function (b) {
               var btn = document.createElement("button");
               btn.type = "button"; btn.className = "btn mini-play"; btn.textContent = b[1];
+              btn.setAttribute("aria-label", m.name + (b[0] === "duo" ? ": aynı cihazda oyna" : ": bilgisayara karşı oyna"));
               btn.addEventListener("click", function () { miniStart(m.id, b[0]); });
               li.querySelector(".mini-btns").appendChild(btn);
             });
@@ -281,7 +282,7 @@
           g.banner.children[0].textContent = miniTour ? "🏆 FİNAL TURNUVASI · TUR " + (miniTour.idx + 1) + "/3" : "🎮 MİNİ OYUN";
           g.banner.children[1].textContent = miniName(id);
           g.banner.children[2].textContent = R.t + " saniye! " + R.how;
-          if (g.banner.children[3]) g.banner.children[3].textContent = "💧 " + NM("bulut") + "  vs  🔥 " + NM("gunes");
+          if (g.banner.children[3]) g.banner.children[3].textContent = "💧 " + NM("bulut") + " – 🔥 " + NM("gunes");
         }
         try { resetToasts(); } catch (error) {}
         renderMazeGrid(); updateMazeHud(); syncAdvButtons();

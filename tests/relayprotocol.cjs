@@ -1,0 +1,129 @@
+'use strict';
+// Online relay protokol testi: yanlış kod, yeniden bağlanan oyuncunun eski soketin yerine geçmesi,
+// ping/pong, yama iletimi, eski istemci uyumu, ileti hız sınırı ve IP başına bağlantı sınırı.
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const net = require('node:net');
+const path = require('node:path');
+
+const onlineDir = path.join(path.resolve(__dirname, '..'), 'online');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.once('error', reject);
+    s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); });
+  });
+}
+function client(url) {
+  const ws = new WebSocket(url);
+  ws.inbox = [];
+  ws.addEventListener('message', (e) => ws.inbox.push(JSON.parse(e.data)));
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('open-timeout')), 5000);
+    ws.addEventListener('open', () => { clearTimeout(t); resolve(ws); }, { once: true });
+    ws.addEventListener('error', () => { clearTimeout(t); reject(new Error('open-error')); }, { once: true });
+  });
+}
+async function waitFor(ws, pred, ms = 4000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const i = ws.inbox.findIndex(pred);
+    if (i >= 0) return ws.inbox.splice(i, 1)[0];
+    await sleep(20);
+  }
+  throw new Error('wait-timeout');
+}
+async function join(url, room, role, extra = {}) {
+  const ws = await client(url);
+  ws.send(JSON.stringify({ type: 'join', room, role, ...extra }));
+  const m = await waitFor(ws, (x) => x.type === 'joined' || x.type === 'error');
+  if (m.type === 'error') { ws.close(); throw new Error(m.code); }
+  return ws;
+}
+
+async function main() {
+  const port = await freePort();
+  const url = `ws://127.0.0.1:${port}`;
+  const server = spawn(process.execPath, ['server.js'], {
+    cwd: onlineDir, stdio: 'ignore',
+    env: { ...process.env, PORT: String(port), MAX_PER_IP: '12', JOINS_PER_MINUTE: '1000', MSG_RATE: '20', MSG_BURST: '30' }
+  });
+  const all = [];
+  try {
+    for (let i = 0; i < 80; i += 1) { try { if ((await (await fetch(`http://127.0.0.1:${port}/healthz`)).json()).ok) break; } catch {} await sleep(100); }
+
+    // 1) Yanlış kod: yeni misafir "no-room" alır; eski istemci (strict yok) eskisi gibi bekler
+    await assert.rejects(join(url, 'kl-zzzz', 'guest', { strict: 1, pid: 'guestpid0001' }), /no-room/);
+    const legacy = await join(url, 'kl-yyyy', 'guest'); all.push(legacy);
+    legacy.close();
+
+    // 2) Ping/pong
+    const host = await join(url, 'kl-abcd', 'host', { pid: 'hostpid00001' }); all.push(host);
+    host.send(JSON.stringify({ type: 'ping', t: 123 }));
+    const pong = await waitFor(host, (x) => x.type === 'pong');
+    assert.equal(pong.t, 123);
+
+    // 3) Yama iletimi: misafir yalnız değişen alanı alır, geç katılan tam durumu alır
+    host.send(JSON.stringify({ type: 'presence', presence: { kl: 1, r: 'host', code: 'ABCD', lv: { n: 3 } } }));
+    await sleep(100);
+    const guest = await join(url, 'kl-abcd', 'guest', { strict: 1, pid: 'guestpid0002' }); all.push(guest);
+    const fullP = await waitFor(guest, (x) => x.type === 'presence');
+    assert.deepEqual(fullP.presence, { kl: 1, r: 'host', code: 'ABCD', lv: { n: 3 } });
+    host.send(JSON.stringify({ type: 'presence', presence: { st: { n: 1 } } }));
+    const patch = await waitFor(guest, (x) => x.type === 'presence');
+    assert.deepEqual(patch.presence, { st: { n: 1 } }, 'yalnız yama iletilmeli');
+
+    // 4) Aynı oyuncu yeniden bağlanır (eski soket henüz kapanmadı): eskisinin yerine geçer, partnere "ayrıldı" gitmez
+    guest.inbox.length = 0;
+    const host2 = await join(url, 'kl-abcd', 'host', { pid: 'hostpid00001' }); all.push(host2);
+    await sleep(300);
+    assert.ok(!guest.inbox.some((x) => x.type === 'peer-left'), 'yer değiştirmede peer-left gitmemeli');
+    assert.ok(guest.inbox.some((x) => x.type === 'peer-joined'), 'partner yeni soketi görmeli');
+    host2.send(JSON.stringify({ type: 'presence', presence: { st: { n: 2 } } }));
+    const p2 = await waitFor(guest, (x) => x.type === 'presence' && x.presence.st && x.presence.st.n === 2);
+    assert.ok(p2);
+    // Başka pid ile aynı rol: reddedilir
+    await assert.rejects(join(url, 'kl-abcd', 'host', { pid: 'intruder0001' }), /role-taken|room-full/);
+
+    // 5) Hız sınırı: kısa sürede 200 ileti → çoğu düşer
+    guest.inbox.length = 0;
+    for (let i = 0; i < 200; i += 1) host2.send(JSON.stringify({ type: 'presence', presence: { x: i } }));
+    await sleep(600);
+    const got = guest.inbox.filter((x) => x.type === 'presence').length;
+    assert.ok(got < 60 && got > 10, `hız sınırı uygulanmalı (gelen ${got})`);
+
+    // 5b) Aynı ağdaki odalar: bekleyen oda listelenir; aynı IP'den 3'ten fazla oda varsa (paylaşılan ağ) hiç listelenmez
+    const near = async () => (await (await fetch(`http://127.0.0.1:${port}/nearby`)).json()).rooms;
+    const lone = await join(url, 'kl-near', 'host', { pid: 'nearhost0001' }); all.push(lone);
+    lone.send(JSON.stringify({ type: 'presence', presence: { kl: 1, r: 'host', code: 'NEAR', ch: 'gunes' } }));
+    await sleep(150);
+    assert.deepEqual(await near(), [{ code: 'NEAR', ch: 'gunes' }]);
+    const many = [];
+    for (const c of ['NRA1', 'NRA2', 'NRA3']) {
+      const w = await join(url, 'kl-' + c.toLowerCase(), 'host', { pid: 'nearhost' + c }); many.push(w); all.push(w);
+      w.send(JSON.stringify({ type: 'presence', presence: { kl: 1, r: 'host', code: c, ch: 'bulut' } }));
+    }
+    await sleep(150);
+    assert.deepEqual(await near(), [], 'paylaşılan ağda oda listesi gizlenmeli');
+    for (const w of many) w.close();
+    lone.close();
+    await sleep(200);
+
+    // 6) IP başına bağlantı sınırı (12): fazlası reddedilir
+    const extra = [];
+    let refused = 0;
+    for (let i = 0; i < 14; i += 1) {
+      try { extra.push(await client(url)); } catch { refused += 1; }
+    }
+    all.push(...extra);
+    assert.ok(refused >= 1, 'IP sınırı aşılınca bağlantı reddedilmeli');
+
+    console.log('RELAYPROTOCOL OK no-room=1 pong=1 patch=1 replace=1 nearby=1 rate=' + got + ' ip-refused=' + refused);
+  } finally {
+    for (const c of all) { try { c.close(); } catch {} }
+    server.kill();
+  }
+}
+main().catch((e) => { console.error('RELAYPROTOCOL FAIL', e && e.stack || e); process.exitCode = 1; });

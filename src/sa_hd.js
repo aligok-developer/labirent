@@ -21,6 +21,8 @@
         if (l.v !== 2) { l.v = 2; l.mode = "hd"; }
         if (l.mode !== "klasik") l.mode = "hd";
         if (l.anim !== "sade") l.anim = "canli";
+        if (["natural", "storybook", "moon", "pastel"].indexOf(l.petStyle) < 0) l.petStyle = "natural";
+        if (document.body && document.body.dataset.petStyle !== l.petStyle) document.body.dataset.petStyle = l.petStyle;
         if (!STIL_LIST.some(function (o) { return o[0] === l.char; })) l.char = "v3";
         if (["diorama", "pastel", "gece"].indexOf(l.arena) < 0) l.arena = "diorama";
         if (!l.heroes || typeof l.heroes !== "object") l.heroes = {};
@@ -107,7 +109,7 @@
         a.sq += (0 - a.sq) * Math.min(1, dt * 10);
         a.turnK = Math.max(0, a.turnK - dt * 7);
         a.blinkT -= dt; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2 + Math.random() * 4; } a.blink = Math.max(0, a.blink - dt);
-        // boşta: ara sıra partnere ya da etrafa bakar; kişiliğe göre arada küçük bir zıplama
+        // boşta: ara sıra arkadaşa ya da etrafa bakar; kişiliğe göre arada küçük bir zıplama
         if (!a.moving) a.idleT += dt;
         a.lookT = (a.lookT || 3) - dt;
         if (a.lookT < 0) {
@@ -197,7 +199,7 @@
         var gr = mazeGrid.getBoundingClientRect();
         var heroes = hdHeroes();
         if (!heroes.length) { layer.style.display = "none"; return; }
-        var dpr = Math.min(3, window.devicePixelRatio || 1);
+        var dpr = Math.min(2, window.devicePixelRatio || 1); // 2 üstü görünür fark yaratmıyor, telefonda kareyi 2–3 kat yavaşlatıyordu
         var first = heroes[0].marker.getBoundingClientRect(), cell = Math.max(8, first.width);
         var pad = Math.ceil(cell * 1.4); HD.padNow = pad;
         var cssW = Math.ceil(gr.width + pad * 2), cssH = Math.ceil(gr.height + pad * 2);
@@ -491,12 +493,14 @@
           "body.kl-hd #mazeGrid .maze-obj:not(.maze-obj-water):not(.maze-obj-portal):not(.maze-obj-portalout):not(.maze-obj-lava):not(.maze-obj-belt):not(.maze-obj-plate):not(.maze-obj-hplate):not(.maze-obj-hole):not(.maze-obj-pplate):not(.maze-obj-raft):not(.maze-obj-crumble)::before{content:\"\";position:absolute;left:16%;right:16%;bottom:-6%;height:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,10,30,.4),rgba(20,10,30,0));z-index:-1;pointer-events:none}" +
           "#ovLook .lk-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}" +
           "#ovLook .lk-row>b{min-width:84px;font-size:13px;opacity:.8}" +
-          "#ovLook .lk-chip{border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:inherit;font:inherit;font-size:13px;cursor:pointer}" +
+          "#ovLook .lk-row>span{display:flex;flex:1 1 0;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}" +
+          "#ovLook .lk-chip{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:inherit;font:inherit;font-size:13px;cursor:pointer}" +
           "#ovLook .lk-chip.on{background:#ffd36a;color:#2a1a00;font-weight:700}" +
           "#ovLook .lk-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}" +
           "#ovLook .lk-sw.on{border-color:#fff;box-shadow:0 0 0 2px #ffd36a}" +
           "#ovLook canvas{display:block;margin:4px auto 8px;width:160px;height:120px;border-radius:14px;background:radial-gradient(circle at 50% 70%,#f3e8d2,#cfe0bd)}" +
-          "#ovLook .lk-note{font-size:12px;opacity:.75;margin:2px 0 8px}";
+          "#ovLook .lk-note{font-size:12px;opacity:.75;margin:2px 0 8px}" +
+          "@media(max-width:600px){#ovLook .lk-row{margin:10px 0}#ovLook .lk-row>b{flex:0 0 100%}#ovLook .lk-row>span{flex-basis:100%}#ovLook .lk-chip{min-height:44px}#ovLook .lk-sw{width:44px;height:44px}}";
         document.head.appendChild(st);
         var ov = document.createElement("div");
         ov.id = "ovLook"; ov.className = "overlay"; ov.hidden = true;
@@ -505,6 +509,7 @@
           '<div class="lk-row"><b>Görünüm</b><span id="lkMode"></span></div>' +
           '<p class="lk-note">Karakter stili, Karakter Atölyesi\'nde seçtiğin karakteri istediğin biçimde çizer: piksel, yumuşak çizim, gerçekçi, blok ya da oyuncak figür. Aşağıdaki saç/ten/kıyafet ayarları yalnız Atölye\'de karakter seçmediysen kullanılır.</p>' +
           '<div class="lk-row"><b>Arena stili</b><span id="lkArena"></span></div>' +
+          '<div class="lk-row"><b>Hayvan stili</b><span id="lkPet"></span></div>' +
           '<div class="lk-row"><b>Karakter stili</b><span id="lkChar"></span></div>' +
           '<div class="lk-row"><b>Animasyon</b><span id="lkAnim"></span></div>' +
           '<div class="lk-row"><b>Kahraman</b><span id="lkWho"></span></div>' +
@@ -534,7 +539,7 @@
         var el = $(id); el.innerHTML = "";
         list.forEach(function (it) {
           var b = document.createElement("button"); b.type = "button";
-          b.className = "lk-chip" + (get() === it[0] ? " on" : ""); b.textContent = it[1];
+          b.className = "lk-chip" + (get() === it[0] ? " on" : ""); b.textContent = it[1]; b.setAttribute("aria-pressed", String(get() === it[0]));
           b.addEventListener("click", function () { set(it[0]); saveStore(); hdRenderPanel(); });
           el.appendChild(b);
         });
@@ -544,7 +549,7 @@
         list.forEach(function (col) {
           var b = document.createElement("button"); b.type = "button";
           var look = hdLook().heroes[hdWho];
-          b.className = "lk-sw" + (look[key] === col ? " on" : ""); b.style.background = col; b.setAttribute("aria-label", col);
+          b.className = "lk-sw" + (look[key] === col ? " on" : ""); b.style.background = col; b.setAttribute("aria-label", "Renk: " + colorName(col)); b.setAttribute("aria-pressed", String(look[key] === col));
           b.addEventListener("click", function () { hdLook().heroes[hdWho][key] = col; saveStore(); hdRenderPanel(); });
           el.appendChild(b);
         });
@@ -554,6 +559,7 @@
         hdChips("lkMode", [["klasik", "Klasik piksel"], ["hd", "Yeni görünüm"]], function () { return l.mode; }, function (v) { l.mode = v; });
         hdChips("lkAnim", [["canli", "Canlı"], ["sade", "Sade"]], function () { return l.anim; }, function (v) { l.anim = v; });
         hdChips("lkArena", [["diorama", "Diorama"], ["pastel", "Pastel defter"], ["gece", "Gece ışıkları"]], function () { return l.arena; }, function (v) { l.arena = v; });
+        hdChips("lkPet", [["natural", "Doğal"], ["storybook", "Masalsı"], ["moon", "Ay ışığı"], ["pastel", "Pastel"]], function () { return l.petStyle; }, function (v) { l.petStyle = v; });
         hdChips("lkChar", STIL_LIST, function () { return l.char; }, function (v) { l.char = v; });
         hdChips("lkWho", [["bulut", "💧 " + NM("bulut")], ["gunes", "🔥 " + NM("gunes")]], function () { return hdWho; }, function (v) { hdWho = v; });
         hdSwatches("lkHair", HD_HAIR, "hair"); hdSwatches("lkSkin", HD_SKIN, "skin"); hdSwatches("lkCloth", HD_CLOTH, "cloth");

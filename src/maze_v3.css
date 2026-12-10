@@ -12,7 +12,7 @@
     .maze-stat:nth-child(3)::before { content:"⏳"; font-size:13px; }
     .maze-stat:nth-child(4)::before { content:"♥"; color:#f08a7a; background:rgba(232,110,98,.14); }
     .maze-stat:nth-child(5)::before { content:"💧"; font-size:13px; background:rgba(110,190,240,.14); }
-    .maze-stat span { grid-column:2; color:rgba(243,236,220,.6); font:700 9px/1.1 system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+    .maze-stat span { grid-column:2; color:rgba(243,236,220,.6); font:700 10px/1.1 system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
     .maze-stat strong { grid-column:2; color:#f4dc9c; font:700 17px/1.05 Georgia,serif; white-space:nowrap; }
     .maze-progress { height:5px; background:rgba(0,0,0,.25); }
     .maze-progress span { background:linear-gradient(90deg,#8fcf9a,#f0d27a 60%,#ee8a70); box-shadow:0 0 10px rgba(240,210,122,.55); }
@@ -119,7 +119,7 @@
       .maze-hud { grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; padding:8px 6px; }
       .maze-stat { grid-template-columns:1fr; grid-template-rows:auto auto auto; justify-items:center; min-height:0; border-radius:10px; padding:6px 3px; text-align:center; }
       .maze-stat::before { grid-row:auto; width:22px; height:22px; border-radius:7px; font-size:11px; }
-      .maze-stat span { grid-column:auto; font-size:7px; letter-spacing:.04em; }
+      .maze-stat span { grid-column:auto; font-size:10px; line-height:1.1; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:center; letter-spacing:.04em; }
       .maze-stat strong { grid-column:auto; font-size:13px; }
       #mazeGrid.maze-grid { border-width:6px; border-radius:10px; }
       #mazeGrid.maze-grid::before { inset:-6px; border-radius:10px; }
@@ -212,6 +212,8 @@
     #mazeGrid .maze-shadow i { inset:8% 14% 6%; border-radius:50% 50% 30% 30% / 60% 60% 30% 30%; background:radial-gradient(circle at 50% 40%,#5b3b8f 0,#2a1748 45%,#0c0618 75%,rgba(12,6,24,0) 80%); filter:drop-shadow(0 0 10px rgba(150,80,255,.85)); animation:maze-wisp-float 1.1s ease-in-out infinite alternate; }
     #mazeGrid .maze-shadow b { left:30%; right:30%; top:38%; height:13%; background:radial-gradient(circle at 22% 50%,#ff4a6a 0 30%,transparent 34%),radial-gradient(circle at 78% 50%,#ff4a6a 0 30%,transparent 34%); filter:drop-shadow(0 0 4px #ff3355); }
     #mazeGrid .maze-shadow { transition:left .42s ease-in-out,top .42s ease-in-out,opacity .3s; }
+    #mazeGrid .maze-shadow.is-near i { filter:drop-shadow(0 0 15px rgba(255,74,106,.95)); animation:maze-shadow-warning .3s ease-in-out infinite alternate; }
+    @keyframes maze-shadow-warning { to { opacity:.7; transform:scale(1.12); } }
     #mazeGrid .maze-shadow.is-frozen i { background:radial-gradient(circle at 50% 40%,#d6f6ff 0,#7cc8f0 45%,#2a5a8a 75%,rgba(20,40,80,0) 80%); filter:drop-shadow(0 0 10px rgba(150,230,255,.9)); animation:none; }
     #mazeGrid .maze-shadow.is-frozen b { filter:none; background:radial-gradient(circle at 22% 50%,#2a5a8a 0 30%,transparent 34%),radial-gradient(circle at 78% 50%,#2a5a8a 0 30%,transparent 34%); }
     #mazeGrid .maze-shadow.is-stunned { opacity:.35; }
@@ -267,14 +269,28 @@
     #mazeGrid .maze-kitten.is-left i { transform:scaleX(1); }
     #mazeGrid .maze-kitten svg { width:100%; height:100%; display:block; animation:maze-kitten-walk .4s ease-in-out infinite alternate; transform-origin:50% 100%; }
     @keyframes maze-kitten-walk { from { transform:translateY(0) rotate(-2deg); } to { transform:translateY(-12%) rotate(2deg); } }
+    #mazeGrid .maze-kitten.is-hopping { z-index:8; transition:left .65s cubic-bezier(.2,.7,.25,1),top .65s cubic-bezier(.2,.7,.25,1); }
+    #mazeGrid .maze-kitten.is-hopping svg { animation:maze-kitten-hop .65s cubic-bezier(.2,.65,.35,1) both; }
+    @keyframes maze-kitten-hop { 0% { transform:translateY(0) scale(1); } 45% { transform:translateY(-90%) scale(1.12); } 100% { transform:translateY(0) scale(1); } }
     #mazeGrid .maze-kitten.is-hidden { opacity:0; }
-    @media (prefers-reduced-motion: reduce) { #mazeGrid .maze-kitten svg,#mazeGrid .maze-dog-follower svg { animation:none; } }
+    #mazeGrid .maze-dog-follower.is-digging { z-index:9; }
+    #mazeGrid .maze-dog-follower.is-digging::before { content:""; position:absolute; left:14%; right:14%; bottom:5%; height:28%; border-radius:50%; background:rgba(180,110,65,.75); filter:blur(2px); animation:maze-dog-dirt .2s ease-in-out infinite alternate; }
+    #mazeGrid .maze-dog-follower.is-digging svg { animation:maze-dog-dig .18s ease-in-out infinite alternate; }
+    #mazeGrid .maze-dog-follower.is-digging::after { content:"🦴"; position:absolute; left:50%; top:-34%; font-size:clamp(9px,1.8vw,16px); opacity:0; transform:translate(-50%,10px) rotate(-30deg); }
+    #mazeGrid .maze-dog-follower.is-bone-found::after { animation:maze-dog-bone .9s ease-out 2; }
+    @keyframes maze-dog-dig { to { transform:translateY(9%) rotate(7deg) scaleY(.92); } }
+    @keyframes maze-dog-dirt { to { transform:scale(1.12); opacity:.6; } }
+    @keyframes maze-dog-bone { 25% { opacity:1; transform:translate(-50%,-10px) rotate(18deg) scale(1.2); } 100% { opacity:0; transform:translate(-50%,-30px) rotate(35deg); } }
+    body[data-pet-style="storybook"] #mazeGrid .maze-kitten svg,body[data-pet-style="storybook"] #mazeGrid .maze-cat-follower svg,body[data-pet-style="storybook"] #mazeGrid .maze-dog-follower svg,body[data-pet-style="storybook"] #mazeGrid .maze-obj-cat svg,body[data-pet-style="storybook"] #mazeGrid .maze-obj-dog svg { filter:saturate(1.2) sepia(.12) brightness(1.08) drop-shadow(0 0 4px rgba(255,190,145,.55)); }
+    body[data-pet-style="moon"] #mazeGrid .maze-kitten svg,body[data-pet-style="moon"] #mazeGrid .maze-cat-follower svg,body[data-pet-style="moon"] #mazeGrid .maze-dog-follower svg,body[data-pet-style="moon"] #mazeGrid .maze-obj-cat svg,body[data-pet-style="moon"] #mazeGrid .maze-obj-dog svg { filter:hue-rotate(190deg) saturate(.9) brightness(1.18) drop-shadow(0 0 5px rgba(130,210,255,.65)); }
+    body[data-pet-style="pastel"] #mazeGrid .maze-kitten svg,body[data-pet-style="pastel"] #mazeGrid .maze-cat-follower svg,body[data-pet-style="pastel"] #mazeGrid .maze-dog-follower svg,body[data-pet-style="pastel"] #mazeGrid .maze-obj-cat svg,body[data-pet-style="pastel"] #mazeGrid .maze-obj-dog svg { filter:saturate(.65) contrast(.92) brightness(1.16) drop-shadow(0 0 4px rgba(255,220,245,.55)); }
+    @media (prefers-reduced-motion: reduce) { #mazeGrid .maze-kitten svg,#mazeGrid .maze-dog-follower svg,#mazeGrid .maze-shadow.is-near i { animation:none; } }
     #mazeGrid .maze-actor.hero-gunes .maze-party-sprite { filter:drop-shadow(0 2px 1px rgba(10,20,15,.55)) drop-shadow(0 0 8px rgba(255,120,50,.75)); }
     #mazeGrid .maze-actor.hero-bulut.is-duo .maze-party-sprite { filter:drop-shadow(0 2px 1px rgba(10,20,15,.55)) drop-shadow(0 0 8px rgba(80,180,255,.75)); }
     #mazeGrid .maze-actor.share-left { margin-left:calc(-30% / var(--maze-columns)); }
     #mazeGrid .maze-actor.share-right { margin-left:calc(30% / var(--maze-columns)); }
     #mazeGrid .maze-actor.share-left .maze-party-sprite,#mazeGrid .maze-actor.share-right .maze-party-sprite { width:min(92%,66px); height:min(128%,90px); }
-    #mazeGrid .maze-actor-tag { position:absolute; left:50%; bottom:calc(100% + 62%); z-index:2; border-radius:999px; padding:2px 6px; background:rgba(10,12,32,.85); color:#fff; font:800 clamp(8px,1.4vw,11px)/1.2 system-ui,sans-serif; white-space:nowrap; transform:translateX(-50%); opacity:0; transition:opacity .2s; }
+    #mazeGrid .maze-actor-tag { position:absolute; left:50%; bottom:calc(100% + 62%); z-index:2; border-radius:999px; padding:2px 6px; background:rgba(10,12,32,.85); color:#fff; font:800 clamp(10px,1.6vw,12px)/1.2 system-ui,sans-serif; white-space:nowrap; transform:translateX(-50%); opacity:0; transition:opacity .2s; }
     #mazeGrid .maze-actor.is-duo .maze-actor-tag { opacity:0; }
     #mazeGrid .maze-actor.is-duo.is-active .maze-actor-tag { opacity:1; box-shadow:0 0 0 2px rgba(255,211,77,.8); }
     #mazeGrid .maze-actor.hero-gunes .maze-actor-tag { color:#ffb07a; }
@@ -300,24 +316,25 @@
     #mazeGrid.theme-heart .maze-cell.is-wall { filter:hue-rotate(95deg) saturate(1.25) brightness(1.05); }
     #mazeGrid.theme-heart .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:radial-gradient(circle at 30% 30%,rgba(255,180,210,.08) 0 8%,transparent 9%),linear-gradient(160deg,#341634,#28102a); }
     #mazeGrid .maze-obj-bucket { inset:12%; filter:drop-shadow(0 0 7px rgba(43,182,255,.8)); animation:maze-bob 1.5s ease-in-out infinite; }
-    /* ===== Hedefte sevdiğin + öpücük ===== */
+    /* ===== Hedefte arkadaşın + buluşma ve sevinç hoplaması ===== */
     #mazeGrid .maze-goal-partner { position:absolute; inset:0; z-index:3; pointer-events:none; }
     #mazeGrid .maze-goal-partner svg { position:absolute; left:50%; bottom:10%; width:min(135%,82px); height:min(185%,112px); overflow:visible; transform:translateX(-50%); transform-origin:50% 100%; filter:drop-shadow(0 2px 1px rgba(10,20,15,.55)) drop-shadow(0 0 10px rgba(255,120,170,.75)); animation:partner-idle 1.6s ease-in-out infinite alternate; }
-    #mazeGrid .maze-goal-partner.is-kissing svg { left:calc(50% + 30%); width:min(92%,66px); height:min(128%,90px); animation:kiss-lean-l .55s ease-in-out .15s 3 alternate both; }
+    #mazeGrid .maze-goal-partner.is-hugging svg { left:calc(50% + 30%); width:min(92%,66px); height:min(128%,90px); animation:hug-lean-l 1.4s ease-in-out .15s 1 both; }
     #mazeGrid .maze-partner-heart { position:absolute; left:50%; top:-95%; color:#ff5f9e; font:900 clamp(10px,1.8vw,16px)/1 system-ui,sans-serif; font-style:normal; text-shadow:0 0 8px rgba(255,90,150,.9); transform:translateX(-50%); animation:maze-bob 1.2s ease-in-out infinite; }
     #mazeGrid .maze-partner-aura { background:radial-gradient(circle,rgba(255,130,180,.5),rgba(255,130,180,0) 65%); }
     @keyframes partner-idle { from { transform:translateX(-50%) translateY(0); } to { transform:translateX(-50%) translateY(-4%); } }
-    @keyframes kiss-lean-l { from { transform:translateX(-50%) rotate(0); } to { transform:translateX(-62%) rotate(-7deg); } }
-    @keyframes kiss-lean-r { from { transform:translateX(-50%) rotate(0); } to { transform:translateX(-38%) rotate(7deg); } }
-    #mazeGrid.is-kissing-scene .maze-actor.share-left .maze-party-sprite { animation:kiss-lean-r .55s ease-in-out .15s 3 alternate both; }
-    #mazeGrid.is-kissing-scene .maze-actor.share-right .maze-party-sprite { animation:kiss-lean-l .55s ease-in-out .15s 3 alternate both; }
-    #mazeGrid .maze-float-text.is-kiss { color:#ff8fbf; font-size:clamp(16px,3vw,26px); text-shadow:0 2px 0 rgba(90,10,40,.7),0 0 12px rgba(255,90,150,.9); }
-    #mazeGrid .maze-kiss-heart { position:absolute; left:50%; top:-70%; z-index:8; color:#ff4f8b; font:900 clamp(14px,2.6vw,26px)/1 system-ui,sans-serif; font-style:normal; text-shadow:0 0 10px rgba(255,90,150,1); transform:translateX(-50%) scale(0); animation:kiss-heart-pop 1.6s cubic-bezier(.2,.9,.3,1.3) .35s both; pointer-events:none; }
-    @keyframes kiss-heart-pop { 0% { transform:translateX(-50%) scale(0); opacity:0; } 25% { transform:translateX(-50%) scale(1.4); opacity:1; } 45% { transform:translateX(-50%) scale(1); } 70% { transform:translateX(-50%) scale(1.25); } 100% { transform:translateX(-50%) translateY(-40%) scale(1.1); opacity:1; } }
+    /* Sarılma: birbirine yaslanıp iki kez sevinçle hoplarlar */
+    @keyframes hug-lean-l { 0% { transform:translateX(-50%) translateY(0) rotate(0); } 28% { transform:translateX(-60%) translateY(-16%) rotate(-5deg); } 50% { transform:translateX(-60%) translateY(0) rotate(-5deg); } 72% { transform:translateX(-60%) translateY(-10%) rotate(-5deg); } 100% { transform:translateX(-60%) translateY(0) rotate(-5deg); } }
+    @keyframes hug-lean-r { 0% { transform:translateX(-50%) translateY(0) rotate(0); } 28% { transform:translateX(-40%) translateY(-16%) rotate(5deg); } 50% { transform:translateX(-40%) translateY(0) rotate(5deg); } 72% { transform:translateX(-40%) translateY(-10%) rotate(5deg); } 100% { transform:translateX(-40%) translateY(0) rotate(5deg); } }
+    #mazeGrid.is-hugging-scene .maze-actor.share-left .maze-party-sprite { animation:hug-lean-r 1.4s ease-in-out .15s 1 both; }
+    #mazeGrid.is-hugging-scene .maze-actor.share-right .maze-party-sprite { animation:hug-lean-l 1.4s ease-in-out .15s 1 both; }
+    #mazeGrid .maze-float-text.is-hug { color:#ff8fbf; font-size:clamp(16px,3vw,26px); text-shadow:0 2px 0 rgba(90,10,40,.7),0 0 12px rgba(255,90,150,.9); }
+    #mazeGrid .maze-hug-heart { position:absolute; left:50%; top:-70%; z-index:8; color:#ff4f8b; font:900 clamp(14px,2.6vw,26px)/1 system-ui,sans-serif; font-style:normal; text-shadow:0 0 10px rgba(255,90,150,1); transform:translateX(-50%) scale(0); animation:hug-heart-pop 1.6s cubic-bezier(.2,.9,.3,1.3) .35s both; pointer-events:none; }
+    @keyframes hug-heart-pop { 0% { transform:translateX(-50%) scale(0); opacity:0; } 25% { transform:translateX(-50%) scale(1.4); opacity:1; } 45% { transform:translateX(-50%) scale(1); } 70% { transform:translateX(-50%) scale(1.25); } 100% { transform:translateX(-50%) translateY(-40%) scale(1.1); opacity:1; } }
     @media (max-width:640px) { #mazeGrid .maze-goal-partner svg { width:min(118%,82px); height:min(162%,112px); } }
-    #mazeGrid.is-kissing-scene .maze-actor.share-left { margin-left:calc(-46% / var(--maze-columns)); }
-    #mazeGrid.is-kissing-scene .maze-actor.share-right { margin-left:calc(46% / var(--maze-columns)); }
-    #mazeGrid .maze-goal-partner.is-kissing svg { left:calc(50% + 46%); }
+    #mazeGrid.is-hugging-scene .maze-actor.share-left { margin-left:calc(-46% / var(--maze-columns)); }
+    #mazeGrid.is-hugging-scene .maze-actor.share-right { margin-left:calc(46% / var(--maze-columns)); }
+    #mazeGrid .maze-goal-partner.is-hugging svg { left:calc(50% + 46%); }
     /* Paket B: kutu, yarış kalbi, taşıma ve anahtar rozetleri */
     #mazeGrid .maze-obj-box svg { filter:drop-shadow(0 3px 2px rgba(20,10,0,.45)); }
     #mazeGrid .pbox { position:relative; display:block; width:100%; height:100%; }
@@ -419,7 +436,7 @@
     .ready-chip[aria-pressed="true"] { border-color:#ffd34d; background:rgba(255,211,77,.16); box-shadow:inset 0 0 0 1px #ffd34d; color:#fff; }
     .ready-dice { justify-self:start; min-height:40px; }
     @media (max-width:720px) { #ovSkin .skin-actions { flex-wrap:nowrap; } #ovSkin .skin-actions .btn { flex:1 1 0 !important; min-width:0 !important; min-height:44px; padding:6px 6px; font-size:12.5px; } }
-    .skin-actions { position:sticky; bottom:-1px; z-index:3; padding:10px 0 4px; background:linear-gradient(180deg,rgba(22,24,58,0),rgba(22,24,58,.96) 30%); }
+    .skin-actions { position:sticky; bottom:-1px; z-index:6; padding:10px 0 4px; background:linear-gradient(180deg,rgba(22,24,58,0),rgba(22,24,58,.96) 30%); }
 
     /* ===== Sade ana ekran: üstte cüzdan + ayarlar, ortada oyun, altta mod çubuğu ===== */
     #screenTitle { display:flex !important; flex-direction:column; align-items:center; justify-content:flex-start; padding:0 !important; overflow-x:hidden; overflow-y:auto; }
@@ -537,7 +554,7 @@
       .game-top { gap:6px !important; }
       .game-top .btn-icon { width:44px !important; min-width:44px; height:44px; min-height:44px !important; padding:0 !important; font-size:18px; }
       .game-top .btn-icon svg { width:22px; height:30px; }
-      .game-title small { font-size:8.5px !important; letter-spacing:.02em !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+      .game-title small { font-size:10px !important; letter-spacing:.02em !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
       .game-title strong { font-size:16px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
       .game-title { min-width:0; flex:1; }
     }
@@ -561,6 +578,7 @@
     .ability-wheel-dirs button[data-wheel-dir=down] { left:50%; bottom:28px; transform:translateX(-50%); }
     .ability-wheel-dirs button[data-wheel-dir=left] { left:28px; top:50%; transform:translateY(-50%); }
     .ability-wheel-dirs button[data-wheel-dir=right] { right:28px; top:50%; transform:translateY(-50%); }
+    .ability-wheel-dirs button.is-selected { border-color:#ffd34d; background:#6544ad; box-shadow:0 0 14px rgba(255,211,77,.6); }
     #mazeGrid.is-frozen { filter:saturate(.7) hue-rotate(-12deg) brightness(1.05); box-shadow:0 0 0 3px rgba(127,216,255,.55),0 0 30px rgba(127,216,255,.45) !important; }
     #mazeGrid.is-frozen .maze-wisp, #mazeGrid.is-frozen .maze-shadow { filter:grayscale(.4) brightness(1.4) drop-shadow(0 0 6px #7fd8ff); animation-play-state:paused !important; }
 
@@ -582,7 +600,8 @@
     .board-note { margin:6px 0 0; color:var(--el-muted); font:600 12px/1.4 system-ui,sans-serif; text-align:center; min-height:1em; }
     /* ===== Bölüm editörü ===== */
     #screenEditor { padding:max(10px,env(safe-area-inset-top)) 12px 24px; overflow-y:auto; }
-    .ed-wrap { width:min(980px,100%); margin:0 auto; display:grid; gap:10px; }
+    .ed-wrap { width:min(980px,100%); margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+    .ed-wrap > * { min-width:0; }
     .ed-top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
     .ed-name { display:flex; align-items:center; gap:8px; flex:1 1 220px; padding:6px 10px; border:1px solid var(--el-line); border-radius:12px; background:rgba(255,255,255,.05); }
     .ed-name span, .ed-fog span { color:var(--el-muted); font:800 12px system-ui,sans-serif; }
@@ -658,7 +677,6 @@
     .undo-btn b { position:absolute; right:-6px; top:-6px; display:grid; min-width:20px; height:20px; padding:0 4px; place-items:center; border-radius:999px; background:#7fd8ff; color:#08243a; font:900 11px/1 system-ui,sans-serif; }
     .undo-btn b:empty { display:none; }
     .undo-btn[disabled] { opacity:.45; cursor:not-allowed; }
-    #screenGame.is-adv #btnAbility { display:none !important; }
     #mazeTimeValue.is-over { color:#ff9aa8; }
     .season-tabs { display:flex; gap:6px; margin:0 0 10px; padding:4px; border:1px solid var(--el-line); border-radius:16px; background:rgba(10,12,34,.55); }
     .season-tabs[hidden] { display:none; }
@@ -828,6 +846,7 @@
       #screenEditor .ed-top { position:static; }
       #screenEditor .ed-main { gap:12px; }
       #screenEditor .ed-board-col, #screenEditor .ed-palette { padding:10px; border-radius:16px; }
+      #screenEditor .ed-theme, #screenEditor .ed-chip, #ovSkin .skin-chip { min-height:44px; }
       #ovSkin .skin-panel { padding:12px; width:calc(100vw - 12px); }
       #ovSkin .skin-top { grid-template-columns:1fr; }
       #ovSkin .skin-main { grid-template-columns:1fr; }

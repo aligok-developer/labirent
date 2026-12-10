@@ -60,7 +60,7 @@
         HDA.t = now;
         var cells = G.cells, cols = G.cols, rows = G.rows, cw = G.sx, ch = G.sy;
         var tm = /(?:^|\s)theme-([a-z]+)/.exec(mazeGrid.className), theme = tm ? tm[1] : "garden";
-        var dpr = Math.min(3, window.devicePixelRatio || 1);
+        var dpr = Math.min(2, window.devicePixelRatio || 1); // 2 üstü görünür fark yaratmıyor, telefonda kareyi 2–3 kat yavaşlatıyordu
         var kinds = Array.prototype.map.call(cells, function (e) { var c = e.classList; return c.contains("is-fogged") ? "f" : c.contains("is-wall") ? "w" : c.contains("obj-water") ? "a" : c.contains("obj-ice") ? "i" : "o"; }).join("");
         var sig = [theme, cw, ch, cols, rows, dpr, G.x0, G.y0, (store.look && store.look.arena) || ""].join(":") + "|" + kinds;
         if (sig === HDA.sig) return;

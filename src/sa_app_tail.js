@@ -1,10 +1,9 @@
 
       // ---------- Ekranlar ----------
-      var overlays = ["ovPause", "ovResult", "ovSettings", "ovHow", "ovBirthday", "ovCollection", "ovSkin", "ovContinue", "ovPlayers", "ovParty", "ovBoard", "ovMini"];
+      var overlays = ["ovPause", "ovResult", "ovSettings", "ovHow", "ovCollection", "ovSkin", "ovContinue", "ovPlayers", "ovBoard", "ovMini"];
       var overlayReturn = null;
       var coopActive = false;
       var customActive = false, customStage = null;
-      var PARTY_ENABLED = false; // doğum günü partisi şimdilik kapalı (global sürüm)
       function showScreen(screen) {
         [screenTitle, screenLevels, screenGame, $("screenCoop"), $("screenEditor")].forEach(function (s) { s.hidden = s !== screen; });
         window.scrollTo(0, 0);
@@ -25,7 +24,6 @@
       }
 
       function goTitle() {
-        hideParty();
         stopMazeActivity();
         mazeGame = null;
         coopActive = false;
@@ -35,7 +33,6 @@
       }
       function goLevels(kind) {
         levelsKind = kind === "coop" ? "coop" : "solo";
-        hideParty();
         stopMazeActivity();
         mazeGame = null;
         coopActive = false;
@@ -54,11 +51,8 @@
       function renderTitle() {
         var p = progressFor(store.mode);
         $("titleProgress").innerHTML = MAZE_MODES[store.mode].label.toLocaleUpperCase("tr-TR") + " · BÖLÜM <b>" + nextUnplayed(p) + "</b>/100 · <b>★ " + starsTotal(store.mode) + "</b>/300 · 🎸 <b>" + store.collect.guitar + "</b>";
-        var giftOpen = store.partySeen || store.giftUnlocked && (MODES.some(function (m) { return Number(progressFor(m).stars[100]) > 0; }) || Number(store.coop.stars[100]) > 0);
-        $("btnGift").classList.toggle("is-unlocked", giftOpen);
-        $("btnGift").hidden = true; // parti ana sayfada değil, 1. bölüm bitince sürpriz olarak açılır
         $("titleWallet").textContent = "💎 " + store.gems;
-        $("titleLevelsInfo").textContent = "Bölüm " + p.unlocked + "/100 · ★ " + starsTotal(store.mode);
+        $("titleLevelsInfo").textContent = "Bölüm " + nextUnplayed(p) + "/100 · ★ " + starsTotal(store.mode);
         var daily = store.daily[todayKey() + "|" + store.mode];
         $("titleDailyInfo").textContent = daily ? "✓ Bitti · " + "★".repeat(daily.stars) + " · " + formatTime(daily.time) : "Bugünün özel labirenti";
         $("btnDaily").classList.toggle("is-done", Boolean(daily));
@@ -220,8 +214,7 @@
           node.className = "map-node" + (l === nextL ? " is-current" : "") + (stars ? " is-done" : "") + (ln === 10 ? " is-final" : "") + (stage.duo ? " is-duo" : "") + (pts[ln - 1].x > width * .62 ? " name-left" : "");
           node.style.left = pts[ln - 1].x.toFixed(1) + "px";
           node.style.top = pts[ln - 1].y.toFixed(1) + "px";
-          node.setAttribute("aria-label", "Bölüm " + l + ", " + stage.name + ", " + stars + " yıldız");
-          node.innerHTML = '<span class="num"><i class="ico" aria-hidden="true">' + (coopMap ? (l === 100 ? "🎂" : COOP_WORLDS[world - 1].icon) : stageIcon(l)) + '</i><span>' + l + '</span></span><span class="name"></span><span class="stars" aria-hidden="true"><b>' + "★".repeat(stars) + "</b>" + "★".repeat(3 - stars) + '</span><span class="best"></span>';
+          node.innerHTML = '<span class="num"><i class="ico" aria-hidden="true">' + (coopMap ? (l === 100 ? "🏆" : COOP_WORLDS[world - 1].icon) : stageIcon(l)) + '</i><span class="sr-only">Bölüm </span><span>' + l + '</span></span><span class="name"></span><span class="stars" aria-hidden="true"><b>' + "★".repeat(stars) + "</b>" + "★".repeat(3 - stars) + '</span><span class="best"></span><span class="sr-only">· ' + stars + ' yıldız</span>';
           node.querySelector(".name").textContent = stage.name;
           node.querySelector(".best").textContent = formatBest(bestMap[l]);
           (function (level) { node.addEventListener("click", function () { if (coopMap) coopNext(level); else startMazeLevel(level); }); })(l);
@@ -249,6 +242,8 @@
         $("abilityCount").textContent = String(g.abilityLeft || 0);
         $("abilityWheelIcon").textContent = ab.icon;
         $("abilityWheelCount").textContent = String(g.abilityLeft || 0);
+        var title = $("abilityWheelTitle");
+        if (title) title.textContent = ab.id === "adv_dash" ? "İleri atıl · yön seç" : ab.t;
         btn.disabled = g.complete || (g.abilityLeft || 0) <= 0;
         btn.classList.toggle("is-armed", Boolean(g.dashArmed));
         btn.setAttribute("aria-label", ab.t + " · " + (g.abilityLeft || 0) + " hak");
@@ -260,14 +255,30 @@
         var g = mazeGame;
         if (!g || g.complete || !mazeAbility(g)) return;
         if (g.online) {
-          if (g.online.role === "guest") { sendInput("a"); return; }
+          if (g.online.role === "guest") {
+            var vectors = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
+            var wheel = $("abilityWheel"), facing = wheel && !wheel.hidden && abilityWheelDir ? abilityWheelDir : g.facing;
+            var direction = vectors[facing] || [0, 0];
+            sendInput("a", direction[0], direction[1]);
+            return;
+          }
           heroUse(g.online.myIdx); useMazeAbility(); return;
         }
         heroUse(g.duo ? (g.activeHero || 0) : 0);
         useMazeAbility();
       }
-      function closeAbilityWheel() { var w = $("abilityWheel"); if (w) w.hidden = true; }
-      function openAbilityWheel() { var w = $("abilityWheel"); if (!w || !mazeGame || mazeGame.complete) return; syncAbilityButton(); w.hidden = false; $("abilityWheelUse").focus({ preventScroll: true }); }
+      var abilityWheelDir = "";
+      function closeAbilityWheel() { var w = $("abilityWheel"); if (w) w.hidden = true; abilityWheelDir = ""; }
+      function openAbilityWheel() {
+        var w = $("abilityWheel"); if (!w || !mazeGame || mazeGame.complete) return;
+        syncAbilityButton(); w.hidden = false;
+        var dirs = { up: "Yukarı", right: "Sağa", down: "Aşağı", left: "Sola" };
+        var title = $("abilityWheelTitle"), ability = mazeAbility(mazeGame), facing = mazeGame.facing || "down";
+        abilityWheelDir = facing;
+        if (title && ability && ability.id === "adv_dash") title.textContent = "İleri atıl · " + (dirs[facing] || "yön seç");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-wheel-dir]"), function (b) { b.classList.toggle("is-selected", b.dataset.wheelDir === facing); b.setAttribute("aria-pressed", String(b.dataset.wheelDir === facing)); });
+        $("abilityWheelUse").focus({ preventScroll: true });
+      }
       $("btnAbility").addEventListener("click", function () {
         if (window.matchMedia && window.matchMedia("(hover:none), (pointer:coarse)").matches) openAbilityWheel(); else triggerAbility();
       });
@@ -275,8 +286,19 @@
       $("abilityWheelUse").addEventListener("click", function () { triggerAbility(); if (!(mazeGame && mazeGame.dashArmed)) closeAbilityWheel(); });
       Array.prototype.forEach.call(document.querySelectorAll("[data-wheel-dir]"), function (button) {
         button.addEventListener("click", function () {
-          var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[button.dataset.wheelDir];
-          if (d && mazeGame && mazeGame.dashArmed) { moveMazePlayer(d[0], d[1]); closeAbilityWheel(); }
+          var dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+          var d = dirs[button.dataset.wheelDir], g = mazeGame;
+          if (d && g && g.dashArmed) { moveMazePlayer(d[0], d[1]); closeAbilityWheel(); }
+          else if (d && g && mazeAbility(g) && mazeAbility(g).id === "adv_dash") {
+            var name = button.dataset.wheelDir;
+            abilityWheelDir = name;
+            g.facing = name;
+            if (g.heroes && g.heroes[g.ctx]) g.heroes[g.ctx].facing = name;
+            Array.prototype.forEach.call(document.querySelectorAll("[data-wheel-dir]"), function (b) { b.classList.toggle("is-selected", b === button); b.setAttribute("aria-pressed", String(b === button)); });
+            var labels = { up: "Yukarı", right: "Sağa", down: "Aşağı", left: "Sola" };
+            $("abilityWheelTitle").textContent = "İleri atıl · " + labels[name];
+            renderMazeGrid();
+          }
         });
       });
       $("abilityWheel").addEventListener("pointerdown", function (event) { if (event.target === this) closeAbilityWheel(); });
@@ -309,7 +331,6 @@
         $("tglVibe").setAttribute("aria-pressed", String(store.vibration));
         Array.prototype.forEach.call(document.querySelectorAll(".mode-card"), function (card) { card.setAttribute("aria-pressed", String(card.dataset.mode === store.mode)); });
         Array.prototype.forEach.call(document.querySelectorAll(".skin-card"), function (card) { card.setAttribute("aria-pressed", String(card.dataset.skin === store.skin)); });
-        if (customBlueAudio) $("blueInfo").textContent = "Özel melodi yüklü ✓";
       }
 
       // ---------- Bölüm akışı ----------
@@ -380,10 +401,37 @@
         });
         return { S: S, C: C };
       }
+      function generateQualityStage(definition, start, level, mode, recentGoals, seed, maxAttempts) {
+        var realRandom = Math.random, best = null;
+        if (seed) Math.random = mulberry32(seed);
+        try {
+          var limit = Math.max(1, Number(maxAttempts) || GAMEPLAY_STANDARDS.qualityAttempts);
+          for (var attempt = 1; attempt <= limit; attempt += 1) {
+            var grid = generateMaze(definition.size);
+            var goal = chooseMazeGoal(grid, start, definition.minGoalDistance, definition.maxGoalDistance, recentGoals || [], level, true);
+            if (!goal) goal = chooseMazeGoal(grid, start, definition.minGoalDistance, definition.maxGoalDistance, recentGoals || [], level, false);
+            if (!goal) continue;
+            var plan = planMazeStage(grid, start, goal, level, mode);
+            best = { grid: grid, goal: goal, plan: plan, attempts: attempt };
+            if (!plan.quality || plan.quality.ok) break;
+          }
+          if (!best) {
+            var fallbackGrid = generateMaze(definition.size);
+            var fallbackGoal = chooseMazeGoal(fallbackGrid, start, 1, definition.maxGoalDistance, [], level, false);
+            if (fallbackGoal) best = { grid: fallbackGrid, goal: fallbackGoal, plan: planMazeStage(fallbackGrid, start, fallbackGoal, level, mode), attempts: limit };
+          }
+          return best;
+        } finally { Math.random = realRandom; }
+      }
+      // "2026-12-09" → "9 Aralık 2026" (dile göre)
+      function fmtDateKey(k) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(k || ""));
+        if (!m) return String(k || "");
+        try { return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString(store.lang === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return String(k); }
+      }
       function startRun(cfg) {
         var mode = cfg.mode && MODES.indexOf(cfg.mode) >= 0 ? cfg.mode : store.mode;
         coopActive = cfg.kind === "coop";
-        hideParty();
         mazeDifficultyMode = mode;
         var p = progressFor(mode);
         var level = cfg.stage;
@@ -406,20 +454,8 @@
           goal = { x: cfg.custom.goal.x, y: cfg.custom.goal.y };
           plan = cfg.custom.plan;
         } else {
-        if (cfg.seed) Math.random = mulberry32(cfg.seed);
-        try {
-          for (var attempt = 0; attempt < 80 && !goal; attempt += 1) {
-            grid = generateMaze(definition.size);
-            goal = chooseMazeGoal(grid, start, definition.minGoalDistance, definition.maxGoalDistance, recent, level, true);
-          }
-          if (!goal) {
-            grid = generateMaze(definition.size);
-            goal = chooseMazeGoal(grid, start, definition.minGoalDistance, definition.maxGoalDistance, recent, level, false);
-          }
-          plan = planMazeStage(grid, start, goal, level, mode);
-        } finally {
-          Math.random = realRandom;
-        }
+          var built = generateQualityStage(definition, start, level, mode, recent, cfg.seed, GAMEPLAY_STANDARDS.qualityAttempts);
+          if (built) { grid = built.grid; goal = built.goal; plan = built.plan; }
         }
         if (cfg.kind === "campaign") {
           var goalKey = getMazeGoalKey(goal, definition.size, level);
@@ -439,6 +475,7 @@
         mazeGame = {
           kind: cfg.kind, dateKey: cfg.dateKey,
           level: level, size: definition.size, mode: mode, grid: grid, start: start, goal: goal,
+          quality: plan.quality || null, qualityAttempts: plan.quality ? (built && built.attempts || 1) : 0,
           player: { x: start.x, y: start.y }, prevCell: { x: start.x, y: start.y }, facing: "down",
           moves: 0, wallHits: 0, burns: 0, seconds: 0, secMs: 0,
           initialDistance: getMazeDistance(grid, start, goal), requiredMoves: required,
@@ -464,14 +501,14 @@
         if (cfg.kind === "daily") mazeGame.bannerKicker = "GÜNLÜK LABİRENT · " + modeLabel;
         else if (cfg.kind === "endless") mazeGame.bannerKicker = "SONSUZ TAPINAK · ODA " + endless.room;
         $("gameKicker").textContent = cfg.kind === "coop" ? (cfg.online ? "🌐 ONLINE · " : "👫 BİRLİKTE · ") + "BÖLÜM " + String(level).padStart(2, "0") + " · " + modeLabel : cfg.kind === "daily" ? "📅 GÜNLÜK · " + modeLabel : (cfg.kind === "endless" ? "♾️ ODA " + endless.room + " · " + "❤".repeat(endless.lives) + "♡".repeat(3 - endless.lives) : "BÖLÜM " + String(level).padStart(2, "0") + " · " + modeLabel);
-        $("gameStageName").textContent = (duo ? "💞 " : "") + stage.name;
+        $("gameStageName").textContent = (duo ? "👫 " : "") + stage.name;
         revealMazeCells();
         syncSwapButton();
         $("touchHint").textContent = duo ? "İkili bölüm: ⇄ ile karakter değiştir. Klavyede " + NM("bulut") + " ok tuşları, " + NM("gunes") + " WASD." : controlHint();
         showScreen(screenGame);
         fitBoard();
         try { teachEdges(); } catch (error) {}
-        mazeGrid.classList.remove("is-clearing", "is-stepping", "has-collected-heart", "is-wall-hit", "is-burned", "is-kissing-scene");
+        mazeGrid.classList.remove("is-clearing", "is-stepping", "has-collected-heart", "is-wall-hit", "is-burned", "is-hugging-scene");
         renderMazeGrid();
         updateMazeHud();
         showMazeStageBanner();
@@ -519,7 +556,6 @@
           saveStore();
         }
         var isRecord = false;
-        var firstFinale = false;
         var stage = getMazeStage(g.level);
         var next = $("resNext");
         var noteText = "";
@@ -532,14 +568,12 @@
             if (!previousBest || g.seconds < previousBest) { p.best[g.level] = g.seconds; if (previousBest) isRecord = true; }
             if (stars > previousStars && previousStars > 0) isRecord = true;
             if (g.level < 100) p.unlocked = Math.max(p.unlocked, g.level + 1);
-            if (g.level === 100) { firstFinale = !store.giftUnlocked; store.giftUnlocked = true; }
             if (g.level % 10 === 0 && g.level < 100) store.world = Math.min(10, g.level / 10 + 1);
             saveStore();
           }
           sub = "Bölüm " + g.level + " · " + stage.name + " · " + MAZE_MODES[g.mode].label;
           noteText = "";
-          if (success && g.level === 100) { next.textContent = "🎁 Sürprizi aç"; next.dataset.action = "gift"; }
-          else if (success && g.level < 100) { next.textContent = (g.level % 10 === 0 ? "Yeni dünya: " + MAZE_WORLDS[g.level / 10].name + " →" : "Sonraki bölüm →"); next.dataset.action = "next"; }
+          if (success && g.level < 100) { next.textContent = (g.level % 10 === 0 ? "Yeni dünya: " + MAZE_WORLDS[g.level / 10].name + " →" : "Sonraki bölüm →"); next.dataset.action = "next"; }
           else if (success) { next.textContent = "🗺️ Bölümler"; next.dataset.action = "levels"; }
           else { next.textContent = "↻ Tekrar dene"; next.dataset.action = "retry"; }
         } else if (g.kind === "coop") {
@@ -551,10 +585,8 @@
           }
           sub = (g.online ? "🌐 Online" : "👫 Birlikte") + " · Bölüm " + g.level + " · " + stage.name;
           noteText = "";
-          if (PARTY_ENABLED && success && g.level === 100) { firstFinale = !store.coopPartySeen; store.coopPartySeen = true; store.giftUnlocked = true; saveStore(); }
           if (g.online && g.online.role === "host" && success && g.level === 100) { next.textContent = "🧭 Macera 101'e geç"; next.dataset.action = "coop-next"; }
-          else if (PARTY_ENABLED && success && g.level === 100) { next.textContent = "🎉 Partiyi başlat"; next.dataset.action = "gift"; }
-          else if (g.online && g.online.role === "guest") { next.textContent = success ? "⏳ Partnerin sonraki bölümü açıyor…" : "⏳ Partnerin tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
+          else if (g.online && g.online.role === "guest") { next.textContent = success ? "⏳ Arkadaşın sonraki bölümü açıyor…" : "⏳ Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
           else if (success && g.level < 100) { next.textContent = "Sonraki bölüm →"; next.dataset.action = "coop-next"; }
           else if (success) { next.textContent = "👫 Birlikte menüsü"; next.dataset.action = "coop-menu"; }
           else { next.textContent = "↻ Tekrar dene"; next.dataset.action = "coop-retry"; }
@@ -569,7 +601,7 @@
             store.daily[dkey] = { stars: stars, time: g.seconds };
             saveStore();
           }
-          sub = "Günlük Labirent · " + g.dateKey + " · " + stage.name;
+          sub = "Günlük Labirent · " + fmtDateKey(g.dateKey) + " · " + stage.name;
           noteText = "";
           next.textContent = success ? "🏠 Ana menü" : "↻ Tekrar dene";
           next.dataset.action = success ? "title" : "daily";
@@ -593,7 +625,7 @@
             }
           }
         }
-        $("resultTitle").textContent = success ? (g.duo ? "Buluştunuz! 💋" : (nameDat(g.goalPartner || "gunes") + " ulaştın! 💋")) : (g.kind === "endless" && endless.lives <= 0 ? "Oyun bitti" : (reason === "time" ? "Süre doldu" : "Hamle hakkı bitti"));
+        $("resultTitle").textContent = success ? (g.duo ? "Buluştunuz! 🎉" : (nameDat(g.goalPartner || "gunes") + " ulaştın! 🎉")) : (g.kind === "endless" && endless.lives <= 0 ? "Oyun bitti" : (reason === "time" ? "Süre doldu" : "Hamle hakkı bitti"));
         $("resultSub").textContent = sub;
         Array.prototype.forEach.call($("resultStars").children, function (star, i) { star.className = i < stars ? "on" : ""; });
         $("resultStars").hidden = !success;
@@ -612,15 +644,9 @@
         $("resLevels").textContent = g.kind === "campaign" ? "🗺️ Bölümler" : (g.kind === "coop" ? "👫 Bölümler" : "🏠 Menü");
         if (success) { playVictory(); haptic([18, 40, 24]); } else { playFail(); haptic(60); }
         announceMaze(success ? "Tamamlandı. " + stars + " yıldız." : (reason === "time" ? "Süre doldu." : "Hamle hakkı bitti."));
-        // Sürpriz: ilk kez bir bölüm bitince doğum günü partisi açılır
-        if (PARTY_ENABLED && success && g.level === 100 && (g.kind === "campaign" || g.kind === "coop")) {
-          window.setTimeout(function () { if (mazeGame === g) startParty(); }, 900);
-          return;
-        }
         window.setTimeout(function () {
           if (mazeGame !== g) return;
           openOverlay("ovResult");
-          if (firstFinale) window.setTimeout(function () { if (mazeGame === g) showBirthday(); }, 1400);
         }, success ? 150 : 650);
       }
 
@@ -631,7 +657,7 @@
         var win = a === b ? -1 : (a > b ? 0 : 1);
         store.stats.races = (store.stats.races || 0) + 1;
         saveStore();
-        $("resultTitle").textContent = win < 0 ? "Berabere! 🤝💞" : NM(win === 0 ? "bulut" : "gunes") + " kazandı! 🏆";
+        $("resultTitle").textContent = win < 0 ? "Berabere! 🤝" : NM(win === 0 ? "bulut" : "gunes") + " kazandı! 🏆";
         $("resultSub").textContent = "🏁 Kalp Avı · " + NM("bulut") + " " + a + " ❤ · " + NM("gunes") + " " + b + " ❤";
         $("resultStars").hidden = true;
         $("resMissions").replaceChildren();
@@ -641,11 +667,11 @@
         $("resBurns").textContent = String(g.burns);
         $("resultRecord").hidden = true;
         $("resultNote").hidden = false;
-        $("resultNote").textContent = win < 0 ? "Kalpler eşit bölündü, tıpkı sizin gibi 💗" : "Kaybeden kazanana bir dondurma borçlu 🍦";
+        $("resultNote").textContent = win < 0 ? "Kalpler eşit bölündü! ⚖️" : "Kaybeden kazanana bir dondurma borçlu 🍦";
         var next = $("resNext");
         var guest = g.online && g.online.role === "guest";
         next.hidden = false;
-        next.textContent = guest ? "⏳ Partnerin yeni yarışı açıyor…" : "🏁 Rövanş";
+        next.textContent = guest ? "⏳ Arkadaşın yeni yarışı açıyor…" : "🏁 Rövanş";
         next.dataset.action = guest ? "coop-wait" : "race-again";
         next.disabled = guest;
         $("resRetry").hidden = true;
@@ -666,6 +692,7 @@
         }
         pauseMazeGame();
         if (g.race) $("pauseSub").textContent = "🏁 Kalp Avı · " + NM("bulut") + " " + (g.race.scores[0] || 0) + " – " + (g.race.scores[1] || 0) + " " + NM("gunes") + " · Kalan süre " + formatTime(g.timeLimit - g.seconds);
+        else if (g.adv) $("pauseSub").textContent = "Bölüm " + g.level + " · " + getMazeStage(g.level).name + " · Süre " + formatTime(g.seconds) + (g.adv.target ? " · ★≤" + formatTime(g.adv.target) : "");
         else $("pauseSub").textContent = "Bölüm " + g.level + " · " + getMazeStage(g.level).name + " · Kalan süre " + formatTime(g.timeLimit - g.seconds);
         renderMissions($("pauseMissions"), g);
         openOverlay("ovPause");
@@ -747,7 +774,7 @@
 
       // ---------- Nasıl oynanır ----------
       var HOW_ITEMS = [
-        { icon: '<svg viewBox="0 0 52 72"><use href="#pixel-avatar-gunes"></use></svg>', t: "Sevdiğin", d: "Hedefin. Tek kişilik bölümlerde sevdiğin seni bekler; ona ulaşınca seni öper 💋. İkili bölümlerde ikiniz kalpte buluşursunuz." },
+        { icon: '<svg viewBox="0 0 52 72"><use href="#pixel-avatar-gunes"></use></svg>', t: "Arkadaşın", d: "Hedefin. Tek kişilik bölümlerde arkadaşın seni bekler; ona ulaşınca birlikte sevinirsiniz 🎉. İkili bölümlerde ikiniz kalpte buluşursunuz." },
         { icon: "shard", t: "Elmas", d: "Her biri +3 saniye ve 1 💎 kazandırır. Hepsini toplarsan yıldız. Bölümü bitirince çantadaki elmaslar cüzdanına geçer; elmasla ipucu ve ek hamle/süre alırsın." },
         { icon: "key", t: "Anahtar", d: "Kilitli kapıyı açar. Her kapı bir anahtar ister." },
         { icon: "gate", t: "Kilitli kapı", d: "Anahtarın yoksa geçemezsin." },
@@ -757,15 +784,15 @@
         { icon: '<svg viewBox="0 0 32 32"><defs><radialGradient id="hw"><stop offset=".15" stop-color="#fff6c0"/><stop offset=".45" stop-color="#ffb238"/><stop offset=".8" stop-color="#ff5a2a"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient></defs><ellipse cx="16" cy="17" rx="12" ry="13" fill="url(#hw)"/><circle cx="12.5" cy="18" r="1.6" fill="#3a1308"/><circle cx="19.5" cy="18" r="1.6" fill="#3a1308"/></svg>', t: "Ateş ruhu", d: "Yan yollarda gezer. Değersen yanarsın; ıslaksan söner." },
         { icon: '<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5" fill="#9fd6f2" stroke="#e8f8ff" stroke-width="2"/><path d="M8 22 22 8M14 26l12-12" stroke="#fff" stroke-width="2.4" opacity=".8"/></svg>', t: "Buz", d: "Üstünde kayarsın; bir şeye çarpana kadar durmazsın." },
         { icon: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#7a3cff"/><path d="M16 5a11 11 0 0 1 0 22 7 7 0 0 1 0-14 3 3 0 0 1 0 6" fill="none" stroke="#f0d0ff" stroke-width="2.4"/></svg>', t: "Portal", d: "Çıkmaz sonundaki girdap seni yolun ilerisindeki halkaya fırlatır (tek yön)." },
-        { icon: "plate", t: "Kumsaati plakası", d: "Basınca kristal kapılar birkaç saniye açılır. Tekrar basabilirsin." },
+        { icon: "plate", t: "Kum saati plakası", d: "Basınca kristal kapılar birkaç saniye açılır. Tekrar basabilirsin." },
         { icon: "tgate", t: "Kristal kapı", d: "Sadece plakaya bastıktan sonra kısa süre açıktır. Yetiş!" },
         { icon: "crystal", t: "Işık kristali", d: "Fenerini büyütür ve gölgeleri bir süre dondurur." },
         { icon: '<svg viewBox="0 0 32 32"><path d="M16 3c7 0 11 5 11 12v13l-3.5-2.5L20 28l-4-2.5-4 2.5-3.5-2.5L5 28V15C5 8 9 3 16 3Z" fill="#2a1748" stroke="#9a5bff" stroke-width="1.6"/><circle cx="12" cy="14" r="2" fill="#ff4a6a"/><circle cx="20" cy="14" r="2" fill="#ff4a6a"/></svg>', t: "Gölge avcısı", d: "Yaklaşınca uyanır ve seni kovalar. Yakalarsa yanarsın; ışık onu dondurur." },
         { icon: "guitar", t: "Elektro gitar", d: "Her bölümde bir tane saklı. Bulunca her seferinde farklı bir solo çalar!" },
         { icon: "dye", t: "Nota spreyi", d: "Nadir hazine. Sıkınca renkli boya ve o dünyanın ana temasından bir melodi çıkar." },
-        { icon: CAT_SVG.findik + "", t: "Fındık & Pamuk", d: "Kayıp kediler! Fındık beyaz alınlı, beyaz göğüslü kahve tekir; Pamuk yuvarlak yüzlü, kocaman kehribar gözlü gri-kahve tekir. Bulunca miyavlayıp seni takip eder; hedefe birlikte gidersen kurtarılır." },
-        { icon: DOG_SVG, t: "Golden " + DOG_NAME, d: "Kayıp golden retriever! Bulunca havlar ve kuyruğunu sallayarak peşinden gelir." },
-        { icon: KITTEN_SVG[0], t: "Yavru kediler", d: "Labirentte minnak minnak gezerler, zararsızdır. Yanlarına gidip sev, miyavlarlar 💕" },
+        { icon: CAT_SVG.findik + "", t: "Boncuk ve Minnoş", d: "Kayıp kediler! Boncuk kahverengi tekir, Minnoş gri tekir. Bulunca miyavlar ve peşinden gelirler." },
+        { icon: DOG_SVG, t: "Köpek " + DOG_NAME, d: "Kayıp köpek! Bulunca havlar ve kuyruğunu sallayarak peşinden gelir." },
+        { icon: KITTEN_SVG[0], t: "Yavru kediler", d: "Labirentte minnak minnak gezerler, zararsızdır. Yanlarına gidip sev, miyavlarlar 😺" },
         { icon: "hplate", t: "Pembe plaka", d: "İkili bölümler: üstünde biri durdukça kendi pembe kapısı açık kalır. Birden çok kapı varsa plaka ve kapıdaki numara eşleşir (1 → 1)." },
         { icon: "hgate", t: "Pembe kapı", d: "Biri plakada beklerken diğeri geçer; sonra öbür taraftaki plakada kapıyı tutar." },
         { icon: "iceblock", t: "Buz bloğu", d: "İkili bölümler: yalnızca Güneş (ateş) eritebilir." },
@@ -774,8 +801,8 @@
         { icon: "chest", t: "Sandık", d: "Altın anahtarla açılır. İçinden her zaman elmas ve bir sürpriz çıkar: ipucu, ek hamle, ek süre ya da büyük hazine." },
         { icon: "gkey", t: "Altın anahtar", d: "Sandıkları açar. Kapı anahtarından farklıdır; çantanda 🔑 olarak görünür." },
         { icon: LAVA_SVG, t: "Lav", d: "Bulut lavın üstünden karşıya atlar (karşı taraf açık olmalı). Güneş ateşe dayanıklıdır, lavda yürür." },
-        { icon: HEART_GATE_SVG, t: "Kalp kapısı", d: "Sevdiğin kilitli kapının ardında! Kalp anahtarı labirentin derinlerinde, engellerin ötesinde." },
-        { icon: mazeObjSvg("cage", { name: "findik" }), t: "Kafes", d: "Fındık ya da Pamuk kafeste! Altın anahtarla kafesi aç, onu kurtar; seni takip eder." },
+        { icon: HEART_GATE_SVG, t: "Kalp kapısı", d: "Arkadaşın kilitli kapının ardında! Kalp anahtarı labirentin derinlerinde, engellerin ötesinde." },
+        { icon: mazeObjSvg("cage", { name: "findik" }), t: "Kafes", d: "Boncuk ya da Minnoş kafeste! Altın anahtarla kafesi aç, onu kurtar; seni takip eder." },
         { icon: "boots", t: "Hız ayakkabısı", d: "+10 hamle hakkı verir. Uzak çıkmazlara elmas avına çıkmadan önce iyi düşün!" },
         { icon: '<svg viewBox="0 0 52 72"><use href="#pixel-avatar-bulut"></use></svg>', t: "Bulut (su)", d: "Suya basıp ıslanır, ıslakken alevi söndürür. Klavyede ok tuşları. İkisi de kalpte buluşmalı!" }
         ,{ icon: leverSvg("green", false), t: "Şalter ve renkli kapı", d: "Şalteri bir kez çek, aynı renkteki (yeşil/mor) kapılar kalıcı olarak açılır. Hangi şalter hangi kapı? Renge bak!" },
@@ -784,7 +811,7 @@
         { icon: BUG_SVG, t: "Uğur böceği", d: "Yolda devriye gezer. Isırırsa 2 hamle götürür ve geri döner; ikinizi de ısırır!" },
         { icon: colorKeySvg("red"), t: "Renkli anahtarlar", d: "Kırmızı anahtar kırmızı kapıyı, mavi anahtar mavi kapıyı açar. Önce hangisini alacağını planla." },
         { icon: BOX_SVG, t: "Kutu", d: "Üstüne yürüyünce taşırsın. Bir plakaya götürünce oraya bırakırsın; plaka kalıcı basılı kalır, kapı açık durur." },
-        { icon: colorKeySvg("blue"), t: "Anahtar pası (ikili)", d: "İkili bölümlerde anahtarı alan taşır; kapıyı yalnız o açar. Anahtar lazımsa taşıyan partnerinin karesine yürü; anahtarlar sana geçer (⇄🗝 rozeti kimde olduğunu gösterir)." },
+        { icon: colorKeySvg("blue"), t: "Anahtar pası (ikili)", d: "İkili bölümlerde anahtarı alan taşır; kapıyı yalnız o açar. Anahtar lazımsa taşıyan arkadaşının karesine yürü; anahtarlar sana geçer (⇄🗝 rozeti kimde olduğunu gösterir)." },
         { icon: mazeObjSvg("rheart", {}), t: "🏁 Kalp Avı", d: "60 saniyelik yarış: Birlikte Oyna ekranından başlat. En çok kalbi toplayan, ya da 12 kalbe ilk ulaşan kazanır." },
         { icon: mazeObjSvg("crumble", {}), t: "Çatlak zemin", d: "Üstünden geçip ilerlersen arkanda çöker; geri dönemezsin. Koridorun sonundaki portal seni yola geri atar." },
         { icon: mazeObjSvg("kchest", { c: "red" }), t: "Anahtar sandığı", d: "Kapının anahtarı bu kilitli sandığın içinde! Rengi hangi kapıyı açtığını gösterir. Gümüş anahtarla açılır." },
@@ -793,7 +820,7 @@
         { icon: mazeObjSvg("mirror", { m: "/" }), t: "Ayna", d: "Üstüne basınca 90° döner (/ ↔ \\). Işını doğru yöne çevir." },
         { icon: mazeObjSvg("detector", {}), t: "Işık dedektörü", d: "Işın buraya ulaşınca parlar ve ışık kapısını kalıcı olarak açar." },
         { icon: mazeObjSvg("lgate", {}), t: "Işık kapısı", d: "Işın dedektöre ulaşana kadar kapalıdır. İpucu düğmesi yanlış duran aynayı gösterir." },
-        { icon: "<span style=\"font-size:22px\">✨</span>", t: "Dünya yeteneği (E)", d: "2. dünyadan itibaren her bölümde 2 hak (kolayda 3). Ateş/Rock/Portal: 4 kareye kadar tek hamlede atıl. Buz/Kaos/Kalp: her şeyi 6 sn dondur. Kristal/Ankara/Orman: çevreni kalıcı aydınlat." }
+        { icon: "<span style=\"font-size:22px\">✨</span>", t: "Dünya yeteneği (E)", d: "2. dünyadan itibaren her bölümde 2 hak (kolayda 3). İkimiz, Rock, Kule: 4 kareye kadar tek hamlede atıl. Buz, Kaos, Kalp: her şeyi 6 sn dondur. Mağara, Şehir, Orman: çevreni kalıcı aydınlat." }
       ];
       var SEEN_KEYS = { key: 2, gate: 3, water: 4, fire: 5, vent: 6, wisp: 7, ice: 8, portal: 9, plate: 10, tgate: 11, crystal: 12, shadow: 13, guitar: 14, dye: 15, cat: 16, dog: 17, kitten: 18, hplate: 19, hgate: 20, iceblock: 21, bucket: 22, chest: 24, gkey: 25, lava: 26, cage: 28, boots: 29, lever: 31, ldoor: 31, poison: 32, belt: 33, bug: 34, box: 36, crumble: 39, hole: 39, kchest: 40, ckey: 41, emitter: 42, mirror: 43, detector: 44, lgate: 45, ability: 46 };
       var toastQueue = [];
@@ -802,7 +829,7 @@
         var toast = $("mazeToast");
         if (toastTimer || !toastQueue.length) return;
         var item = toastQueue.shift().item;
-        toast.querySelector(".how-icon").innerHTML = MAZE_OBJ_SVG[item.icon] || item.icon;
+        toast.querySelector(".how-icon").innerHTML = howIconSvg(item.icon);
         toast.querySelector("b").textContent = "Yeni: " + TX(item.t);
         toast.querySelector("small").textContent = TX(item.d);
         toast.hidden = false;
@@ -827,12 +854,20 @@
         toastQueue.push({ type: type, item: HOW_ITEMS[SEEN_KEYS[type]] });
         showNextToast();
       }
+      // Simge: hazır SVG metni ya da nesne türü adı ("water", "detector"…)
+      function howIconSvg(icon) {
+        icon = String(icon || "");
+        if (icon.charAt(0) === "<") return icon;
+        var svg = MAZE_OBJ_SVG[icon] || (typeof mazeObjSvg === "function" ? mazeObjSvg(icon) : "") || "";
+        if (!svg && icon === "water") svg = '<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="6" fill="#1d6fd6"/><path d="M6 13c3-3 6 3 10 0s7 3 10 0M6 20c3-3 6 3 10 0s7 3 10 0" stroke="#bfe6ff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+        return svg;
+      }
       function renderHow() {
         var list = $("howList");
         list.replaceChildren();
         HOW_ITEMS.forEach(function (item) {
           var li = document.createElement("li");
-          var svg = MAZE_OBJ_SVG[item.icon] || item.icon;
+          var svg = howIconSvg(item.icon);
           li.innerHTML = '<span class="how-icon" aria-hidden="true">' + svg + '</span><span><b></b><small></small></span>';
           li.querySelector("b").textContent = TX(item.t);
           li.querySelector("small").textContent = TX(item.d);
@@ -840,36 +875,8 @@
         });
         var tip = document.createElement("li");
         tip.className = "how-tip";
-        tip.innerHTML = '<span class="how-icon" aria-hidden="true" style="display:grid;place-items:center;font-size:22px">★</span><span><b>Yıldızlar</b><small>1: kalbe ulaş · 2: tüm mücevherler · 3: hiç yanma ve en fazla 1 kez duvara çarp.</small></span>';
+        tip.innerHTML = '<span class="how-icon" aria-hidden="true" style="display:grid;place-items:center;font-size:22px">★</span><span><b>Yıldızlar</b><small>1: kalbe ulaş · 2: tüm elmaslar · 3: hamle hedefini aşma (Macera\'da süre hedefi).</small></span>';
         list.appendChild(tip);
-      }
-
-      // ---------- Doğum günü ----------
-      function showBirthday() {
-        overlays.forEach(function (id) { if (id !== "ovBirthday") closeOverlay(id); });
-        $("bdayTitle").textContent = BIRTHDAY_TITLE;
-        $("bdayMsg").textContent = BIRTHDAY_MESSAGE;
-        $("bdaySign").textContent = BIRTHDAY_SIGNATURE;
-        var confetti = $("confetti");
-        confetti.replaceChildren();
-        var colors = ["#ff5f9e", "#ffd34d", "#2bb6ff", "#ff6a2b", "#b98bff", "#ffffff"];
-        var shapes = ["polygon(50% 94%,8% 50%,5% 31%,13% 14%,30% 8%,50% 27%,70% 8%,87% 14%,95% 31%,92% 50%)", "polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)", "circle(50%)", "inset(20% 0)"];
-        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        for (var i = 0; i < (reduced ? 0 : 70); i += 1) {
-          var piece = document.createElement("i");
-          piece.style.setProperty("--x", (Math.random() * 100).toFixed(1) + "vw");
-          piece.style.setProperty("--s", Math.round(8 + Math.random() * 14) + "px");
-          piece.style.setProperty("--c", colors[i % colors.length]);
-          piece.style.setProperty("--shape", shapes[i % shapes.length]);
-          piece.style.setProperty("--d", (4 + Math.random() * 5).toFixed(1) + "s");
-          piece.style.setProperty("--delay", (-Math.random() * 8).toFixed(1) + "s");
-          piece.style.setProperty("--drift", Math.round(Math.random() * 160 - 80) + "px");
-          piece.style.setProperty("--r", Math.round(Math.random() * 720 - 360) + "deg");
-          confetti.appendChild(piece);
-        }
-        openOverlay("ovBirthday");
-        playBirthdaySong();
-        haptic([30, 60, 30, 60, 80]);
       }
 
       // ---------- İkili mod yardımcıları ----------
@@ -910,8 +917,8 @@
         g.activeHero = other;
         syncSwapButton();
       }
-      function onMazeKiss() {
-        playKiss();
+      function onMazeHug() {
+        playHug();
         haptic([15, 60, 15]);
       }
       // Bulut gitarı eline alıp çalar, notalar uçuşur
@@ -965,7 +972,7 @@
         return hh ? hh + " sa " + mm + " dk" : mm + " dk";
       }
       function renderCollection() {
-        $("colStats").textContent = "👣 " + store.stats.steps.toLocaleString("tr-TR") + " adım · ⏱️ " + formatPlayTime(store.stats.seconds) + " · 🏁 " + store.stats.wins + " bölüm · 🐾 " + store.stats.pets + " yavru sevgisi";
+        $("colStats").textContent = "👣 " + store.stats.steps.toLocaleString("tr-TR") + " adım · ⏱️ " + formatPlayTime(store.stats.seconds) + " · 🏁 " + store.stats.wins + " bölüm · 🐾 " + store.stats.pets + " kez sevdin";
         $("colGuitar").textContent = String(store.collect.guitar);
         $("colDye").textContent = String(store.collect.dye);
         $("colFindik").textContent = String(store.collect.findik || 0);
@@ -1177,7 +1184,7 @@
         else if (!$("ovHow").hidden) $("howClose").click();
         else if (!$("ovCollection").hidden) closeOverlay("ovCollection");
         else if (!$("ovPlayers").hidden) closeOverlay("ovPlayers");
-        else if (!$("ovBirthday").hidden || !$("ovResult").hidden) goTitle();
+        else if (!$("ovResult").hidden) goTitle();
         else if (!screenGame.hidden) openPause();
         else if (!screenLevels.hidden || !$("screenCoop").hidden) goTitle();
         else handled = false;
@@ -1258,7 +1265,6 @@
       $("levelsBack").addEventListener("click", function () { if (levelsKind === "coop") goCoop(); else goTitle(); });
       $("btnSettings").addEventListener("click", function () { overlayReturn = null; syncToggles(); openOverlay("ovSettings"); });
       $("btnHow").addEventListener("click", function () { overlayReturn = null; openOverlay("ovHow"); });
-      $("btnGift").addEventListener("click", function () { if (store.partySeen || store.giftUnlocked) showBirthday(); });
 
       Array.prototype.forEach.call(document.querySelectorAll(".mode-card"), function (card) { card.addEventListener("click", function () { setMode(card.dataset.mode); syncToggles(); }); });
       $("btnPause").addEventListener("click", openPause);
@@ -1308,33 +1314,6 @@
         input.addEventListener("keydown", function (e) { if (e.key === "Enter") input.blur(); e.stopPropagation(); });
       });
       syncNames();
-      function syncSongInfo() {
-        $("blueInfo").textContent = customSongs.length ? "Çalma listesi: kısa melodi + " + customSongs.length + " şarkı (sprey buldukça sırayla çalar)" : "Şu an: kısa melodi · İstersen kendi şarkını ekle";
-      }
-      syncSongInfo();
-      $("blueFile").addEventListener("change", function () {
-        var files = Array.prototype.slice.call(this.files || [], 0, 5);
-        if (!files.length) return;
-        var out = [], left = files.length, tooBig = 0;
-        files.forEach(function (file) {
-          if (file.size > 1800000) { tooBig += 1; left -= 1; if (!left) finish(); return; }
-          var reader = new FileReader();
-          reader.onload = function () { out.push(reader.result); left -= 1; if (!left) finish(); };
-          reader.onerror = function () { left -= 1; if (!left) finish(); };
-          reader.readAsDataURL(file);
-        });
-        function finish() {
-          if (!out.length) { $("blueInfo").textContent = tooBig ? "Dosyalar çok büyük (her biri en fazla ~1,8 MB)." : "Dosya okunamadı."; return; }
-          try {
-            window.localStorage.setItem(SAVE_KEY + ".songs", JSON.stringify(out));
-            customSongs = out;
-            songIndex = 1;
-            syncSongInfo();
-            getAudio();
-            playBlueHair();
-          } catch (error) { $("blueInfo").textContent = "Kaydedilemedi (toplam boyut çok büyük olabilir)."; }
-        }
-      });
       $("btnEndless").addEventListener("click", startEndless);
 
       $("btnHint").addEventListener("click", function () {
@@ -1388,9 +1367,6 @@
         button.textContent = "Sıfırlandı ✓";
         window.setTimeout(function () { button.textContent = "Sıfırla"; }, 2500);
         MODES.forEach(function (mode) { store.progress[mode] = defaultProgress(); });
-        store.giftUnlocked = false;
-        store.partySeen = false;
-        store.coopPartySeen = false;
         store.gems = 0;
         store.coop = { unlocked: 1, stars: {} };
         store.collect = { guitar: 0, dye: 0, cats: 0, findik: 0, pamuk: 0, dog: 0 };
@@ -1423,13 +1399,11 @@
         if (action === "coop-retry" && g) { coopNext(g.level); return; }
         if (action === "race-again" && g) { coopNext(21 + Math.floor(Math.random() * 30), true); return; }
         if (!g) return;
-        if (action === "gift") showBirthday();
-        else if (action === "next") startMazeLevel(g.level + 1);
+        if (action === "next") startMazeLevel(g.level + 1);
         else startMazeLevel(g.level);
       });
       $("resRetry").addEventListener("click", restartCurrent);
       $("resLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
-      $("bdayClose").addEventListener("click", goTitle);
 
       function onKittenPet(kind) {
         store.stats.pets += 1;
@@ -1438,14 +1412,13 @@
       }
 %%SKIN_EDITOR%%
 %%ONLINE%%
-%%PARTY%%
 %%GLOBAL%%
       renderHow();
       syncToggles();
       renderTitle();
       renderLevels();
       showScreen(screenTitle);
-      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, birthday: showBirthday, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, party: function () { startParty(); }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); }, objSvg: function (type, obj) { return mazeObjSvg(type, obj); } };
+      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); }, objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, gameplayStandards: GAMEPLAY_STANDARDS, inspectStage: function (l, seed, mode, isCoop) { var m = MODES.indexOf(mode) >= 0 ? mode : store.mode, wasCoop = coopActive; coopActive = Boolean(isCoop); try { var d = getMazeModeLevel(l, m), r = generateQualityStage(d, { x: 1, y: 1 }, l, m, [], seed, GAMEPLAY_STANDARDS.qualityAttempts); return r && { quality: r.plan.quality, attempts: r.attempts, size: d.size, signature: r.grid.map(function (row) { return row.join(""); }).join("|") + "#" + Object.keys(r.plan.objects).sort().map(function (k) { return k + ":" + r.plan.objects[k].type; }).join(";") }; } finally { coopActive = wasCoop; } } };
     }());
   </script>
 </body>

@@ -1,32 +1,32 @@
       // ===================================================================
       // 👫 BİRLİKTE OYNA — aynı cihazda ya da online (iki ayrı cihazdan)
-      // Online: oda kuran "ev sahibi" oyunu yönetir; partnerin hamleleri ona
-      // gider, o da oyunun durumunu partnere yollar. Haritayı iki taraf da aynı
+      // Online: oda kuran "ev sahibi" oyunu yönetir; arkadaşın hamleleri ona
+      // gider, o da oyunun durumunu arkadaşa yollar. Haritayı iki taraf da aynı
       // tohumdan üretir, böylece ikisinde de birebir aynı labirent oluşur.
       // ===================================================================
       var screenCoop = $("screenCoop");
       // ---------- İki kişilik kampanya: 10 dünya × 10 bölüm ----------
       var COOP_WORLDS = [
-        { id: 1, name: "El Ele", short: "El Ele", icon: "💞", theme: "temple", intro: "Biri pembe plakada beklerken diğeri kapıdan geçer. Sırayla, el ele!",
+        { id: 1, name: "El Ele", short: "El Ele", icon: "🤝", theme: "temple", intro: "Biri pembe plakada beklerken diğeri kapıdan geçer. Sırayla, el ele!",
           names: ["İlk Adım", "Pembe Plaka", "Sırayla Geçiş", "Kıvılcım", "Islak Eller", "Çift Kapı", "Buz Kırıcı", "Ortak Anahtar", "Güven", "El Ele Zirve"] },
         { id: 2, name: "Alev ile Damla", short: "Alev", icon: "🔥", theme: "duo", intro: "Güneş alevlerden geçer; Bulut kovayla söndürür. Güneş suya giremez!",
           names: ["Alev Perdesi", "Kova Zinciri", "Islak Yol", "Yangın Koridoru", "Sıcak Buhar", "Su Taşıyıcı", "Alev Labirenti", "Fıskiye Dansı", "Kor ve Damla", "Ateş Kalbi"] },
         { id: 3, name: "Buz ve Alev", short: "Buz", icon: "❄️", theme: "ice", intro: "Buz bloklarını yalnızca Güneş eritir; buzda bir şeye çarpana kadar kayarsınız.",
           names: ["Kaygan Zemin", "Buz Duvarı", "Eriyen Kapılar", "Kızak", "Donmuş Göl", "Buz Sarayı", "Sıcak Nefes", "Çığ", "Kar Tanesi", "Buzul Kalbi"] },
         { id: 4, name: "Rock Festivali", short: "Rock", icon: "🎸", theme: "rock", intro: "Kulis anahtarları, duman makineleri ve sahne kapıları. Rock'n'roll!",
-          names: ["Sahne Arkası", "Kulis Anahtarı", "Ses Kontrol", "Ampli Ateşi", "Duman Makinesi", "Bas Solo", "Kalabalık", "Gitar Teli", "Bis!", "Final Konseri"] },
-        { id: 5, name: "Ankara Buluşması", short: "Ankara", icon: "🐈", theme: "ankara", intro: "Kampüste zamanlı turnikeler ve kayıp kediler. Buluşma Kızılay'da!",
-          names: ["Kızılay", "Cebeci Yokuşu", "Tandoğan Turnikesi", "Sıhhiye Köprüsü", "Dikimevi", "Kampüs Kedileri", "Kütüphane", "Kantin Kuyruğu", "Mezuniyet", "Ankara Akşamı"] },
+          names: ["Sahne Arkası", "Kulis Anahtarı", "Ses Kontrolü", "Amfi Ateşi", "Duman Makinesi", "Bas Solo", "Kalabalık", "Gitar Teli", "Bis!", "Final Konseri"] },
+        { id: 5, name: "Şehir Buluşması", short: "Şehir", icon: "🐈", theme: "ankara", intro: "Kampüste zamanlı turnikeler ve kayıp kediler. Buluşma meydanda!",
+          names: ["Meydan", "Yokuş", "Turnike", "Köprü", "Çarşı", "Kampüs Kedileri", "Kütüphane", "Kantin Kuyruğu", "Mezuniyet", "Şehir Akşamı"] },
         { id: 6, name: "Gölge Ormanı", short: "Orman", icon: "🌲", theme: "forest", intro: "Karanlık daha yoğun; gölgeler ve ateş ruhları dolaşıyor. Birbirinizi kaybetmeyin.",
           names: ["Alacakaranlık", "Fısıltılar", "Ateş Böcekleri", "Kayıp Patika", "Gölge Avcısı", "Sisli Dere", "Baykuş Tepesi", "Kök Labirenti", "Ay Işığı", "Orman Kalbi"] },
-        { id: 7, name: "Portal Aşkı", short: "Portal", icon: "🌀", theme: "portal", intro: "Mor portallar sizi labirentin öbür ucuna atar. Kim nereye düştü?",
+        { id: 7, name: "Portal Çılgınlığı", short: "Portal", icon: "🌀", theme: "portal", intro: "Mor portallar sizi labirentin öbür ucuna atar. Kim nereye düştü?",
           names: ["İlk Işınlanma", "Mor Kapı", "Ters Yüz", "Yıldız Geçidi", "Zaman Kayması", "Ayna Dünyası", "Çift Portal", "Boşluk", "Kuantum Kalp", "Sonsuz Döngü"] },
         { id: 8, name: "Kristal Kalpler", short: "Kristal", icon: "🔮", theme: "crystal", intro: "Zifiri karanlık; ışık kristalleri fenerinizi büyütür ve gölgeleri dondurur.",
           names: ["Işık Kırılması", "Kristal Mağara", "Karanlık Fener", "Parıltı", "Gökkuşağı", "Prizma", "Ametist", "Elmas Damarı", "Işık Yolu", "Kristal Kalp"] },
         { id: 9, name: "Fırtına", short: "Fırtına", icon: "⚡", theme: "chaos", intro: "Her şey bir arada: kapılar, alevler, buz, ruhlar ve zamanlı plakalar.",
           names: ["Şimşek", "Rüzgâr", "Sağanak", "Dolu", "Kasırga Gözü", "Yıldırım", "Gök Gürültüsü", "Fırtına Öncesi", "Kaos", "Fırtınanın Kalbi"] },
-        { id: 10, name: "Sonsuza Dek", short: "Sonsuz", icon: "🎂", theme: "heart", intro: "Son dünya. En zor labirentler, en tatlı kavuşma.",
-          names: ["Söz", "Yemin", "Hatıralar", "Yol Arkadaşı", "Uzaklar Yakın", "Kavuşma", "İki Kalp", "Sonsuz Yol", "Mumlar", "Doğum Günü"] }
+        { id: 10, name: "Büyük Final", short: "Final", icon: "🏆", theme: "heart", intro: "Son dünya. En zor labirentler, en büyük buluşma.",
+          names: ["Söz", "Cesaret", "Hatıralar", "Yol Arkadaşı", "Uzaklar Yakın", "Buluşma", "İki Kahraman", "Sonsuz Yol", "Fenerler", "Final"] }
       ];
       function coopFeatures(w, i) {
         var a = function (n) { return i >= n ? 1 : 0; };
@@ -54,7 +54,7 @@
         f.shards = 3;
         var parts = Object.keys(FEATURE_WORDS).filter(function (k) { return f[k]; }).map(function (k) { return f[k] + " " + FEATURE_WORDS[k]; });
         var intro = (i === 1 ? world.intro + " " : "") + "Bu bölümde: " + parts.join(", ") + ".";
-        if (level === 100) intro = "Yüzüncü iki kişilik bölüm. Kalbe birlikte ulaşın… parti sizi bekliyor! 🎂";
+        if (level === 100) intro = "Yüzüncü iki kişilik bölüm. Kalbe birlikte ulaşın… büyük final sizi bekliyor! 🏆";
         var st = { name: world.names[i - 1], intro: intro, f: f, duo: true, theme: world.theme, coop: true };
         if (w === 6 || w === 8 || (w === 10 && i >= 6)) st.darker = true;
         coopStageCache[level] = st;
@@ -87,7 +87,7 @@
           heroUse(g.online.myIdx);
           var me = g.online.myIdx === 0 ? NM("bulut") + " 💧" : NM("gunes") + " 🔥";
           var other = g.online.myIdx === 0 ? NM("gunes") + " 🔥" : NM("bulut") + " 💧";
-          $("touchHint").textContent = "Online: sen " + me + " · partnerin " + other + ". Kalpte buluşun!";
+          $("touchHint").textContent = "Online: sen " + me + " · arkadaşın " + other + ". Kalpte buluşun!";
           $("btnRestart").hidden = g.online.role === "guest";
           syncSwapButton();
           renderMazeGrid();
@@ -100,7 +100,7 @@
             g.banner.children[0].textContent = g.bannerKicker;
             g.banner.children[1].textContent = "🏁 Kalp Avı";
             g.banner.children[2].textContent = "60 saniye! Kalpleri topla; en çok toplayan ya da " + RACE_TARGET + " kalbe ilk ulaşan kazanır.";
-            if (g.banner.children[3]) g.banner.children[3].textContent = "💧 " + NM("bulut") + "  vs  🔥 " + NM("gunes");
+            if (g.banner.children[3]) g.banner.children[3].textContent = "💧 " + NM("bulut") + " – 🔥 " + NM("gunes");
           }
         }
       }
@@ -136,7 +136,7 @@
       function raceLevel() { return 21 + Math.floor(Math.random() * 30); }
       function goCoop() {
         wakeSignalServer();
-        hideParty();
+        window.setTimeout(function () { if (online.api && online.api.isSignal && !online.role) pollNearby(); }, 0);
         stopMazeActivity();
         mazeGame = null;
         coopActive = false;
@@ -152,8 +152,40 @@
         sid: Math.random().toString(36).slice(2, 10), inSeq: 0, inQ: [],
         lastInSeq: 0, lastInSid: null, pending: [],
         ep: 0, curEp: 0, fx: [], fxSeq: 0, lastFx: 0, end: null, lastSt: "", stTimer: null, guestTimer: null,
-        kissShown: false, replaying: false, status: "init", error: "", reconnectTimer: null, reconnecting: false
+        hugShown: false, replaying: false, status: "init", error: "", reconnectTimer: null, reconnecting: false,
+        joinToken: 0, reconnectTries: 0, rtt: 0, lastLv: null, snapN: 0, lastSig: "", lastSendAt: 0, lastFullAt: 0, sentKeys: null,
+        lastSnapN: 0, lastSnapH: "", ackIn: 0, lastDoneSeq: 0, pred: [], predBlock: 0
       };
+      // Oturum kimliği: aynı sekme yeniden bağlanınca sunucu eski (kopmuş) bağlantının yerine koyar
+      function sessGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+      function sessSet(k, v) { try { if (v == null) window.sessionStorage.removeItem(k); else window.sessionStorage.setItem(k, v); } catch (e) {} }
+      var ONLINE_PID = sessGet("kl.pid");
+      if (!/^[a-z0-9]{12,40}$/.test(ONLINE_PID || "")) {
+        ONLINE_PID = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + "000000000000").slice(0, 20);
+        sessSet("kl.pid", ONLINE_PID);
+      }
+      function savedRoom() {
+        try { var r = JSON.parse(sessGet("kl.room") || "null"); if (r && /^[A-Z0-9]{4}$/.test(r.code) && (r.role === "host" || r.role === "guest")) return r; } catch (e) {}
+        return null;
+      }
+      // ---------- Davet bağlantısı ----------
+      var PUBLIC_URL = "https://aligok-developer.github.io/labirent/";
+      function inviteUrl(code) {
+        var base = PUBLIC_URL;
+        try {
+          var l = window.location;
+          if (/^https?:$/.test(l.protocol) && !/claude|anthropic/i.test(l.hostname)) base = l.origin + l.pathname;
+        } catch (e) {}
+        return base + "#oda=" + code;
+      }
+      function readInviteCode() {
+        var m = /(?:^#|[#&])oda=([A-Za-z0-9]{4})(?![A-Za-z0-9])/.exec(String(window.location.hash || ""));
+        return m ? m[1].toUpperCase() : null;
+      }
+      function clearInviteHash() {
+        try { if (/oda=/.test(window.location.hash || "")) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search); } catch (e) {}
+      }
+      var pendingInvite = readInviteCode();
       var ROOM_ALPHABET = "ABCDEFGHJKLMNPRSTUVYZ23456789";
       function makeRoomCode() {
         var s = "";
@@ -166,17 +198,45 @@
       function wakeSignalServer() {
         if (signalWakePromise && Date.now() - signalWakeAt < 10 * 60 * 1000) return signalWakePromise;
         signalWakeAt = Date.now();
-        try { signalWakePromise = window.fetch(SIGNAL_WAKE_URL, { cache: "no-store" }).then(function () { return true; }, function () { return false; }); }
-        catch (e) { signalWakePromise = Promise.resolve(false); }
+        signalWakePromise = new Promise(function (resolve) {
+          var deadline = Date.now() + 65000, done = false;
+          function finish(ok) {
+            if (done) return;
+            done = true;
+            resolve(Boolean(ok));
+            if (!ok) { signalWakePromise = null; signalWakeAt = 0; }
+          }
+          function check() {
+            if (done) return;
+            var controller = typeof AbortController === "function" ? new AbortController() : null;
+            var timer = window.setTimeout(function () { if (controller) controller.abort(); }, 4000);
+            var request;
+            try { request = window.fetch(SIGNAL_WAKE_URL, { cache: "no-store", signal: controller ? controller.signal : undefined }); }
+            catch (error) { window.clearTimeout(timer); retry(); return; }
+            request.then(function (response) { if (!response.ok) return null; return response.json(); }).then(function (status) {
+              window.clearTimeout(timer);
+              if (status && status.ok) { finish(true); return; }
+              retry();
+            }, function () { window.clearTimeout(timer); retry(); });
+          }
+          function retry() {
+            if (Date.now() >= deadline) { finish(false); return; }
+            window.setTimeout(check, 1800);
+          }
+          check();
+        });
         return signalWakePromise;
       }
       function makeSignalApi() {
         if (!window.WebSocket) return null;
-        var api = { isSignal: true, presence: function () {}, onPeers: function () { return function () {}; }, join: function (name, role) {
+        var api = { isSignal: true, presence: function () {}, onPeers: function () { return function () {}; }, join: function (name, role, opts) {
+          opts = opts || {};
           return new Promise(function (resolve, reject) {
-            var ws = new WebSocket(SIGNAL_URL), callbacks = [], joined = false, settled = false, seenPresence = false;
+            var ws, callbacks = [], joined = false, settled = false, seenPresence = false, dead = false;
+            var lastRx = Date.now(), pongSeen = false, pingTimer = null;
+            try { ws = new WebSocket(SIGNAL_URL); } catch (e) { reject(new Error("signal-error")); return; }
             var peer = { sameTab: false, kind: "viewer", presence: {} };
-            var timer = window.setTimeout(function () { failJoin("signal-timeout"); }, 70000);
+            var timer = window.setTimeout(function () { failJoin("signal-timeout"); }, 12000);
             function failJoin(code) {
               if (settled) return;
               settled = true;
@@ -185,7 +245,24 @@
               reject(new Error(code || "signal-error"));
             }
             function notifyFail(error) {
+              if (dead) return;
+              dead = true;
+              if (pingTimer) { window.clearInterval(pingTimer); pingTimer = null; }
               callbacks.slice().forEach(function (x) { if (x.fail) { try { x.fail(error); } catch (e) {} } });
+            }
+            function sendPing() {
+              if (dead || ws.readyState !== WebSocket.OPEN) return;
+              try { ws.send(JSON.stringify({ type: "ping", t: Date.now() })); } catch (e) {}
+            }
+            // Yarım açık bağlantı: sunucu pong destekliyorsa 9 sn sessizlik = kopuk say
+            function checkAlive() {
+              if (dead || !joined) return;
+              if (pongSeen && Date.now() - lastRx > 9000) {
+                notifyFail(new Error("signal-dead"));
+                try { ws.onclose = null; ws.onmessage = null; ws.close(); } catch (e) {}
+                return;
+              }
+              sendPing();
             }
             function notifyPeers(peers) {
               callbacks.slice().forEach(function (x) { try { x.ok({ peers: peers }); } catch (e) {} });
@@ -198,10 +275,23 @@
                 if (seenPresence) { try { ok({ peers: [peer] }); } catch (e) {} }
                 return function () { callbacks = callbacks.filter(function (x) { return x !== entry; }); };
               },
-              leave: function () { try { ws.close(); } catch (e) {} return Promise.resolve(); }
+              leave: function () {
+                dead = true;
+                if (pingTimer) { window.clearInterval(pingTimer); pingTimer = null; }
+                try { ws.close(); } catch (e) {}
+                return Promise.resolve();
+              },
+              // Görünür olunca / ağ değişince hemen yokla; 4 sn içinde yanıt yoksa kopuk say
+              probe: function () {
+                if (dead || !joined) return;
+                var at = Date.now();
+                sendPing();
+                window.setTimeout(function () { if (!dead && pongSeen && lastRx < at) { notifyFail(new Error("signal-dead")); try { ws.onclose = null; ws.onmessage = null; ws.close(); } catch (e) {} } }, 4000);
+              },
+              isSignal: true
             };
             ws.onopen = function () {
-              try { ws.send(JSON.stringify({ type: "join", room: name, role: role })); }
+              try { ws.send(JSON.stringify({ type: "join", room: name, role: role, pid: ONLINE_PID, strict: opts.strict ? 1 : 0 })); }
               catch (e) { failJoin("signal-error"); }
             };
             ws.onerror = function () {
@@ -209,9 +299,20 @@
               else notifyFail(new Error("signal-error"));
             };
             ws.onmessage = function (ev) {
+              lastRx = Date.now();
               var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+              if (m.type === "pong") {
+                pongSeen = true;
+                if (typeof m.t === "number" && m.t > 0) { online.rtt = Math.max(1, Date.now() - m.t); renderNet(); }
+                return;
+              }
               if (m.type === "joined") {
-                if (!settled) { joined = true; settled = true; window.clearTimeout(timer); resolve(room); }
+                if (!settled) {
+                  joined = true; settled = true; window.clearTimeout(timer);
+                  pingTimer = window.setInterval(checkAlive, 4000);
+                  sendPing();
+                  resolve(room);
+                }
               } else if (m.type === "full" || (m.type === "error" && m.code === "room-full")) failJoin("room-full");
               else if (m.type === "error") failJoin(m.code || "signal-error");
               else if (m.type === "presence") {
@@ -239,8 +340,22 @@
           var tries = 0;
           (function wait() {
             if (window.claude && typeof window.claude.use === "function") {
-              var timer = window.setTimeout(function () { resolve(null); }, 12000);
-              window.claude.use("room").then(function (api) { window.clearTimeout(timer); resolve(api || null); }, function () { window.clearTimeout(timer); resolve(null); });
+              // Ortak relay'e ulaşılabiliyorsa onu kullan: claude.ai'deki oyuncular web ve Windows oyuncularıyla aynı odalarda buluşur
+              if (!window.__klPreferClaudeRoom && typeof window.fetch === "function" && window.WebSocket) {
+                var pc = typeof AbortController === "function" ? new AbortController() : null;
+                var pt = window.setTimeout(function () { if (pc) pc.abort(); }, 2500);
+                var useClaude = function () {
+                  var timer2 = window.setTimeout(function () { resolve(makeSignalApi()); }, 12000);
+                  window.claude.use("room").then(function (api) { window.clearTimeout(timer2); resolve(api || makeSignalApi()); }, function () { window.clearTimeout(timer2); resolve(makeSignalApi()); });
+                };
+                try {
+                  window.fetch(SIGNAL_WAKE_URL, { cache: "no-store", signal: pc ? pc.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (j) { window.clearTimeout(pt); if (j && j.ok) resolve(makeSignalApi()); else useClaude(); }, function () { window.clearTimeout(pt); useClaude(); });
+                } catch (e) { window.clearTimeout(pt); useClaude(); }
+                return;
+              }
+              var timer = window.setTimeout(function () { resolve(makeSignalApi()); }, 12000);
+              window.claude.use("room").then(function (api) { window.clearTimeout(timer); resolve(api || makeSignalApi()); }, function () { window.clearTimeout(timer); resolve(makeSignalApi()); });
               return;
             }
             if (/\.github\.io$|^localhost$|^127\.0\.0\.1$/i.test(window.location.hostname)) { resolve(makeSignalApi()); return; }
@@ -262,7 +377,27 @@
       function chEmoji(ch) { return ch === "gunes" ? "🔥" : "💧"; }
 
       // Lobi: açık odaları listele (oda kuran lobide kendini duyurur)
+      // Relay: aynı ağdaki (aynı genel IP) bekleyen odalar
+      var nearbyTimer = null;
+      function pollNearby() {
+        if (nearbyTimer) { window.clearTimeout(nearbyTimer); nearbyTimer = null; }
+        if (!online.api || !online.api.isSignal || online.role || screenCoop.hidden) return;
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var t = window.setTimeout(function () { if (controller) controller.abort(); }, 4000);
+        try {
+          window.fetch(SIGNAL_URL.replace(/^ws/, "http") + "/nearby", { cache: "no-store", signal: controller ? controller.signal : undefined })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              window.clearTimeout(t);
+              var list = j && Array.isArray(j.rooms) ? j.rooms.filter(function (r) { return r && /^[A-Z0-9]{4}$/.test(r.code); }).map(function (r) { return { code: r.code, ch: r.ch === "gunes" ? "gunes" : "bulut", busy: false }; }) : [];
+              var sig = JSON.stringify(list);
+              if (sig !== JSON.stringify(online.rooms)) { online.rooms = list; if (!screenCoop.hidden && !online.role && online.status === "idle") renderCoopOnline(); }
+            }, function () { window.clearTimeout(t); });
+        } catch (e) {}
+        nearbyTimer = window.setTimeout(pollNearby, 4000);
+      }
       function watchLobby() {
+        if (online.api && online.api.isSignal) { pollNearby(); return; }
         if (!online.api || online.lobbyUnsub) return;
         try {
           online.lobbyUnsub = online.api.onPeers(function (change) {
@@ -287,7 +422,7 @@
       }
       function onlineLookPacket() {
         var l = store.look || {};
-        return { mode: l.mode === "klasik" ? "klasik" : "hd", arena: String(l.arena || "diorama"), char: String(l.char || "v3") };
+        return { mode: l.mode === "klasik" ? "klasik" : "hd", arena: String(l.arena || "diorama"), char: String(l.char || "v3"), petStyle: String(l.petStyle || "natural") };
       }
       function applyOnlineLook(packet) {
         if (!packet || typeof packet !== "object") return;
@@ -295,6 +430,8 @@
         if (packet.mode === "hd" || packet.mode === "klasik") l.mode = packet.mode;
         if (/^(diorama|pastel|gece)$/.test(packet.arena || "")) l.arena = packet.arena;
         if (/^(v1|v2|v3|piksel|gercekci|blok|oyuncak)$/.test(packet.char || "")) l.char = packet.char;
+        if (/^(natural|storybook|moon|pastel)$/.test(packet.petStyle || "")) l.petStyle = packet.petStyle;
+        if (typeof hdLook === "function") hdLook();
         try { if (mazeGame) { renderMazeGrid(); updateMazeHud(); } } catch (error) {}
       }
       function lobbyPresence(patch) {
@@ -305,66 +442,89 @@
         } catch (error) {}
       }
 
-      function joinRoom(code, role) {
+      function joinRoom(code, role, opts) {
         var api = online.api;
-        if (!api) return Promise.reject(new Error("no-room"));
+        if (!api) return Promise.reject(new Error("no-api"));
         var name = "kl-" + code.toLowerCase();
-        if (api.isSignal) return api.join(name, role);
+        if (api.isSignal) return wakeSignalServer().then(function (ready) {
+          if (!ready) throw new Error("signal-timeout");
+          return api.join(name, role, opts);
+        });
         return api.join(name).catch(function () { return api; }); // claude odası desteklemiyorsa ortak lobiye dön
       }
       function roomJoinError(error, role) {
         var code = error && error.message;
         if (code === "room-full") return "Bu oda dolu. Ev sahibinden yeni bir oda kodu iste.";
+        if (code === "server-full") return "Online odalar şu anda dolu. Biraz sonra tekrar dene.";
         if (code === "role-taken") return role === "host" ? "Bu oda kodu kullanımda. Yeniden oda kurmayı dene." : "Bu odada aynı oyuncu rolü zaten dolu.";
         if (code === "signal-timeout" || code === "signal-closed") return "Sunucu yanıt vermedi. Bağlantı kurulamadı; yeniden dene.";
         if (code === "invalid-room" || code === "invalid-role") return "Oda bilgisi geçersiz. Kodu kontrol edip tekrar dene.";
+        if (code === "no-room") return "Bu kodla açık oda yok. Kodu kontrol et ya da ev sahibinden yeni davet iste.";
+        if (code === "rate-limit") return "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar dene.";
         return "Online sunucuya bağlanılamadı. Biraz sonra tekrar dene.";
       }
 
-      function hostRoom() {
+      function hostRoom(fixedCode, attempt) {
         if (!online.api || online.role) return;
-        var code = makeRoomCode();
+        attempt = attempt || 0;
+        var code = fixedCode || makeRoomCode();
+        var token = ++online.joinToken;
         online.status = "connecting";
         renderCoopOnline();
         joinRoom(code, "host").then(function (room) {
+          if (token !== online.joinToken) { try { room.leave(); } catch (e) {} return; }
           online.room = room;
           online.role = "host";
           online.code = code;
           online.partner = null;
           online.lastInSeq = 0; online.lastInSid = null; online.pending = [];
           online.status = "waiting";
-          roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: null, st: null });
+          online.reconnectTries = 0;
+          roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: null, st: null, aw: document.hidden ? 1 : 0 });
           lobbyPresence({ klhost: { code: code, ch: online.ch, busy: false } });
+          sessSet("kl.room", JSON.stringify({ code: code, role: "host" }));
           listenRoom();
           renderCoopOnline();
         }, function (error) {
+          if (token !== online.joinToken) return;
+          var why = error && error.message;
+          // Kod çakışması: kendiliğinden yeni bir kod dene
+          if (!fixedCode && (why === "role-taken" || why === "room-full") && attempt < 3) { online.status = "idle"; hostRoom(null, attempt + 1); return; }
+          if (fixedCode && (why === "role-taken" || why === "room-full")) sessSet("kl.room", null);
           online.status = "idle";
           online.error = roomJoinError(error, "host");
           renderCoopOnline();
         });
       }
-      function joinByCode(code) {
+      function joinByCode(code, rejoin) {
         code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
         if (!online.api || online.role || code.length !== 4) {
           online.error = code.length !== 4 ? "Kod 4 karakter olmalı." : "";
           renderCoopOnline();
           return;
         }
+        var token = ++online.joinToken;
         online.status = "connecting";
         renderCoopOnline();
-        joinRoom(code, "guest").then(function (room) {
+        joinRoom(code, "guest", { strict: !rejoin }).then(function (room) {
+          if (token !== online.joinToken) { try { room.leave(); } catch (e) {} return; }
           online.room = room;
           online.role = "guest";
           online.code = code;
           online.partner = null;
           online.inSeq = 0; online.inQ = [];
           online.sid = Math.random().toString(36).slice(2, 10);
-          online.curEp = 0; online.lastFx = 0;
+          online.curEp = 0; online.lastFx = 0; online.ackIn = 0; online.lastSnapN = 0; online.pred = []; online.predBlock = 0;
           online.status = "waiting";
-          roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: [] } });
+          online.reconnectTries = 0;
+          pendingInvite = null;
+          roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: [] }, aw: document.hidden ? 1 : 0 });
+          sessSet("kl.room", JSON.stringify({ code: code, role: "guest" }));
           listenRoom();
           renderCoopOnline();
         }, function (error) {
+          if (token !== online.joinToken) return;
+          if (error && error.message === "no-room") { sessSet("kl.room", null); if (pendingInvite === code) { pendingInvite = null; clearInviteHash(); } }
           online.status = "idle";
           online.error = roomJoinError(error, "guest");
           renderCoopOnline();
@@ -372,6 +532,9 @@
       }
       function leaveRoom() {
         var wasInGame = mazeGame && mazeGame.online;
+        online.joinToken += 1;
+        sessSet("kl.room", null);
+        clearInviteHash();
         if (online.reconnectTimer) { window.clearTimeout(online.reconnectTimer); online.reconnectTimer = null; }
         online.reconnecting = false;
         online.unsub.forEach(function (u) { try { u(); } catch (error) {} });
@@ -379,46 +542,64 @@
         if (online.room && online.room !== online.api && online.room.leave) { try { online.room.leave().catch(function () {}); } catch (error) {} }
         else if (online.room) roomPresence({ kl: null, r: null, code: null, ch: null, lv: null, st: null, in: null });
         if (online.role === "host") lobbyPresence({ klhost: null });
-        online.room = null; online.role = null; online.code = null; online.partner = null; online.partnerSeen = false;
+        online.room = null; online.role = null; online.code = null; online.partner = null; online.partnerSeen = false; online.rtt = 0; online.lastLv = null;
         online.status = online.api ? "idle" : "unavailable";
         if (online.stTimer) { window.clearInterval(online.stTimer); online.stTimer = null; }
         if (online.guestTimer) { window.clearInterval(online.guestTimer); online.guestTimer = null; }
-        if (wasInGame) goCoop(); else renderCoop();
+        if (wasInGame && mazeGame) { mazeGame.paused = false; mazeGame.netHold = false; }
+        renderNet();
+        online.rooms = [];
+        if (wasInGame) goCoop(); else { renderCoop(); pollNearby(); }
       }
 
       function listenRoom() {
         var room = online.room;
         try {
-          online.unsub.push(room.onPeers(onRoomPeers, function () {
-            if (!online.role || !online.code || online.reconnecting) return;
-            online.reconnecting = true;
-            online.status = "connecting";
-            online.error = "Bağlantı koptu, yeniden bağlanılıyor…";
-            renderCoopOnline();
-            if (online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
-            online.reconnectTimer = window.setTimeout(function reconnectRoom() {
-              var role = online.role, code = online.code, oldUnsub = online.unsub.slice();
-              oldUnsub.forEach(function (u) { try { u(); } catch (error) {} });
-              online.unsub = [];
-              joinRoom(code, role).then(function (newRoom) {
-                online.room = newRoom;
-                online.role = role;
-                online.code = code;
-                online.partner = null;
-                online.status = "waiting";
-                if (role === "host") roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: null, st: null });
-                else roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: [] } });
-                online.reconnecting = false;
-                online.reconnectTimer = null;
-                listenRoom();
-                renderCoopOnline();
-              }, function () {
-                online.reconnectTimer = window.setTimeout(reconnectRoom, 2000);
-              });
-            }, 1200);
-          }));
+          online.unsub.push(room.onPeers(onRoomPeers, function () { beginReconnect(800); }));
         } catch (error) {}
         if (online.role === "host" && !online.stTimer) online.stTimer = window.setInterval(hostTick, 110);
+      }
+      function beginReconnect(delay) {
+        if (!online.role || !online.code || online.reconnecting) return;
+        online.reconnecting = true;
+        online.status = "connecting";
+        online.error = "Bağlantı koptu, yeniden bağlanılıyor…";
+        if (online.partner) online.partner = null;
+        renderCoopOnline();
+        renderNet();
+        if (online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+        online.reconnectTimer = window.setTimeout(reconnectRoom, delay);
+      }
+      function reconnectRoom() {
+        online.reconnectTimer = null;
+        var token = online.joinToken;
+        if (!online.role) return;
+        var role = online.role, code = online.code, oldUnsub = online.unsub.slice();
+        oldUnsub.forEach(function (u) { try { u(); } catch (error) {} });
+        online.unsub = [];
+        try { if (online.room && online.room !== online.api && online.room.leave) online.room.leave(); } catch (error) {}
+        joinRoom(code, role).then(function (newRoom) {
+          if (token !== online.joinToken || !online.role) { try { newRoom.leave(); } catch (e) {} return; }
+          online.room = newRoom;
+          online.role = role;
+          online.code = code;
+          online.partner = null;
+          online.status = "waiting";
+          online.reconnectTries = 0;
+          online.lastSig = ""; online.sentKeys = null;
+          var playing = mazeGame && mazeGame.online && !mazeGame.complete;
+          if (role === "host") roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: playing ? online.lastLv : null, st: null, aw: document.hidden ? 1 : 0 });
+          else roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: online.inQ.filter(function (it) { return it[0] > online.ackIn; }) }, aw: document.hidden ? 1 : 0 });
+          online.reconnecting = false;
+          listenRoom();
+          renderCoopOnline();
+          renderNet();
+        }, function (error) {
+          if (token !== online.joinToken || !online.role) return;
+          if (error && error.message === "role-taken") { online.error = "Bu oda başka bir sekmede açık görünüyor; yeniden deneniyor…"; renderCoopOnline(); }
+          online.reconnectTries += 1;
+          online.reconnectTimer = window.setTimeout(reconnectRoom, Math.min(6000, 1500 + online.reconnectTries * 1000));
+        });
       }
       function findPartner(peers) {
         var want = online.role === "host" ? "guest" : "host";
@@ -440,15 +621,23 @@
           if (online.role === "guest") online.ch = partner.presence.ch === "gunes" ? "bulut" : "gunes";
           if (online.role === "guest") applyOnlineLook(partner.presence.look);
           if (online.role === "host") lobbyPresence({ klhost: { code: online.code, ch: online.ch, busy: true } });
-          showCoopToast("💞 Partnerin bağlandı!");
-          playKiss();
+          showCoopToast("🤝 Arkadaşın bağlandı!");
+          playHug();
           renderCoopOnline();
+          // Yeni (ya da geri gelen) partner tam durumu hemen alsın
+          if (online.role === "host" && mazeGame && mazeGame.online) { online.sentKeys = null; hostPushSnapshot(true); }
         } else if (!partner && before) {
           online.status = "waiting";
           if (online.role === "host") lobbyPresence({ klhost: { code: online.code, ch: online.ch, busy: false } });
-          showCoopToast("📡 Partnerinin bağlantısı koptu… bekleniyor");
+          showCoopToast("📡 Arkadaşının bağlantısı koptu… bekleniyor");
           renderCoopOnline();
         }
+        var away = Boolean(partner && partner.presence && partner.presence.aw === 1);
+        if (partner && away !== Boolean(online.partnerAway)) {
+          online.partnerAway = away;
+          if (mazeGame && mazeGame.online && !mazeGame.complete) showCoopToast(away ? "🌙 Arkadaşın oyundan ayrıldı · oyun bekletiliyor" : "✨ Arkadaşın geri döndü!");
+        } else if (!partner) online.partnerAway = false;
+        renderNet();
         if (!partner) return;
         readPing(partner.presence);
         if (online.role === "host") hostReadInputs(partner.presence);
@@ -456,7 +645,8 @@
       }
 
       // ---------- 📍 İşaret ve emoji (sesli sohbet olmadan iletişim) ----------
-      var EMOS = ["💗", "😘", "👍", "😂", "👀", "🆘"];
+      var EMOS = ["👋", "🎉", "👍", "😂", "👀", "🆘"];
+      var EMO_NAMES = { "👋": "El salla", "🎉": "Kutla", "👍": "Beğen", "😂": "Gül", "👀": "Bak!", "🆘": "Yardım!" };
       var pingSeq = 0, lastPxSeen = 0, lastPxFrom = null, pingArmed = false, lastSentPing = 0;
       function showPing(x, y, mine) {
         var g = mazeGame;
@@ -481,7 +671,7 @@
         bub.style.setProperty("--ax", p.x); bub.style.setProperty("--ay", p.y);
         mazeGrid.appendChild(bub);
         window.setTimeout(function () { if (bub.parentNode) bub.parentNode.removeChild(bub); }, 1900);
-        if (e === "😘" || e === "💗") playKiss(); else tone(e === "🆘" ? 440 : 784, .1, "triangle", .07);
+        if (e === "🎉" || e === "👋") playHug(); else tone(e === "🆘" ? 440 : 784, .1, "triangle", .07);
       }
       function sendPx(px) {
         pingSeq += 1;
@@ -509,7 +699,7 @@
         bar.className = "emo-bar";
         bar.hidden = true;
         bar.setAttribute("role", "group");
-        bar.setAttribute("aria-label", "Partnerine işaret ve emoji gönder");
+        bar.setAttribute("aria-label", "Arkadaşına işaret ve emoji gönder");
         var pin = document.createElement("button");
         pin.type = "button"; pin.className = "emo-btn emo-pin"; pin.textContent = "📍"; pin.title = "İşaret koy: sonra tahtada bir kareye dokun";
         pin.setAttribute("aria-label", "İşaret koy");
@@ -517,7 +707,7 @@
         bar.appendChild(pin);
         EMOS.forEach(function (e) {
           var b = document.createElement("button");
-          b.type = "button"; b.className = "emo-btn"; b.textContent = e; b.setAttribute("aria-label", "Emoji gönder " + e);
+          b.type = "button"; b.className = "emo-btn"; b.textContent = e; b.setAttribute("aria-label", EMO_NAMES[e] || "Emoji gönder"); b.title = EMO_NAMES[e] || "";
           b.addEventListener("click", function () {
             if (!mazeGame || !mazeGame.online) return;
             showEmo(e, myIdx());
@@ -527,6 +717,13 @@
         });
         var stage = mazeGrid.parentNode;
         stage.parentNode.insertBefore(bar, stage.nextSibling);
+        var chip = document.createElement("p");
+        chip.id = "netChip";
+        chip.className = "net-chip";
+        chip.hidden = true;
+        chip.setAttribute("role", "status");
+        chip.setAttribute("aria-live", "polite");
+        stage.parentNode.insertBefore(chip, bar);
         function cellAt(ev) {
           var g = mazeGame;
           if (!g) return null;
@@ -557,6 +754,38 @@
         buildEmoBar();
         var bar = $("emoBar");
         if (bar) bar.hidden = !(mazeGame && mazeGame.online);
+        renderNet();
+      }
+      // ---------- Bağlantı göstergesi (oyun içi) ----------
+      function netState() {
+        if (online.reconnecting || (online.role && online.status === "connecting")) return "re";
+        if (!online.partner) return "off";
+        if (online.partnerAway) return "away";
+        if (online.role === "host" && document.hidden) return "away-me";
+        return "ok";
+      }
+      function renderNet() {
+        var chip = $("netChip");
+        if (!chip) return;
+        var show = Boolean(mazeGame && mazeGame.online && online.role);
+        chip.hidden = !show;
+        if (!show) return;
+        var st = netState();
+        var key = st + "|" + (st === "ok" ? Math.round(online.rtt / 10) : "");
+        if (chip.dataset.k === key) return;
+        chip.dataset.k = key;
+        chip.className = "net-chip is-" + st;
+        var txt = { ok: "🟢 Bağlı", re: "🟡 Bağlantı yenileniyor…", off: "🔴 Arkadaşın bağlı değil · oyun bekletiliyor", away: "🌙 Arkadaşın oyundan ayrıldı · oyun bekletiliyor", "away-me": "⏸ Oyun bekletiliyor" }[st];
+        chip.replaceChildren();
+        var t = document.createElement("span");
+        t.textContent = txt;
+        chip.appendChild(t);
+        if (st === "ok" && online.rtt) {
+          var ms = document.createElement("span");
+          ms.className = "net-ms";
+          ms.textContent = online.rtt + " ms";
+          chip.appendChild(ms);
+        }
       }
       var baseShowScreen = showScreen;
       showScreen = function (el) { baseShowScreen(el); try { syncEmoBar(); } catch (error) {} };
@@ -569,7 +798,9 @@
         var seed = 1 + Math.floor(Math.random() * 2147483000);
         var mode = store.mode;
         startCoop(level, { seed: seed, mode: mode, race: Boolean(race), online: { role: "host", myIdx: myIdxFor(online.ch) } });
-        roomPresence({ lv: { n: level, seed: seed, mode: mode, ep: online.ep, hc: online.ch, race: race ? 1 : 0 }, st: null });
+        online.lastLv = { n: level, seed: seed, mode: mode, ep: online.ep, hc: online.ch, race: race ? 1 : 0 };
+        online.sentKeys = null;
+        roomPresence({ lv: online.lastLv, st: null });
         hostPushSnapshot(true);
       }
       // ---------- Macera (Sezon 2) online ----------
@@ -582,13 +813,15 @@
         var g = mazeGame;
         if (!g || g.kind !== "adv") return;
         advMakeOnline(g, "host", myIdxFor(online.ch));
-        roomPresence({ lv: { n: level, adv: 1, ep: online.ep, hc: online.ch }, st: null });
+        online.lastLv = { n: level, adv: 1, ep: online.ep, hc: online.ch };
+        online.sentKeys = null;
+        roomPresence({ lv: online.lastLv, st: null });
         hostPushSnapshot(true);
       }
       function advMakeOnline(g, role, myIdx) {
         g.online = { role: role, myIdx: myIdx };
         g.ctx = null; heroUse(myIdx); g.activeHero = myIdx;
-        $("gameKicker").textContent = "🌐 ONLINE · MACERA · BÖLÜM " + g.level;
+        $("gameKicker").textContent = "🌐 " + g.level;
         $("touchHint").textContent = "🌐 Online: yalnız kendi karakterini (" + chEmoji(online.ch) + " " + chName(online.ch) + ") yönetirsin. Geri al kapalı; yeniden başlatmayı ev sahibi yapar.";
         syncSwapButton(); syncAdvButtons(); syncEmoBar();
         renderMazeGrid(); updateMazeHud();
@@ -605,11 +838,12 @@
       function hostReadInputs(pr) {
         var inp = pr && pr.in;
         if (!inp || !Array.isArray(inp.q)) return;
-        if (inp.sid !== online.lastInSid) { online.lastInSid = inp.sid; online.lastInSeq = 0; }
+        if (inp.sid !== online.lastInSid) { online.lastInSid = inp.sid; online.lastInSeq = 0; online.lastDoneSeq = 0; }
         inp.q.forEach(function (item) {
           if (!Array.isArray(item) || typeof item[0] !== "number" || item[0] <= online.lastInSeq) return;
           online.lastInSeq = item[0];
-          if (item[4] !== online.ep) return; // eski bölüme ait hamle
+          if (item[4] !== online.ep) { online.lastDoneSeq = item[0]; return; } // eski bölüme ait hamle
+          if (mazeGame && mazeGame.netHold) { online.lastDoneSeq = item[0]; return; } // bekletme sırasında gelen eski hamleler uygulanmaz
           online.pending.push(item);
         });
         hostDrainInputs();
@@ -619,10 +853,11 @@
         return Boolean(g && g.online && g.online.role === "host" && !g.complete && !g.transitioning && !g.paused && !screenGame.hidden);
       }
       function hostDrainInputs() {
-        var guard = 0;
+        var guard = 0, did = 0;
         while (online.pending.length && hostCanAccept() && guard < 20) {
           guard += 1;
           var it = online.pending.shift();
+          online.lastDoneSeq = Math.max(online.lastDoneSeq, it[0]);
           var g = mazeGame, mine = g.online.myIdx, theirs = 1 - mine;
           if (it[1] === "m") {
             var dx = Math.max(-1, Math.min(1, Number(it[2]) || 0)), dy = Math.max(-1, Math.min(1, Number(it[3]) || 0));
@@ -632,6 +867,11 @@
             if (mazeGame === g) { heroUse(mine); g.activeHero = mine; }
           } else if (it[1] === "a") {
             heroUse(theirs);
+            var ax = Math.max(-1, Math.min(1, Number(it[2]) || 0)), ay = Math.max(-1, Math.min(1, Number(it[3]) || 0));
+            if (Math.abs(ax) + Math.abs(ay) === 1) {
+              g.facing = ay < 0 ? "up" : (ay > 0 ? "down" : (ax < 0 ? "left" : "right"));
+              g.heroes[theirs].facing = g.facing;
+            }
             useMazeAbility();
             heroUse(mine);
           } else if (it[1] === "g" && g.adv) {
@@ -646,8 +886,11 @@
             syncHintButton();
           }
           renderMazeGrid();
+          did += 1;
         }
-        if (mazeGame && mazeGame.complete) online.pending = [];
+        if (mazeGame && mazeGame.complete) { online.pending.forEach(function (it) { online.lastDoneSeq = Math.max(online.lastDoneSeq, it[0]); }); online.pending = []; }
+        // Arkadaşın hamlesi işlenir işlenmez sonucu gönder (110 ms'lik turu bekleme)
+        if (did) hostPushSnapshot(false);
       }
       var SNAP_SKIP = { adv: 1, board: 1, grid: 1, explored: 1, visited: 1, readyChip: 1, bannerTimeout: 1, kittens: 1, trail: 1, ctx: 1, player: 1, prevCell: 1, heroType: 1, activeHero: 1, wet: 1, facing: 1, paused: 1, transitioning: 1, complete: 1, online: 1, noContinue: 1, kind: 1, level: 1, mode: 1, size: 1, start: 1, goal: 1, dateKey: 1, bannerKicker: 1, goalPartner: 1, duo: 1, theme: 1, seed: 1, chestWarnAt: 1 };
       var IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -712,18 +955,53 @@
         }
         return out;
       }
+      // Saatler her 100 ms'de değişir; tek başına gönderim sebebi sayılmaz (saniyede bir eşitlenir)
+      var CLOCK_KEYS = { wispClock: 1, secMs: 1, worldMs: 1 };
       function hostPushSnapshot(force) {
         var g = mazeGame;
         if (!g || !g.online || g.online.role !== "host") return;
         var snap = hostSnapshot();
-        var text = JSON.stringify(snap);
-        if (!force && text === online.lastSt) return;
-        if (text.length > 3760) { snap.fx = snap.fx.slice(-4); text = JSON.stringify(snap); }
-        online.lastSt = text;
-        roomPresence({ st: snap });
+        var cur = {}, sig = [];
+        Object.keys(snap.g).forEach(function (k) { cur[k] = JSON.stringify(snap.g[k]); if (!CLOCK_KEYS[k]) sig.push(k + "=" + cur[k]); });
+        var parts = { ex: snap.ex, a: JSON.stringify(snap.a || null), o: JSON.stringify(snap.o || null), fx: JSON.stringify(snap.fx), end: JSON.stringify(snap.end) };
+        var sigText = sig.join("|") + "#" + parts.ex + parts.a + parts.o + parts.fx + parts.end;
+        var now = Date.now();
+        var full = force || !online.sentKeys || now - online.lastFullAt > 5000;
+        if (!full && sigText === online.lastSig && now - online.lastSendAt < 1000) return;
+        online.snapN += 1;
+        var out = { ep: snap.ep, v: 2, n: online.snapN, h: online.sid, ia: online.lastDoneSeq, is: online.lastInSid, end: snap.end };
+        var prev = online.sentKeys || {};
+        if (full) {
+          out.full = 1; out.g = snap.g; out.ex = snap.ex; out.fx = snap.fx;
+          if (snap.a) out.a = snap.a;
+          if (snap.o) out.o = snap.o;
+          online.lastFullAt = now;
+        } else {
+          out.g = {};
+          Object.keys(cur).forEach(function (k) { if (CLOCK_KEYS[k] || prev[k] !== cur[k]) out.g[k] = snap.g[k]; });
+          if (prev.__ex !== parts.ex) out.ex = snap.ex;
+          if (prev.__fx !== parts.fx) out.fx = snap.fx;
+          if (snap.a && prev.__a !== parts.a) out.a = snap.a;
+          if (snap.o && prev.__o !== parts.o) out.o = snap.o;
+        }
+        cur.__ex = parts.ex; cur.__fx = parts.fx; cur.__a = parts.a; cur.__o = parts.o;
+        online.sentKeys = cur;
+        online.lastSig = sigText;
+        online.lastSendAt = now;
+        if (out.fx && JSON.stringify(out).length > 3760) out.fx = out.fx.slice(-4);
+        roomPresence({ st: out });
+      }
+      // Partner kopuk ya da uygulamadan çıkmışsa (veya ev sahibi arka plandaysa) oyunu beklet
+      function hostHold() {
+        var g = mazeGame;
+        if (!g || !g.online || g.online.role !== "host") return;
+        var hold = Boolean(g.started && !g.complete && (!online.partner || online.partnerAway || document.hidden));
+        if (hold) { g.paused = true; if (!g.netHold) { g.netHold = true; online.pending.forEach(function (it) { online.lastDoneSeq = Math.max(online.lastDoneSeq, it[0]); }); online.pending = []; } }
+        else if (g.netHold) { g.netHold = false; g.paused = false; }
       }
       function hostTick() {
         if (online.role !== "host") return;
+        hostHold();
         hostDrainInputs();
         hostPushSnapshot(false);
       }
@@ -733,15 +1011,15 @@
         online.fx.push([online.fxSeq, kind, args]);
         if (online.fx.length > 24) online.fx.shift();
       }
-      // Ev sahibinde olan efektleri (yazılar, parıltılar, toplamalar) partnere de aktar
+      // Ev sahibinde olan efektleri (yazılar, parıltılar, toplamalar) arkadaşa de aktar
       var baseFloat = showMazeFloatText;
       showMazeFloatText = function (text, x, y, tone) { baseFloat(text, x, y, tone); fxPush("f", [String(text).slice(0, 60), x, y, tone || ""]); };
       var baseBurst = spawnMazeBurst;
       spawnMazeBurst = function (x, y, kind, count) { baseBurst(x, y, kind, count); fxPush("b", [x, y, kind, count]); };
       var baseCollect = onMazeCollect;
       onMazeCollect = function (type) { baseCollect(type); fxPush("c", [type]); };
-      var baseKiss = onMazeKiss;
-      onMazeKiss = function () { baseKiss(); fxPush("k", []); };
+      var baseHug = onMazeHug;
+      onMazeHug = function () { baseHug(); fxPush("k", []); };
       var baseFinish = finishMazeLevel;
       finishMazeLevel = function (success, reason) {
         var g = mazeGame;
@@ -759,7 +1037,8 @@
         if (lv && lv.adv && typeof lv.ep === "number" && lv.ep !== online.curEp) {
           online.curEp = lv.ep;
           online.lastFx = 0;
-          online.kissShown = true;
+          online.hugShown = true;
+          online.lastSnapN = 0; online.pred = []; online.predBlock = 0;
           online.ch = lv.hc === "gunes" ? "bulut" : "gunes";
           advOnlineInternal = true;
           try { advStart(Number(lv.n) || 101); } finally { advOnlineInternal = false; }
@@ -769,12 +1048,21 @@
         } else if (lv && typeof lv.ep === "number" && lv.ep !== online.curEp) {
           online.curEp = lv.ep;
           online.lastFx = 0;
-          online.kissShown = false;
+          online.hugShown = false;
+          online.lastSnapN = 0; online.pred = []; online.predBlock = 0;
           online.ch = lv.hc === "gunes" ? "bulut" : "gunes";
           startCoop(Number(lv.n) || 1, { seed: Number(lv.seed) || 1, mode: MODES.indexOf(lv.mode) >= 0 ? lv.mode : store.mode, race: Boolean(lv.race), online: { role: "guest", myIdx: myIdxFor(online.ch) } });
           stopMazeWorld();
           if (online.guestTimer) window.clearInterval(online.guestTimer);
           online.guestTimer = window.setInterval(guestTick, 100);
+        }
+        // Ev sahibinin oynadığı bölüm kalmadıysa (sayfayı yeniledi) misafir oda ekranına döner
+        if (pr && pr.kl === 1 && !pr.lv && mazeGame && mazeGame.online && mazeGame.online.role === "guest" && !mazeGame.complete) {
+          online.curEp = 0;
+          if (online.guestTimer) { window.clearInterval(online.guestTimer); online.guestTimer = null; }
+          goCoop();
+          showCoopToast("⏳ Ev sahibi yeni bölümü açacak");
+          return;
         }
         var st = pr && pr.st;
         if (st && st.ep === online.curEp && mazeGame && mazeGame.online && mazeGame.online.role === "guest") guestApply(st);
@@ -786,6 +1074,10 @@
       }
       function guestApply(st) {
         var g = mazeGame;
+        // Aynı anlık görüntü (sunucunun yeniden ilettiği) ikinci kez işlenmez
+        if (typeof st.n === "number" && st.n === online.lastSnapN && st.h === online.lastSnapH) return;
+        if (typeof st.n === "number") { online.lastSnapN = st.n; online.lastSnapH = st.h || ""; }
+        if (typeof st.ia === "number" && st.is === online.sid) online.ackIn = st.ia;
         var d = snapDec(st.g || {});
         var wasStarted = g.started;
         Object.keys(d).forEach(function (k) {
@@ -812,6 +1104,7 @@
         g.ctx = null;
         heroUse(g.online.myIdx);
         g.activeHero = g.online.myIdx;
+        guestReconcile(g);
         if (g.started && !wasStarted) {
           dismissMazeBanner();
           if (g.readyChip && g.readyChip.parentNode) g.readyChip.parentNode.removeChild(g.readyChip);
@@ -831,14 +1124,19 @@
             if (e[1] === "f") baseFloat(String(a[0] || ""), a[1], a[2], a[3] || undefined);
             else if (e[1] === "b") baseBurst(a[0], a[1], a[2], Math.min(30, Number(a[3]) || 8));
             else if (e[1] === "c" && typeof a[0] === "string") baseCollect(a[0]);
+            else if (e[1] === "s" && store.story !== false && typeof storyShow === "function") {
+              var storyKeys = Array.isArray(a[0]) ? a[0] : [];
+              storyKeys = storyKeys.filter(function (key) { return typeof key === "string" && !((store.storySeen || {})[key]); });
+              if (storyKeys.length) storyShow(storyKeys);
+            }
           } catch (error) {}
         });
         online.replaying = false;
-        if (g.heartCollected && !online.kissShown) {
-          online.kissShown = true;
-          mazeGrid.classList.add("has-collected-heart", "is-kissing-scene");
+        if (g.heartCollected && !online.hugShown) {
+          online.hugShown = true;
+          mazeGrid.classList.add("has-collected-heart", "is-hugging-scene");
           try { celebrateMazeHeart(g.goal.x, g.goal.y, g.level); } catch (error) {}
-          baseKiss();
+          baseHug();
         }
         if (st.end && !g.complete) (g.kind === "adv" ? finishMazeLevel : baseFinish)(Boolean(st.end.s), st.end.r || "goal");
       }
@@ -847,21 +1145,75 @@
         if (!g || !g.online || !online.room) return;
         online.inSeq += 1;
         online.inQ.push([online.inSeq, kind, a || 0, b || 0, online.curEp]);
-        if (online.inQ.length > 12) online.inQ.shift();
+        // Ev sahibinin onayladığı hamleleri tekrar yollama
+        online.inQ = online.inQ.filter(function (it) { return it[0] > online.ackIn; });
+        if (online.inQ.length > 12) online.inQ = online.inQ.slice(-12);
         roomPresence({ in: { sid: online.sid, q: online.inQ.slice() } });
+      }
+      // ---------- Misafir hareket tahmini ----------
+      // Kesin güvenli adımlar (boş zemin ya da toplanabilir/plaka, düşman/sandık yok, buzda değil; iki kahraman aynı karede durabilir)
+      // ev sahibini beklemeden çizilir; ev sahibinin durumu gelince onaylanmamış adımlar yeniden uygulanır.
+      // Tahmin edilemeyen bir adımdan sonra o adım onaylanana kadar tahmin yapılmaz.
+      // Üstüne basınca kahramanı yerinden oynatmayan nesneler (toplanır ya da basılır)
+      var PRED_SAFE = { shard: 1, key: 1, gkey: 1, ckey: 1, crystal: 1, filled: 1, ash: 1, plate: 1, hplate: 1, pplate: 1 };
+      function predFree(g, x, y, idx) {
+        if (!g.grid[y] || g.grid[y][x] !== 0) return false;
+        var o = mazeObjAt(x, y);
+        if (o && !PRED_SAFE[o.type]) return false;
+        var hit = function (list) { return (list || []).some(function (e) { return e && e.alive !== false && e.x === x && e.y === y; }); };
+        if (g.adv && hit(g.adv.crates)) return false;
+        if (hit(g.shadows) || hit(g.wisps)) return false;
+        return true;
+      }
+      function predCan(g, from, dx, dy, idx) {
+        if (!g || g.complete || g.paused || g.transitioning || !g.started || g.dashArmed || g.race) return false;
+        var here = mazeObjAt(from.x, from.y);
+        if (here && here.type === "ice") return false;
+        return predFree(g, from.x + dx, from.y + dy, idx);
+      }
+      function guestPredict(dx, dy) {
+        var g = mazeGame;
+        if (!g || !g.online || g.online.role !== "guest") return;
+        var idx = g.online.myIdx;
+        if (online.predBlock) return;
+        var cur = heroPos(idx);
+        if (!predCan(g, cur, dx, dy, idx)) { online.predBlock = online.inSeq; online.pred = []; return; }
+        g.player = { x: cur.x + dx, y: cur.y + dy };
+        g.facing = dy < 0 ? "up" : (dy > 0 ? "down" : (dx < 0 ? "left" : "right"));
+        online.pred.push({ s: online.inSeq, dx: dx, dy: dy });
+        renderMazeGrid();
+      }
+      function guestReconcile(g) {
+        var ack = online.ackIn;
+        online.pred = online.pred.filter(function (p) { return p.s > ack; });
+        if (online.predBlock && online.predBlock <= ack) online.predBlock = 0;
+        if (!online.pred.length) return;
+        var idx = g.online.myIdx, pos = { x: g.player.x, y: g.player.y }, keep = [];
+        for (var i = 0; i < online.pred.length; i += 1) {
+          var p = online.pred[i];
+          if (!predCan(g, pos, p.dx, p.dy, idx)) { online.predBlock = online.inSeq; break; }
+          pos = { x: pos.x + p.dx, y: pos.y + p.dy };
+          keep.push(p);
+        }
+        online.pred = keep;
+        g.player = pos;
       }
       // Yerel hareket: online'da herkes yalnızca kendi karakterini yürütür
       function onlineLocalMove(dx, dy) {
         var g = mazeGame;
         if (!g || !g.online) return false;
         if (g.online.role === "guest") {
-          if (!online.partner) { showCoopToast("📡 Partnerin bağlı değil"); return true; }
+          if (!online.partner || online.reconnecting) { showCoopToast("📡 Arkadaşın bağlı değil"); return true; }
+          if (online.partnerAway) { showCoopToast("🌙 Arkadaşının dönmesi bekleniyor"); return true; }
           sendInput("m", dx, dy);
+          guestPredict(dx, dy);
           return true;
         }
+        if (g.netHold) { showCoopToast(online.partner ? "🌙 Arkadaşının dönmesi bekleniyor" : "📡 Arkadaşın bağlı değil"); return true; }
         heroUse(g.online.myIdx);
         g.activeHero = g.online.myIdx;
         moveMazePlayer(dx, dy);
+        hostPushSnapshot(false);
         return true;
       }
 
@@ -912,39 +1264,55 @@
         box.appendChild(cont);
         box.appendChild(map);
         box.appendChild(race);
-        $("coopLevelsHint").textContent = online.role === "host" && online.partner ? "Seçtiğin bölüm ikinizde aynı anda başlar 🌐" : (online.role === "host" ? "Partnerin bağlanınca online başlar; şimdi başlarsan bu cihazda oynarsın." : "Bu cihazda iki kişi oynarsınız 🎮 (online için yukarıdan oda kur).");
+        $("coopLevelsHint").textContent = online.role === "host" && online.partner ? "Seçtiğin bölüm ikinizde aynı anda başlar 🌐" : (online.role === "host" ? "Arkadaşın bağlanınca online başlar; şimdi başlarsan bu cihazda oynarsın." : "Bu cihazda iki kişi oynarsınız 🎮 (online için yukarıdan oda kur).");
       }
       function renderCoopOnline() {
         var box = $("coopOnlineArea");
         if (!box) return;
         var html = "";
         var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+        var saved = !online.role ? savedRoom() : null;
         if (online.status === "init") {
           html = '<p class="coop-status">⏳ Bağlantı hazırlanıyor…</p>';
         } else if (online.status === "connecting") {
-          html = '<p class="coop-status">⏳ Sunucuya bağlanılıyor… ilk açılışta sunucunun uyanması biraz sürebilir.</p>';
+          html = '<p class="coop-status">⏳ Sunucuya bağlanılıyor…</p><p class="coop-mini">İlk açılışta sunucunun uyanması bir dakika kadar sürebilir.</p>';
+          html += '<button type="button" id="coopLeave" class="btn">' + (online.role ? "Odadan çık" : "Vazgeç") + "</button>";
         } else if (online.status === "unavailable") {
-          html = '<p class="coop-status">Online oyun, oyunun <b>paylaşılan linkinde</b> çalışır. ' + esc(NM("gunes")) + ' linki ' + esc(NM("bulut")) + ' ile paylaşınca ikiniz de o linkten girip burada buluşursunuz.</p><p class="coop-mini">Şimdilik aşağıdan aynı cihazda birlikte oynayabilirsiniz.</p>';
+          html = '<p class="coop-status">Online bağlantı bu tarayıcıda açılamadı.</p><p class="coop-mini">İnternet bağlantını kontrol edip sayfayı yenile. Şimdilik aşağıdan aynı cihazda birlikte oynayabilirsiniz.</p>';
         } else if (!online.role) {
+          if (pendingInvite) {
+            html += '<div class="coop-invite"><p class="coop-status">🎟️ Birlikte oynamaya davet edildin!</p><p class="coop-mini"><span>Oda kodu:</span> <b class="coop-code">' + esc(pendingInvite) + '</b></p>'
+              + '<button type="button" id="coopInviteJoin" class="btn btn-gold btn-big">Odaya katıl</button>'
+              + '<button type="button" id="coopInviteSkip" class="btn">Davetsiz devam et</button></div>';
+          } else if (saved) {
+            html += '<div class="coop-invite"><p class="coop-mini"><span>Önceki odan:</span> <b class="coop-code">' + esc(saved.code) + '</b></p>'
+              + '<button type="button" id="coopRejoin" class="btn btn-gold">↩ Odaya geri dön</button></div>';
+          }
           html += '<div class="coop-pick" role="group" aria-label="Karakterin"><span>Ben:</span>'
             + '<button type="button" class="coop-ch" data-ch="bulut" aria-pressed="' + (online.ch === "bulut") + '"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg>' + esc(NM("bulut")) + ' 💧</button>'
             + '<button type="button" class="coop-ch" data-ch="gunes" aria-pressed="' + (online.ch === "gunes") + '"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-gunes"></use></svg>' + esc(NM("gunes")) + ' 🔥</button></div>';
-          html += '<button type="button" id="coopHost" class="btn btn-gold">🏠 Oda kur</button>';
+          html += '<button type="button" id="coopHost" class="btn' + (pendingInvite ? "" : " btn-gold") + '">🏠 Oda kur</button>';
           var open = online.rooms.filter(function (r) { return !r.busy; });
           if (open.length) {
-            html += '<div class="coop-rooms"><small>Açık odalar</small>' + open.map(function (r) {
+            html += '<div class="coop-rooms"><small>' + (online.api && online.api.isSignal ? "Aynı ağdaki odalar" : "Açık odalar") + '</small>' + open.map(function (r) {
               return '<button type="button" class="btn coop-room" data-code="' + esc(r.code) + '">' + chEmoji(r.ch) + " " + esc(chName(r.ch)) + " bekliyor · " + esc(r.code) + " → Katıl</button>";
             }).join("") + "</div>";
           }
           html += '<div class="coop-join"><input id="coopCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD" aria-label="Oda kodu"><button type="button" id="coopJoin" class="btn">Koda katıl</button></div>';
         } else if (!online.partner) {
-          html += online.role === "host"
-            ? '<p class="coop-status">Oda kodun: <b class="coop-code">' + esc(online.code) + '</b></p><p class="coop-mini">Partnerin aynı linkten <b>Birlikte Oyna</b>’ya girip odanı listede görecek ya da bu kodu yazacak. Bekleniyor… 💗</p>'
-            : '<p class="coop-status">⏳ <b>' + esc(online.code) + '</b> odasına bağlanılıyor…</p><p class="coop-mini">Oda sahibi çevrimiçi olunca otomatik bağlanırsın.</p>';
+          if (online.role === "host") {
+            html += '<p class="coop-status"><span>Oda kodun:</span> <b class="coop-code">' + esc(online.code) + '</b></p>';
+            html += '<div class="coop-share">'
+              + (navigator.share ? '<button type="button" id="coopShare" class="btn btn-gold">📤 Davet gönder</button>' : "")
+              + '<button type="button" id="coopCopy" class="btn' + (navigator.share ? "" : " btn-gold") + '">🔗 Bağlantıyı kopyala</button></div>';
+            html += '<p class="coop-mini">Arkadaşın bağlantıya dokununca doğrudan bu odaya gelir. Ya da kodu söyle: Birlikte Oyna → Koda katıl. Bekleniyor…</p>';
+          } else {
+            html += '<p class="coop-status">⏳ <span>Odaya bağlanılıyor:</span> <b class="coop-code">' + esc(online.code) + '</b></p><p class="coop-mini">Ev sahibi çevrimiçi olunca otomatik bağlanırsın.</p>';
+          }
           html += '<button type="button" id="coopLeave" class="btn">Odadan çık</button>';
         } else {
-          var other = online.role === "host" ? (online.ch === "gunes" ? "bulut" : "gunes") : (online.ch === "gunes" ? "bulut" : "gunes");
-          html += '<p class="coop-status">💞 Bağlandınız! Sen <b>' + chName(online.ch) + " " + chEmoji(online.ch) + "</b> · partnerin <b>" + chName(other) + " " + chEmoji(other) + "</b></p>";
+          var other = online.ch === "gunes" ? "bulut" : "gunes";
+          html += '<p class="coop-status">🤝 Bağlandınız! Sen <b>' + esc(chName(online.ch)) + " " + chEmoji(online.ch) + "</b> · arkadaşın <b>" + esc(chName(other)) + " " + chEmoji(other) + "</b></p>";
           html += online.role === "host" ? '<p class="coop-mini">Aşağıdan bir bölüm seç; ikinizde aynı anda başlar.</p>' : '<p class="coop-mini">Ev sahibi bölümü seçince oyun otomatik başlar.</p>';
           if (mazeGame && mazeGame.online && !mazeGame.complete) html += '<button type="button" id="coopResume" class="btn btn-gold">▶ Oyuna dön</button>';
           if (online.role === "host") html += '<button type="button" id="coopAdv" class="btn">🧭 Sezon 2 · Macera\'yı birlikte oyna</button>';
@@ -957,12 +1325,75 @@
           b.addEventListener("click", function () { online.ch = b.dataset.ch === "gunes" ? "gunes" : "bulut"; renderCoopOnline(); });
         });
         Array.prototype.forEach.call(box.querySelectorAll(".coop-room"), function (b) { b.addEventListener("click", function () { joinByCode(b.dataset.code); }); });
-        var h = $("coopHost"); if (h) h.addEventListener("click", hostRoom);
+        var h = $("coopHost"); if (h) h.addEventListener("click", function () { hostRoom(); });
         var j = $("coopJoin"); if (j) j.addEventListener("click", function () { joinByCode($("coopCode").value); });
         var c = $("coopCode"); if (c) c.addEventListener("keydown", function (e) { if (e.key === "Enter") joinByCode(c.value); });
         var lv = $("coopLeave"); if (lv) lv.addEventListener("click", leaveRoom);
         var ca = $("coopAdv"); if (ca) ca.addEventListener("click", function () { store.season = "adv"; saveStore(); goLevels(); });
         var rs = $("coopResume"); if (rs) rs.addEventListener("click", function () { showScreen(screenGame); fitBoard(); renderMazeGrid(); });
+        var ij = $("coopInviteJoin"); if (ij) ij.addEventListener("click", function () { joinByCode(pendingInvite); });
+        var is = $("coopInviteSkip"); if (is) is.addEventListener("click", function () { pendingInvite = null; clearInviteHash(); renderCoopOnline(); });
+        var rj = $("coopRejoin"); if (rj) rj.addEventListener("click", function () {
+          var r = savedRoom();
+          if (!r) { renderCoopOnline(); return; }
+          if (r.role === "host") hostRoom(r.code); else joinByCode(r.code, true);
+        });
+        var sh = $("coopShare"); if (sh) sh.addEventListener("click", shareInvite);
+        var cp = $("coopCopy"); if (cp) cp.addEventListener("click", function () { copyInvite(inviteUrl(online.code)); });
         if (!screenCoop.hidden) renderCoopLevels();
       }
+      function shareInvite() {
+        if (!online.code) return;
+        var url = inviteUrl(online.code);
+        var text = (store.lang === "en" ? "Let's play Labirent together! Room code: " : "Labirent'te birlikte oynayalım! Oda kodu: ") + online.code;
+        try {
+          navigator.share({ title: "Labirent", text: text, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copyInvite(url); });
+        } catch (e) { copyInvite(url); }
+      }
+      function fallbackCopy(t) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand("copy");
+          ta.parentNode.removeChild(ta);
+          return ok;
+        } catch (e) { return false; }
+      }
+      function copyInvite(url) {
+        var done = function () { showCoopToast("🔗 Bağlantı kopyalandı"); };
+        var fail = function () { if (fallbackCopy(url)) done(); else window.prompt(store.lang === "en" ? "Copy the link:" : "Bağlantıyı kopyala:", url); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail);
+          else fail();
+        } catch (e) { fail(); }
+      }
+      // ---------- Görünürlük ve ağ olayları ----------
+      document.addEventListener("visibilitychange", function () {
+        if (!online.room) return;
+        roomPresence({ aw: document.hidden ? 1 : 0 });
+        if (!document.hidden) {
+          try { if (online.room.probe) online.room.probe(); } catch (e) {}
+          if (online.role === "host" && mazeGame && mazeGame.online) { online.sentKeys = null; hostPushSnapshot(true); }
+        }
+        if (online.role === "host") hostHold();
+        renderNet();
+      });
+      window.addEventListener("online", function () {
+        if (online.room && online.room.probe && !online.reconnecting) { try { online.room.probe(); } catch (e) {} }
+        // Ağ geri geldi: sıradaki denemeyi beklemeden hemen bağlan
+        if (online.reconnecting && online.reconnectTimer) {
+          window.clearTimeout(online.reconnectTimer);
+          online.reconnectTries = 0;
+          reconnectRoom();
+        }
+      });
+      window.addEventListener("hashchange", function () {
+        var code = readInviteCode();
+        if (!code || code === online.code) return;
+        pendingInvite = code;
+        if (!online.role) { getRoomApi(); goCoop(); }
+      });
+      // Davet bağlantısıyla açıldıysa doğrudan Birlikte Oyna ekranına git
+      if (pendingInvite) window.setTimeout(function () { try { getRoomApi(); goCoop(); } catch (e) {} }, 0);
       $("coopBack").addEventListener("click", goTitle);

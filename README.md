@@ -1,10 +1,11 @@
-# 💞 Labirent
+# 👫 Labirent
 
 İki kişilik bulmaca-labirent oyunu. İki kahraman (isimlerini oyuncular verir) ayrı noktalardan başlar ve kalpte buluşmak için birbirine yardım eder. Tek kişi karakter değiştirerek, iki kişi aynı cihazda ya da online oynayabilir.
 
 - **Sezon 1:** 10 dünya, 100 bölüm.
 - **Sezon 2 · Macera:** 10 dünya, 100 el yapımı bulmaca (101–200). Sandık, ayna-ışık, buz, portal, şalter, mıknatıs, rüzgâr, sihirli bahçe ve taşıyıcı bant mekanikleri var.
-- **Mini oyunlar:** 10 iki kişilik yarışma ve bir Final Turnuvası.
+- **Mini oyunlar:** 9 iki kişilik yarışma ve bir Final Turnuvası.
+- **Online:** Oda kodu ya da davet bağlantısıyla iki cihazdan birlikte oynama (`online/` relay sunucusu, Render).
 
 ## Klasörler
 
@@ -14,10 +15,11 @@
 | `levels/` | Sezon 2 bölümleri (ASCII harita + çözücünün bulduğu makro çözüm + ipucu özetleri) |
 | `ceviri/arsiv_2026_12_09/` | H2 çeviri parçaları (girdi/çıktı JSON); kanonik sözlük `levels/dil_en.json` |
 | `tools/` | `build.py` (tek HTML üretir), `test_all.sh`, `yapi_denetle.py` (ad standardı), `ipucu_hazirla.py`, bölüm çözücüsü `solver/` |
-| `tests/` | Playwright testleri: bölüm botu, ipucu, ekran taraması, mini oyunlar, online, mobil, WebKit, Sezon 1 denetimi |
+| `tests/` | Playwright testleri: bölüm botu, ipucu, ekran taraması, mini oyunlar, online (sahte oda + gerçek relay), mobil, WebKit, Sezon 1 denetimi |
+| `online/` | Online relay sunucusu (`server.js`, Node + ws) ve Render ayarı |
+| `docs/` | GitHub Pages yayını (`docs/index.html` = derlenmiş oyun) ve `gorsel/` stil denemeleri |
 | `platforms/` | `web/` (Pages, itch.io) · `masaustu/` (Windows .exe, Electron) · `mobil/` (Android + iOS, Capacitor) |
 | `plan/` | Bütün belgeler: `BASLA.md` (giriş), `FAZ_PLANI.md`, `YOL_HARITASI.md`, `PLATFORMLAR.md`… |
-| `docs/gorsel/` | Görsel stil denemeleri |
 
 Kurallar: .md belgeler yalnız `plan/` içinde; klasör ve dosya adları küçük harf, rakam ve `_` (araçların zorunlu kıldığı `package.json` vb. hariç); `tools/yapi_denetle.py` denetler.
 
@@ -32,7 +34,7 @@ python3 tools/build.py dist      # dist/index.html (yayın) + dist/_kl_test.html
 Gerekenler: Python 3.11+, `playwright` (Python) ve Chrome/Chromium.
 
 ```bash
-bash tools/test_all.sh           # tam regresyon (~15 dk)
+bash tools/test_all.sh           # tam regresyon (~25 dk)
 bash tools/test_all.sh hizli     # kısa sürüm
 ```
 
@@ -40,9 +42,13 @@ Testin ölçtükleri:
 - 100 Macera bölümünün botla gerçek oyunda bitirilmesi
 - Telefon, yatay ekran ve bilgisayarda ekran taraması
 - Mini oyunlar ve turnuva akışı
-- İki sekmeli online test
+- Online: iki sekme (sahte oda), gerçek relay ile uçtan uca (davet, kopma algılama, gecikme, trafik), hareket tahmini, relay protokolü ve kapasitesi
 - Yeni görünüm (PixiJS), müzik, mobil cihazlar (dokunma), Safari motoru (WebKit), masaüstü uygulaması
 - Sezon 1'in 1200 haritalık denetimi
+
+## Yayın
+
+Derledikten sonra `dist/index.html` dosyasını `docs/index.html` olarak kopyala (GitHub Pages bu dosyayı yayınlar). Online sunucu değiştiyse Render'da yeniden kur.
 
 ## Yeni bölüm doğrulama
 

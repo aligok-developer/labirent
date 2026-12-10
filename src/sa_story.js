@@ -4,6 +4,25 @@
       // Sahneler kodla çizilir: arka plan + dünya simgesi + kahramanlar (sa_hero) + Gölge (aşağıda).
       var STORY = {
         coopIntro: [["harita", "Kalp Haritası'nın ilk kapısı açıldı. {A} ile {L} aynı labirentte buluştu; bu macera 1. bölümden başlayıp 200. bölüme kadar birlikte sürecek."], ["kacis", "Her dünya yeni bir anıyı saklıyor. Kapıları, gölgeleri ve yolları birlikte aşın; hikâye yol boyunca yeniden şekillenecek."]],
+        c1b: [["ani", "İlk anı geri döndü. Gölge, iki kahramanın birbirini beklediğini görünce şaşırdı."], ["bakis", "‘Birlikte yürümek böyle bir şey mi?’ diye fısıldadı ve Alev ile Damla dünyasına kaçtı."]],
+        c2a: [["kacis", "Alev ile Damla dünyasında Gölge, anıyı alevlerin ardına sakladı."], ["iz", "Biri yolu açarken diğeri yardım etti. Gölge, birlikte çözüm bulmalarını izledi."]],
+        c2b: [["ani", "Alev söndü, ikinci anı parladı. Gölge'nin karanlığı biraz daha hafifledi."], ["bakis", "Gölge buzların arasına saklanırken ilk kez arkasına dönüp baktı."]],
+        c3a: [["kacis", "Buz ve Alev dünyasında yollar kaygan, anılar buzun altındaydı."], ["iz", "Güneş buzu eritti, Bulut güvenli yolu gösterdi. Gölge yardımlaşmanın izini gördü."]],
+        c3b: [["ani", "Buz çözüldü ve üçüncü anı geri geldi. Gölge artık daha yavaş kaçıyordu."], ["bakis", "‘Belki bu anılar yalnızca onların değil,’ diye düşündü ve festivale gitti."]],
+        c4a: [["kacis", "Rock Festivali'nde Gölge, anıyı ışıkların ve müziğin arasına gizledi."], ["iz", "Sahne ışıkları yanınca kahramanlar birbirini buldu. Gölge sessizce izledi."]],
+        c4b: [["ani", "Dördüncü anı müziğe karışıp geri döndü. Gölge'nin içinden küçük bir melodi yükseldi."], ["bakis", "Melodiyi takip ederek Şehir Buluşması'na doğru yola çıktı."]],
+        c5a: [["kacis", "Şehir Buluşması'nda Gölge, anıyı sokakların ve kampüs yollarının arasına bıraktı."], ["iz", "Kayıp kedilerin izini süren kahramanlar anıyı buldu. Gölge de onlara yetişti."]],
+        c5b: [["ani", "Beşinci anı geri geldi. Gölge, kedilerin yanında ilk kez güvende hissetti."], ["bakis", "Ormandan bir fısıltı duydu ve sisin içine girdi."]],
+        c6a: [["kacis", "Gölge Ormanı'nda sis, yolları ve eski anıları saklıyordu."], ["iz", "Kahramanlar birbirlerinin ışığını izledi. Gölge karanlıkta tek olmadığını anladı."]],
+        c6b: [["ani", "Altıncı anı döndü. Ormanın gölgeleri artık eskisi kadar korkutucu değildi."], ["bakis", "Gölge, iki ayrı kapının aynı yere ulaşıp ulaşmadığını merak etti."]],
+        c7a: [["kacis", "Portal Çılgınlığı dünyasında her kapı başka bir yere açılıyordu."], ["iz", "Ayrı yollara düşseler de kahramanlar birbirini buldu. Gölge bunu gördü."]],
+        c7b: [["ani", "Yedinci anı geri geldi. Portalların ışığı Gölge'nin çevresini ısıttı."], ["bakis", "Işığın kaynağını bulmak için Kristal Kalpler'e doğru ilerledi."]],
+        c8a: [["kacis", "Kristal Kalpler'de Gölge anıları ışığı kıran kristallerin ardına sakladı."], ["iz", "Kahramanlar ışık izlerini birleştirerek yolu aydınlattı. Gölge onlara yaklaştı."]],
+        c8b: [["ani", "Sekizinci anı çıktı. Gölge'nin rengi mora değil, pembeye çalmaya başladı."], ["bakis", "Uzakta fırtına koptu. Gölge, kahramanları uyarmak için geri döndü."]],
+        c9a: [["kacis", "Fırtına dünyasında rüzgâr, kapılar ve yollar sürekli değişiyordu."], ["iz", "Bu kez Gölge kaçmadı; tehlikeyi önceden gösterip kahramanlara yardım etti."]],
+        c9b: [["ani", "Dokuzuncu anı geri geldi. Gölge'nin sesi artık daha aydınlıktı."], ["bakis", "Son anıyı sakladığı Kalbin Sarayı'na birlikte gitmeyi kabul etti."]],
+        c10a: [["kacis", "Büyük Final dünyasında son kapılar açıldı. Gölge, son anının başında bekliyordu."], ["iz", "‘Bunu neden sakladın?’ diye sordular. Gölge'nin kendi anısı hiç olmamıştı."]],
+        c10b: [["ani", "Son anı geri döndü. Gölge, yalnız kalmaktan korktuğu için anıları sakladığını anlattı."], ["veris", "Kahramanlar ona kendi anılarından bir parça verdi. Üçü Kalp Haritası'nın ışığına yürüdü."]],
         g11a: [["harita", "Bir gece Unutkan Gölge, Kalp Haritası'ndaki bütün anıları topladı."], ["kacis", "Anıları alıp Çark Atölyesi'ne kaçtı. Peşinden! Her dünya bir anıyı geri getirir."]],
         g11b: [["bakis", "Gölge dişlilerin arasından baktı: \"Neden bu kadar uğraşıyorlar?\""], ["ani", "İlk anı geri geldi. {A} ile {L} gülümsedi; Gölge biraz şaşırdı."]],
         g12a: [["kacis", "Gölge Ayna Sarayı'na kaçtı. Her aynada yüzlerce Gölge vardı."], ["bakis", "{L} fısıldadı: \"Hangisi gerçek?\" {A}: \"Işığı takip edelim.\""]],
@@ -24,12 +43,13 @@
         g19b: [["bakis", "Gölge bir yıldıza dokundu: \"Benim de böyle bir anım olsaydı…\""], ["ani", "Dokuzuncu anı geri geldi. Gölge onlara el salladı."]],
         g20a: [["kacis", "Son durak: Kalbin Sarayı. Gölge bütün anıları burada saklıyor."], ["iz", "{A} ile {L} el ele verdi. Son kapılar onları bekliyor."]],
         g20b: [["bakis", "Sarayın ortasında Gölge yalnız oturuyordu. Kendi anısı yoktu."], ["ani", "Son anı da geri geldi. Ama Gölge hâlâ çok yalnızdı."]],
-        final: [["veris", "{A} ile {L} ona kendi anılarından bir parça verdi: ilk buluşmalarını."], ["yildiz", "Gölge ışıldadı ve bir yıldıza dönüştü. Artık o da hatırlıyor."], ["son", "Kalp Haritası yeniden parlıyor. Bir sonraki labirentte görüşmek üzere! 💞"]]
+        final: [["veris", "{A} ile {L} ona kendi anılarından bir parça verdi: ilk maceralarını."], ["yildiz", "Gölge ışıldadı ve bir yıldıza dönüştü. Artık o da hatırlıyor."], ["son", "Kalp Haritası yeniden parlıyor. Bir sonraki labirentte görüşmek üzere! ✨"]]
       };
-      var STORY_ORDER = ["g11a", "g11b", "g12a", "g12b", "g13a", "g13b", "g14a", "g14b", "g15a", "g15b", "g16a", "g16b", "g17a", "g17b", "g18a", "g18b", "g19a", "g19b", "g20a", "g20b", "final"];
+      var STORY_ORDER = ["coopIntro", "c1b", "c2a", "c2b", "c3a", "c3b", "c4a", "c4b", "c5a", "c5b", "c6a", "c6b", "c7a", "c7b", "c8a", "c8b", "c9a", "c9b", "c10a", "c10b", "g11a", "g11b", "g12a", "g12b", "g13a", "g13b", "g14a", "g14b", "g15a", "g15b", "g16a", "g16b", "g17a", "g17b", "g18a", "g18b", "g19a", "g19b", "g20a", "g20b", "final"];
       var STORY_BG = [["#2b2140", "#6b4a3a"], ["#1f2450", "#7a6fb8"], ["#14324a", "#9fd3e8"], ["#251a45", "#5b3a8a"], ["#2a2238", "#a8855a"], ["#1d1f2a", "#5d5f6e"], ["#1e3a4a", "#8fc9b8"], ["#1d3320", "#7fb86a"], ["#0b0f2a", "#3a3f7a"], ["#3a1530", "#d98aa8"]];
       function storyTitle(key) {
-        if (key === "coopIntro") return "💞 Hikâye kampanyası · Başlangıç";
+        if (key === "coopIntro") return COOP_WORLDS[0].icon + " " + COOP_WORLDS[0].name + " · Başlangıç";
+        if (/^c\d+[ab]$/.test(key)) { var cw = COOP_WORLDS[Number(key.slice(1, -1)) - 1]; return cw.icon + " " + cw.name + (key.slice(-1) === "a" ? " · Başlangıç" : " · Anı"); }
         if (key === "final") return "Final";
         var w = ADV_WORLDS[Number(key.slice(1, 3)) - 11];
         return w.icon + " " + w.name + (key.slice(-1) === "a" ? " · Başlangıç" : " · Son");
@@ -262,6 +282,16 @@
         if (mazeGame && mazeGame.online && (!mazeGame.online || mazeGame.online.role !== "host")) return false;
         return true;
       }
+      function storyCampaign(keys) {
+        var enabled = storyOn() && (!(window.__kl) || window.__kl.storyTest);
+        if (!enabled) return false;
+        var host = typeof online !== "undefined" && online && online.role === "host";
+        keys = keys.filter(function (k) { return STORY[k]; });
+        var fresh = keys.filter(function (k) { return !storySeen()[k]; });
+        if (fresh.length) storyShow(fresh);
+        if (host && keys.length && typeof fxPush === "function") fxPush("s", [keys]);
+        return Boolean(fresh.length || host && keys.length);
+      }
       (function storyInit() {
         if (store.story == null) store.story = true;
         storyBuild();
@@ -269,18 +299,35 @@
         var baseAdvStart = advStart;
         advStart = function (level) {
           var key = "g" + (11 + Math.floor((level - 101) / 10)) + "a", self = this, args = arguments;
-          if ((level - 101) % 10 === 0 && storyAllowed(key) && !(typeof online !== "undefined" && online && online.role === "guest")) {
+          if ((level - 101) % 10 === 0 && storyAllowed(key) && !(typeof online !== "undefined" && online && online.role)) {
             storyShow([key], function () { baseAdvStart.apply(self, args); });
             return;
           }
           return baseAdvStart.apply(this, arguments);
         };
+        if (typeof onlineStartAdv === "function") {
+          var baseOnlineStartAdv = onlineStartAdv;
+          onlineStartAdv = function (level) {
+            var n = Number(level), key = "g" + (11 + Math.floor((n - 101) / 10)) + "a";
+            var boundary = n >= 101 && n <= 200 && (n - 101) % 10 === 0;
+            var result = baseOnlineStartAdv.apply(this, arguments);
+            if (boundary && online && online.role === "host") storyCampaign([key]);
+            return result;
+          };
+        }
         var baseStartCoop = startCoop;
-        startCoop = function (level) {
-          var onlineHost = typeof online !== "undefined" && online && online.role === "host";
-          if (Number(level) === 1 && storyAllowed("coopIntro") && (!mazeGame || !mazeGame.online || onlineHost)) {
+        startCoop = function (level, opts) {
+          var n = Number(level), world = Math.ceil(n / 10), key = world === 1 ? "coopIntro" : "c" + world + "a";
+          var role = typeof online !== "undefined" && online ? online.role : null;
+          var boundary = n >= 1 && n <= 91 && (n - 1) % 10 === 0 && !(opts && opts.race);
+          if (boundary && role === "host") {
+            var onlineResult = baseStartCoop.apply(this, arguments);
+            storyCampaign([key]);
+            return onlineResult;
+          }
+          if (boundary && !role && storyAllowed(key)) {
             var self = this, args = arguments;
-            storyShow(["coopIntro"], function () { baseStartCoop.apply(self, args); });
+            storyShow([key], function () { baseStartCoop.apply(self, args); });
             return;
           }
           return baseStartCoop.apply(this, arguments);
@@ -292,8 +339,11 @@
           var r = baseFinish.apply(this, arguments);
           if (g && g.kind === "adv" && !was && success !== false && g.adv && g.adv.level % 10 === 0) {
             var key = "g" + (11 + Math.floor((g.adv.level - 101) / 10)) + "b";
-            var keys = [key].concat(g.adv.level === 200 ? ["final"] : []).filter(function (k) { return storyAllowed(k); });
-            if (keys.length) window.setTimeout(function () { if (mazeGame === g) storyShow(keys); }, 900);
+            var keys = [key].concat(g.adv.level === 200 ? ["final"] : []);
+            window.setTimeout(function () { if (mazeGame === g) storyCampaign(keys); }, 900);
+          } else if (g && g.kind === "coop" && !g.race && !was && success !== false && g.level % 10 === 0) {
+            var coopKey = "c" + Math.ceil(g.level / 10) + "b";
+            window.setTimeout(function () { if (mazeGame === g) storyCampaign([coopKey]); }, 900);
           }
           return r;
         };
@@ -302,5 +352,5 @@
         if (t) t.addEventListener("click", function () { store.story = !storyOn(); saveStore(); sync(); sound(660, .08, "sine"); });
         if ($("btnStoryList")) $("btnStoryList").addEventListener("click", storyList);
         sync();
-        window.setTimeout(function () { if (window.__kl) { window.__kl.storyShow = storyShow; window.__kl.storyList = storyList; window.__kl.STORY = STORY; window.__kl.storyP = STORYP; } }, 0);
+        window.setTimeout(function () { if (window.__kl) { window.__kl.storyShow = storyShow; window.__kl.storyList = storyList; window.__kl.STORY = STORY; window.__kl.storyP = STORYP; window.__kl.storyCampaign = storyCampaign; } }, 0);
       })();

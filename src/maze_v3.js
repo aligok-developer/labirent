@@ -3,8 +3,8 @@
       var MAZE_LOVE_NOTES = [];
 
       var MAZE_STAGES = [
-        { name: "Sisli Bahçe", intro: "Yollar sen yürüdükçe açılır. Gizli 💎 mücevherler +3 saniye kazandırır.", f: { shards: 3 } },
-        { name: "Kayıp Anahtar", intro: "Sevdiğine giden kapı kilitli. Önce altın anahtarı bul.", f: { keys: 1, shards: 3 } },
+        { name: "Sisli Bahçe", intro: "Yollar sen yürüdükçe açılır. Gizli 💎 elmaslar +3 saniye kazandırır.", f: { shards: 3 } },
+        { name: "Kayıp Anahtar", intro: "Arkadaşına giden kapı kilitli. Önce altın anahtarı bul.", f: { keys: 1, shards: 3 } },
         { name: "Ateş Çiti", intro: "Ateşten kuru geçemezsin! Suya bas, ıslakken alevi söndür.", f: { fires: 1, shards: 3 } },
         { name: "Islak Adımlar", intro: "Islaklık her adımda kurur. Suyu ateşe yakın tut, rotanı planla.", f: { fires: 2, keys: 1, shards: 3 } },
         { name: "Alev Fıskiyeleri", intro: "Izgaralar parlayınca alev püskürür. Sönük anı kolla, öyle geç.", f: { vents: 3, fires: 1, shards: 3 } },
@@ -12,31 +12,31 @@
         { name: "Buzlu Patika", intro: "Buzda kayarsın, bir şeye çarpana kadar duramazsın.", f: { ice: 2, vents: 2, fires: 1, shards: 3 } },
         { name: "Mor Portallar", intro: "Çıkmazların sonundaki mor girdaplar seni yolun ilerisine fırlatır.", f: { portals: 1, keys: 1, wisps: 2, vents: 2, shards: 3 } },
         { name: "Gölge Bahçe", intro: "Fener kısıldı. Ruhlar, fıskiyeler ve alevler karanlıkta bekliyor.", f: { wisps: 3, vents: 3, fires: 2, ice: 1, shards: 3 }, darker: true },
-        { name: "Kalbin Kalesi", intro: "Son sınav: iki kapı, ateş, su, ruhlar ve buz. Sevdiğin seni bekliyor.", f: { keys: 2, fires: 2, vents: 3, wisps: 3, ice: 1, portals: 1, shards: 3 }, darker: true },
+        { name: "Kalbin Kalesi", intro: "Son sınav: iki kapı, ateş, su, ruhlar ve buz. Arkadaşın seni bekliyor.", f: { keys: 2, fires: 2, vents: 3, wisps: 3, ice: 1, portals: 1, shards: 3 }, darker: true },
         { name: "Kristal Mağara", intro: "Mor kristal kapılar, plakaya basınca kısa bir süre açılır. Acele et!", f: { plates: 1, shards: 3 }, world: 2 },
         { name: "Işık Kristali", intro: "Parlayan kristal fenerini büyütür. Kristal kapıya yetiş!", f: { crystals: 2, plates: 1, fires: 1, shards: 3 }, world: 2 },
         { name: "Gölge Avcısı", intro: "Bir gölge seni kovalıyor! Değmesine izin verme; ışık onu dondurur.", f: { shadows: 1, crystals: 1, keys: 1, shards: 3 }, world: 2 },
-        { name: "Zamanla Yarış", intro: "İki kristal kapı, alev fıskiyeleri ve geri sayan kumsaati.", f: { plates: 2, vents: 3, shards: 3 }, world: 2 },
+        { name: "Zamanla Yarış", intro: "İki kristal kapı, alev fıskiyeleri ve geri sayan kum saati.", f: { plates: 2, vents: 3, shards: 3 }, world: 2 },
         { name: "Donmuş Alevler", intro: "Buzda kayarken ateşi ve kapıları unutma.", f: { ice: 2, fires: 2, plates: 1, crystals: 1, shards: 3 }, world: 2 },
         { name: "Gölgeler Ordusu", intro: "Gölgeler ve ruhlar bir arada. Kristalleri akıllıca kullan.", f: { shadows: 2, wisps: 2, crystals: 2, shards: 3 }, world: 2 },
         { name: "Portal Labirenti", intro: "Portallar, kristal kapılar ve peşindeki bir gölge.", f: { portals: 1, plates: 2, keys: 1, shadows: 1, shards: 3 }, world: 2 },
         { name: "Sessiz Karanlık", intro: "Fener çok zayıf. Gölgeler karanlıkta seni arıyor.", f: { shadows: 2, vents: 3, fires: 2, crystals: 2, shards: 3 }, darker: true, world: 2 },
         { name: "Kristal Fırtına", intro: "Buz, ruhlar, kapılar ve alev: hepsi birden.", f: { plates: 2, ice: 2, wisps: 3, keys: 1, fires: 1, crystals: 1, shards: 3 }, world: 2 },
-        { name: "Sonsuz Kalp", intro: "Son bölüm. Tapınağın tüm sırları seni bekliyor.", f: { keys: 2, fires: 2, plates: 2, shadows: 2, vents: 3, wisps: 2, ice: 1, portals: 1, crystals: 2, shards: 3 }, darker: true, world: 2 }
+        { name: "Mağaranın Sırrı", intro: "Mağaranın son sınavı. Kristallerin sırrı seni bekliyor.", f: { keys: 2, fires: 2, plates: 2, shadows: 2, vents: 3, wisps: 2, ice: 1, portals: 1, crystals: 2, shards: 3 }, darker: true, world: 2 }
       ];
 
       // ===== 10 dünya × 10 bölüm =====
       var MAZE_WORLDS = [
         { id: 1, name: "Kayıp Tapınak", short: "Tapınak", icon: "🔥", theme: "temple" },
         { id: 2, name: "Kristal Mağara", short: "Mağara", icon: "🔮", theme: "crystal" },
-        { id: 3, name: "İkimiz Bir Arada", short: "İkimiz", icon: "💞", theme: "duo" },
+        { id: 3, name: "İkimiz Bir Arada", short: "İkimiz", icon: "👫", theme: "duo" },
         { id: 4, name: "Rock Sahnesi", short: "Rock", icon: "🎸", theme: "rock" },
-        { id: 5, name: "Ankara Sokakları", short: "Ankara", icon: "🐈", theme: "ankara" },
+        { id: 5, name: "Şehir Sokakları", short: "Şehir", icon: "🐈", theme: "ankara" },
         { id: 6, name: "Buz Krallığı", short: "Buz", icon: "❄️", theme: "ice" },
         { id: 7, name: "Gölge Ormanı", short: "Orman", icon: "🌲", theme: "forest" },
         { id: 8, name: "Portal Kulesi", short: "Kule", icon: "🌀", theme: "portal" },
         { id: 9, name: "Kaos Labirenti", short: "Kaos", icon: "⚡", theme: "chaos" },
-        { id: 10, name: "Sonsuz Kalp", short: "Kalp", icon: "🎂", theme: "heart" }
+        { id: 10, name: "Festival Kalbi", short: "Kalp", icon: "🎉", theme: "heart" }
       ];
       function S(name, intro, f, extra) {
         var stage = { name: name, intro: intro, f: f };
@@ -61,26 +61,26 @@
         S("Kalpte Buluşma", "Dünyanın son sınavı. Birlikte kalbe!", { hgates: 1, fires: 2, iceblocks: 1, keys: 1, wisps: 1 }, D),
         // Dünya 4 · Rock Sahnesi
         S("Ses Kontrolü", "Sahneye hoş geldin! Penayı bul, amfi kapısını aç.", { keys: 1, vents: 2 }),
-        S("Distortion", "Hoparlörler patlıyor! Ses dalgası geçerken bekle.", { vents: 3, fires: 1 }),
+        S("Distorsiyon", "Sahne fıskiyeleri alev püskürtüyor! Aralarından geç.", { vents: 3, fires: 1 }),
         S("Gitar Solosu", "İki pena, iki amfi kapısı. Elektro gitarları da topla!", { keys: 2, wisps: 1 }),
         S("Sahne Arkası", "Güneş ve Bulut kuliste. Pembe plakada birbirinizi bekleyin.", { hgates: 1, vents: 2 }, D),
-        S("Amfi Duvarı", "Pena, kumsaati plakası ve gürleyen hoparlörler.", { keys: 1, plates: 1, vents: 2 }),
-        S("Encore", "Seyirci bir şarkı daha istiyor!", { wisps: 2, vents: 3, keys: 1 }),
-        S("Backstage Pass", "İkiniz de sahneye çıkmalısınız. Kartlar ortak!", { keys: 2, hgates: 1, fires: 1 }, D),
-        S("Mosh Pit", "Kalabalıkta bir gölge seni kovalıyor!", { shadows: 1, vents: 3, crystals: 1 }),
-        S("Power Chord", "İki kristal kapı, hoparlörler ve pena.", { plates: 2, vents: 3, keys: 1 }),
+        S("Amfi Duvarı", "Pena, kum saati plakası ve sahne fıskiyeleri.", { keys: 1, plates: 1, vents: 2 }),
+        S("Bis!", "Seyirci bir şarkı daha istiyor!", { wisps: 2, vents: 3, keys: 1 }),
+        S("Kulis Kartı", "İkiniz de sahneye çıkmalısınız. Penalar ortak!", { keys: 2, hgates: 1, fires: 1 }, D),
+        S("Kalabalık", "Kalabalıkta bir gölge seni kovalıyor!", { shadows: 1, vents: 3, crystals: 1 }),
+        S("Güçlü Akor", "İki kristal kapı, fıskiyeler ve pena.", { plates: 2, vents: 3, keys: 1 }),
         S("Rock Yıldızı", "Büyük final konseri: ikiniz birlikte!", { hgates: 2, vents: 3, keys: 1, wisps: 1 }, D),
-        // Dünya 5 · Ankara Sokakları
-        S("Kızılay", "Ankara'ya hoş geldin! Fındık ve Pamuk sokaklarda kayboldu, onları bul.", { keys: 1, cats: 1 }),
-        S("Tunalı Hilmi", "Kalabalık caddede alevlere dikkat.", { fires: 1, vents: 2, cats: 1 }),
-        S("Kuğulu Park", "Kuğuların gölünde buz tutmuş patikalar.", { ice: 1, plates: 1, cats: 1 }),
-        S("Cebeci Kampüsü", "Ankara Üniversitesi'nde ders arası! Öğrenci kartıyla turnikeleri aç.", { hgates: 1, keys: 1, cats: 1 }, D),
-        S("Sıhhiye", "Dil ve Tarih-Coğrafya'nın önünden geçerken zamanla yarış.", { plates: 2, wisps: 1, cats: 1 }),
-        S("Tandoğan Kampüsü", "Kampüsün koridorları labirent gibi. İki kart, iki turnike.", { keys: 2, vents: 2, cats: 1 }),
-        S("Dikimevi", "Güneş buzu eritsin, Bulut alevi söndürsün.", { fires: 2, iceblocks: 1, hgates: 1, cats: 1 }, D),
-        S("Gençlik Parkı", "Akşam oldu, parkta gölgeler dolaşıyor.", { portals: 1, shadows: 1, crystals: 1, cats: 1 }),
-        S("Hamamönü", "Tarihi sokaklarda ruhlar ve alevler.", { plates: 1, fires: 1, wisps: 2, cats: 1 }),
-        S("Seğmenler Parkı", "Ankara'nın kalbinde birlikte yürüyüş.", { hgates: 1, plates: 1, fires: 1, keys: 1, cats: 1 }, D),
+        // Dünya 5 · Şehir Sokakları
+        S("Meydan", "Şehre hoş geldin! Boncuk ve Minnoş sokaklarda kayboldu, onları bul.", { keys: 1, cats: 1 }),
+        S("Uzun Cadde", "Kalabalık caddede alevlere dikkat.", { fires: 1, vents: 2, cats: 1 }),
+        S("Göl Parkı", "Parkın gölünde buz tutmuş patikalar.", { ice: 1, plates: 1, cats: 1 }),
+        S("Kampüs", "Ders arası! Öğrenci kartıyla turnikeleri aç.", { hgates: 1, keys: 1, cats: 1 }, D),
+        S("Saat Kulesi", "Saat kulesinin önünden geçerken zamanla yarış.", { plates: 2, wisps: 1, cats: 1 }),
+        S("Kütüphane", "Kütüphanenin koridorları labirent gibi. İki kart, iki turnike.", { keys: 2, vents: 2, cats: 1 }),
+        S("Çarşı", "Güneş buzu eritsin, Bulut alevi söndürsün.", { fires: 2, iceblocks: 1, hgates: 1, cats: 1 }, D),
+        S("Gece Parkı", "Akşam oldu, parkta gölgeler dolaşıyor.", { portals: 1, shadows: 1, crystals: 1, cats: 1 }),
+        S("Eski Sokaklar", "Tarihi sokaklarda ruhlar ve alevler.", { plates: 1, fires: 1, wisps: 2, cats: 1 }),
+        S("Şehrin Kalbi", "Şehrin kalbinde birlikte yürüyüş.", { hgates: 1, plates: 1, fires: 1, keys: 1, cats: 1 }, D),
         // Dünya 6 · Buz Krallığı
         S("Kar Taneleri", "Buz krallığına hoş geldin. Kayarak ilerle!", { ice: 2 }),
         S("Kayan Yollar", "Buzun üstünde anahtarı kaçırma.", { ice: 3, keys: 1 }),
@@ -90,7 +90,7 @@
         S("Çığ", "Buz blokları ve pembe kapı. Takım çalışması!", { iceblocks: 2, hgates: 1, ice: 2 }, D),
         S("Buz Ateşi", "Buz ve ateş aynı koridorda.", { ice: 2, fires: 2, vents: 2 }),
         S("Kristal Buz", "İki kristal kapı, kaygan zemin.", { ice: 3, plates: 2 }),
-        S("Soğuk Rüzgar", "Ruhlar buzda dans ediyor.", { ice: 3, wisps: 2, hgates: 1 }, D),
+        S("Soğuk Rüzgâr", "Ruhlar buzda dans ediyor.", { ice: 3, wisps: 2, hgates: 1 }, D),
         S("Buz Kraliçesi", "Krallığın son kapısı.", { ice: 3, keys: 2, fires: 1, plates: 1 }),
         // Dünya 7 · Gölge Ormanı
         S("Ağaçlar Arası", "Ormanda bir gölge uyuyor. Uyandırma!", { shadows: 1, crystals: 1 }),
@@ -100,17 +100,17 @@
         S("Yaşlı Meşe", "Meşenin kökleri arasında iki anahtar.", { shadows: 1, keys: 2 }),
         S("Kayıp Fener", "Güneş önden buzu eritsin, Bulut alevi söndürsün.", { shadows: 2, fires: 1, iceblocks: 1 }, DD),
         S("Gece Yarısı", "Ruhlar ve gölgeler aynı gecede.", { shadows: 2, wisps: 2, crystals: 1 }, DK),
-        S("Sis Çanı", "Çan çalınca kristal kapılar açılır.", { shadows: 2, plates: 2 }),
+        S("Sis Kapısı", "Plakaya bas, kristal kapılar kısa süre açılsın.", { shadows: 2, plates: 2 }),
         S("Gölge Kral", "Gölge kralın kapısı: birlikte!", { shadows: 2, hgates: 1, keys: 1 }, DD),
         S("Orman Kalbi", "Ormanın kalbi seni bekliyor.", { shadows: 3, crystals: 2, fires: 1, vents: 2 }, DK),
         // Dünya 8 · Portal Kulesi
         S("Kule Girişi", "Çıkmazlardaki girdaplar seni yukarı fırlatır.", { portals: 1, keys: 1 }),
-        S("Mor Kat", "Girdap ve kumsaati.", { portals: 1, plates: 1 }),
+        S("Mor Kat", "Girdap ve kum saati.", { portals: 1, plates: 1 }),
         S("İkiz Girdap", "Portallar ikiniz için de çalışır.", { portals: 1, hgates: 1 }, D),
-        S("Asansör", "Hoparlörlü asansör katı.", { portals: 1, vents: 3 }),
+        S("Asansör", "Fıskiyeli asansör katı.", { portals: 1, vents: 3 }),
         S("Yıldız Odası", "Yıldızlar ve ruhlar.", { portals: 1, wisps: 2, crystals: 1 }),
         S("Ayna Koridoru", "Ayna koridorunda ateş ve buz.", { portals: 1, fires: 2, iceblocks: 1 }, D),
-        S("Zaman Kapısı", "Kumsaati ve gölge.", { portals: 1, plates: 2, shadows: 1 }),
+        S("Zaman Kapısı", "Kum saati ve gölge.", { portals: 1, plates: 2, shadows: 1 }),
         S("Kule Tepesi", "Buzlu basamaklar ve iki anahtar.", { portals: 1, keys: 2, ice: 2 }),
         S("Gök Köprüsü", "İki pembe kapılı köprü.", { portals: 1, hgates: 2 }, D),
         S("Kulenin Sırrı", "Kulenin en tepesi.", { portals: 1, keys: 1, plates: 1, vents: 3, shadows: 1 }),
@@ -125,17 +125,17 @@
         S("Gece ve Gündüz", "Işık ve karanlık.", { shadows: 2, crystals: 2, plates: 2 }, DK),
         S("Son Hazırlık", "Final öncesi son prova.", { hgates: 2, fires: 2, iceblocks: 2, vents: 2 }, D),
         S("Kaosun Kalbi", "Kaosun tam ortası.", { keys: 2, fires: 2, plates: 2, shadows: 2, vents: 3, wisps: 2, ice: 1 }, DK),
-        // Dünya 10 · Sonsuz Kalp
-        S("Doğum Günü Sabahı", "Bugün çok özel bir gün… Pastaya giden yol başlıyor.", { keys: 1, fires: 1 }),
+        // Dünya 10 · Festival Kalbi
+        S("Festival Sabahı", "Bugün festival günü… Meydana giden yol başlıyor.", { keys: 1, fires: 1 }),
         S("Balonlar", "Balonlar uçmadan kristal kapılara yetiş.", { plates: 2, vents: 2 }),
-        S("Pasta Kokusu", "Güneş ve Bulut pastanın peşinde!", { hgates: 1, fires: 2, iceblocks: 1 }, D),
-        S("Mumlar Yanıyor", "Mumlar alev aldı! Suyla dikkatli ol.", { fires: 3, vents: 3 }),
-        S("Hediye Paketi", "Hediyelerin anahtarları saklanmış.", { keys: 2, plates: 1, shadows: 1 }),
+        S("Şeker Kokusu", "Güneş ve Bulut şekerlemelerin peşinde!", { hgates: 1, fires: 2, iceblocks: 1 }, D),
+        S("Fenerler Yanıyor", "Fenerler alev aldı! Suyla dikkatli ol.", { fires: 3, vents: 3 }),
+        S("Sürpriz Kutusu", "Kutuların anahtarları saklanmış.", { keys: 2, plates: 1, shadows: 1 }),
         S("Konfeti Yağmuru", "Konfetiler arasında ruhlar dans ediyor.", { wisps: 3, crystals: 2, ice: 2 }),
-        S("Sürpriz Partisi", "Parti başlıyor: ikiniz de davetlisiniz!", { hgates: 2, keys: 1, fires: 1 }, D),
+        S("Festival Gecesi", "Festival başlıyor: ikiniz de davetlisiniz!", { hgates: 2, keys: 1, fires: 1 }, D),
         S("Dilek Tut", "Gözlerini kapat ve bir dilek tut.", { shadows: 2, crystals: 2, plates: 2, fires: 1 }, DK),
         S("Gece Yarısı Dansı", "Son dans birlikte.", { hgates: 2, iceblocks: 2, fires: 2, wisps: 1 }, D),
-        S("Sonsuza Kadar", "Yüzüncü bölüm. Kalbe birlikte ulaşın… sürpriz seni bekliyor.", { hgates: 2, keys: 2, fires: 2, iceblocks: 1, plates: 1, vents: 3, shadows: 1 }, DD)
+        S("Son Kapı", "Yüzüncü bölüm. Kalbe birlikte ulaşın… büyük final seni bekliyor.", { hgates: 2, keys: 2, fires: 2, iceblocks: 1, plates: 1, vents: 3, shadows: 1 }, DD)
       ]);
       // Dünya 1-2'deki portal bölümleri ve tüm dünyalar için tema
       MAZE_STAGES.forEach(function (stage, i) {
@@ -148,9 +148,9 @@
 
 
       var MAZE_TUNING = {
-        easy: { extra: 0, wetSteps: 9, ventCycle: 2800, ventOn: .36, wispStep: 760, moveFactor: 2.1, timeFactor: 1.35, burnPenalty: 2, burnTime: 2, plateTime: 11, plateSteps: 9, shadowStep: 980, boostSteps: 24 },
-        medium: { extra: 1, wetSteps: 7, ventCycle: 2300, ventOn: .44, wispStep: 560, moveFactor: 1.75, timeFactor: 1.15, burnPenalty: 4, burnTime: 3, plateTime: 8, plateSteps: 8, shadowStep: 780, boostSteps: 18 },
-        hard: { extra: 2, wetSteps: 5, ventCycle: 1900, ventOn: .5, wispStep: 430, moveFactor: 1.45, timeFactor: 1, burnPenalty: 7, burnTime: 4, plateTime: 6, plateSteps: 6, shadowStep: 620, boostSteps: 14 }
+        easy: { extra: 0, wetSteps: 9, ventCycle: 2800, ventOn: .36, wispStep: 760, moveFactor: 2.1, timeFactor: 1.35, burnPenalty: 2, burnTime: 2, plateTime: 11, plateSteps: 9, shadowStep: 1100, boostSteps: 24 },
+        medium: { extra: 1, wetSteps: 7, ventCycle: 2300, ventOn: .44, wispStep: 560, moveFactor: 1.75, timeFactor: 1.15, burnPenalty: 4, burnTime: 3, plateTime: 8, plateSteps: 8, shadowStep: 900, boostSteps: 18 },
+        hard: { extra: 2, wetSteps: 5, ventCycle: 1900, ventOn: .5, wispStep: 430, moveFactor: 1.45, timeFactor: 1, burnPenalty: 7, burnTime: 4, plateTime: 6, plateSteps: 6, shadowStep: 760, boostSteps: 14 }
       };
 
       var mazeWorldTimerId = null;
@@ -163,7 +163,8 @@
         minGoalPath: 8,
         maxMandatoryDensity: .42,
         maxStartHazardDistance: 3,
-        minCollectibleBranches: 1
+        minCollectibleBranches: 1,
+        qualityAttempts: 24
       };
 
       function getMazeStage(level) {
@@ -284,6 +285,7 @@
         }
         var lastMandatory = 0;
         var prevPlaced = 0;
+        var keyGatePairs = [];
         slots.forEach(function (s) {
           var cell = path[s.index];
           if (reserved(cell.x, cell.y)) return;
@@ -304,6 +306,7 @@
             gateNo += 1;
             objects[mazeKey(keyCell.x, keyCell.y)] = { type: "key", c: kc };
             objects[mazeKey(cell.x, cell.y)] = { type: "gate", open: false, c: kc };
+            keyGatePairs.push({ key: keyCell, gate: info[mazeKey(cell.x, cell.y)] });
             detours += keyCell.depth * 2;
             lastMandatory = Math.max(lastMandatory, s.index);
             prevPlaced = s.index;
@@ -405,7 +408,7 @@
 
         // Alev fıskiyeleri: yol üzerinde, birbirinden aralıklı
         var vents = [];
-        var ventSpots = mazeShuffle(path.slice(2, L - 1).map(function (cell, i) { return { cell: cell, index: i + 2 }; }));
+        var ventSpots = mazeShuffle(path.slice(3, L - 1).map(function (cell, i) { return { cell: cell, index: i + 3 }; }));
         ventSpots.forEach(function (spot) {
           if (vents.length >= want.vents || reserved(spot.cell.x, spot.cell.y)) return;
           if (vents.some(function (v) { return Math.abs(v.index - spot.index) < 2; })) return;
@@ -909,7 +912,7 @@
         var hazardAttach = {};
         Object.keys(hazardNear).forEach(function (k) { if (info[k]) hazardAttach[info[k].attach] = true; });
         function safeBranch(ci2) { var pc = path[ci2.attach]; return !hazardAttach[ci2.attach] && (!pc || !hazardNear[mazeKey(pc.x, pc.y)]) && !hazardNear[mazeKey(ci2.x, ci2.y)]; }
-        // ===== Sevgili kilitli kapının ardında: kalp anahtarı son engelin ötesinde
+        // ===== Arkadaşın kilitli kapının ardında: kalp anahtarı son engelin ötesinde
         if (!duo && level >= 2) {
           var hgIdx = -1;
           for (var hi2 = L - 2; hi2 >= Math.max(2, L - 9); hi2 -= 1) if (!reserved(path[hi2].x, path[hi2].y)) { hgIdx = hi2; break; }
@@ -927,6 +930,7 @@
               var hk = hkPool[Math.floor(Math.random() * hkPool.length)];
               objects[mazeKey(hk.x, hk.y)] = { type: "key", heart: true, c: "heart" };
               objects[mazeKey(path[hgIdx].x, path[hgIdx].y)] = { type: "gate", open: false, heart: true, c: "heart" };
+              keyGatePairs.push({ key: hk, gate: info[mazeKey(path[hgIdx].x, path[hgIdx].y)] });
               detours += hk.depth * 2 + 2;
             }
           }
@@ -949,7 +953,7 @@
         placeCollect("guitar", want.guitar, 3);
         placeCollect("dye", want.dye, 2);
         placeCollect("cat", want.cats, 6);
-        // Fındık ve Pamuk çoğu bölümde kafeste: altın anahtarla kurtarılır
+        // Boncuk ve Minnoş çoğu bölümde kafeste: altın anahtarla kurtarılır
         if (level >= 4) Object.keys(objects).forEach(function (k) { if (objects[k].type === "cat") objects[k] = { type: "cage", name: objects[k].name }; });
         placeCollect("dog", want.dogs, 6);
         // Sandık + altın anahtar: sandık derin bir çıkmazda, anahtarı başka bir yerde
@@ -1071,14 +1075,17 @@
         // Üretim kalitesi: her bölümde ölçülebilir kabul bilgisi saklanır.
         // Bu alan testlerde ve hata ayıklamada kullanılır; oyunun deterministik
         // çözümünü değiştirmez.
-        var keyGateGaps = [], goldChestGaps = [], branchCount = 0;
+        var keyGateGaps = keyGatePairs.map(function (pair) { return pair.gate.attach - pair.key.attach; }), goldChestGaps = [], branchAttaches = {}, rewardAttaches = {}, mandatoryCount = 0, startHazards = [];
+        var rewardTypes = { key: 1, gkey: 1, shard: 1, guitar: 1, dye: 1, cat: 1, cage: 1, dog: 1, chest: 1, boots: 1 };
+        var mandatoryTypes = { gate: 1, fire: 1, tgate: 1, hgate: 1, iceblock: 1, ldoor: 1 };
         Object.keys(objects).forEach(function (ok) {
           var oo = objects[ok], inf = info[ok];
-          if (inf && !inf.onPath && inf.depth >= 1) branchCount += 1;
-          if (!oo || oo.type !== "gate") return;
-          var gateAttach = inf ? inf.attach : 0;
-          var kc = Object.keys(objects).map(function (kk) { return { k: kk, o: objects[kk], i: info[kk] }; }).filter(function (z) { return z.o && z.o.type === "key" && z.o.c === oo.c && z.i; });
-          if (kc.length) keyGateGaps.push(gateAttach - kc[0].i.attach);
+          if (!oo) return;
+          if (inf && !inf.onPath && inf.depth >= 1) {
+            branchAttaches[inf.attach] = true;
+            if (rewardTypes[oo.type]) rewardAttaches[inf.attach] = true;
+          }
+          if (inf && inf.onPath && mandatoryTypes[oo.type]) mandatoryCount += 1;
         });
         Object.keys(objects).forEach(function (ck2) {
           if (objects[ck2].type !== "chest") return;
@@ -1086,8 +1093,30 @@
           for (var qi2 = 0; qi2 < q2.length; qi2 += 1) MAZE_DIRS.forEach(function (d2) { var nx2 = q2[qi2].x + d2.x, ny2 = q2[qi2].y + d2.y, nk2 = mazeKey(nx2, ny2); if (open(nx2, ny2) && !(nk2 in dist2)) { dist2[nk2] = dist2[mazeKey(q2[qi2].x, q2[qi2].y)] + 1; q2.push({ x: nx2, y: ny2 }); } });
           Object.keys(objects).forEach(function (gk2) { if (objects[gk2].type === "gkey" && dist2[gk2] != null) goldChestGaps.push(dist2[gk2]); });
         });
-        var quality = { minKeyGateGap: keyGateGaps.length ? Math.min.apply(Math, keyGateGaps) : null, minGoldKeyChestDistance: goldChestGaps.length ? Math.min.apply(Math, goldChestGaps) : null, pathLength: L - 1, branchCells: branchCount };
-        quality.ok = quality.pathLength >= (level >= 3 ? GAMEPLAY_STANDARDS.minGoalPath : 1) && (quality.minKeyGateGap == null || quality.minKeyGateGap >= GAMEPLAY_STANDARDS.minKeyGatePathGap) && (quality.minGoldKeyChestDistance == null || quality.minGoldKeyChestDistance >= GAMEPLAY_STANDARDS.minGoldKeyChestDistance);
+        function startDistance(x, y) { var i = info[mazeKey(x, y)]; return i ? i.attach + i.depth : Infinity; }
+        function addStartHazard(x, y, type) { var d = startDistance(x, y); if (d < GAMEPLAY_STANDARDS.maxStartHazardDistance) startHazards.push({ type: type, distance: d }); }
+        Object.keys(objects).forEach(function (k) { var o = objects[k], xy = k.split(",").map(Number); if (o && (o.type === "poison" || o.type === "fire" || o.type === "lava")) addStartHazard(xy[0], xy[1], o.type); });
+        vents.forEach(function (v) { addStartHazard(v.x, v.y, "vent"); });
+        shadows.forEach(function (v) { addStartHazard(v.x, v.y, "shadow"); });
+        wisps.forEach(function (w) { (w.route || []).forEach(function (v) { addStartHazard(v.x, v.y, w.bug ? "bug" : "wisp"); }); });
+        var mandatoryDensity = mandatoryCount / Math.max(1, L - 1);
+        var quality = {
+          minKeyGateGap: keyGateGaps.length ? Math.min.apply(Math, keyGateGaps) : null,
+          minGoldKeyChestDistance: goldChestGaps.length ? Math.min.apply(Math, goldChestGaps) : null,
+          pathLength: L - 1,
+          branchCount: Object.keys(branchAttaches).length,
+          collectibleBranchCount: Object.keys(rewardAttaches).length,
+          mandatoryDensity: mandatoryDensity,
+          startHazards: startHazards
+        };
+        quality.issues = [];
+        if (quality.pathLength < (level >= 3 ? GAMEPLAY_STANDARDS.minGoalPath : 1)) quality.issues.push("short-goal-path");
+        if (quality.minKeyGateGap != null && quality.minKeyGateGap < GAMEPLAY_STANDARDS.minKeyGatePathGap) quality.issues.push("key-too-close-to-gate");
+        if (quality.minGoldKeyChestDistance != null && quality.minGoldKeyChestDistance < GAMEPLAY_STANDARDS.minGoldKeyChestDistance) quality.issues.push("gold-key-too-close-to-chest");
+        if (quality.mandatoryDensity > GAMEPLAY_STANDARDS.maxMandatoryDensity) quality.issues.push("mandatory-density");
+        if (quality.startHazards.length) quality.issues.push("hazard-near-start");
+        if (quality.collectibleBranchCount < GAMEPLAY_STANDARDS.minCollectibleBranches && level >= 3) quality.issues.push("no-reward-branch");
+        quality.ok = quality.issues.length === 0;
         return { objects: objects, vents: vents, wisps: wisps, shadows: shadows, shards: shards, required: required, pathLength: L - 1, portals: portals, duo: duo, optExtra: optExtra, quality: quality };
       }
 
@@ -1142,7 +1171,7 @@
       function mazeTheme() { return mazeGame ? (mazeGame.theme || getMazeStage(mazeGame.level).theme || "temple") : "temple"; }
       var CAT_SVG = { findik: '<svg viewBox="0 0 32 32"><path d="M4.6 7.2 10.4 12.6h11.2l5.8-5.4.9 10.6c0 6.4-5.2 10.6-12.3 10.6S3.7 24.2 3.7 17.8Z" fill="#8a7864" stroke="#2c241c" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.4 10.2l2.6 3M25.6 10.2l-2.6 3" stroke="#e8a9a0" stroke-width="1.6" stroke-linecap="round"/><path d="M6 15.5c1.8-.6 3.4-.4 4.6.4M5.5 18.6c1.6-.4 3-.2 4 .5M26 15.5c-1.8-.6-3.4-.4-4.6.4M26.5 18.6c-1.6-.4-3-.2-4 .5M11.5 12.8l.8 2.4M20.5 12.8l-.8 2.4" stroke="#2f2820" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M14.3 12.6 16 12l1.7.6.6 6.6c2.6.6 4.8 2.4 5 5.2-1.6 2.4-4.4 3.8-7.3 3.8s-5.7-1.4-7.3-3.8c.2-2.8 2.4-4.6 5-5.2Z" fill="#fbfaf6"/><ellipse cx="11.3" cy="17.6" rx="2.3" ry="2.5" fill="#bcc45a"/><ellipse cx="20.7" cy="17.6" rx="2.3" ry="2.5" fill="#bcc45a"/><ellipse cx="11.3" cy="17.8" rx="1.2" ry="2" fill="#141410"/><ellipse cx="20.7" cy="17.8" rx="1.2" ry="2" fill="#141410"/><circle cx="12" cy="16.8" r=".6" fill="#fff"/><circle cx="21.4" cy="16.8" r=".6" fill="#fff"/><path d="M14.6 21.2h2.8l-1.4 1.6Z" fill="#e7a07e" stroke="#3a2c26" stroke-width=".6" stroke-linejoin="round"/><path d="M13.8 23.9c1.2.8 3.2.8 4.4 0" stroke="#8d8a84" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M4.6 21l3.4-.3M4.9 23.2l3.2-.9M27.4 21l-3.4-.3M27.1 23.2l-3.2-.9" stroke="#f2f0ea" stroke-width=".8" stroke-linecap="round"/><path d="M22.6 7.6l3.4-2.4.5 4ZM22.6 7.6l-.9 3.6 2.8-.7Z" fill="#ff5f9e" stroke="#c0306a" stroke-width=".6"/></svg>', pamuk: '<svg viewBox="0 0 32 32"><path d="M4.4 18.4c0-7.6 5.2-12 11.6-12s11.6 4.4 11.6 12c0 6.2-5.2 10.4-11.6 10.4S4.4 24.6 4.4 18.4Z" fill="#8c8571" stroke="#2c2a20" stroke-width="1.2"/><path d="M6.6 11.4c.4-2.6 2.6-4.4 5-4.2-.9 2-2.6 3.6-5 4.2ZM25.4 11.4c-.4-2.6-2.6-4.4-5-4.2.9 2 2.6 3.6 5 4.2Z" fill="#7a735e" stroke="#2c2a20" stroke-width="1"/><path d="M13.2 8.6l1 3.4M16 8.2v3.8M18.8 8.6l-1 3.4M12 12.6c1.2-.8 2.8-1 4-.4 1.2-.6 2.8-.4 4 .4" stroke="#3a372a" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M5.2 16.8c1.8-.4 3.4 0 4.4.8M5 19.8c1.6-.2 3 .2 3.8.9M26.8 16.8c-1.8-.4-3.4 0-4.4.8M27 19.8c-1.6-.2-3 .2-3.8.9M8.8 24.6c1.2-.2 2.4.3 3 1.1M23.2 24.6c-1.2-.2-2.4.3-3 1.1" stroke="#3a372a" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M12 21.2c1.2-.9 2.6-1.2 4-1.2s2.8.3 4 1.2c-.2 2.6-2 4.4-4 4.4s-3.8-1.8-4-4.4Z" fill="#c4bca2"/><circle cx="11.3" cy="17" r="3" fill="#e2aa36"/><circle cx="20.7" cy="17" r="3" fill="#e2aa36"/><circle cx="11.3" cy="17.2" r="1.9" fill="#16120a"/><circle cx="20.7" cy="17.2" r="1.9" fill="#16120a"/><circle cx="12.2" cy="16" r=".75" fill="#fff"/><circle cx="21.6" cy="16" r=".75" fill="#fff"/><path d="M14.7 20.6h2.6l-1.3 1.5Z" fill="#c98a7a" stroke="#3a2c26" stroke-width=".6" stroke-linejoin="round"/><path d="M14 23.6c1.1.7 2.9.7 4 0" stroke="#4a4536" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M5 21.6l3.4-.2M5.3 23.6l3.2-.7M27 21.6l-3.4-.2M26.7 23.6l-3.2-.7" stroke="#ebe6d6" stroke-width=".8" stroke-linecap="round"/><path d="M22.8 6.6l3.2-2 .3 3.8ZM22.8 6.6l-1 3.3 2.7-.5Z" fill="#b58cff" stroke="#6a40b0" stroke-width=".6"/></svg>' };
       var DOG_SVG = '<svg viewBox="0 0 32 24"><path d="M25 12c3-1 5-3 5.5-6" stroke="#e0a64e" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="17.5" cy="14" rx="8.5" ry="5" fill="#e0a64e" stroke="#5a3a14" stroke-width="1"/><path d="M12 18.4v3.4M15.4 18.8v3M20.4 18.6v3.2M23.6 18v3.2" stroke="#c07c2e" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.4" cy="10" r="5.2" fill="#e0a64e" stroke="#5a3a14" stroke-width="1"/><path d="M5 7.2c-2 .4-3 3-2 5.6 1.6 0 2.6-2 2.8-4.2Z" fill="#c07c2e" stroke="#5a3a14" stroke-width=".8"/><path d="M8 12.6c0-1 1-1.6 2.2-1.6h1.8c.8 0 1.2.8.6 1.6-.6.8-1.6 1.2-2.6 1.2S8 13.4 8 12.6Z" fill="#f6dba6"/><circle cx="12.6" cy="11.4" r=".9" fill="#1c140e"/><circle cx="8.8" cy="8.8" r=".9" fill="#2a1a0a"/><path d="M6 14.4c2 1.4 4.4 1.4 6 .2" stroke="#e8445a" stroke-width="1.4" fill="none"/></svg>';
-      var DOG_NAME = "Paşa";
+      var DOG_NAME = "Karamel";
       var LAVA_SVG = '<svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="5" fill="#5a0e06"/><path d="M2 10c4-3 7 3 11 0s7-3 10 0 6 2 7 0v20H2Z" fill="#ff4a14"/><path d="M2 17c4-3 7 2 11-.6s7-2.6 10 0 6 1.6 7 0V30H2Z" fill="#ff8a2a"/><ellipse cx="9" cy="22" rx="3" ry="1.6" fill="#ffd34d"/><ellipse cx="22" cy="25" rx="3.6" ry="1.8" fill="#ffe08a"/><circle cx="15" cy="13" r="1.4" fill="#ffd34d"/><circle cx="25" cy="15" r="1" fill="#ffe08a"/></svg>';
       var HEART_GATE_SVG = '<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="4" fill="#4a1238" stroke="#ff5f9e" stroke-width="2"/><path d="M8 3v26M13 3v26M19 3v26M24 3v26" stroke="#ffb3d1" stroke-width="1.6"/><path d="M16 22c-3.6-2.6-7-5-7-8.2 0-2 1.6-3.6 3.6-3.6 1.4 0 2.6.8 3.4 2 .8-1.2 2-2 3.4-2 2 0 3.6 1.6 3.6 3.6 0 3.2-3.4 5.6-7 8.2Z" fill="#ff4f8b" stroke="#fff" stroke-width="1.2"/><rect x="13.6" y="14.4" width="4.8" height="4" rx=".8" fill="#ffd34d" stroke="#7a5200" stroke-width=".7"/></svg>';
       var HEART_KEY_SVG = '<svg viewBox="0 0 32 32"><path d="M11 17.4c-3-2.2-6-4.2-6-7 0-1.8 1.4-3.2 3.2-3.2 1.2 0 2.2.6 2.8 1.6.6-1 1.6-1.6 2.8-1.6 1.8 0 3.2 1.4 3.2 3.2 0 2.8-3 4.8-6 7Z" fill="#ff4f8b" stroke="#fff" stroke-width="1.4"/><path d="M13.4 15.6 26 28M21.4 23.4l2.8-2.8M24.2 26.2l2.6-2.6" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -1170,7 +1199,7 @@
       var GEM_BLUE_SVG = '<svg viewBox="0 0 32 32"><path d="M9 6h14l6 8-13 15L3 14Z" fill="#2bb6ff" stroke="#062a66" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 14h26M9 6l4 8 3 15M23 6l-4 8-3 15M13 14l3-8 3 8" stroke="#c8f0ff" stroke-width="1" fill="none"/><path d="M10 9l2 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
       var KITTEN_SVG = ['<svg viewBox="0 0 32 24"><path d="M24.5 13c3 .2 5-1.8 5.4-4.4" stroke="#8a7864" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M27 10.4l1.6-.8M28.2 12l1.2-1.4" stroke="#2f2820" stroke-width="1"/><ellipse cx="17.5" cy="14.5" rx="8" ry="5" fill="#8a7864" stroke="#2c241c" stroke-width="1"/><path d="M14 13l1-2.6M17.5 12.2v-2.8M21 13l-1-2.6" stroke="#2f2820" stroke-width="1.1" stroke-linecap="round"/><path d="M10.5 15.5c1.5 2.6 4 3.6 6.5 3.4-1.6-1.6-2.6-3-3-5Z" fill="#fbfaf6"/><path d="M12 18.4v3.2M15.2 18.8v3M20.4 18.6v3M23.4 18v3" stroke="#fbfaf6" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.2" r="5" fill="#8a7864" stroke="#2c241c" stroke-width="1"/><path d="M4.6 7.8 4.8 2.8l3.6 3.2ZM12.4 7.8l-.2-5-3.6 3.2Z" fill="#8a7864" stroke="#2c241c" stroke-width=".9" stroke-linejoin="round"/><path d="M8.5 6.2 7.8 9.6c-1.6.6-2.8 1.8-2.8 3 1 1.4 2.2 2.2 3.5 2.2s2.5-.8 3.5-2.2c0-1.2-1.2-2.4-2.8-3Z" fill="#fbfaf6"/><circle cx="6.6" cy="9.6" r="1" fill="#141410"/><circle cx="10.4" cy="9.6" r="1" fill="#141410"/><path d="M8 11.6h1l-.5.6Z" fill="#e7a07e"/></svg>', '<svg viewBox="0 0 32 24"><path d="M24.5 13c3 .2 5-1.8 5.4-4.4" stroke="#8c8571" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M27 10.4l1.6-.8M28.2 12l1.2-1.4" stroke="#3a372a" stroke-width="1"/><ellipse cx="17.5" cy="14.5" rx="8" ry="5" fill="#8c8571" stroke="#2c2a20" stroke-width="1"/><path d="M14 13l1-2.6M17.5 12.2v-2.8M21 13l-1-2.6M12.5 16.6l2-1M22.5 16.6l-2-1" stroke="#3a372a" stroke-width="1.1" stroke-linecap="round"/><path d="M12 18.4v3.2M15.2 18.8v3M20.4 18.6v3M23.4 18v3" stroke="#7a735e" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.4" r="5.2" fill="#8c8571" stroke="#2c2a20" stroke-width="1"/><path d="M4.6 7 6 4.4l2 2.2ZM12.4 7 11 4.4l-2 2.2Z" fill="#7a735e" stroke="#2c2a20" stroke-width=".9" stroke-linejoin="round"/><path d="M7.4 6.6l.4 1.6M9.6 6.6l-.4 1.6" stroke="#3a372a" stroke-width=".9" stroke-linecap="round"/><circle cx="6.5" cy="10" r="1.4" fill="#e2aa36"/><circle cx="10.5" cy="10" r="1.4" fill="#e2aa36"/><circle cx="6.5" cy="10.1" r=".8" fill="#16120a"/><circle cx="10.5" cy="10.1" r=".8" fill="#16120a"/><path d="M8 12.2h1l-.5.6Z" fill="#c98a7a"/></svg>'];
       CAT_BODY.findik = KITTEN_SVG[0]; CAT_BODY.pamuk = KITTEN_SVG[1];
-      var CAT_NAMES = { findik: "Fındık", pamuk: "Pamuk" };
+      var CAT_NAMES = { findik: "Boncuk", pamuk: "Minnoş" };
       function mazeObjSvg(type, obj) {
         if (type === "cat") return CAT_BODY[(obj && obj.name) || "findik"] || CAT_BODY.findik;
         if (type === "dog") return DOG_SVG;
@@ -1294,7 +1323,7 @@
         var g = mazeGame;
         var isGoal = !g.race && x === g.goal.x && y === g.goal.y;
         var obj = mazeObjAt(x, y);
-        var state = !g.explored[y][x] ? "hidden" : (isGoal ? (g.goalPartner ? (g.heartCollected ? "partner-kiss" : "partner") : (g.heartCollected ? "kiss-duo" : "heart")) : (obj ? obj.type + (obj.open ? "-open" : "") + (obj.on ? "-on" : "") + (obj.box ? "-box" : "") + (obj.m ? "-m" + (obj.m === "/" ? "s" : "b") : "") + (obj.lit ? "-lit" : "") : "none"));
+        var state = !g.explored[y][x] ? "hidden" : (isGoal ? (g.goalPartner ? (g.heartCollected ? "partner-hug" : "partner") : (g.heartCollected ? "hug-duo" : "heart")) : (obj ? obj.type + (obj.open ? "-open" : "") + (obj.on ? "-on" : "") + (obj.box ? "-box" : "") + (obj.m ? "-m" + (obj.m === "/" ? "s" : "b") : "") + (obj.lit ? "-lit" : "") : "none"));
         if (cell.dataset.content === state) return;
         cell.dataset.content = state;
         cell.replaceChildren();
@@ -1306,23 +1335,23 @@
           heart.className = "maze-heart-marker";
           cell.appendChild(aura);
           cell.appendChild(heart);
-        } else if (state === "partner" || state === "partner-kiss") {
+        } else if (state === "partner" || state === "partner-hug") {
           var pAura = document.createElement("span");
           pAura.className = "maze-heart-aura maze-partner-aura";
           var partner = document.createElement("span");
-          partner.className = "maze-goal-partner" + (state === "partner-kiss" ? " is-kissing" : "");
-          var kissing = state === "partner-kiss";
-          partner.innerHTML = '<svg viewBox="0 0 52 72"><use href="#pixel-avatar-' + g.goalPartner + (kissing ? '-side' : '') + '"' + (kissing ? ' transform="translate(52 0) scale(-1 1)"' : '') + '></use></svg>' + (kissing ? '' : '<i class="maze-partner-heart">♥</i>');
+          partner.className = "maze-goal-partner" + (state === "partner-hug" ? " is-hugging" : "");
+          var hugging = state === "partner-hug";
+          partner.innerHTML = '<svg viewBox="0 0 52 72"><use href="#pixel-avatar-' + g.goalPartner + (hugging ? '-side' : '') + '"' + (hugging ? ' transform="translate(52 0) scale(-1 1)"' : '') + '></use></svg>' + (hugging ? '' : '<i class="maze-partner-heart">♥</i>');
           cell.appendChild(pAura);
           cell.appendChild(partner);
-          if (kissing) { var kh = document.createElement("i"); kh.className = "maze-kiss-heart"; kh.textContent = "💗"; cell.appendChild(kh); }
-        } else if (state === "kiss-duo") {
+          if (hugging) { var kh = document.createElement("i"); kh.className = "maze-hug-heart"; kh.textContent = "⭐"; cell.appendChild(kh); }
+        } else if (state === "hug-duo") {
           var duoAura = document.createElement("span");
           duoAura.className = "maze-heart-aura";
           cell.appendChild(duoAura);
           var dkh = document.createElement("i");
-          dkh.className = "maze-kiss-heart";
-          dkh.textContent = "💗";
+          dkh.className = "maze-hug-heart";
+          dkh.textContent = "⭐";
           cell.appendChild(dkh);
         } else if (obj && mazeObjSvg(obj.type, obj) && !((obj.type === "gate" || obj.type === "ldoor") && obj.open)) {
           var holder = document.createElement("span");
@@ -1507,12 +1536,13 @@
           if (!shadow.el) return;
           shadow.el.style.setProperty("--wx", shadow.x);
           shadow.el.style.setProperty("--wy", shadow.y);
-          var nh = nearestHero(shadow.x, shadow.y).pos;
+          var heroInfo = nearestHero(shadow.x, shadow.y), nh = heroInfo.pos;
           var near = Math.abs(shadow.x - nh.x) <= g.vision + 1 && Math.abs(shadow.y - nh.y) <= g.vision + 1;
           var seen = g.explored[shadow.y] && g.explored[shadow.y][shadow.x] && (shadow.awake || near);
           shadow.el.classList.toggle("is-hidden", !seen);
           shadow.el.classList.toggle("is-frozen", g.boostSteps > 0);
           shadow.el.classList.toggle("is-stunned", g.worldMs < shadow.stunUntil);
+          shadow.el.classList.toggle("is-near", seen && heroInfo.dist <= 3 && g.worldMs >= shadow.stunUntil);
           if (seen && typeof onMazeObjectSeen === "function") onMazeObjectSeen("shadow");
         });
       }
@@ -1552,10 +1582,10 @@
           a.classList.toggle("has-key", Boolean(g.duo && hr && Object.keys(hr).some(function (c) { return hr[c] > 0; })));
           var otherIndex = 1 - i;
           var share = g.duo && g.heroes[otherIndex] && heroPos(otherIndex).x === pos.x && heroPos(otherIndex).y === pos.y;
-          var kissSolo = !g.duo && g.heartCollected && g.goalPartner;
-          a.classList.toggle("share-left", (Boolean(share) && i === 0) || Boolean(kissSolo));
+          var hugSolo = !g.duo && g.heartCollected && g.goalPartner;
+          a.classList.toggle("share-left", (Boolean(share) && i === 0) || Boolean(hugSolo));
           a.classList.toggle("share-right", Boolean(share) && i === 1);
-          a.classList.toggle("is-kissing", Boolean(g.heartCollected));
+          a.classList.toggle("is-hugging", Boolean(g.heartCollected));
           var v = facingVectors[(i === g.ctx ? g.facing : h.facing) || "down"];
           setAvatarFacing(h.els.sprite, v[0], v[1], false);
         });
@@ -1667,7 +1697,7 @@
 
       function celebrateMazeHeart(x, y, level) {
         if (!mazeGame || !mazeGame.board) return;
-        window.setTimeout(function () { if (mazeGame && mazeGame.board) showMazeFloatText("💋 Mwah!", x, Math.max(0, y - 1.3), "kiss"); }, 700);
+        window.setTimeout(function () { if (mazeGame && mazeGame.board) showMazeFloatText("🎉 Yaşasın!", x, Math.max(0, y - 1.3), "hug"); }, 700);
         var point = getMazeCellCenter(x, y);
         var flash = document.createElement("span");
         flash.className = "maze-glow-flash";
@@ -1693,7 +1723,7 @@
           particle.style.setProperty("--pdelay", (Math.random() * .12).toFixed(2) + "s");
           spawnMazeNode(particle, 1600);
         }
-        // Bölüm sonu aşk notları şimdilik kapalı (yalnızca 100. bölüm sonu doğum günü mesajı var)
+        // Bölüm sonu notları şimdilik kapalı (yalnızca 100. bölüm sonunda final mesajı var)
       }
 
       function showMazeStageBanner() {
@@ -1948,7 +1978,7 @@
       // ===== Dünya yetenekleri =====
       var ABILITY_BY_THEME = {
         temple: { id: "dash", icon: "🔥", t: "Alev Atılması" }, crystal: { id: "flare", icon: "💎", t: "Işık Patlaması" },
-        duo: { id: "dash", icon: "💞", t: "Kalp Atılması" }, rock: { id: "dash", icon: "🎸", t: "Sahne Atlayışı" },
+        duo: { id: "dash", icon: "💨", t: "Kalp Atılması" }, rock: { id: "dash", icon: "🎸", t: "Sahne Atlayışı" },
         ankara: { id: "flare", icon: "🏮", t: "Sokak Lambası" }, ice: { id: "freeze", icon: "❄️", t: "Dondur" },
         forest: { id: "flare", icon: "🔦", t: "Fener Patlaması" }, portal: { id: "dash", icon: "🌀", t: "Işınlanma Atılması" },
         chaos: { id: "freeze", icon: "⏸️", t: "Zamanı Durdur" }, heart: { id: "freeze", icon: "💗", t: "Kalp Atışı (dondur)" }
@@ -2069,6 +2099,8 @@
         shadow.y = shadow.spawn.y;
         shadow.stunUntil = g.worldMs + 2600;
         shadow.awake = false;
+        shadow.lastSeen = null;
+        shadow.lostAt = 0;
         spawnMazeBurst(g.player.x, g.player.y, "shard", 8);
         mazeHurt("Gölge seni yakaladı!", true);
         renderMazeWisps();
@@ -2076,7 +2108,8 @@
 
       function mazeShadowNextStep(shadow) {
         var g = mazeGame;
-        var tp = nearestHero(shadow.x, shadow.y).pos;
+        var nearest = nearestHero(shadow.x, shadow.y);
+        var tp = nearest.dist <= 4 ? nearest.pos : (shadow.lastSeen || nearest.pos);
         var target = mazeKey(tp.x, tp.y);
         var prev = {};
         var startKey = mazeKey(shadow.x, shadow.y);
@@ -2156,6 +2189,7 @@
           kt.el.style.setProperty("--wx", kt.x);
           kt.el.style.setProperty("--wy", kt.y);
           kt.el.classList.toggle("is-left", kt.dir < 0);
+          kt.el.classList.toggle("is-hopping", Boolean(kt.hopping));
           var visible = g.explored[kt.y] && g.explored[kt.y][kt.x];
           kt.el.classList.toggle("is-hidden", !visible);
           if (visible && typeof onMazeObjectSeen === "function") onMazeObjectSeen("kitten");
@@ -2169,32 +2203,68 @@
           kt.clock += 100;
           if (kt.clock >= 850) {
             kt.clock = Math.random() < .25 ? -600 : 0; // ara sıra durup etrafı koklar
-            var opts = [];
+            var opts = [], hops = [];
             for (var d = 0; d < 4; d += 1) {
-              var nx = kt.x + MAZE_DIRS[d].x, ny = kt.y + MAZE_DIRS[d].y;
+              var dx = MAZE_DIRS[d].x, dy = MAZE_DIRS[d].y, nx = kt.x + dx, ny = kt.y + dy;
               if (kittenCanStep(nx, ny)) opts.push({ x: nx, y: ny });
+              else if (g.grid[ny] && g.grid[ny][nx] === 1) {
+                var jx = kt.x + dx * 2, jy = kt.y + dy * 2;
+                if (kittenCanStep(jx, jy)) hops.push({ x: jx, y: jy, hop: true });
+              }
             }
             var fwd = opts.filter(function (o) { return o.x !== kt.px || o.y !== kt.py; });
-            var pick = (fwd.length ? fwd : opts)[Math.floor(Math.random() * (fwd.length ? fwd.length : opts.length))];
+            var walk = fwd.length ? fwd : opts;
+            var pick = hops.length && Math.random() < .24 ? hops[Math.floor(Math.random() * hops.length)] : walk[Math.floor(Math.random() * walk.length)];
             if (pick) {
               if (pick.x !== kt.x) kt.dir = pick.x > kt.x ? 1 : -1;
               kt.px = kt.x; kt.py = kt.y; kt.x = pick.x; kt.y = pick.y; moved = true;
+              kt.hopping = Boolean(pick.hop);
+              if (kt.hopping) kt.hopUntil = g.worldMs + 700;
             }
           }
+          if (kt.hopUntil && g.worldMs >= kt.hopUntil) { kt.hopping = false; kt.hopUntil = 0; }
           var near = false;
           g.heroes.forEach(function (h, hi) { var p = heroPos(hi); if (p.x === kt.x && p.y === kt.y) near = true; });
           if (near && g.worldMs >= kt.cool) {
             kt.cool = g.worldMs + 4000;
-            showMazeFloatText("💕", kt.x, kt.y, "gold");
+            showMazeFloatText("😺", kt.x, kt.y, "gold");
             if (typeof onKittenPet === "function") onKittenPet(kt.kind);
           }
         });
         if (moved) renderMazeKittens();
       }
 
+      function mazeDogTick() {
+        var g = mazeGame, dog = g && g.dog;
+        if (!dog || g.complete || g.online || g.kind === "race" || g.kind === "endless") return;
+        var el = g.board && g.board.dog;
+        if (el) el.classList.toggle("is-digging", Boolean(dog.digUntil && g.worldMs < dog.digUntil));
+        if ((dog.bonesFound || 0) >= 2) return;
+        if (dog.digUntil) {
+          if (g.worldMs < dog.digUntil) return;
+          dog.digUntil = 0;
+          dog.bonesFound = (dog.bonesFound || 0) + 1;
+          dog.nextDigAt = g.worldMs + 45000;
+          dog.idleMs = 0;
+          if (el) { el.classList.remove("is-digging"); el.classList.add("is-bone-found"); window.setTimeout(function () { if (el.isConnected) el.classList.remove("is-bone-found"); }, 1800); }
+          g.gemBag = (g.gemBag || 0) + 1;
+          var hp = heroPos(dog.hero), trail = g.trail[dog.hero] || [], at = trail[Math.min(g.cat && g.cat.hero === dog.hero ? 2 : 1, trail.length - 1)] || hp;
+          showMazeFloatText("🦴 Kemik buldu · 💎 +1", at.x, at.y, "gold");
+          announceMaze("Köpek bir kemik buldu. +1 elmas.");
+          sound(660, .08, "triangle"); window.setTimeout(function () { sound(990, .12, "triangle"); }, 80);
+          updateMazeHud();
+          return;
+        }
+        var pos = heroPos(dog.hero), cell = mazeKey(pos.x, pos.y);
+        if (dog.lastCell !== cell) { dog.lastCell = cell; dog.idleMs = 0; return; }
+        if (g.worldMs < (dog.nextDigAt || 0)) return;
+        dog.idleMs = (dog.idleMs || 0) + 100;
+        if (dog.idleMs >= 5000) { dog.digUntil = g.worldMs + 900; dog.idleMs = 0; }
+      }
+
       function mazeWorldExtraTick() {
         var g = mazeGame;
-        if (!g.complete) mazeKittenTick();
+        if (!g.complete) { mazeKittenTick(); mazeDogTick(); }
         var tuning = getMazeTuning(g.mode);
         // Kristal kapılar
         Object.keys(g.objects).forEach(function (k) {
@@ -2217,12 +2287,29 @@
         g.shadows.forEach(function (shadow) {
           if (!shadow.alive || g.complete) return;
           if (!shadow.awake) {
-            var dist = nearestHero(shadow.x, shadow.y).dist;
+            var nearHero = nearestHero(shadow.x, shadow.y);
+            var dist = nearHero.dist;
             if ((g.explored[shadow.y][shadow.x] && dist <= g.vision + 3) || dist <= 4) {
               shadow.awake = true;
+              shadow.lastSeen = { x: nearHero.pos.x, y: nearHero.pos.y };
+              shadow.lostAt = 0;
               if (g.worldMs >= shadow.stunUntil) { showMazeFloatText("Gölge uyandı!", shadow.x, shadow.y, "portal"); sound(150, .3, "sine"); }
             }
             return;
+          }
+          var seenHero = nearestHero(shadow.x, shadow.y);
+          if (seenHero.dist <= 4) {
+            shadow.lastSeen = { x: seenHero.pos.x, y: seenHero.pos.y };
+            shadow.lostAt = 0;
+          } else {
+            if (!shadow.lastSeen) shadow.lastSeen = { x: seenHero.pos.x, y: seenHero.pos.y };
+            if (!shadow.lostAt) shadow.lostAt = g.worldMs || 1;
+            if ((shadow.x === shadow.lastSeen.x && shadow.y === shadow.lastSeen.y) || g.worldMs - shadow.lostAt >= 3000) {
+              shadow.awake = false;
+              shadow.lastSeen = null;
+              shadow.lostAt = 0;
+              return;
+            }
           }
           if (g.worldMs < shadow.stunUntil || g.boostSteps > 0) return;
           var next = mazeShadowNextStep(shadow);
@@ -2321,7 +2408,7 @@
             showMazeFloatText("💎 +1 · +3 sn", x, y, "gold");
             sound(990, .09, "sine");
             window.setTimeout(function () { sound(1320, .12, "sine"); }, 70);
-            announceMaze("Mücevher buldun. 3 saniye kazandın.");
+            announceMaze("Elmas buldun. 3 saniye kazandın.");
           } else if (obj.type === "water") {
             g.moves += 1;
             g.wet = tuning.wetSteps;
@@ -2392,7 +2479,7 @@
             delete g.objects[k];
             g.cat = { hero: g.ctx, name: obj.name || "findik" };
             spawnMazeBurst(x, y, "key", 10);
-            showMazeFloatText("🤚💕 " + CAT_NAMES[g.cat.name] + " seni takip ediyor!", x, y, "gold");
+            showMazeFloatText("🤚✨ " + CAT_NAMES[g.cat.name] + " seni takip ediyor!", x, y, "gold");
             announceMaze(CAT_NAMES[g.cat.name] + " seni buldu ve peşinden geliyor.");
             if (typeof onMazeCollect === "function") onMazeCollect("cat");
           } else if (obj.type === "mirror") {
@@ -2465,7 +2552,7 @@
               delete g.objects[k];
               g.cat = { hero: g.ctx, name: cname };
               spawnMazeBurst(x, y, "key", 16);
-              showMazeFloatText("🔓 " + CAT_NAMES[cname] + " kurtuldu! 🤚💕", x, y, "gold");
+              showMazeFloatText("🔓 " + CAT_NAMES[cname] + " kurtuldu! 🤚✨", x, y, "gold");
               announceMaze(CAT_NAMES[cname] + " kafesten kurtuldu ve peşinden geliyor.");
               if (typeof onMazeCollect === "function") onMazeCollect("cat");
             } else if (!g.cageWarnAt || g.worldMs - g.cageWarnAt > 1500) {
@@ -2494,10 +2581,10 @@
             if (typeof onMazeCollect === "function") onMazeCollect("boots");
           } else if (obj.type === "dog") {
             delete g.objects[k];
-            g.dog = { hero: g.ctx };
+            g.dog = { hero: g.ctx, bonesFound: 0, idleMs: 0, lastCell: null, nextDigAt: 0, digUntil: 0 };
             spawnMazeBurst(x, y, "key", 12);
-            showMazeFloatText("🤚💕 " + DOG_NAME + " seni takip ediyor!", x, y, "gold");
-            announceMaze("Golden " + DOG_NAME + " kuyruğunu sallayarak peşine takıldı.");
+            showMazeFloatText("🤚✨ " + DOG_NAME + " seni takip ediyor!", x, y, "gold");
+            announceMaze(DOG_NAME + " kuyruğunu sallayarak peşine takıldı.");
             if (typeof onMazeCollect === "function") onMazeCollect("dog");
           } else if (obj.type === "bucket" && !heroIsGunes()) {
             delete g.objects[k];
@@ -2736,7 +2823,7 @@
         showMazeFloatText("💡 −5 sn", g.player.x, g.player.y, "gold");
         sound(740, .1, "sine");
         window.setTimeout(function () { sound(988, .12, "sine"); }, 90);
-        announceMaze("İpucu gösterildi. 5 saniye eklendi. " + g.hintsLeft + " ipucu hakkın kaldı.");
+        announceMaze("İpucu gösterildi. Süreden 5 saniye düşüldü. " + g.hintsLeft + " ipucu hakkın kaldı.");
         updateMazeHud();
         if (typeof syncHintButton === "function") syncHintButton();
         mazeCheckFailure();
@@ -2995,20 +3082,20 @@
           pauseMazeGame();
         }
         document.getElementById("mazeControlStatus").textContent = reachedHeart
-          ? (g.goalPartner ? "Kavuştunuz! Öpücük 💋" : "İkiniz de kalpte buluştunuz. Öpücük 💋")
+          ? (g.goalPartner ? "Buluştunuz! 🎉" : "İkiniz de kalpte buluştunuz! 🎉")
           : Math.max(0, g.moveLimit - g.moves) + " hamle kaldı.";
         renderMazeGrid();
         mazeGrid.classList.remove("is-stepping", "has-collected-heart");
         void mazeGrid.offsetWidth;
         mazeGrid.classList.add(reachedHeart ? "has-collected-heart" : "is-stepping");
-        if (reachedHeart) mazeGrid.classList.add("is-kissing-scene");
+        if (reachedHeart) mazeGrid.classList.add("is-hugging-scene");
         window.setTimeout(function () { mazeGrid.classList.remove("is-stepping"); }, reachedHeart ? 900 : 270);
         updateMazeHud();
         if (outcome !== "hurt") playFootstepSound("maze");
         if (reachedHeart) sound(660, .12, "triangle");
         if (reachedHeart) {
           celebrateMazeHeart(g.goal.x, g.goal.y, g.level);
-          if (typeof onMazeKiss === "function") onMazeKiss();
+          if (typeof onMazeHug === "function") onMazeHug();
           window.setTimeout(function () { if (mazeGame && mazeGame.heartCollected) sound(880, .14, "sine"); }, 140);
           mazeGateTimeoutId = window.setTimeout(function () {
             mazeGateTimeoutId = null;

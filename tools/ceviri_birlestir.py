@@ -17,9 +17,8 @@ GUNES_RE = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])Güneş(?:'[a-zçğ
 
 # tutarlılık: adlar/pet adları tek biçim
 DUZELT = {
-    'Fındık': 'Hazel', 'Pamuk': 'Cotton', 'Bal': 'Honey', 'Ponçik': 'Fluffy',
-    'Fıstık': 'Peanut', 'Tarçın': 'Cinnamon', 'Paşa': 'Pasha', 'Minnak': 'Tiny',
-    'Pıtır': 'Pitter', 'Güneş': '{L}', 'Bulut': '{A}',
+    'Boncuk': 'Button', 'Minnoş': 'Kitty', 'Karamel': 'Caramel',
+    'Güneş': '{L}', 'Bulut': '{A}',
 }
 
 

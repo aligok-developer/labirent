@@ -1,12 +1,49 @@
 import http from 'node:http';
 import { WebSocketServer } from 'ws';
 
+// Labirent online aktarıcısı (relay).
+// İki oyunculu odalar: "host" oyunu yönetir, "guest" hamlelerini yollar.
+// Sunucu oyun mantığı çalıştırmaz; yalnız oda üyeliği ve durum (presence) yamalarını iletir.
+
+const VERSION = 2;
 const rooms = new Map();
 const port = Number(process.env.PORT || 10000);
+const envInt = (name, fallback, min) => Math.max(min, Number.parseInt(process.env[name] || String(fallback), 10) || fallback);
+const maxRooms = envInt('MAX_ROOMS', 500, 1);
+const maxClients = envInt('MAX_CLIENTS', maxRooms * 2, 2);
+const maxPerIp = envInt('MAX_PER_IP', 16, 2);           // aynı IP'den eşzamanlı bağlantı
+const joinsPerMinute = envInt('JOINS_PER_MINUTE', 40, 5); // aynı IP'den dakikada katılma denemesi
+const msgRate = envInt('MSG_RATE', 40, 5);               // saniyede ileti (sürekli)
+const msgBurst = envInt('MSG_BURST', 80, 10);            // ani yığılma payı
+// İsteğe bağlı: virgülle ayrılmış izinli kökenler (ör. "https://aligok-developer.github.io,null").
+// Boşsa kontrol yapılmaz (Windows paketi ve claude.ai gibi farklı kökenler bozulmasın).
+const allowedOrigins = String(process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const OPEN = 1;
+// Yalnız test için: her iletiyi bu kadar geciktir (gerçek ağ gecikmesini taklit eder)
+const delayMs = Math.max(0, Number.parseInt(process.env.DELAY_MS || '0', 10) || 0);
+
+const ipConns = new Map();
+const ipJoins = new Map();
 
 function send(ws, message) {
-  if (ws.readyState === OPEN) ws.send(JSON.stringify(message));
+  const text = JSON.stringify(message);
+  if (delayMs) { setTimeout(() => { if (ws.readyState === OPEN) ws.send(text); }, delayMs); return; }
+  if (ws.readyState === OPEN) ws.send(text);
+}
+
+// Aynı ağdaki (aynı genel IP) bekleyen odalar. Aynı IP'den 3'ten fazla oda varsa
+// (kampüs, mobil operatör NAT'ı gibi paylaşılan ağ) yabancılar görünmesin diye hiç listelenmez.
+function nearbyRooms(ip) {
+  const list = [];
+  for (const room of rooms.values()) {
+    if (room.peers.size !== 1) continue;
+    const [host] = room.peers;
+    if (host.role !== 'host' || host.ip !== ip) continue;
+    const pr = room.presence.get(host) || {};
+    if (pr.kl !== 1 || typeof pr.code !== 'string' || !/^[A-Z0-9]{4}$/.test(pr.code)) continue;
+    list.push({ code: pr.code, ch: pr.ch === 'gunes' ? 'gunes' : 'bulut' });
+  }
+  return list.length > 3 ? [] : list;
 }
 
 function mergePresence(previous, patch) {
@@ -18,19 +55,68 @@ function mergePresence(previous, patch) {
   return next;
 }
 
+function clientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.socket.remoteAddress || '?';
+}
+
+function joinAllowed(ip) {
+  const now = Date.now();
+  const list = (ipJoins.get(ip) || []).filter((t) => now - t < 60_000);
+  if (list.length >= joinsPerMinute) { ipJoins.set(ip, list); return false; }
+  list.push(now);
+  ipJoins.set(ip, list);
+  return true;
+}
+
+// Token kovası: ani yığılmaya izin verir, sürekli taşmayı keser.
+function takeToken(ws) {
+  const now = Date.now();
+  ws.tokens = Math.min(msgBurst, ws.tokens + ((now - ws.tokenAt) / 1000) * msgRate);
+  ws.tokenAt = now;
+  if (ws.tokens < 1) return false;
+  ws.tokens -= 1;
+  return true;
+}
+
+function leaveRoom(ws, notify) {
+  const room = rooms.get(ws.roomName);
+  if (!room || !room.peers.has(ws)) return;
+  room.peers.delete(ws);
+  room.presence.delete(ws);
+  if (notify) for (const peer of room.peers) send(peer, { type: 'peer-left', role: ws.role });
+  if (!room.peers.size) rooms.delete(ws.roomName);
+}
+
 const server = http.createServer((req, res) => {
   res.setHeader('access-control-allow-origin', '*');
   if (req.url === '/healthz') {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    return res.end('{"ok":true}');
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify({ ok: true, v: VERSION, rooms: rooms.size, connections: wss.clients.size, maxRooms }));
+  }
+  if (req.url === '/nearby') {
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify({ ok: true, rooms: nearbyRooms(clientIp(req)) }));
   }
   res.writeHead(404);
   res.end('not found');
 });
 
-const wss = new WebSocketServer({ server, maxPayload: 64 * 1024 });
+const wss = new WebSocketServer({
+  server,
+  maxPayload: 32 * 1024,
+  verifyClient: (info, done) => {
+    if (allowedOrigins.length) {
+      const origin = info.origin || info.req.headers.origin || 'null';
+      if (!allowedOrigins.includes(origin)) return done(false, 403, 'origin');
+    }
+    const ip = clientIp(info.req);
+    if ((ipConns.get(ip) || 0) >= maxPerIp) return done(false, 429, 'too-many');
+    done(true);
+  }
+});
 
-// Mark dead peers so a dropped browser cannot permanently consume a room slot.
+// Ölü eşleri işaretle: kopmuş bir tarayıcı oda yerini sonsuza dek tutmasın.
 const heartbeat = setInterval(() => {
   for (const ws of wss.clients) {
     if (ws.isAlive === false) {
@@ -43,29 +129,66 @@ const heartbeat = setInterval(() => {
 }, 10_000);
 wss.on('close', () => clearInterval(heartbeat));
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
   ws.isAlive = true;
+  ws.tokens = msgBurst;
+  ws.tokenAt = Date.now();
+  ws.dropped = 0;
+  ws.ip = clientIp(req);
+  ipConns.set(ws.ip, (ipConns.get(ws.ip) || 0) + 1);
   ws.on('pong', () => { ws.isAlive = true; });
   ws.on('error', () => {});
 
+  if (wss.clients.size > maxClients) {
+    send(ws, { type: 'error', code: 'server-full' });
+    ws.close(1013, 'server-full');
+    return;
+  }
+
   ws.on('message', (raw) => {
+    ws.isAlive = true;
+    if (!takeToken(ws)) {
+      ws.dropped += 1;
+      if (ws.dropped > 400) ws.close(1008, 'rate-limit');
+      return;
+    }
     let message;
     try { message = JSON.parse(raw); } catch { return; }
+    if (!message || typeof message !== 'object') return;
+
+    // Uygulama düzeyinde canlılık: istemci yarım açık bağlantıyı çabuk fark etsin.
+    if (message.type === 'ping') return send(ws, { type: 'pong', t: typeof message.t === 'number' ? message.t : 0, v: VERSION });
 
     if (message.type === 'join') {
       if (ws.roomName) return send(ws, { type: 'error', code: 'already-joined' });
+      if (!joinAllowed(ws.ip)) return send(ws, { type: 'error', code: 'rate-limit' });
       if (typeof message.room !== 'string' || !/^[a-z0-9-]{1,32}$/i.test(message.room)) {
         return send(ws, { type: 'error', code: 'invalid-room' });
       }
       if (message.role != null && message.role !== 'host' && message.role !== 'guest') {
         return send(ws, { type: 'error', code: 'invalid-role' });
       }
+      const pid = typeof message.pid === 'string' && /^[a-z0-9]{8,40}$/i.test(message.pid) ? message.pid : null;
 
       const roomName = message.room.toLowerCase();
       let room = rooms.get(roomName);
+      // Yeni istemciler misafir olarak yalnız var olan odaya girer (yanlış kodu hemen bildirir).
+      if (!room && message.role === 'guest' && message.strict) return send(ws, { type: 'error', code: 'no-room' });
       if (!room) {
+        if (rooms.size >= maxRooms) return send(ws, { type: 'error', code: 'server-full' });
         room = { peers: new Set(), presence: new Map() };
         rooms.set(roomName, room);
+      }
+      // Aynı oyuncu (aynı pid + rol) yeniden bağlanıyorsa eski, kopmuş soketin yerine geçer.
+      if (pid && message.role) {
+        for (const peer of [...room.peers]) {
+          if (peer.role === message.role && peer.pid === pid) {
+            peer.replaced = true;
+            leaveRoom(peer, false);
+            if (!rooms.has(roomName)) rooms.set(roomName, room);
+            try { peer.terminate(); } catch {}
+          }
+        }
       }
       if (room.peers.size >= 2) return send(ws, { type: 'error', code: 'room-full' });
       if (message.role && [...room.peers].some((peer) => peer.role === message.role)) {
@@ -74,9 +197,10 @@ wss.on('connection', (ws) => {
 
       ws.roomName = roomName;
       ws.role = message.role || null;
+      ws.pid = pid;
       room.peers.add(ws);
       room.presence.set(ws, {});
-      send(ws, { type: 'joined', count: room.peers.size });
+      send(ws, { type: 'joined', count: room.peers.size, v: VERSION });
 
       for (const peer of room.peers) {
         if (peer === ws) continue;
@@ -104,21 +228,36 @@ wss.on('connection', (ws) => {
       }
       ws.role = advertisedRole;
     }
-    const presence = mergePresence(room.presence.get(ws) || {}, message.presence);
-    room.presence.set(ws, presence);
+    room.presence.set(ws, mergePresence(room.presence.get(ws) || {}, message.presence));
+    // Yalnız yamayı ilet: istemciler zaten birleştiriyor; geç katılan tam durumu katılırken alır.
     for (const peer of room.peers) {
-      if (peer !== ws) send(peer, { type: 'presence', role: ws.role, presence });
+      if (peer !== ws) send(peer, { type: 'presence', role: ws.role, presence: message.presence });
     }
   });
 
   ws.on('close', () => {
-    const room = rooms.get(ws.roomName);
-    if (!room) return;
-    room.peers.delete(ws);
-    room.presence.delete(ws);
-    for (const peer of room.peers) send(peer, { type: 'peer-left', role: ws.role });
-    if (!room.peers.size) rooms.delete(ws.roomName);
+    const n = (ipConns.get(ws.ip) || 1) - 1;
+    if (n > 0) ipConns.set(ws.ip, n); else ipConns.delete(ws.ip);
+    if (ws.replaced) return;
+    leaveRoom(ws, true);
   });
 });
+
+// Eski IP kayıtlarını temizle
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, list] of ipJoins) {
+    const fresh = list.filter((t) => now - t < 60_000);
+    if (fresh.length) ipJoins.set(ip, fresh); else ipJoins.delete(ip);
+  }
+}, 60_000).unref();
+
+// Render yeni sürümü kurarken: istemcilere "yeniden bağlan" de (1012 = hizmet yeniden başlıyor).
+function shutdown() {
+  for (const ws of wss.clients) { try { ws.close(1012, 'restart'); } catch {} }
+  setTimeout(() => process.exit(0), 500).unref();
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
 
 server.listen(port, '0.0.0.0');

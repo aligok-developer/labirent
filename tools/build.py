@@ -53,7 +53,7 @@ extra_css = """  <style id="kl-final">
       .maze-stat { min-width:0; padding:5px 2px; }
       .maze-stat strong { max-width:100%; font-size:12px; letter-spacing:-.01em; }
       .maze-stat:nth-child(3) strong { font-size:15px; }
-      .maze-stat span { font-size:7px; }
+      .maze-stat span { font-size:10px; line-height:1.1; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:center; }
     }
   </style>
 """
@@ -64,25 +64,36 @@ head = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e1128">
   <title>Labirent</title>
+  <meta name="description" content="İki kahramanlı bulmaca-labirent oyunu: ateş ve su birlikte kalbe ulaşır. 200 bölüm, 10 mini oyun, online ya da aynı cihazda birlikte oyna. Ücretsiz, tarayıcıda çalışır.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Labirent">
+  <meta property="og:description" content="İki kahramanlı bulmaca-labirent: 200 bölüm, mini oyunlar, online birlikte oyna.">
+  <meta property="og:locale" content="tr_TR">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29c-3-3-13-9.5-13-17.5C3 7 6.5 3.5 10.5 3.5c2.6 0 4.4 1.5 5.5 3.4 1.1-1.9 2.9-3.4 5.5-3.4 4 0 7.5 3.5 7.5 8 0 8-10 14.5-13 17.5Z' fill='%23ff4f8b'/%3E%3C/svg%3E">
 """ + base + v3css + theme_maze + extra_css + "</head>\n"
 syms.append(open(SRC+'/gunes_syms.svg', encoding='utf-8').read())
 body = open(SRC+'/sa_body.html', encoding='utf-8').read().replace("%%SYMBOLS%%", "\n".join(syms))
 apphead = open(SRC+'/sa_app_head.js', encoding='utf-8').read().replace("%%ORIGINAL_HELPERS%%", helpers)
-apphead = apphead.replace("%%BLUE_AUDIO%%", "")  # genel sürümde gömülü şarkı yok
 tail = open(SRC+'/sa_app_tail.js', encoding='utf-8').read()
 tail = tail.replace('%%SKIN_EDITOR%%', open(SRC+'/sa_skin_gen.js', encoding='utf-8').read() + open(SRC+'/sa_skin.js', encoding='utf-8').read())
 tail = tail.replace('%%MAPART%%', open(SRC+'/sa_mapart.js', encoding='utf-8').read())
 tail = tail.replace('%%ONLINE%%', open(SRC+'/sa_online.js', encoding='utf-8').read())
 tail = tail.replace('%%GLOBAL%%', open(SRC+'/sa_global.js', encoding='utf-8').read() + open(SRC+'/sa_scroll.js', encoding='utf-8').read() + (open(SRC+'/sa_adventure.js', encoding='utf-8').read() + open(SRC+'/sa_mini.js', encoding='utf-8').read() + open(SRC+'/sa_anim.js', encoding='utf-8').read() + open(SRC+'/sa_music.js', encoding='utf-8').read() + open(SRC+'/sa_hero.js', encoding='utf-8').read() + open(SRC+'/sa_arena.js', encoding='utf-8').read() + open(SRC+'/sa_hint.js', encoding='utf-8').read() + open(SRC+'/sa_story.js', encoding='utf-8').read() + open(SRC+'/sa_erisim.js', encoding='utf-8').read() + open(SRC+'/sa_stil.js', encoding='utf-8').read() + open(SRC+'/sa_hd.js', encoding='utf-8').read() + open(SRC+'/sa_genel.js', encoding='utf-8').read() + DIL_SOZLUK_JS + open(SRC+'/sa_dil.js', encoding='utf-8').read()).replace('%%ADVLEVELS%%', __import__('json').dumps({k: {kk: v[kk] for kk in ('name', 'intro', 't', 'map', 'macro', 'hs') if kk in v} for k, v in __import__('json').load(open(os.path.join(ROOT,'levels','levels.json'), encoding='utf-8')).items()}, ensure_ascii=False)))
-tail = tail.replace('%%PARTY%%', open(SRC+'/sa_party.js', encoding='utf-8').read())
 pixi = open(SRC+'/vendor/pixi.min.js', encoding='utf-8').read()
 assert '</script' not in pixi
 zzfx = open(SRC+'/vendor/zzfxm.js', encoding='utf-8').read()
 assert '</script' not in zzfx
 full = head + body + '  <script>' + pixi + '</script>\n  <script>' + zzfx + '</script>\n' + apphead + core + tail
-hook = '      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, birthday: showBirthday, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, party: function () { startParty(); }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); }, objSvg: function (type, obj) { return mazeObjSvg(type, obj); } };\n'
+hook = '      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); }, objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, gameplayStandards: GAMEPLAY_STANDARDS, inspectStage: function (l, seed, mode, isCoop) { var m = MODES.indexOf(mode) >= 0 ? mode : store.mode, wasCoop = coopActive; coopActive = Boolean(isCoop); try { var d = getMazeModeLevel(l, m), r = generateQualityStage(d, { x: 1, y: 1 }, l, m, [], seed, GAMEPLAY_STANDARDS.qualityAttempts); return r && { quality: r.plan.quality, attempts: r.attempts, size: d.size, signature: r.grid.map(function (row) { return row.join(\"\"); }).join(\"|\") + \"#\" + Object.keys(r.plan.objects).sort().map(function (k) { return k + \":\" + r.plan.objects[k].type; }).join(\";\") }; } finally { coopActive = wasCoop; } } };\n'
 assert hook in full
-open(os.path.join(OUT,'_kl_test.html'),'w',encoding='utf-8').write(full)
+test_hook = hook.replace('objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, gameplayStandards:', 'objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, pets: { kittens: mazeKittenTick, dog: mazeDogTick }, enemies: { tick: mazeWorldExtraTick, nextStep: mazeShadowNextStep, tuning: getMazeTuning }, gameplayStandards:')
+assert test_hook != hook
+test_full = full.replace(hook, test_hook)
+test_path=os.path.join(OUT,'_kl_test.html')
+if os.path.basename(os.path.normpath(OUT)).lower() == 'docs':
+    if os.path.exists(test_path): os.remove(test_path)
+else:
+    open(test_path,'w',encoding='utf-8').write(test_full)
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(full.replace(hook,''))
 print("built", len(full))
