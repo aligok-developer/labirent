@@ -1,0 +1,39 @@
+name: Denetim
+
+# Her push ve pull request'te çalışır. Sonuçlar GitHub'da "Actions" sekmesinde görünür.
+# Tam test seti (tools/test_all.sh, ~25 dk, tarayıcı botları) yerelde koşar; burada hızlı kapılar var.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  denetim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Derleme (dist/index.html)
+        run: python3 tools/build.py dist && ls -la dist
+      - name: Ad ve klasör standardı
+        run: test "$(python3 tools/yapi_denetle.py | tail -1)" = "YAPI OK"
+      - name: Kişisel/romantik içerik taraması
+        run: |
+          if grep -nE "💞|💕|💖|💋|😘|Kavuştunuz|Mutlu yıllar|AŞKIM|DOĞDUN" dist/index.html src/*.js src/*.html levels/levels.json levels/dil_en.json README.md; then
+            echo "Genel sürümde kişisel/romantik içerik bulundu"; exit 1
+          fi
+      - name: Relay bağımlılıkları
+        run: cd online && npm ci
+      - name: Relay protokolü (WebRTC sinyali dahil)
+        run: node tests/relayprotocol.cjs
+      - name: Relay kapasitesi
+        run: node tests/relaycapacity.cjs

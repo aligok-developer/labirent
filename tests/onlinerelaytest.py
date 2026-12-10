@@ -14,6 +14,7 @@ _html = open(os.path.join(ROOT, "dist", "_kl_test.html"), encoding="utf-8").read
 _html = _html.replace("wss://labirent.onrender.com", "ws://127.0.0.1:%d" % RP).replace("https://labirent.onrender.com/healthz", "http://127.0.0.1:%d/healthz" % RP)
 open(os.path.join(D, "index.html"), "w", encoding="utf-8").write(_html)
 INIT = """
+window.__klNoRtc=true; // bu test relay yolunu ölçer; doğrudan bağlantı: tests/onlinep2ptest.py
 (()=>{ const S=WebSocket.prototype.send; window.__tx=[]; window.__rx=[]; window.__ws=[];
 const W=window.WebSocket; window.WebSocket=function(u,p){ const w=p?new W(u,p):new W(u); window.__ws.push(w); return w; }; window.WebSocket.prototype=W.prototype; Object.assign(window.WebSocket,{OPEN:1,CLOSED:3,CONNECTING:0,CLOSING:2});
 WebSocket.prototype.send=function(d){ try{window.__tx.push([Date.now(), d.length, String(d)]);}catch(e){} return S.call(this,d); };

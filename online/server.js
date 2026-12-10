@@ -4,8 +4,10 @@ import { WebSocketServer } from 'ws';
 // Labirent online aktarıcısı (relay).
 // İki oyunculu odalar: "host" oyunu yönetir, "guest" hamlelerini yollar.
 // Sunucu oyun mantığı çalıştırmaz; yalnız oda üyeliği ve durum (presence) yamalarını iletir.
+// v3: WebRTC sinyali ("rtc") iletilir; iki oyuncu doğrudan bağlanınca sunucu yalnız yedek ve
+// kayıt olur ("presence" + quiet:1 → saklanır ama karşı tarafa yollanmaz, veri zaten doğrudan gitti).
 
-const VERSION = 2;
+const VERSION = 3;
 const rooms = new Map();
 const port = Number(process.env.PORT || 10000);
 const envInt = (name, fallback, min) => Math.max(min, Number.parseInt(process.env[name] || String(fallback), 10) || fallback);
@@ -214,6 +216,18 @@ wss.on('connection', (ws, req) => {
       return;
     }
 
+    // WebRTC sinyali (offer/answer/ICE adayı): yalnız aynı odadaki diğer oyuncuya, boyut sınırlı.
+    if (message.type === 'rtc') {
+      if (!ws.roomName) return;
+      const rtcRoom = rooms.get(ws.roomName);
+      if (!rtcRoom || !rtcRoom.peers.has(ws)) return;
+      const data = message.data;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      if (JSON.stringify(data).length > 16 * 1024) return;
+      for (const peer of rtcRoom.peers) if (peer !== ws) send(peer, { type: 'rtc', data });
+      return;
+    }
+
     if (message.type !== 'presence' || !ws.roomName) return;
     if (!message.presence || typeof message.presence !== 'object' || Array.isArray(message.presence)) return;
 
@@ -229,6 +243,8 @@ wss.on('connection', (ws, req) => {
       ws.role = advertisedRole;
     }
     room.presence.set(ws, mergePresence(room.presence.get(ws) || {}, message.presence));
+    // quiet: istemci bu yamayı doğrudan bağlantıdan zaten yolladı; sunucu yalnız kaydeder (yeniden katılan için).
+    if (message.quiet === 1) return;
     // Yalnız yamayı ilet: istemciler zaten birleştiriyor; geç katılan tam durumu katılırken alır.
     for (const peer of room.peers) {
       if (peer !== ws) send(peer, { type: 'presence', role: ws.role, presence: message.presence });

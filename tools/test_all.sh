@@ -31,6 +31,7 @@ if command -v node >/dev/null; then
   out=$(timeout 180 node "$ROOT/tests/relaycapacity.cjs" 2>&1 | tail -1); echo "$out" | grep -q "RELAYCAPACITY OK" && ok "Online relay (500 oda / 1.000 bağlantı, oda ve bağlantı sınırları)" || bad "Online relay kapasitesi: $out"
   out=$(timeout 120 node "$ROOT/tests/relayprotocol.cjs" 2>&1 | tail -1); echo "$out" | grep -q "RELAYPROTOCOL OK" && ok "Online relay protokolü (yanlış kod, yeniden bağlanma, ping, yama, hız/IP sınırı)" || bad "Online relay protokolü: $out"
   out=$(timeout 300 python3 "$ROOT/tests/onlinerelaytest.py" 2>&1 | grep ONLINERELAY); echo "$out" | grep -q "ONLINERELAY OK" && ok "Online uçtan uca (davet bağlantısı, gecikme, trafik, bekletme, kopma algılama, yenileme)" || bad "Online uçtan uca: $out"
+  out=$(timeout 300 python3 "$ROOT/tests/onlinep2ptest.py" 2>&1 | grep ONLINEP2P); echo "$out" | grep -q "ONLINEP2P OK" && ok "Online doğrudan bağlantı (WebRTC, relay yedeği)" || bad "Online doğrudan: $out"
   out=$(timeout 240 python3 "$ROOT/tests/onlinepredtest.py" 2>&1 | grep ONLINEPRED); echo "$out" | grep -q "ONLINEPRED OK" && ok "Online hareket tahmini (gecikmeli relay), aynı ağdaki odalar, claude.ai'de ortak relay" || bad "Online tahmin: $out"
 fi
 out=$(timeout 120 python3 "$ROOT/tests/muziktest.py" 2>&1 | grep MUZIKSONUC); echo "$out" | grep -q "MUZIKSONUC OK" && ok "Müzik (ZzFXM, dünya temaları)" || bad "Müzik: $out"

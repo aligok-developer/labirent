@@ -423,6 +423,7 @@
     .net-chip { display:flex; justify-content:center; align-items:center; gap:8px; margin:6px auto 0; padding:4px 12px; width:max-content; max-width:94%; border-radius:999px; background:rgba(10,12,34,.72); border:1px solid rgba(255,255,255,.18); color:#eef; font:700 12.5px/1.4 system-ui,sans-serif; text-align:center; }
     .net-chip[hidden] { display:none; }
     .net-chip .net-ms { opacity:.7; font-weight:600; font-variant-numeric:tabular-nums; }
+    .net-chip .net-path { font-weight:700; } .net-chip .net-path.is-p2p { color:#7dffb0; }
     .net-chip.is-re { border-color:rgba(255,211,77,.6); }
     .net-chip.is-off, .net-chip.is-away, .net-chip.is-away-me { border-color:rgba(255,120,140,.6); background:rgba(60,10,30,.8); }
     .coop-pick { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font:800 13px system-ui,sans-serif; }
