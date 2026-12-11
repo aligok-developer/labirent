@@ -67,8 +67,14 @@ async def pair(p, hb, gb, res):
     name = hb + "→" + gb
     r = {"pair": name}
     res.append(r)
-    H = await getattr(p, hb).launch(args=["--no-sandbox"] if hb == "chromium" else [])
-    G = H if gb == hb else await getattr(p, gb).launch(args=["--no-sandbox"] if gb == "chromium" else [])
+    h_kw = {"args": ["--no-sandbox"]} if hb == "chromium" else {}
+    g_kw = {"args": ["--no-sandbox"]} if gb == "chromium" else {}
+    if hb == "chromium" and os.environ.get("KL_BROWSER_PATH"):
+        h_kw["executable_path"] = os.environ["KL_BROWSER_PATH"]
+    if gb == "chromium" and os.environ.get("KL_BROWSER_PATH"):
+        g_kw["executable_path"] = os.environ["KL_BROWSER_PATH"]
+    H = await getattr(p, hb).launch(**h_kw)
+    G = H if gb == hb else await getattr(p, gb).launch(**g_kw)
     hctx, h, herr = await open_page(H, hb + "(ev sahibi)")
     gctx, g, gerr = await open_page(G, gb + "(misafir)")
     try:
@@ -133,7 +139,10 @@ async def pair(p, hb, gb, res):
 async def guest(p, code, bname, sure, res):
     r = {"misafir": bname, "kod": code}
     res.append(r)
-    B = await getattr(p, bname).launch(args=["--no-sandbox"] if bname == "chromium" else [])
+    b_kw = {"args": ["--no-sandbox"]} if bname == "chromium" else {}
+    if bname == "chromium" and os.environ.get("KL_BROWSER_PATH"):
+        b_kw["executable_path"] = os.environ["KL_BROWSER_PATH"]
+    B = await getattr(p, bname).launch(**b_kw)
     ctx, g, errs = await open_page(B, bname + "(misafir)")
     try:
         await g.goto(SITE + "?canli=" + str(int(time.time())) + "#oda=" + code, wait_until="domcontentloaded")

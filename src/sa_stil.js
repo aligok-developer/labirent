@@ -363,7 +363,7 @@
         var d = document.createElement("div");
         d.id = "skinStil"; d.className = "skin-stil";
         d.innerHTML = '<canvas id="skinStilPrev" width="240" height="240" aria-label="Karakterin seçili stilde önizlemesi"></canvas>' +
-          '<div class="skin-stil-r"><b>🎭 Karakter stili</b><small>Seçtiğin karakter oyunun her yerinde bu stille çizilir. Önizleme kaydetmeden de değişir.</small><div id="skinStilChips" class="skin-stil-chips" role="group" aria-label="Karakter stili"></div></div>';
+          '<div class="skin-stil-r"><b><svg class="ui-ic" aria-hidden="true"><use href="#ui-sparkles"></use></svg><span>Karakter stili</span></b><small>Seçtiğin karakter oyunun her yerinde bu stille çizilir. Önizleme kaydetmeden de değişir.</small><div id="skinStilChips" class="skin-stil-chips" role="group" aria-label="Karakter stili"></div></div>';
         top.parentNode.insertBefore(d, top.nextSibling);
         stilAtolyeChips();
         new MutationObserver(function () { if (!$("ovSkin").hidden) stilAtolyeChips(); }).observe($("ovSkin"), { attributes: true, attributeFilter: ["hidden"] });
@@ -372,13 +372,14 @@
       (function stilInit() {
         var st = document.createElement("style");
         st.textContent = "body.kl-hd.kl-stil-uzun #mazeGrid .maze-actor-tag{bottom:calc(100% + 108%)}" +
-          "#ovSkin .skin-stil{display:flex;gap:12px;align-items:center;margin:8px 0 10px;padding:8px;border-radius:16px;background:rgba(255,255,255,.06)}" +
-          "#ovSkin #skinStilPrev{flex:0 0 auto;width:112px;height:112px;border-radius:12px;background:radial-gradient(circle at 50% 70%,#f3e8d2,#cfe0bd)}" +
+          "#ovSkin .skin-stil{display:flex;gap:14px;align-items:center;margin:8px 0 12px;padding:12px;border-radius:16px;border:1px solid var(--el-line);background:rgba(255,255,255,.035)}" +
+          "#ovSkin #skinStilPrev{flex:0 0 auto;width:108px;height:108px;border-radius:14px;border:1px solid var(--el-line);background:radial-gradient(circle at 50% 68%,#262e46,#141826)}" +
           "#ovSkin .skin-stil-r{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left}" +
-          "#ovSkin .skin-stil-r small{font-size:12px;opacity:.75}" +
-          "#ovSkin .skin-stil-chips{display:flex;flex-wrap:wrap;gap:5px}" +
-          "#ovSkin .skin-stil-chips .skin-chip{min-height:34px;padding:5px 11px;border-radius:999px;font-size:12.5px}" +
-          "#ovSkin .skin-stil-chips .skin-chip:not([aria-pressed=\"true\"]){background:rgba(255,255,255,.09);color:#e8e4ff}";
+          "#ovSkin .skin-stil-r>b{display:inline-flex;align-items:center;gap:6px;font:800 14px/1.2 system-ui,sans-serif;color:#f1efe9}" +
+          "#ovSkin .skin-stil-r small{font-size:12px;color:var(--el-muted)}" +
+          "#ovSkin .skin-stil-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}" +
+          "#ovSkin .skin-stil-chips .skin-chip{min-height:34px;padding:5px 11px;border-radius:9px;font-size:12.5px}" +
+          "#ovSkin .skin-stil-chips .skin-chip:not([aria-pressed=\"true\"]){background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:var(--el-text)}";
         document.head.appendChild(st);
         var last = null;
         window.setInterval(function () {

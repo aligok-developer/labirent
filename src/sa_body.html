@@ -5,15 +5,13 @@
 
   <section id="screenTitle" class="screen" role="main" aria-labelledby="gameLogo">
     <div class="title-bg" aria-hidden="true"></div>
-    <div class="title-orb fire" aria-hidden="true"></div>
-    <div class="title-orb water" aria-hidden="true"></div>
     <header class="title-top">
-      <span id="titleWallet" class="title-wallet" aria-label="Elmas cüzdanı">💎 0</span>
+      <span id="titleWallet" class="title-wallet" aria-label="Elmas cüzdanı"><svg class="ui-ic is-gem" aria-hidden="true"><use href="#ui-gem"></use></svg><span id="titleWalletCount">0</span></span>
       <span class="title-top-gap"></span>
-      <button id="btnBoard" class="icon-btn" type="button" aria-label="Skor tablosu" title="Skor tablosu">🏆</button>
-      <button id="btnCollection" class="icon-btn" type="button" aria-label="Koleksiyon" title="Koleksiyon">🎸</button>
-      <button id="btnHow" class="icon-btn" type="button" aria-label="Nasıl oynanır" title="Nasıl oynanır">❔</button>
-      <button id="btnSettings" class="icon-btn" type="button" aria-label="Ayarlar" title="Ayarlar">⚙️</button>
+      <button id="btnBoard" class="icon-btn" type="button" aria-label="Skor tablosu" title="Skor tablosu"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trophy"></use></svg></button>
+      <button id="btnCollection" class="icon-btn" type="button" aria-label="Koleksiyon" title="Koleksiyon"><svg class="ui-ic" aria-hidden="true"><use href="#ui-music"></use></svg></button>
+      <button id="btnHow" class="icon-btn" type="button" aria-label="Nasıl oynanır" title="Nasıl oynanır"><svg class="ui-ic" aria-hidden="true"><use href="#ui-help"></use></svg></button>
+      <button id="btnSettings" class="icon-btn" type="button" aria-label="Ayarlar" title="Ayarlar"><svg class="ui-ic" aria-hidden="true"><use href="#ui-settings"></use></svg></button>
     </header>
     <div class="title-card">
       <h1 id="gameLogo" class="title-logo"><span class="l1">Labirent</span></h1>
@@ -23,8 +21,8 @@
         <svg class="hero" viewBox="0 0 52 72"><use href="#pixel-avatar-bulut"></use></svg>
       </div>
       <div class="title-names" role="group" aria-label="Karakter isimleri">
-        <label class="name-tag is-fire"><input id="nameGunes" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Turuncu (ateş) kahramanın adı"><i aria-hidden="true">✏️</i></label>
-        <label class="name-tag is-water"><input id="nameBulut" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Mavi (su) kahramanın adı"><i aria-hidden="true">✏️</i></label>
+        <label class="name-tag is-fire"><input id="nameGunes" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Turuncu (ateş) kahramanın adı"><i aria-hidden="true"><svg class="ui-ic" aria-hidden="true"><use href="#ui-edit"></use></svg></i></label>
+        <label class="name-tag is-water"><input id="nameBulut" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Mavi (su) kahramanın adı"><i aria-hidden="true"><svg class="ui-ic" aria-hidden="true"><use href="#ui-edit"></use></svg></i></label>
       </div>
       <div class="title-actions">
         <button id="btnPlay" class="btn btn-gold btn-big" type="button">OYNA</button>
@@ -32,11 +30,11 @@
       </div>
     </div>
     <nav class="title-nav" aria-label="Oyun modları">
-      <button id="btnLevels" class="nav-btn" type="button"><i>🗺️</i><b>Bölümler</b><small id="titleLevelsInfo"></small></button>
-      <button id="btnDaily" class="nav-btn" type="button"><i>📅</i><b>Günlük</b><small id="titleDailyInfo"></small></button>
-      <button id="btnEndless" class="nav-btn" type="button"><i>♾️</i><b>Sonsuz</b><small id="titleEndlessInfo"></small></button>
-      <button id="btnEditor" class="nav-btn" type="button"><i>✏️</i><b>Editör</b></button>
-      <button id="btnSkin" class="nav-btn" type="button"><i>🎨</i><b>Karakter</b></button>
+      <button id="btnLevels" class="nav-btn" type="button"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-map"></use></svg></i><b>Bölümler</b><small id="titleLevelsInfo"></small></button>
+      <button id="btnDaily" class="nav-btn" type="button"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-calendar"></use></svg></i><b>Günlük</b><small id="titleDailyInfo"></small></button>
+      <button id="btnEndless" class="nav-btn" type="button"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-infinity"></use></svg></i><b>Sonsuz</b><small id="titleEndlessInfo"></small></button>
+      <button id="btnEditor" class="nav-btn" type="button"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-edit"></use></svg></i><b>Editör</b></button>
+      <button id="btnSkin" class="nav-btn" type="button"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-palette"></use></svg></i><b>Karakter</b></button>
     </nav>
   </section>
 
@@ -44,8 +42,8 @@
     <h1 class="sr-only">Labirent</h1>
     <div class="ed-wrap">
       <header class="coop-head">
-        <button id="edBack" class="btn coop-back" type="button" aria-label="Ana menü">←</button>
-        <h2 id="edTitle">✏️ Bölüm Editörü</h2>
+        <button id="edBack" class="btn coop-back" type="button" aria-label="Ana menü"><svg class="ui-ic" aria-hidden="true"><use href="#ui-back"></use></svg></button>
+        <h2 id="edTitle"><svg class="ui-ic" aria-hidden="true"><use href="#ui-edit"></use></svg><span>Bölüm Editörü</span></h2>
         <span class="coop-head-gap"></span>
       </header>
       <div class="ed-top">
@@ -58,19 +56,19 @@
           <div id="edGrid" class="ed-grid" aria-label="Labirent ızgarası. Seçili aracı uygulamak için dokun ya da sürükle."></div>
           <p id="edInfo" class="ed-info"></p>
           <div class="ed-actions">
-            <button id="edTest" class="btn btn-gold" type="button">▶ Dene</button>
-            <button id="edGen" class="btn" type="button">🎲 Rastgele labirent</button>
-            <button id="edNew" class="btn" type="button">🗑️ Temizle</button>
+            <button id="edTest" class="btn btn-gold" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-play"></use></svg><span>Dene</span></button>
+            <button id="edGen" class="btn" type="button"><span>Rastgele labirent</span></button>
+            <button id="edNew" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trash"></use></svg><span>Temizle</span></button>
           </div>
         </div>
         <div id="edPalette" class="ed-palette"></div>
       </div>
       <div class="ed-share">
-        <h3>📤 Paylaş</h3>
+        <h3><svg class="ui-ic" aria-hidden="true"><use href="#ui-share"></use></svg><span>Paylaş</span></h3>
         <div class="ed-actions">
-          <button id="edCopy" class="btn" type="button">📋 Kodu kopyala</button>
-          <button id="edPublish" class="btn" type="button">🌐 Topluluğa yayınla</button>
-          <button id="edComm" class="btn" type="button">👥 Topluluk bölümleri</button>
+          <button id="edCopy" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-link"></use></svg><span>Kodu kopyala</span></button>
+          <button id="edPublish" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-globe"></use></svg><span>Topluluğa yayınla</span></button>
+          <button id="edComm" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-users"></use></svg><span>Topluluk bölümleri</span></button>
         </div>
         <div class="ed-code"><input id="edCode" placeholder="KL1.… kodunu buraya yapıştır" autocomplete="off" spellcheck="false" aria-label="Bölüm kodu"><button id="edOpenCode" class="btn" type="button">Kodla aç</button></div>
         <p id="edShareNote" class="board-note"></p>
@@ -83,22 +81,22 @@
     <h1 class="sr-only">Labirent</h1>
     <div class="coop-wrap">
       <header class="coop-head">
-        <button id="coopBack" class="btn coop-back" type="button" aria-label="Ana menü">←</button>
-        <h2 id="coopTitle">👫 Birlikte Oyna</h2>
+        <button id="coopBack" class="btn coop-back" type="button" aria-label="Ana menü"><svg class="ui-ic" aria-hidden="true"><use href="#ui-back"></use></svg></button>
+        <h2 id="coopTitle"><svg class="ui-ic" aria-hidden="true"><use href="#ui-users"></use></svg><span>Birlikte Oyna</span></h2>
         <span class="coop-head-gap"></span>
       </header>
-      <p class="coop-intro tx">Her bölümün iki kişilik versiyonu: biri pembe plakada kapıyı tutarken diğeri geçer, Güneş 🔥 alevden ve buzdan, Bulut 💧 sudan geçer. İkiniz kalpte buluşunca bölüm biter 🎉</p>
+      <p class="coop-intro tx">Biri pembe plakada kapıyı tutarken diğeri geçer; Güneş alev ve buzdan, Bulut sudan geçer. İkiniz kalpte buluşunca bölüm biter.</p>
       <div class="coop-cards">
         <div class="coop-card is-online">
-          <h3>🌐 Online · uzaktan birlikte</h3>
+          <h3><svg class="ui-ic" aria-hidden="true"><use href="#ui-globe"></use></svg><span>Online · uzaktan birlikte</span></h3>
           <div id="coopOnlineArea" aria-live="polite"></div>
         </div>
-        <div class="coop-card">
-          <h3>🎮 Aynı cihazda</h3>
-          <p class="coop-mini tx">Tek ekranda iki kişi: klavyede Bulut ok tuşları, Güneş WASD. Telefonda ⇄ ile karakter değiştir.</p>
+        <div class="coop-card is-local">
+          <h3><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg><span>Aynı cihazda</span></h3>
+          <p class="coop-mini tx">Tek ekranda iki kişi: Bulut ok tuşları, Güneş WASD; telefonda ⇄ ile karakter değiştir.</p>
         </div>
       </div>
-      <div class="coop-levels-head"><h3>👫 Hikâye kampanyası · 1–200</h3><small id="coopLevelsInfo"></small></div>
+      <div class="coop-levels-head"><h3><svg class="ui-ic" aria-hidden="true"><use href="#ui-book"></use></svg><span>Hikâye kampanyası · 1–200</span></h3><small id="coopLevelsInfo"></small></div>
       <p id="coopLevelsHint" class="coop-mini"></p>
       <div id="coopLevels" class="coop-levels"></div>
     </div>
@@ -108,11 +106,11 @@
     <h1 class="sr-only">Labirent</h1>
     <div class="levels-wrap">
       <div class="topbar">
-        <button id="levelsBack" class="btn btn-icon" type="button" aria-label="Ana ekrana dön">←</button>
+        <button id="levelsBack" class="btn btn-icon" type="button" aria-label="Ana ekrana dön"><svg class="ui-ic" aria-hidden="true"><use href="#ui-back"></use></svg></button>
         <h2 id="levelsTitle">Bölümler</h2>
         <span id="starTotal" class="star-total">★ 0/300</span>
       </div>
-      <div id="seasonTabs" class="season-tabs" role="group" aria-label="Sezon"><button type="button" data-season="s1" aria-pressed="true"><i>🗺️</i>Sezon 1</button><button type="button" data-season="adv" aria-pressed="false"><i>🧭</i>Sezon 2 · Macera<span class="season-lock" hidden>🔒</span></button></div>
+      <div id="seasonTabs" class="season-tabs" role="group" aria-label="Sezon"><button type="button" data-season="s1" aria-pressed="true"><svg class="ui-ic" aria-hidden="true"><use href="#ui-map"></use></svg><span>Sezon 1</span></button><button type="button" data-season="adv" aria-pressed="false"><svg class="ui-ic" aria-hidden="true"><use href="#ui-compass"></use></svg><span>Sezon 2 · Macera</span><span class="season-lock" hidden>🔒</span></button></div>
       <div id="worldChips" class="world-chips" role="group" aria-label="Dünyalar"></div>
       <div id="worldTitle" class="world-title"></div>
       <div id="levelGrid" class="level-grid"></div>
@@ -157,11 +155,11 @@
       <p id="pauseSub" class="sub"></p>
       <ul id="pauseMissions" class="missions" aria-label="Görevler"></ul>
       <div class="panel-actions">
-        <button id="pauseResume" class="btn btn-gold btn-big" type="button">▶ Devam et</button>
-        <button id="pauseRestart" class="btn" type="button">↻ Yeniden başlat</button>
-        <button id="pauseSettings" class="btn" type="button">⚙️ Ayarlar</button>
-        <button id="pauseHow" class="btn" type="button">❔ Nasıl oynanır</button>
-        <button id="pauseLevels" class="btn btn-ghost" type="button">🗺️ Bölümler</button>
+        <button id="pauseResume" class="btn btn-gold btn-big" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-play"></use></svg><span>Devam et</span></button>
+        <button id="pauseRestart" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Yeniden başlat</span></button>
+        <button id="pauseSettings" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-settings"></use></svg><span>Ayarlar</span></button>
+        <button id="pauseHow" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-help"></use></svg><span>Nasıl oynanır</span></button>
+        <button id="pauseLevels" class="btn btn-ghost" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-map"></use></svg><span>Bölümler</span></button>
       </div>
     </div>
   </div>
@@ -183,9 +181,9 @@
       <div class="panel-actions">
         <button id="resNext" class="btn btn-gold btn-big" type="button">Sonraki bölüm →</button>
         <div class="panel-actions row" style="margin-top:0">
-          <button id="resBoard" class="btn" type="button" hidden>🏆 Sıralama</button>
-          <button id="resRetry" class="btn" type="button">↻ Tekrar</button>
-          <button id="resLevels" class="btn" type="button">🗺️ Bölümler</button>
+          <button id="resBoard" class="btn" type="button" hidden><svg class="ui-ic" aria-hidden="true"><use href="#ui-trophy"></use></svg><span>Sıralama</span></button>
+          <button id="resRetry" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Tekrar</span></button>
+          <button id="resLevels" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-map"></use></svg><span>Bölümler</span></button>
         </div>
       </div>
     </div>
@@ -231,7 +229,7 @@
 
   <div id="ovMini" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="miniTitle">
     <div class="panel mini-panel">
-      <h2 id="miniTitle">🎮 Mini Oyunlar</h2>
+      <h2 id="miniTitle"><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg><span>Mini Oyunlar</span></h2>
       <p class="sub">Kısa iki kişilik kapışmalar. Kazanan genel skora işlenir.</p>
       <p id="miniScore" class="mini-score"></p>
       <div id="miniList" class="mini-list"></div>
@@ -240,9 +238,9 @@
   </div>
   <div id="ovBoard" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="boardTitle">
     <div class="panel board-panel">
-      <h2 id="boardTitle">🏆 Skor Tablosu</h2>
+      <h2 id="boardTitle"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trophy"></use></svg><span>Skor Tablosu</span></h2>
       <div class="board-tabs" role="group" aria-label="Sıralama türü">
-        <button type="button" class="seg-btn" data-btab="daily">📅 Günlük</button>
+        <button type="button" class="seg-btn" data-btab="daily"><svg class="ui-ic" aria-hidden="true"><use href="#ui-calendar"></use></svg><span>Günlük</span></button>
         <button type="button" class="seg-btn" data-btab="stars">★ Yıldızlar</button>
       </div>
       <div class="board-tabs small" role="group" aria-label="Zorluk">
@@ -277,7 +275,7 @@
       <div class="setting-row"><span>İpuçları<small>Macera bölümlerinde 💡 düğmesi adım adım yardım eder</small></span><button id="tglHints" class="toggle" type="button" aria-label="İpuçları"></button></div>
       <div class="setting-row"><span>Hikâye sahneleri<small>Macera dünyalarının başında ve sonunda kısa sahneler</small></span><button id="tglStory" class="toggle" type="button" aria-label="Hikâye sahneleri"></button></div>
       <div class="setting-row"><span>Renk körlüğü simgeleri<small>Renkli plaka, kapı ve dedektörlerde şekil: ● ▲ ■</small></span><button id="tglCb" class="toggle" type="button" aria-label="Renk körlüğü simgeleri"></button></div>
-      <div class="setting-row"><span>Hikâyeyi yeniden izle<small>Gördüğün sahneler</small></span><button id="btnStoryList" class="btn" type="button">📖 İzle</button></div>
+      <div class="setting-row"><span>Hikâyeyi yeniden izle<small>Gördüğün sahneler</small></span><button id="btnStoryList" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-book"></use></svg><span>İzle</span></button></div>
       <div class="setting-row"><span>Titreşim<small>Yanınca ve kazanınca telefon titrer</small></span><button id="tglVibe" class="toggle" type="button" aria-label="Titreşim"></button></div>
       <div class="setting-row" hidden><span>Özel melodi<small id="blueInfo">Şu an: kısa melodi ✓ · İstersen kendi şarkını ekle</small></span><label class="btn file-btn">Şarkı ekle<input id="blueFile" type="file" accept="audio/*" multiple hidden></label></div>
       <div class="setting-row"><span>İlerlemeyi sıfırla<small>Bölümler, yıldızlar, koleksiyon ve sürpriz kilidi sıfırlanır; oyun ilk günkü gibi olur</small></span><button id="btnReset" class="btn danger" type="button">Sıfırla</button></div>
@@ -297,59 +295,61 @@
 
   <div id="ovSkin" class="overlay skin-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="skinTitle">
     <div class="panel skin-panel">
-      <h2 id="skinTitle">🎨 Karakter Atölyesi</h2>
-      <p class="sub">Hazır karakterlerden seç, kıyafet ve renkleri değiştir; istersen ✏️ Çiz ile piksel piksel rötuş yap. Kaydedince oyunun her yerinde bu hâlinizle görünürsünüz.</p>
-      <div class="skin-top">
-        <div class="skin-seg" role="group" aria-label="Karakter">
-          <button type="button" class="skin-chip" data-ch="bulut" aria-pressed="true"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg><span data-nm="bulut">Bulut</span></button>
-          <button type="button" class="skin-chip" data-ch="gunes" aria-pressed="false"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-gunes"></use></svg><span data-nm="gunes">Güneş</span></button>
-        </div>
-        <div class="skin-seg skin-modes" role="group" aria-label="Düzenleme biçimi">
-          <button type="button" class="skin-chip" data-smode="ready" aria-pressed="true">✨ Hazır</button>
-          <button type="button" class="skin-chip" data-smode="draw" aria-pressed="false">✏️ Çiz</button>
-        </div>
-        <div class="skin-seg" role="group" aria-label="Görünüm">
-          <button type="button" class="skin-chip" data-view="front" aria-pressed="true">Ön</button>
-          <button type="button" class="skin-chip" data-view="back" aria-pressed="false">Arka</button>
-          <button type="button" class="skin-chip" data-view="side" aria-pressed="false">Yan</button>
-        </div>
-      </div>
-      <div class="skin-main">
-        <div class="skin-canvas-wrap"><canvas id="skinCanvas" width="260" height="360" aria-label="Piksel tuvali. Boyamak için dokun ya da sürükle."></canvas></div>
-        <div class="skin-side">
-          <div id="skinReady" class="skin-ready"></div>
-          <div class="skin-tools" role="group" aria-label="Araçlar">
-            <button type="button" class="skin-tool" data-tool="pen" aria-pressed="true"><i>✏️</i>Kalem</button>
-            <button type="button" class="skin-tool" data-tool="eraser" aria-pressed="false"><i>🧽</i>Silgi</button>
-            <button type="button" class="skin-tool" data-tool="fill" aria-pressed="false"><i>🪣</i>Doldur</button>
-            <button type="button" class="skin-tool" data-tool="replace" aria-pressed="false"><i>🔁</i>Renk değiştir</button>
-            <button type="button" class="skin-tool" data-tool="picker" aria-pressed="false"><i>💧</i>Damlalık</button>
-            <button type="button" class="skin-tool" id="skinMirror" aria-pressed="false"><i>🪞</i>Ayna</button>
+      <div class="skin-body">
+        <h2 id="skinTitle"><svg class="ui-ic" aria-hidden="true"><use href="#ui-palette"></use></svg><span>Karakter Atölyesi</span></h2>
+        <p class="sub">Hazır karakterlerden seç, kıyafet ve renkleri değiştir; istersen Çiz ile piksel piksel rötuş yap. Kaydedince oyunun her yerinde bu hâlinizle görünürsünüz.</p>
+        <div class="skin-top">
+          <div class="skin-seg" role="group" aria-label="Karakter">
+            <button type="button" class="skin-chip" data-ch="bulut" aria-pressed="true"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg><span data-nm="bulut">Bulut</span></button>
+            <button type="button" class="skin-chip" data-ch="gunes" aria-pressed="false"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-gunes"></use></svg><span data-nm="gunes">Güneş</span></button>
           </div>
-          <div class="skin-row">
-            <button type="button" class="btn skin-mini" id="skinUndo">↶ Geri al</button>
-            <button type="button" class="btn skin-mini" id="skinRedo">↷ Yinele</button>
-            <button type="button" class="btn skin-mini" id="skinSize">Fırça 1</button>
+          <div class="skin-seg skin-modes" role="group" aria-label="Düzenleme biçimi">
+            <button type="button" class="skin-chip" data-smode="ready" aria-pressed="true"><svg class="ui-ic" aria-hidden="true"><use href="#ui-sparkles"></use></svg><span>Hazır</span></button>
+            <button type="button" class="skin-chip" data-smode="draw" aria-pressed="false"><svg class="ui-ic" aria-hidden="true"><use href="#ui-edit"></use></svg><span>Çiz</span></button>
           </div>
-          <div class="skin-color-row">
-            <span id="skinCur" class="skin-cur" aria-hidden="true"></span>
-            <label class="skin-picker">🎨 Özel renk<input type="color" id="skinColorInput" value="#2bb6ff"></label>
+          <div class="skin-seg" role="group" aria-label="Görünüm">
+            <button type="button" class="skin-chip" data-view="front" aria-pressed="true">Ön</button>
+            <button type="button" class="skin-chip" data-view="back" aria-pressed="false">Arka</button>
+            <button type="button" class="skin-chip" data-view="side" aria-pressed="false">Yan</button>
           </div>
-          <div id="skinPalette" class="skin-palette" role="group" aria-label="Renk paleti"></div>
-          <small class="skin-label">Bu karakterde kullanılan renkler</small>
-          <div id="skinUsed" class="skin-palette used" role="group" aria-label="Kullanılan renkler"></div>
-          <label class="skin-check skin-auto"><input type="checkbox" id="skinAuto" checked> <span><b>🧭 Arka ve yan görünüm otomatik</b><small>Sadece önden çiz; arka ve yan kendiliğinden oluşur. Kapatırsan (gelişmiş) her açıyı elle düzeltebilirsin.</small></span></label>
-          <label class="skin-check"><input type="checkbox" id="skinAllViews" checked> 🔁 Renk değiştir ön, arka ve yan görünüme birlikte uygulansın</label>
-          <p class="skin-tip">İpucu: Saç rengini değiştirmek için bir renk seç, 🔁 aracıyla saça bir kez dokun.</p>
-          <div id="skinPreview" class="skin-previews" aria-label="Önizleme"></div>
+        </div>
+        <div class="skin-main">
+          <div class="skin-canvas-wrap"><canvas id="skinCanvas" width="260" height="360" aria-label="Piksel tuvali. Boyamak için dokun ya da sürükle."></canvas></div>
+          <div class="skin-side">
+            <div id="skinReady" class="skin-ready"></div>
+            <div class="skin-tools" role="group" aria-label="Araçlar">
+              <button type="button" class="skin-tool" data-tool="pen" aria-pressed="true"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-edit"></use></svg></i>Kalem</button>
+              <button type="button" class="skin-tool" data-tool="eraser" aria-pressed="false"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-eraser"></use></svg></i>Silgi</button>
+              <button type="button" class="skin-tool" data-tool="fill" aria-pressed="false"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-bucket"></use></svg></i>Doldur</button>
+              <button type="button" class="skin-tool" data-tool="replace" aria-pressed="false"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-swap"></use></svg></i>Renk değiştir</button>
+              <button type="button" class="skin-tool" data-tool="picker" aria-pressed="false"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-pipette"></use></svg></i>Damlalık</button>
+              <button type="button" class="skin-tool" id="skinMirror" aria-pressed="false"><i><svg class="ui-ic" aria-hidden="true"><use href="#ui-flip"></use></svg></i>Ayna</button>
+            </div>
+            <div class="skin-row">
+              <button type="button" class="btn skin-mini" id="skinUndo">↶ Geri al</button>
+              <button type="button" class="btn skin-mini" id="skinRedo">↷ Yinele</button>
+              <button type="button" class="btn skin-mini" id="skinSize">Fırça 1</button>
+            </div>
+            <div class="skin-color-row">
+              <span id="skinCur" class="skin-cur" aria-hidden="true"></span>
+              <label class="skin-picker"><svg class="ui-ic" aria-hidden="true"><use href="#ui-palette"></use></svg><span>Özel renk</span><input type="color" id="skinColorInput" value="#2bb6ff"></label>
+            </div>
+            <div id="skinPalette" class="skin-palette" role="group" aria-label="Renk paleti"></div>
+            <small class="skin-label">Bu karakterde kullanılan renkler</small>
+            <div id="skinUsed" class="skin-palette used" role="group" aria-label="Kullanılan renkler"></div>
+            <label class="skin-check skin-auto"><input type="checkbox" id="skinAuto" checked> <span><b>Arka ve yan görünüm otomatik</b><small>Sadece önden çiz; arka ve yan kendiliğinden oluşur. Kapatırsan (gelişmiş) her açıyı elle düzeltebilirsin.</small></span></label>
+            <label class="skin-check"><input type="checkbox" id="skinAllViews" checked> Renk değiştir ön, arka ve yan görünüme birlikte uygulansın</label>
+            <p class="skin-tip">İpucu: Saç rengini değiştirmek için bir renk seç, renk değiştirme aracıyla saça bir kez dokun.</p>
+            <div id="skinPreview" class="skin-previews" aria-label="Önizleme"></div>
+          </div>
         </div>
       </div>
       <div class="skin-actions">
-        <button type="button" id="skinResetView" class="btn">↺ Bu görünümü sıfırla</button>
-        <button type="button" id="skinResetChar" class="btn">⟲ Orijinale döndür</button>
-        <button type="button" id="skinClear" class="btn">🗑️ Tuvali temizle</button>
+        <button type="button" id="skinResetView" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Bu görünümü sıfırla</span></button>
+        <button type="button" id="skinResetChar" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Orijinale döndür</span></button>
+        <button type="button" id="skinClear" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trash"></use></svg><span>Tuvali temizle</span></button>
         <button type="button" id="skinCancel" class="btn">Vazgeç</button>
-        <button type="button" id="skinSave" class="btn btn-gold">💾 Kaydet</button>
+        <button type="button" id="skinSave" class="btn btn-gold"><svg class="ui-ic" aria-hidden="true"><use href="#ui-save"></use></svg><span>Kaydet</span></button>
       </div>
     </div>
   </div>
@@ -365,7 +365,7 @@
         <div class="col-stat"><span class="col-ico" id="colIcoDog"></span><b id="colDog">0</b><small>Karamel</small></div>
       </div>
         <p id="colStats" class="col-statsline"></p>
-      <h3 class="col-h">🎸 Solo listesi</h3>
+      <h3 class="col-h"><svg class="ui-ic" aria-hidden="true"><use href="#ui-music"></use></svg><span>Solo listesi</span></h3>
       <div id="soloList" class="solo-list"></div>
       <div class="panel-actions">
         <button id="colClose" class="btn btn-gold" type="button">Kapat</button>

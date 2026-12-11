@@ -184,7 +184,7 @@
         });
         g1.appendChild(cats);
         var sexes = document.createElement("div"); sexes.className = "ready-cats ready-sex";
-        [{ id: "all", t: "Hepsi" }, { id: "f", t: "👩 Kız" }, { id: "m", t: "👨 Erkek" }].forEach(function (c) {
+        [{ id: "all", t: "Hepsi" }, { id: "f", t: "Kız" }, { id: "m", t: "Erkek" }].forEach(function (c) {
           var b = document.createElement("button"); b.type = "button"; b.className = "ready-cat"; b.textContent = c.t;
           b.setAttribute("aria-pressed", String(skinEd.sexF === c.id));
           b.addEventListener("click", function () { skinEd.sexF = c.id; renderReady(); });
@@ -209,7 +209,7 @@
         g1.appendChild(grid);
         box.appendChild(g1);
         var dice = document.createElement("button");
-        dice.type = "button"; dice.className = "btn ready-dice"; dice.textContent = "🎲 Rastgele karakter";
+        dice.type = "button"; dice.className = "btn ready-dice"; dice.textContent = "Rastgele karakter";
         dice.addEventListener("click", function () {
           var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
           var sex = Math.random() < .5 ? "f" : "m";
@@ -294,7 +294,7 @@
         for (var y = 0; y < SKIN_H; y += 1) {
           for (var x = 0; x < SKIN_W; x += 1) {
             var col = grid ? grid[y * SKIN_W + x] : null;
-            c.fillStyle = col || ((x + y) % 2 ? "#232850" : "#1b1f42");
+            c.fillStyle = col || ((x + y) % 2 ? "#1e2436" : "#161b29");
             c.fillRect(x * s, y * s, s, s);
           }
         }

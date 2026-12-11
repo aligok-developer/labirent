@@ -7,15 +7,15 @@
 > 4. Bitirince bu dosyada fazın durumunu `[x]` yapar, **İlerleme günlüğü**ne tarihli bir satır ekler ve "Sıradaki faz"ı günceller.
 > 5. Plan yetersiz kalırsa (eksik adım, yanlış varsayım) önce bu dosyayı düzeltir, sonra devam eder.
 >
-> Son güncelleme: 10 Aralık 2026 · Yayındaki sürüm: v42 (bu turdaki değişiklikler henüz yayımlanmadı)
+> Son güncelleme: 11 Aralık 2026 · Yayındaki sürüm: v43 (Cloudflare Pages + GitHub Pages senkron)
 
 ---
 
 ## 0. Sıradaki faz
 
-**→ L5 — canlı iki cihaz denemesi ve L2'nin kalan mini oyunları.** L0, L1, L3, L4 bitti; L2 ilk 5 oyunla çalışıyor; tam test 34/34 (prototip 10 Aralık 20:11'de onaylandı, oyunun kendi görsel diline uyarlanarak uygulandı). Ardından L2–L4'ün görsel prototipleri kullanıcı onayına sunulur, onaydan sonra uygulanır. Faz K3'ün kalanları L5'e taşındı.
+**→ Faz D1–D3 — Android Studio cihaz doğrulaması, `@capacitor/assets` uygulama simgesi ve imzalı AAB / mağaza paketi** (ve Linux/macOS ortamında `tests/webkittest.py` WebKitGTK ile `Windows .exe` masaüstü duman testi).
 
-**Aktif çalışma (kilit):** _boş_
+**Aktif çalışma (kilit):** `_boş_`
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
 
 ---
@@ -287,6 +287,21 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 - **claude.ai ↔ web/Windows:** claude.ai'de relay'e 2,5 sn içinde ulaşılabiliyorsa ortak relay kullanılır (herkes aynı odalarda buluşur); ulaşılamazsa Claude oda API'si. Testler (`tests/mockroom.js`) `__klPreferClaudeRoom` ile sahte odada kalır.
 - **Kullanıcıya kalan tek adım:** Frankfurt'ta yeni Render servisi (hesap gerekir) — `online/render.yaml` başındaki talimat. Origin kısıtı (`ALLOWED_ORIGINS`) bilerek kapalı: Windows paketi/claude.ai kökenleri bozulmasın.
 
+### [x] Faz L6 — Cloudflare Edge Tam Geçişi (Relay + TURN + Pages) ve Tasarım Temeli — 11 Aralık 2026
+**Kapsam:** Sıfır uykulu `online/cf_worker.js` + Durable Objects WebSocket Hibernation + kısa ömürlü Cloudflare Calls TURN (`/ice` fallback) + `<link rel="preconnect">`, `dist/index.html` için **Cloudflare Pages** hızlı kenar yayını (`https://labirent.pages.dev/`, `docs/index.html` ile eşit), çevrimdışı Lucide vektör simge seti (`src/semboller.svg` `#ui-*`), HD `hdLightmap()` dikdörtgen taşma hatası (`src/sa_hd.js`) ve `#langPick` dikey yığılma (`src/sa_dil.js`) düzeltmeleri.
+**Doğrulama (11 Aralık 2026):** Worker + TURN gizli anahtarları canlıda (`/healthz` `ok:true, edge:"cf", turn:true`, 53–68 ms; `/ice` 3 ICE sunucusu, ~66 ms; canlı WS aktarım RTT medyan ~54 ms); `https://labirent.pages.dev/` canlı HTTP 200 (`cf-ray: *-IST`); yerel protokol + kapasite + 7 E2E online testi tam geçti (`relayprotocol`, `relaycapacity` 500 oda / 1000 bağlantı, `onlinewaketest`, `onlinepredtest`, `onlineminitest`, `onlinerelaytest`, `onlinep2ptest` medyan P2P 54,5 ms, `onlinetest`, `hikayeonlinetest`).
+
+### [x] Faz L7 — Rastgele Labirent Fizik Doğrulaması, Sıkışmasız Buz/Lav ve Kalite Standartları — 11 Aralık 2026
+**Kapsam:** Kullanıcı geri bildirimindeki 3 üretim hatasını çözmek ve `plan/OYNANIS_STANDARTLARI.md` sözleşmesini yükseltmek:
+1. Labirentin çeyreğine gelmeden bitmesini önlemek (`SA` `MAZE_MODES` `minGoalDistance` `12/16/20`, Bölüm 3+ için `minGoalPathFor` `18/22/26`, `minPathTurns >= 5`, `minCollectibleBranches >= 2`).
+2. Kapı/şalter anahtarının kapı dibinde veya ana koridor üstünde doğmasını tamamen engellemek (`minKeyGatePathGap >= 5`, `minKeyGateBfsDist >= 7`, `minKeyGateManhattan >= 3`, kesin yan-dal yerleşimi; altın anahtar-sandık arası BFS `>= 8`).
+3. Yatay buz/bant kayması veya lav yüzünden dikey çıkışa dönememe/sıkışma hatalarını düzeltmek: `ice`/`belt`/`lava` yalnız 2 komşulu düz duvarlı koridorlara kısıtlandı, runtime `moveMazePlayer()` buz kayması lav/zehir öncesinde duruyor (`!isGunes`), her harita `verifyMazePhysics` tam durum-uzayı çözücüsünden geçiyor.
+**Doğrulama (11 Aralık 2026):** `tests/fiziktest.py` (`checked: 300, errs: []`, `FIZIKTEST OK`), `tests/gameplaytest.py` (`total: 10200, failures: [], repeats: []`, `OYUNSTANDARTSONUC OK`), `tests/s1audit/run.py` (`12/12` `bad 0 / 100` = 1.200 harita), `tests/advbot.py` (`w11_final`–`w20_final` 100/100 Macera bölümü) ve `tests/ipucutest.py` (100/100 bölüm + 74/74 sapma) tam geçti.
+
+### [x] Faz L8 — Simetrik Editör & Karakter Atölyesi, Tasarım Sistemi ve Çok Yollu Canlı Doğrulama — 11 Aralık 2026
+**Kapsam:** `plan/TASARIM_SISTEMI.md` (**Smoked Obsidian & Carved Brass Diorama**) ile neon/indigo/emoji UI kalıntıları kaldırıldı; `#screenEditor` eşit 2 kolonlu düzen + 4 sütunlu araç gridi + SVG araç simgeleri (`ED_CUSTOM_SVG`), `#ovSkin` (Atölye) çakışmayan tam boy canlı önizleme (`aspect-ratio: 16/22`) ve simetrik araç ızgarası ile yenilendi; commit standardı `plan/BASLA.md` içine eklendi (`<Kapsam>: <Büyük harfle başlayan net Türkçe özet>`) ve depo geçmişi bu standarda getirildi.
+**Doğrulama (11 Aralık 2026):** `yapi_denetle.py`, `diltest.py` (`esiz=1235, cevrilmemis=0, tasma=0`), `hdtest.py`, `erisimtest.py`, `mobiltest.py` (8 cihaz/yön), `sweep.py` (`ERR none`, 0 yatay taşma), `minitest.py`, `gfaztest.py`, `shadowtest.py`, `animaltest.py`, `abilitymobiletest.py`, `muziktest.py`, `hikayetest.py`; canlı `https://labirent.pages.dev/` üzerinde `live_online_smoke.py` (2,53 sn) ve `canlitest.py` (`oda_kurma_sn: 0.48`, `katilma_sn: 1.29`, P2P doğrudan hamle 6–25 ms, `CANLI OK chromium→chromium=ok`). *(Not: Windows oturumu nedeniyle Linux-özgü `webkittest.py` ve `Electron` xvfb testi atlandı.)*
+
 ### Ertelenen teknik işler (fırsat olunca)
 - Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).
 - Masaüstünde parlama (bloom) ve minyatür (tilt-shift) bulanıklığı; 3 kalite kademesi.
@@ -332,3 +347,6 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 | 2026-12-10 | Claude | L0–L1 | GitHub App kuruldu; K4+K5 ve L1 push edildi (CI yeşil). WebRTC doğrudan bağlantı: 150 ms gecikmeli relay testinde medyan 250 → 130 ms; kapasite ölçümü planda. L2–L4 prototipi sunuldu. |
 | 2026-12-10 | Claude | L2–L4 | Prototip onaylandı ve oyunun görsel diline uyarlanarak uygulandı: yetenek daireleri (çark kaldırıldı), duvar üstü kediler + köpek kovalaması + kazı izi, 5 online mini oyun (geri sayım, rövanş). Online rozet yerleşimi ve misafir başlık kartı hatası düzeltildi. test_all 34/34. |
 | 2026-12-11 | Gemini | L1 | Online bağlantı 33 sn donma/yavaşlık hatası çözüldü: önden `fetch(/healthz)` bloklaması kaldırılıp doğrudan WebSocket açılışına geçildi (6 sn deneme, 2,5 sn sonrası uyanma göstergesi), `getRoomApi` 3 sn beklemesi ve `rtcStart` 150 ms gecikmesi kaldırıldı; `online/server.js` sessiz pencere `5-6` TR'ye daraltıldı; sıfır-uyku Cloudflare Workers Durable Object seçeneği (`online/cf_worker.js`, `online/wrangler.toml`) eklendi; `docs/` yeniden derlenip pushlandı. |
+| 2026-12-11 | Gemini | L6 | Cloudflare Edge tam geçişi: Worker v3 + Durable Objects Hibernation + Cloudflare Calls TURN (`/ice`), Cloudflare Pages (`https://labirent.pages.dev/`) yayını, `<link rel="preconnect">`, çevrimdışı Lucide SVG simge seti (`src/semboller.svg`), `hdLightmap()` clip (`sa_hd.js`) ve `#langPick` satır düzeni (`sa_dil.js`). Canlı çok yollu hız testi: `/healthz` ~53 ms, `/ice` ~66 ms, WS relay ~54 ms; 9 online test yeşil. |
+| 2026-12-11 | Gemini | L7 | Rastgele labirent fizik ve zorluk standartları (`plan/OYNANIS_STANDARTLARI.md`): Bölüm 3+ `minGoalPathFor` `18/22/26`, `minPathTurns >= 5`, `minKeyGatePathGap >= 5`, `minKeyGateBfsDist >= 7`, `minKeyGateManhattan >= 3` kesin yan-dal yerleşimi, `ice`/`belt`/`lava` yalnız 2-komşulu duvarlı koridorlara sınırlı, runtime lav öncesi duruş ve tam durum-uzayı `verifyMazePhysics` doğrulayıcısı (`src/maze_v3.js`). `fiziktest.py` 300/300, `gameplaytest.py` 10.200/10.200, `s1audit` 1.200/1.200, `advbot` 100/100, `ipucutest` 100/100 geçti. |
+| 2026-12-11 | Gemini | L8 | Obsidian & Carved Brass tasarım sistemi (`plan/TASARIM_SISTEMI.md`): neon/indigo/emoji UI kalıntıları kaldırıldı; `#screenEditor` eşit 2 kolon + 4 sütunlu araç gridi + `ED_CUSTOM_SVG`, `#ovSkin` (Atölye) çakışmayan tam boy önizleme ve simetrik düzen ile yenilendi; canlı CF Pages `canlitest` (0,48 sn oda kurma, 1,29 sn katılma, P2P 6–25 ms) ve tüm Windows Chromium testleri yeşil; commit geçmişi `BASLA.md` standardına uyarlandı. |

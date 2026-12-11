@@ -35,7 +35,7 @@
         { id: "catears", t: "Kedi kulağı", e: "🐱" }, { id: "halo", t: "Hale", e: "😇" }, { id: "eyepatch", t: "Göz bandı", e: "🏴‍☠️" }, { id: "partyhat", t: "Parti şapkası", e: "🥳" },
         { id: "goggles", t: "Kayak gözlüğü", e: "🥽" }, { id: "wings", t: "Kanatlar", e: "🪽" }, { id: "detective", t: "Fötr şapka", e: "🎩" }
       ];
-      var GEN_CATS = [{ id: "all", t: "Tümü" }, { id: "gunluk", t: "☕ Günlük" }, { id: "fantastik", t: "🪄 Fantastik" }, { id: "meslek", t: "🧑‍🔬 Meslekler" }, { id: "spor", t: "🎤 Spor ve Sahne" }, { id: "ozel", t: "🎉 Özel Gün" }];
+      var GEN_CATS = [{ id: "all", t: "Tümü" }, { id: "gunluk", t: "Günlük" }, { id: "fantastik", t: "Fantastik" }, { id: "meslek", t: "Meslekler" }, { id: "spor", t: "Spor ve Sahne" }, { id: "ozel", t: "Özel Gün" }];
       var GEN_PRESETS = [
         { t: "Mavi Dalga", c: "gunluk", r: { sex: "f", skin: 1, hair: "long", hairC: "#2bb6ff", eye: 1, outfit: "dress", colA: "#ffd34d", colB: "#ff8a2a", acc: "flower" } },
         { t: "Ateş Çocuğu", c: "gunluk", r: { sex: "m", skin: 2, hair: "spiky", hairC: "#d4562a", eye: 0, outfit: "hoodie", colA: "#ff8a2a", colB: "#3b5a8c", acc: "none" } },
