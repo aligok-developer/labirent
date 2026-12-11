@@ -38,7 +38,8 @@ jobs:
       - name: Playwright (tarayıcılar imajda hazır, yalnız Python paketi)
         run: python3 -m pip install "playwright==1.63.0" || python3 -m pip install --break-system-packages "playwright==1.63.0"
       - name: Relay sağlık
-        run: python3 -c "import urllib.request; print(urllib.request.urlopen('https://labirent-relay.betteraligok.workers.dev/healthz', timeout=30).read().decode())"
+        # Cloudflare, Python'un varsayılan istemci kimliğini engelliyor (403); tarayıcı kimliğiyle sorulur
+        run: python3 -c "import urllib.request as u; r=u.Request('https://labirent-relay.betteraligok.workers.dev/healthz', headers={'User-Agent':'Mozilla/5.0 (labirent-ci)'}); print(u.urlopen(r, timeout=30).read().decode())"
       - name: Canlı test
         env:
           KL_SHOTS: canli_shots
