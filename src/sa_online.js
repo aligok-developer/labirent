@@ -321,6 +321,9 @@
                 dc.onmessage = function (ev) {
                   var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
                   if (m.type === "presence") applyPresence(m.presence);
+                  // Gecikme ölçümü hamlelerle aynı hızlı kanaldan: rozet hissedilen gecikmeyi gösterir
+                  else if (m.type === "ping") { try { dc.send(JSON.stringify({ type: "pong", t: m.t })); } catch (e) {} }
+                  else if (m.type === "pong" && typeof m.t === "number") { rttSample(Date.now() - m.t, "p2p"); renderNet(); }
                 };
                 return;
               }
@@ -329,7 +332,10 @@
                 if (!rtc || rtc.dc !== dc) return;
                 rtc.open = true;
                 setPath("p2p");
-                var ping = function () { try { if (dc.readyState === "open") dc.send(JSON.stringify({ type: "ping", t: Date.now() })); } catch (e) {} };
+                var ping = function () {
+                  var ch = rtc && rtc.rt && rtc.rt.readyState === "open" ? rtc.rt : dc;
+                  try { if (ch.readyState === "open") ch.send(JSON.stringify({ type: "ping", t: Date.now() })); } catch (e) {}
+                };
                 ping(); rtcPingTimer = window.setInterval(ping, 2000);
               };
               dc.onclose = function () { if (rtc && rtc.dc === dc) rtcClose(); };

@@ -112,6 +112,10 @@ async def pair(p, hb, gb, res):
         r["yol"] = "doğrudan" if "doğrudan" in r["rozet_ev"] else ("sunucu" if "sunucu" in r["rozet_ev"] else "?")
         r["misafir_hamlesi_ev_sahibinde_ms"] = await moves(g, h, 6)
         r["ev_hamlesi_misafirde_ms"] = await moves(h, g, 6)
+        # Rozet (son 5 ölçümün ortancası) hamlelerden sonra yeniden okunur: hissedilen gecikmeyle tutarlı olmalı
+        await h.wait_for_timeout(6000)
+        r["rozet_ev_sonra"] = await h.evaluate(CHIP)
+        r["rozet_misafir_sonra"] = await g.evaluate(CHIP)
         os.makedirs(SHOTS, exist_ok=True)
         await g.screenshot(path=os.path.join(SHOTS, "misafir_" + name.replace("→", "_") + ".png"))
         ok_g = [x for x in r["misafir_hamlesi_ev_sahibinde_ms"] if x is not None]
