@@ -111,6 +111,8 @@
         }
         if (online.role === "host" && online.partner) onlineStartLevel(level, race);
         else if (online.role === "guest" && online.partner) return;
+        // Odadayken arkadaş henüz bağlanmadıysa yerel oyun başlatma (L15: arkadaş lobide beklerken ev sahibi tek başına oynuyordu)
+        else if (online.role) showCoopToast(online.role === "host" ? "Arkadaşın odaya katılınca bölüm ikinizde birden başlar" : "Odaya bağlanınca ev sahibi bölümü seçecek");
         else startCoop(level, { race: Boolean(race) });
       }
       // ---------- 🏁 Kalp Avı: 60 saniyelik mini yarış ----------
@@ -193,6 +195,35 @@
         for (var i = 0; i < 4; i += 1) s += ROOM_ALPHABET.charAt(Math.floor(Math.random() * ROOM_ALPHABET.length));
         return s;
       }
+      // L15: "Oda kur" anında olsun. Birlikte Oyna ekranı açılınca bir oda kodu önden seçilir ve onun aktarıcı
+      // bağlantısı arka planda açılır (TLS + Durable Object ~0,45 sn). "Oda kur"a basınca bu hazır bağlantı kullanılır.
+      // 55 sn kullanılmazsa kapanır; ekran yeniden çizilince yenisi açılır.
+      var onSoket = null;
+      function onSoketHazirla() {
+        try {
+          if (onSoket || online.role || !window.WebSocket || typeof SIGNAL_URL !== "string") return;
+          if (!online.api || !online.api.isSignal) return;
+          // Yerel sayfa gerçek sunucuya önden bağlanmaz (testler; uyandırma kuralıyla aynı). Testlerin yerel aktarıcısına bağlanır.
+          var yerelSayfa = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname);
+          if (yerelSayfa && !/^wss?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(SIGNAL_URL)) return;
+          var code = makeRoomCode(), name = "kl-" + code.toLowerCase();
+          var ws = new WebSocket(SIGNAL_URL + "?room=" + encodeURIComponent(name));
+          var me = { code: code, name: name, ws: ws };
+          var bitir = function () { if (onSoket === me) onSoket = null; };
+          ws.onclose = bitir; ws.onerror = bitir;
+          me.timer = window.setTimeout(function () { if (onSoket === me) { onSoket = null; try { ws.close(); } catch (e) {} } }, 55000);
+          onSoket = me;
+        } catch (e) { onSoket = null; }
+      }
+      function onSoketAl(name) {
+        var o = onSoket;
+        if (!o) return null;
+        onSoket = null; window.clearTimeout(o.timer);
+        if (o.name !== name) { try { o.ws.onclose = null; o.ws.close(); } catch (e) {} return null; }  // başka odaya katılıyoruz: gerek kalmadı
+        if (o.ws.readyState !== 0 && o.ws.readyState !== 1) return null;
+        o.ws.onclose = null; o.ws.onerror = null;
+        return o.ws;
+      }
       var roomApiPromise = null;
       // Relay: Cloudflare Workers + Durable Objects (sıfır uyku, Türkiye kenar sunucusu ~40 ms) + Cloudflare TURN.
       var SIGNAL_URL = "wss://labirent-relay.betteraligok.workers.dev";
@@ -274,7 +305,7 @@
           return new Promise(function (resolve, reject) {
             var ws, callbacks = [], joined = false, settled = false, seenPresence = false, dead = false;
             var lastRx = Date.now(), pongSeen = false, pingTimer = null;
-            try { ws = new WebSocket(SIGNAL_URL + "?room=" + encodeURIComponent(name)); } catch (e) { reject(new Error("signal-error")); return; }
+            try { ws = onSoketAl(name) || new WebSocket(SIGNAL_URL + "?room=" + encodeURIComponent(name)); } catch (e) { reject(new Error("signal-error")); return; }
             var peer = { sameTab: false, kind: "viewer", presence: {} };
             // ---- Doğrudan bağlantı (WebRTC DataChannel). Relay buluşma, kayıt ve yedek yoludur.
             // Her yama bir sıra numarası (_s) taşır; iki yoldan gelen yamalar anahtar bazında en yeniyle birleşir.
@@ -481,6 +512,7 @@
               try { ws.send(JSON.stringify({ type: "join", room: name, role: role, pid: ONLINE_PID, strict: opts.strict ? 1 : 0 })); }
               catch (e) { failJoin("signal-error"); }
             };
+            if (ws.readyState === 1) ws.onopen(); // önden açılmış bağlantı (onSoketHazirla) zaten açık
             ws.onerror = function () {
               if (!joined) failJoin("signal-error");
               else notifyFail(new Error("signal-error"));
@@ -693,7 +725,7 @@
       function hostRoom(fixedCode, attempt) {
         if (!online.api || online.role) return;
         attempt = attempt || 0;
-        var code = fixedCode || makeRoomCode();
+        var code = fixedCode || (onSoket && !attempt ? onSoket.code : makeRoomCode());
         var token = ++online.joinToken;
         online.status = "connecting";
         renderCoopOnline();
@@ -1673,6 +1705,7 @@
             + '<button type="button" class="coop-ch" data-ch="bulut" aria-pressed="' + (online.ch === "bulut") + '"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg><span>' + esc(NM("bulut")) + '</span>' + uiIc("drop", "ch-ic is-water") + '</button>'
             + '<button type="button" class="coop-ch" data-ch="gunes" aria-pressed="' + (online.ch === "gunes") + '"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-gunes"></use></svg><span>' + esc(NM("gunes")) + '</span>' + uiIc("flame", "ch-ic is-fire") + '</button></div>';
           html += '<button type="button" id="coopHost" class="btn' + (pendingInvite ? "" : " btn-gold") + '">' + uiIc("home") + '<span>Oda kur</span></button>';
+          onSoketHazirla();
           var open = online.rooms.filter(function (r) { return !r.busy; });
           if (open.length) {
             html += '<div class="coop-rooms"><small>' + (online.api && online.api.isSignal ? "Açık odalar" : "Açık odalar") + '</small>' + open.map(function (r) {
