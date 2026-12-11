@@ -22,10 +22,12 @@ for w in $LEVELS; do
   TOT=$((TOT+n)); [ "$n" = "10" ] && ok "Bot $w 10/10" || bad "Bot $w $n/10"
 done
 out=$(python3 "$ROOT/tools/yapi_denetle.py" 2>&1 | tail -1); [ "$out" = "YAPI OK" ] && ok "Ad ve klasör standardı" || bad "Yapı: $(python3 "$ROOT/tools/yapi_denetle.py" | head -3)"
+out=$(python3 "$ROOT/tools/icerik_tara.py" 2>&1 | tail -1); [ "$out" = "ICERIK OK" ] && ok "İçerik taraması (kişisel/romantik iz yok)" || bad "İçerik taraması: $(python3 "$ROOT/tools/icerik_tara.py" | head -5)"
 out=$(timeout 300 python3 "$ROOT/tests/sweep.py" 2>&1 | tail -1); echo "$out" | grep -q "ERR none" && ok "Ekran taraması" || bad "Ekran taraması: $out"
 out=$(timeout 300 python3 "$ROOT/tests/minitest.py" 2>&1 | tail -1); [ "$out" = "ERR []" ] && ok "Mini oyunlar" || bad "Mini oyunlar: $out"
 out=$(timeout 300 python3 "$ROOT/tests/onlinetest.py" 2>&1); echo "$out" | grep -q "^ERR \[\]" && [ "$(echo "$out" | grep -c "'complete': True, 'title'")" -ge 4 ] && ok "Online (iki sekme)" || bad "Online: $(echo "$out" | tail -2)"
 out=$(timeout 120 python3 "$ROOT/tests/hdtest.py" 2>&1 | grep HDSONUC); echo "$out" | grep -q "HDSONUC OK" && ok "Yeni görünüm (HD, PixiJS)" || bad "Yeni görünüm: $out"
+out=$(timeout 120 python3 "$ROOT/tests/kayittest.py" 2>&1 | grep KAYITSONUC); echo "$out" | grep -q "KAYITSONUC OK" && ok "Kayıt taşıma (eski sürümün ilerlemesi yeni anahtara, üzerine yazmaz)" || bad "Kayıt taşıma: $out"
 out=$(timeout 120 python3 "$ROOT/tests/animaltest.py" 2>&1 | grep ANIMALSONUC); echo "$out" | grep -q "ANIMALSONUC OK" && ok "Hayvanlar (stil, duvar üstü kedi, kovalamaca, kazı izi)" || bad "Hayvanlar: $out"
 out=$(timeout 120 python3 "$ROOT/tests/shadowtest.py" 2>&1 | grep GOLGETEST); echo "$out" | grep -q "GOLGETEST OK" && ok "Gölge takibi ve kaçış penceresi" || bad "Gölge davranışı: $out"
 if command -v node >/dev/null; then

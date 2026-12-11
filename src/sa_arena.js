@@ -9,7 +9,7 @@
         crystal: ["#dfe5fb", "#d3dbf7", "#a98cf0", "#8b6fe0", "#4c3a9a", "#ffffff", "#aab4e0"],
         duo:     ["#ffe9f0", "#fbdde7", "#ffb0c8", "#f48fb0", "#b9557a", "#ffffff", "#e9b6c6"],
         rock:    ["#3a2f55", "#342a4e", "#6a5a9e", "#55468a", "#241b3e", "#ff6fa0", "#2a2142"],
-        ankara:  ["#efe3cf", "#e7d8bf", "#d4936a", "#bd7a50", "#7e4a2a", "#ffe2b8", "#c9b08e"],
+        sehir:  ["#efe3cf", "#e7d8bf", "#d4936a", "#bd7a50", "#7e4a2a", "#ffe2b8", "#c9b08e"],
         ice:     ["#e6f5fd", "#d8eefa", "#f7fbff", "#e3f1fa", "#7fb6d6", "#ffffff", "#b4d8ec"],
         forest:  ["#d9c9a2", "#cfbd94", "#4f9a4a", "#3f8440", "#24512a", "#ffd36a", "#ae9a6e"],
         portal:  ["#2f2858", "#29234f", "#7d63f2", "#6248dc", "#2e2178", "#9ff3ff", "#201a40"],
@@ -29,7 +29,7 @@
       // zemin malzemesi, duvar malzemesi
       var HD_MAT = {
         temple: ["pave", "brick"], crystal: ["crystal", "gem"], duo: ["marble", "cake"], rock: ["stage", "amp"],
-        ankara: ["pave", "brick"], ice: ["ice", "snow"], forest: ["soil", "hedge"], portal: ["crystal", "gem"],
+        sehir: ["pave", "brick"], ice: ["ice", "snow"], forest: ["soil", "hedge"], portal: ["crystal", "gem"],
         chaos: ["rock", "rock"], heart: ["marble", "cake"], workshop: ["plank", "brick"], mirror: ["marble", "gem"],
         glacier: ["ice", "snow"], mine: ["rock", "rock"], clock: ["pave", "brick"], factory: ["metal", "steel"],
         wind: ["pave", "hedge"], garden: ["soil", "hedge"], station: ["metal", "steel"], palace: ["marble", "brick"]

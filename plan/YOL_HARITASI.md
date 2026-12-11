@@ -103,7 +103,7 @@ Labirent'ni kişisel bir hediye oyunundan **web, mobil (Android/iOS) ve PC'de (W
 1. **Dünya arası çizgi roman:** Her dünya başında ve sonunda 2–4 karelik, sözsüz ya da tek satırlık sahne. Atlanabilir.
 2. **Anı kartları:** Elmasların hepsi toplanınca açılan küçük resim + tek cümle. Koleksiyonda görünür.
 3. **Çevre:** Harita süsleri ve dünya temaları hikâyeyi destekler. Gölge'nin ayak izleri, yarım kalmış eşyalar gibi.
-4. **Kişisel sürüm ayrı:** Kişiye özel notlar, isimler, doğum günü içeriği ve özel şarkı yalnız kişisel sürümde bulunur. Herkese açık sürümde hiçbir gerçek isim yoktur; oyuncular ilk açılışta iki kahramanın adını kendisi yazar. Kişisel anılara dayanan dünya adları genel sürümde genel adlarla değiştirilir.
+4. **Kişisel sürüm ayrı:** Kişiye özel içerik (notlar, isimler, kutlamalar, özel şarkı) yalnız arşivdeki kişisel sürümdedir. Herkese açık sürümde hiçbir gerçek isim yoktur; oyuncular ilk açılışta iki kahramanın adını kendisi yazar. Kişisel anılara dayanan dünya adları genel sürümde genel adlarla değiştirilir.
 
 ## 6. Görsel yön (sanat yönetimi) — ÖNCELİK 1
 

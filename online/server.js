@@ -34,7 +34,7 @@ function send(ws, message) {
 }
 
 // Aynı ağdaki (aynı genel IP) bekleyen odalar. Aynı IP'den 3'ten fazla oda varsa
-// (kampüs, mobil operatör NAT'ı gibi paylaşılan ağ) yabancılar görünmesin diye hiç listelenmez.
+// (okul, yurt, mobil operatör NAT'ı gibi paylaşılan ağ) yabancılar görünmesin diye hiç listelenmez.
 function nearbyRooms(ip) {
   const list = [];
   for (const room of rooms.values()) {

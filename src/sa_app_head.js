@@ -4,7 +4,18 @@
       // Nota Spreyi bulununca renkli boya sıkılır ve o dünyanın ana temasından bir melodi çalar (sa_music.js).
       // ============================================================================
 
-      var SAVE_KEY = "kalbiminLabirenti.genel.v1";
+      var SAVE_KEY = "labirent.kayit.v1";
+      // Eski sürümün kayıt anahtarı (ilerleme kaybolmasın diye bir kez yeni anahtara kopyalanır; eskisi silinmez)
+      (function () {
+        var OLD = "kalbiminLabirenti.genel.v1"; // icerik-izin: eski sürümün kayıt anahtarı (yalnız taşıma için)
+        try {
+          var ls = window.localStorage;
+          if (ls.getItem(SAVE_KEY) != null) return;
+          var keys = [];
+          for (var i = 0; i < ls.length; i += 1) { var k = ls.key(i); if (k && k.indexOf(OLD) === 0) keys.push(k); }
+          keys.forEach(function (k) { ls.setItem(SAVE_KEY + k.slice(OLD.length), ls.getItem(k)); });
+        } catch (error) {}
+      })();
       var MODES = ["easy", "medium", "hard"];
       function defaultProgress() { return { unlocked: 1, stars: {}, best: {}, recent: [] }; }
       function loadStore() {
@@ -165,7 +176,7 @@
       function stageIcon(level) {
         if (level <= 20) return STAGE_ICONS[level - 1];
         var st = getMazeStage(level), f = st.f;
-        if (level === 100) return "🎂";
+        if (level === 100) return "🏆";
         if (st.duo) return "👫";
         if (f.cats) return "🐈";
         if (f.shadows) return "👤";
@@ -330,7 +341,7 @@
         crystal: { scale: [246.94, 293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25], wave: "sine" },
         duo: { scale: [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25], wave: "triangle" },
         rock: { scale: [164.81, 196, 220, 246.94, 293.66, 329.63, 392, 440], wave: "square" },
-        ankara: { scale: [293.66, 311.13, 369.99, 392, 440, 466.16, 554.37, 587.33], wave: "triangle" },
+        sehir: { scale: [293.66, 311.13, 369.99, 392, 440, 466.16, 554.37, 587.33], wave: "triangle" },
         ice: { scale: [329.63, 392, 440, 493.88, 587.33, 659.25, 783.99, 880], wave: "sine" },
         forest: { scale: [196, 233.08, 261.63, 293.66, 349.23, 392, 466.16, 523.25], wave: "triangle" },
         portal: { scale: [261.63, 311.13, 349.23, 392, 466.16, 523.25, 622.25, 698.46], wave: "sine" },

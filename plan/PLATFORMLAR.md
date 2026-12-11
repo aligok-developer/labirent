@@ -76,6 +76,6 @@ Play Store için: Build → Generate Signed Bundle (AAB) → yeni anahtar deposu
 Mac'te: `npm run esitle && npm run ios` → Xcode'da takım (Apple Developer hesabı) seç → ▶ Run.
 
 ### Notlar
-- Uygulama kimliği: `com.kalbiminlabirenti.oyun` (`capacitor.config.json`). Sürüm numarası: `android/app/build.gradle` (versionCode/versionName) ve Xcode.
+- Uygulama kimliği: `io.github.aligokdeveloper.labirent` (10 Aralık 2026'da eski oyun adını taşıyan kimlikten geçildi; uygulama mağazaya hiç çıkmadığı için kimse etkilenmedi) (`capacitor.config.json`). Sürüm numarası: `android/app/build.gradle` (versionCode/versionName) ve Xcode.
 - Simge ve açılış ekranı henüz varsayılan Capacitor görselleri (Faz D2: `@capacitor/assets` ile üretilecek).
 - `www/`, `android/app/src/main/assets/public/`, `ios/App/App/public/` üretilir; depoya girmez (.gitignore).

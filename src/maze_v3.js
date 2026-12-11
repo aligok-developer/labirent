@@ -31,7 +31,7 @@
         { id: 2, name: "Kristal Mağara", short: "Mağara", icon: "🔮", theme: "crystal" },
         { id: 3, name: "İkimiz Bir Arada", short: "İkimiz", icon: "👫", theme: "duo" },
         { id: 4, name: "Rock Sahnesi", short: "Rock", icon: "🎸", theme: "rock" },
-        { id: 5, name: "Şehir Sokakları", short: "Şehir", icon: "🐈", theme: "ankara" },
+        { id: 5, name: "Şehir Sokakları", short: "Şehir", icon: "🐈", theme: "sehir" },
         { id: 6, name: "Buz Krallığı", short: "Buz", icon: "❄️", theme: "ice" },
         { id: 7, name: "Gölge Ormanı", short: "Orman", icon: "🌲", theme: "forest" },
         { id: 8, name: "Portal Kulesi", short: "Kule", icon: "🌀", theme: "portal" },
@@ -74,7 +74,7 @@
         S("Meydan", "Şehre hoş geldin! Boncuk ve Minnoş sokaklarda kayboldu, onları bul.", { keys: 1, cats: 1 }),
         S("Uzun Cadde", "Kalabalık caddede alevlere dikkat.", { fires: 1, vents: 2, cats: 1 }),
         S("Göl Parkı", "Parkın gölünde buz tutmuş patikalar.", { ice: 1, plates: 1, cats: 1 }),
-        S("Kampüs", "Ders arası! Öğrenci kartıyla turnikeleri aç.", { hgates: 1, keys: 1, cats: 1 }, D),
+        S("Metro İstasyonu", "Bilet kartıyla turnikeleri aç.", { hgates: 1, keys: 1, cats: 1 }, D),
         S("Saat Kulesi", "Saat kulesinin önünden geçerken zamanla yarış.", { plates: 2, wisps: 1, cats: 1 }),
         S("Kütüphane", "Kütüphanenin koridorları labirent gibi. İki kart, iki turnike.", { keys: 2, vents: 2, cats: 1 }),
         S("Çarşı", "Güneş buzu eritsin, Bulut alevi söndürsün.", { fires: 2, iceblocks: 1, hgates: 1, cats: 1 }, D),
@@ -1580,14 +1580,14 @@
           gate: '<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="27" rx="3" fill="#1b1b22" stroke="#000" stroke-width="2"/><rect x="5" y="5" width="22" height="4" fill="#3a3a44"/><circle cx="9" cy="7" r="1" fill="#ffd34d"/><circle cx="13" cy="7" r="1" fill="#ffd34d"/><circle cx="16" cy="20" r="7.5" fill="#2a2a33" stroke="#555" stroke-width="1.5"/><circle cx="16" cy="20" r="3" fill="#111"/><rect x="12" y="11" width="8" height="5" rx="1.2" fill="#ff3b5c"/><path d="M14 11v-2a2 2 0 0 1 4 0v2" fill="none" stroke="#ff3b5c" stroke-width="1.6"/></svg>',
           vent: '<svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="4" fill="#1e1e26" stroke="#000" stroke-width="2"/><circle cx="16" cy="16" r="8.5" fill="#2c2c36" stroke="#666" stroke-width="1.4"/><circle cx="16" cy="16" r="3.2" fill="#0d0d12"/><circle cx="16" cy="16" r="5.6" fill="none" stroke="#444" stroke-width="1"/></svg>'
         },
-        ankara: {
+        sehir: {
           key: '<svg viewBox="0 0 32 32"><rect x="3" y="8" width="26" height="17" rx="3" fill="#f4f1ea" stroke="#3a2a1a" stroke-width="1.6"/><rect x="3" y="8" width="26" height="5" rx="2" fill="#2a4fa8"/><rect x="6" y="15" width="7" height="8" rx="1.2" fill="#c9b8a0"/><circle cx="9.5" cy="18" r="2" fill="#7a5a40"/><path d="M15 16h10M15 19h8M15 22h6" stroke="#8a8a8a" stroke-width="1.4"/></svg>',
           gate: '<svg viewBox="0 0 32 32"><rect x="4" y="4" width="7" height="25" rx="2" fill="#9aa2b8" stroke="#2a2f45" stroke-width="1.5"/><rect x="21" y="4" width="7" height="25" rx="2" fill="#9aa2b8" stroke="#2a2f45" stroke-width="1.5"/><path d="M11 14h10M11 18h10M11 22h10" stroke="#e33b3b" stroke-width="2.4" stroke-linecap="round"/><rect x="5.5" y="7" width="4" height="3" rx=".8" fill="#e33b3b"/><rect x="22.5" y="7" width="4" height="3" rx=".8" fill="#4ade80"/></svg>'
         }
       };
       var MAZE_THEME_LABELS = {
         rock: { key: "Pena", keyGain: "+1 Pena", gateOpen: "Amfi açıldı!", gateLocked: "Pena lazım!" },
-        ankara: { key: "Öğrenci kartı", keyGain: "+1 Kart", gateOpen: "Turnike açıldı!", gateLocked: "Kart lazım!" }
+        sehir: { key: "Bilet kartı", keyGain: "+1 Kart", gateOpen: "Turnike açıldı!", gateLocked: "Kart lazım!" }
       };
       function mazeTheme() { return mazeGame ? (mazeGame.theme || getMazeStage(mazeGame.level).theme || "temple") : "temple"; }
       var CAT_SVG = { findik: '<svg viewBox="0 0 32 32"><path d="M4.6 7.2 10.4 12.6h11.2l5.8-5.4.9 10.6c0 6.4-5.2 10.6-12.3 10.6S3.7 24.2 3.7 17.8Z" fill="#8a7864" stroke="#2c241c" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.4 10.2l2.6 3M25.6 10.2l-2.6 3" stroke="#e8a9a0" stroke-width="1.6" stroke-linecap="round"/><path d="M6 15.5c1.8-.6 3.4-.4 4.6.4M5.5 18.6c1.6-.4 3-.2 4 .5M26 15.5c-1.8-.6-3.4-.4-4.6.4M26.5 18.6c-1.6-.4-3-.2-4 .5M11.5 12.8l.8 2.4M20.5 12.8l-.8 2.4" stroke="#2f2820" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M14.3 12.6 16 12l1.7.6.6 6.6c2.6.6 4.8 2.4 5 5.2-1.6 2.4-4.4 3.8-7.3 3.8s-5.7-1.4-7.3-3.8c.2-2.8 2.4-4.6 5-5.2Z" fill="#fbfaf6"/><ellipse cx="11.3" cy="17.6" rx="2.3" ry="2.5" fill="#bcc45a"/><ellipse cx="20.7" cy="17.6" rx="2.3" ry="2.5" fill="#bcc45a"/><ellipse cx="11.3" cy="17.8" rx="1.2" ry="2" fill="#141410"/><ellipse cx="20.7" cy="17.8" rx="1.2" ry="2" fill="#141410"/><circle cx="12" cy="16.8" r=".6" fill="#fff"/><circle cx="21.4" cy="16.8" r=".6" fill="#fff"/><path d="M14.6 21.2h2.8l-1.4 1.6Z" fill="#e7a07e" stroke="#3a2c26" stroke-width=".6" stroke-linejoin="round"/><path d="M13.8 23.9c1.2.8 3.2.8 4.4 0" stroke="#8d8a84" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M4.6 21l3.4-.3M4.9 23.2l3.2-.9M27.4 21l-3.4-.3M27.1 23.2l-3.2-.9" stroke="#f2f0ea" stroke-width=".8" stroke-linecap="round"/><path d="M22.6 7.6l3.4-2.4.5 4ZM22.6 7.6l-.9 3.6 2.8-.7Z" fill="#ff5f9e" stroke="#c0306a" stroke-width=".6"/></svg>', pamuk: '<svg viewBox="0 0 32 32"><path d="M4.4 18.4c0-7.6 5.2-12 11.6-12s11.6 4.4 11.6 12c0 6.2-5.2 10.4-11.6 10.4S4.4 24.6 4.4 18.4Z" fill="#8c8571" stroke="#2c2a20" stroke-width="1.2"/><path d="M6.6 11.4c.4-2.6 2.6-4.4 5-4.2-.9 2-2.6 3.6-5 4.2ZM25.4 11.4c-.4-2.6-2.6-4.4-5-4.2.9 2 2.6 3.6 5 4.2Z" fill="#7a735e" stroke="#2c2a20" stroke-width="1"/><path d="M13.2 8.6l1 3.4M16 8.2v3.8M18.8 8.6l-1 3.4M12 12.6c1.2-.8 2.8-1 4-.4 1.2-.6 2.8-.4 4 .4" stroke="#3a372a" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M5.2 16.8c1.8-.4 3.4 0 4.4.8M5 19.8c1.6-.2 3 .2 3.8.9M26.8 16.8c-1.8-.4-3.4 0-4.4.8M27 19.8c-1.6-.2-3 .2-3.8.9M8.8 24.6c1.2-.2 2.4.3 3 1.1M23.2 24.6c-1.2-.2-2.4.3-3 1.1" stroke="#3a372a" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M12 21.2c1.2-.9 2.6-1.2 4-1.2s2.8.3 4 1.2c-.2 2.6-2 4.4-4 4.4s-3.8-1.8-4-4.4Z" fill="#c4bca2"/><circle cx="11.3" cy="17" r="3" fill="#e2aa36"/><circle cx="20.7" cy="17" r="3" fill="#e2aa36"/><circle cx="11.3" cy="17.2" r="1.9" fill="#16120a"/><circle cx="20.7" cy="17.2" r="1.9" fill="#16120a"/><circle cx="12.2" cy="16" r=".75" fill="#fff"/><circle cx="21.6" cy="16" r=".75" fill="#fff"/><path d="M14.7 20.6h2.6l-1.3 1.5Z" fill="#c98a7a" stroke="#3a2c26" stroke-width=".6" stroke-linejoin="round"/><path d="M14 23.6c1.1.7 2.9.7 4 0" stroke="#4a4536" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M5 21.6l3.4-.2M5.3 23.6l3.2-.7M27 21.6l-3.4-.2M26.7 23.6l-3.2-.7" stroke="#ebe6d6" stroke-width=".8" stroke-linecap="round"/><path d="M22.8 6.6l3.2-2 .3 3.8ZM22.8 6.6l-1 3.3 2.7-.5Z" fill="#b58cff" stroke="#6a40b0" stroke-width=".6"/></svg>' };
@@ -1762,7 +1762,7 @@
           var partner = document.createElement("span");
           partner.className = "maze-goal-partner" + (state === "partner-hug" ? " is-hugging" : "");
           var hugging = state === "partner-hug";
-          partner.innerHTML = '<svg viewBox="0 0 52 72"><use href="#pixel-avatar-' + g.goalPartner + (hugging ? '-side' : '') + '"' + (hugging ? ' transform="translate(52 0) scale(-1 1)"' : '') + '></use></svg>' + (hugging ? '' : '<i class="maze-partner-heart">♥</i>');
+          partner.innerHTML = '<svg viewBox="0 0 52 72"><use href="#pixel-avatar-' + g.goalPartner + (hugging ? '-side' : '') + '"' + (hugging ? ' transform="translate(52 0) scale(-1 1)"' : '') + '></use></svg>' + (hugging ? '' : '<i class="maze-partner-heart">👋</i>');
           cell.appendChild(pAura);
           cell.appendChild(partner);
           if (hugging) { var kh = document.createElement("i"); kh.className = "maze-hug-heart"; kh.textContent = "⭐"; cell.appendChild(kh); }
@@ -2386,8 +2386,8 @@
       // ===== Dünya yetenekleri =====
       var ABILITY_BY_THEME = {
         temple: { id: "dash", icon: "🔥", t: "Alev Atılması" }, crystal: { id: "flare", icon: "💎", t: "Işık Patlaması" },
-        duo: { id: "dash", icon: "💨", t: "Kalp Atılması" }, rock: { id: "dash", icon: "🎸", t: "Sahne Atlayışı" },
-        ankara: { id: "flare", icon: "🏮", t: "Sokak Lambası" }, ice: { id: "freeze", icon: "❄️", t: "Dondur" },
+        duo: { id: "dash", icon: "💨", t: "Rüzgâr Atılması" }, rock: { id: "dash", icon: "🎸", t: "Sahne Atlayışı" },
+        sehir: { id: "flare", icon: "🏮", t: "Sokak Lambası" }, ice: { id: "freeze", icon: "❄️", t: "Dondur" },
         forest: { id: "flare", icon: "🔦", t: "Fener Patlaması" }, portal: { id: "dash", icon: "🌀", t: "Işınlanma Atılması" },
         chaos: { id: "freeze", icon: "⏸️", t: "Zamanı Durdur" }, heart: { id: "freeze", icon: "💗", t: "Kalp Atışı (dondur)" }
       };

@@ -36,7 +36,7 @@ BOT="""async ({lv, macro})=>{
  }
  await sleep(2600);
  const g=__kl.game;
- return {ok: Boolean(g&&g.complete), steps, secs:g&&g.seconds, stars: (JSON.parse(localStorage.getItem('kalbiminLabirenti.v2')||'{}').adv||{}).stars};
+ return {ok: Boolean(g&&g.complete), steps, secs:g&&g.seconds, stars: (JSON.parse(localStorage.getItem('labirent.kayit.v1')||'{}').adv||{}).stars};
 }"""
 async def main():
   async with async_playwright() as p:

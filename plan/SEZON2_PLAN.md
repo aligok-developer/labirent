@@ -127,7 +127,7 @@ Bölümlerin en kısa çözümü dünyadan dünyaya uzar.
   - Kontrolde yakalanan hata: Sezon 1'in kendi "belt" nesnesiyle isim çakışması 1200 harita denetimini bozuyordu. Macera bandı "abelt" olarak ayrıldı, denetim yeniden 12× temiz.
 - [x] 11. Dünya 20 Kalbin Sarayı (191–200):
   - Bütün mekaniklerin karışımı: portal + plaka + sandık, buz + bant, diken + rüzgâr, bant durağı + rüzgâr kalkanı + sal, buz + rüzgâr + tohum, şalter + portal, perde + nehir + tohum, rüzgâr cebi + bant + iki plaka, mıknatıs + bant + diken/tohum.
-  - Final 200: bant cebi, ters şalter, rüzgâr kalkanı, sal ve tohum. 200 bitince özel final kartı ("Kalbin Sarayı sizin! 👑💞").
+  - Final 200: bant cebi, ters şalter, rüzgâr kalkanı, sal ve tohum. 200 bitince özel final kartı ("Kalbin Sarayı sizin! 👑").
   - 10 bölüm (24–61 adım). Çözücü (mıknatıs açık) + botla 10/10 (v31).
   - Denetimde bulunan eski hata: 122, 131 ve 151'de birer elmas ulaşılamaz odadaydı (3. yıldız alınamıyordu). Ulaşılabilir kareye taşındı, bölümler yeniden çözüldü.
   - Yükselen dalgadan kaçış sekansı ertelendi (zamana bağlı, çözücüyle kanıtlanamaz).

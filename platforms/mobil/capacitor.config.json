@@ -1,5 +1,5 @@
 {
-  "appId": "com.kalbiminlabirenti.oyun",
+  "appId": "io.github.aligokdeveloper.labirent",
   "appName": "Labirent",
   "webDir": "www",
   "android": { "backgroundColor": "#0f1230", "allowMixedContent": false },

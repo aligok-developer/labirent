@@ -9,7 +9,7 @@ async def main():
     await pg.goto(URL); await pg.wait_for_timeout(500)
     await pg.mouse.click(10,10)
     await pg.evaluate("()=>{__kl.store.music=true;__kl.store.sound=true;}")
-    t=await pg.evaluate("""()=>{const out={};for(const k of ['temple','crystal','duo','rock','ankara','ice','forest','portal','chaos','heart','mini','macera0','macera9']){const t0=performance.now();const b=__kl.musRender(k);out[k]=[Math.round(performance.now()-t0), b?Math.round(b.duration*10)/10:null, b?(()=>{let m=0;const d=b.getChannelData(0);for(let i=0;i<d.length;i+=50)m=Math.max(m,Math.abs(d[i]));return Math.round(m*100)/100})():null];}return out;}""")
+    t=await pg.evaluate("""()=>{const out={};for(const k of ['temple','crystal','duo','rock','sehir','ice','forest','portal','chaos','heart','mini','macera0','macera9']){const t0=performance.now();const b=__kl.musRender(k);out[k]=[Math.round(performance.now()-t0), b?Math.round(b.duration*10)/10:null, b?(()=>{let m=0;const d=b.getChannelData(0);for(let i=0;i<d.length;i+=50)m=Math.max(m,Math.abs(d[i]));return Math.round(m*100)/100})():null];}return out;}""")
     for k,v in t.items(): print(k,"ms",v[0],"sn",v[1],"tepe",v[2])
     await pg.evaluate("()=>__kl.start(31)"); await pg.wait_for_timeout(1800)
     st=await pg.evaluate("()=>[__kl.mus.key, !!__kl.mus.node]")

@@ -39,10 +39,10 @@ async def main():
     print("cizim", cizim)
     stiller += list(cizim.values())
     # Atölye'de seçilen karakter (tarif) bütün stillere yansımalı
-    await pg.evaluate("""()=>{localStorage.setItem('kalbiminLabirenti.genel.v1.skins.r',JSON.stringify({bulut:{sex:'m',skin:1,hair:'sidepart',hairC:'#e8c46a',eye:1,outfit:'armor',colA:'#c3cadc',colB:'#d8263a',acc:'helmet'}}));localStorage.setItem('kalbiminLabirenti.genel.v1.skins.g',JSON.stringify({bulut:{front:true,back:true,side:true}}));}""")
+    await pg.evaluate("""()=>{localStorage.setItem('labirent.kayit.v1.skins.r',JSON.stringify({bulut:{sex:'m',skin:1,hair:'sidepart',hairC:'#e8c46a',eye:1,outfit:'armor',colA:'#c3cadc',colB:'#d8263a',acc:'helmet'}}));localStorage.setItem('labirent.kayit.v1.skins.g',JSON.stringify({bulut:{front:true,back:true,side:true}}));}""")
     await pg.reload(); await pg.wait_for_timeout(600)
     tarif=await pg.evaluate("()=>{const L=__kl.stil.heroLook('bulut');return L.hair==='#e8c46a'&&L.cloth==='#c3cadc'&&L.pants==='#d8263a'}")
-    await pg.evaluate("()=>{localStorage.removeItem('kalbiminLabirenti.genel.v1.skins.r');localStorage.removeItem('kalbiminLabirenti.genel.v1.skins.g');}")
+    await pg.evaluate("()=>{localStorage.removeItem('labirent.kayit.v1.skins.r');localStorage.removeItem('labirent.kayit.v1.skins.g');}")
     print("tarif", tarif); stiller.append(tarif)
     # menü resimleri (#pixel-avatar-* sembolleri) seçili stile uymalı; piksel stilde ve klasik görünümde asıl piksel geri gelmeli
     sembol=await pg.evaluate("""()=>{const S=__kl.stil,L=S.look(),q=id=>!!document.querySelector('#'+id+' [data-stil]');
