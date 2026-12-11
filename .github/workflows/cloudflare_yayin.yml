@@ -2,7 +2,7 @@ name: Cloudflare yayını
 
 # main'e her gönderimde aktarıcıyı (online/cf_worker.js) ve Pages sitesini (docs/) Cloudflare'e yayınlar.
 # Gerekli: depo sırrı CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit + Workers Scripts: Edit izinli API anahtarı).
-# Sır yoksa iş hata vermeden atlanır; elle yayın için tools/cloudflare_yayinla.bat kullanılabilir.
+# Sır yoksa iş hata vermeden atlanır.
 
 on:
   push:

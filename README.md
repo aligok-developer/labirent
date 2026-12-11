@@ -49,7 +49,7 @@ Testin ölçtükleri:
 
 ## Yayın
 
-Derledikten sonra `dist/index.html` dosyasını `docs/index.html` olarak kopyala (`python tools/build.py docs`, GitHub Pages bu dosyayı yayınlar) ve `wrangler pages deploy` ile Cloudflare Pages (`labirent.pages.dev`) yayınıyla eşitle. Online aktarıcı değiştiyse `online/` içinden `wrangler deploy` ile Worker'ı güncelle. Windows'ta ikisini birden `tools/cloudflare_yayinla.bat` yapar (çift tık).
+Derledikten sonra `dist/index.html` dosyasını `docs/index.html` olarak kopyala (`python tools/build.py docs`). main'e gönderince GitHub Pages ve `.github/workflows/cloudflare_yayin.yml` ile Cloudflare Pages (`labirent.pages.dev`) + aktarıcı (`labirent-relay`) kendiliğinden yayınlanır ve canlıda doğrulanır.
 
 > Ajan devam/devir kuralları için [`plan/BASLA.md`](plan/BASLA.md) ve aktif durum noktası için [`plan/FAZ_PLANI.md`](plan/FAZ_PLANI.md) dosyasına bakın.
 
