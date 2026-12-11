@@ -52,6 +52,8 @@
         return { cells: cells, cols: cols, rows: rows, x0: c0.offsetLeft, y0: c0.offsetTop, sx: stepX, sy: stepY };
       }
       function hdArena(now) {
+        // L15: zemin en çok 90 ms'de bir yenilenir; ara karelerde tahta ölçümü (bütün hücrelerde offsetTop, düzen okuması) yapılmaz
+        if (HDA.canvas && HDA.canvas.parentNode === mazeGrid && mazeGrid.firstChild === HDA.canvas && now - HDA.t < 90) return;
         var G = hdArenaGeom();
         if (!G) return;
         if (!HDA.canvas) { HDA.canvas = document.createElement("canvas"); HDA.canvas.className = "kl-hd-floor"; HDA.canvas.setAttribute("aria-hidden", "true"); }
