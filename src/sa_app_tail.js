@@ -704,9 +704,10 @@
         var g = mazeGame;
         if (!g || g.complete || g.transitioning || screenGame.hidden || anyOverlayOpen()) return;
         if (g.online) {
-          $("pauseSub").textContent = "Online oyunda süre durmaz · " + (g.race ? "Kalp Avı" : "Bölüm " + g.level);
+          $("pauseSub").textContent = "Oyun ikiniz için de durdu · " + (g.race ? "Kalp Avı" : "Bölüm " + g.level);
           renderMissions($("pauseMissions"), g);
           openOverlay("ovPause");
+          if (typeof onlineSetPause === "function") onlineSetPause(true);
           return;
         }
         pauseMazeGame();
@@ -785,6 +786,7 @@
       });
       function resumeGame() {
         closeOverlay("ovPause");
+        if (mazeGame && mazeGame.online && online.sharedPause && typeof onlineSetPause === "function") { onlineSetPause(false); mazeGrid.focus({ preventScroll: true }); return; }
         if (mazeGame && !mazeGame.complete && !mazeGame.transitioning) {
           mazeGame.paused = false;
           mazeGrid.focus({ preventScroll: true });

@@ -737,7 +737,7 @@
         if (online.room && online.room !== online.api && online.room.leave) { try { online.room.leave().catch(function () {}); } catch (error) {} }
         else if (online.room) roomPresence({ kl: null, r: null, code: null, ch: null, lv: null, st: null, in: null });
         if (online.role === "host") lobbyPresence({ klhost: null });
-        online.room = null; online.role = null; online.code = null; online.partner = null; online.partnerSeen = false; online.rtt = 0; online.lastLv = null;
+        online.room = null; online.role = null; online.code = null; online.partner = null; online.partnerSeen = false; online.rtt = 0; online.lastLv = null; online.sharedPause = false;
         online.status = online.api ? "idle" : "unavailable";
         if (online.stTimer) { window.clearInterval(online.stTimer); online.stTimer = null; }
         if (online.guestTimer) { window.clearInterval(online.guestTimer); online.guestTimer = null; }
@@ -834,9 +834,39 @@
         } else if (!partner) online.partnerAway = false;
         renderNet();
         if (!partner) return;
+        readSharedPause(partner.presence);
         readPing(partner.presence);
         if (online.role === "host") hostReadInputs(partner.presence);
         else guestReadHost(partner.presence);
+      }
+
+      // ---------- Ortak duraklatma (11 Aralık, kullanıcı): biri durdurunca oyun iki oyuncuda da durur,
+      // biri "Devam" deyince ikisi için de sürer. Durum `pz` alanında sıra numarasıyla gider (+n durdur, -n devam).
+      var lastPzSeen = 0;
+      function onlineSetPause(on, fromPeer) {
+        var g = mazeGame;
+        online.sharedPause = Boolean(on);
+        if (!fromPeer) { online.pauseSeq = (online.pauseSeq || 0) + 1; roomPresence({ pz: on ? online.pauseSeq : -online.pauseSeq }); }
+        if (!g || !g.online || g.complete) return;
+        if (on) {
+          g.paused = true;
+          if (fromPeer && $("ovPause").hidden) {
+            if (typeof anyOverlayOpen === "function" && anyOverlayOpen()) return;
+            $("pauseSub").textContent = NM(online.ch === "gunes" ? "bulut" : "gunes") + " oyunu durdurdu · ikiniz için de durdu";
+            openOverlay("ovPause");
+          }
+        } else {
+          if (!g.netHold || online.role !== "host") g.paused = false;
+          if (!$("ovPause").hidden) closeOverlay("ovPause");
+          if (fromPeer) showCoopToast("Arkadaşın oyuna devam etti");
+          if (online.role === "host") hostHold();
+        }
+      }
+      function readSharedPause(p) {
+        var pz = p && typeof p.pz === "number" ? p.pz : 0;
+        if (!pz || pz === lastPzSeen) return;
+        lastPzSeen = pz;
+        if ((pz > 0) !== Boolean(online.sharedPause)) onlineSetPause(pz > 0, true);
       }
 
       // ---------- 📍 İşaret ve emoji (sesli sohbet olmadan iletişim) ----------
@@ -1014,7 +1044,7 @@
         var seed = 1 + Math.floor(Math.random() * 2147483000);
         var mode = store.mode;
         startCoop(level, { seed: seed, mode: mode, race: Boolean(race), online: { role: "host", myIdx: myIdxFor(online.ch) } });
-        online.lastLv = { n: level, seed: seed, mode: mode, ep: online.ep, hc: online.ch, race: race ? 1 : 0 };
+        online.lastLv = { n: level, seed: seed, mode: mode, ep: online.ep, hc: online.ch, race: race ? 1 : 0 }; online.sharedPause = false;
         online.sentKeys = null;
         roomPresence({ lv: online.lastLv, st: null });
         hostPushSnapshot(true);
@@ -1029,7 +1059,7 @@
         var g = mazeGame;
         if (!g || g.kind !== "adv") return;
         advMakeOnline(g, "host", myIdxFor(online.ch));
-        online.lastLv = { n: level, adv: 1, ep: online.ep, hc: online.ch };
+        online.lastLv = { n: level, adv: 1, ep: online.ep, hc: online.ch }; online.sharedPause = false;
         online.sentKeys = null;
         roomPresence({ lv: online.lastLv, st: null });
         hostPushSnapshot(true);
@@ -1058,7 +1088,7 @@
         // Final turnuvası: tur bilgisi anlık görüntüyle misafire de gider (g.mini.tour)
         var tour = miniTourInfo();
         if (tour) g.mini.tour = tour;
-        online.lastLv = { mini: g.mini.id, ep: online.ep, hc: online.ch, tour: tour || null };
+        online.lastLv = { mini: g.mini.id, ep: online.ep, hc: online.ch, tour: tour || null }; online.sharedPause = false;
         online.sentKeys = null;
         roomPresence({ lv: online.lastLv, st: null });
         hostPushSnapshot(true);
@@ -1149,7 +1179,7 @@
         // Arkadaşın hamlesi işlenir işlenmez sonucu gönder (110 ms'lik turu bekleme)
         if (did) hostPushSnapshot(false);
       }
-      var SNAP_SKIP = { adv: 1, banner: 1, miniWaitT: 1, board: 1, grid: 1, explored: 1, visited: 1, readyChip: 1, bannerTimeout: 1, kittens: 1, trail: 1, ctx: 1, player: 1, prevCell: 1, heroType: 1, activeHero: 1, wet: 1, facing: 1, paused: 1, transitioning: 1, complete: 1, online: 1, noContinue: 1, kind: 1, level: 1, mode: 1, size: 1, start: 1, goal: 1, dateKey: 1, bannerKicker: 1, goalPartner: 1, duo: 1, theme: 1, seed: 1, chestWarnAt: 1 };
+      var SNAP_SKIP = { netHold: 1, adv: 1, banner: 1, miniWaitT: 1, board: 1, grid: 1, explored: 1, visited: 1, readyChip: 1, bannerTimeout: 1, kittens: 1, trail: 1, ctx: 1, player: 1, prevCell: 1, heroType: 1, activeHero: 1, wet: 1, facing: 1, paused: 1, transitioning: 1, complete: 1, online: 1, noContinue: 1, kind: 1, level: 1, mode: 1, size: 1, start: 1, goal: 1, dateKey: 1, bannerKicker: 1, goalPartner: 1, duo: 1, theme: 1, seed: 1, chestWarnAt: 1 };
       var IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
       function snapEnc(v, depth) {
         if (depth > 6) return null;
@@ -1252,7 +1282,7 @@
       function hostHold() {
         var g = mazeGame;
         if (!g || !g.online || g.online.role !== "host") return;
-        var hold = Boolean(g.started && !g.complete && (!online.partner || online.partnerAway || document.hidden));
+        var hold = Boolean(g.started && !g.complete && (!online.partner || online.partnerAway || online.sharedPause || document.hidden));
         if (hold) { g.paused = true; if (!g.netHold) { g.netHold = true; online.pending.forEach(function (it) { online.lastDoneSeq = Math.max(online.lastDoneSeq, it[0]); }); online.pending = []; } }
         else if (g.netHold) { g.netHold = false; g.paused = false; }
       }
@@ -1292,7 +1322,7 @@
       function guestReadHost(pr) {
         var lv = pr && pr.lv;
         if (lv && lv.mini && typeof lv.ep === "number" && lv.ep !== online.curEp) {
-          online.curEp = lv.ep;
+          online.curEp = lv.ep; online.sharedPause = false;
           online.lastFx = 0;
           online.hugShown = true;
           online.lastSnapN = 0; online.pred = []; online.predBlock = 0;
@@ -1307,7 +1337,7 @@
           if (online.guestTimer) window.clearInterval(online.guestTimer);
           online.guestTimer = window.setInterval(guestTick, 100);
         } else if (lv && lv.adv && typeof lv.ep === "number" && lv.ep !== online.curEp) {
-          online.curEp = lv.ep;
+          online.curEp = lv.ep; online.sharedPause = false;
           online.lastFx = 0;
           online.hugShown = true;
           online.lastSnapN = 0; online.pred = []; online.predBlock = 0;
@@ -1318,7 +1348,7 @@
           if (online.guestTimer) window.clearInterval(online.guestTimer);
           online.guestTimer = window.setInterval(guestTick, 100);
         } else if (lv && typeof lv.ep === "number" && lv.ep !== online.curEp) {
-          online.curEp = lv.ep;
+          online.curEp = lv.ep; online.sharedPause = false;
           online.lastFx = 0;
           online.hugShown = false;
           online.lastSnapN = 0; online.pred = []; online.predBlock = 0;
@@ -1487,10 +1517,12 @@
         if (g.online.role === "guest") {
           if (!online.partner || online.reconnecting) { showCoopToast("Arkadaşın bağlı değil"); return true; }
           if (online.partnerAway) { showCoopToast("Arkadaşının dönmesi bekleniyor"); return true; }
+          if (online.sharedPause) { showCoopToast("Oyun durduruldu"); return true; }
           sendInput("m", dx, dy);
           guestPredict(dx, dy);
           return true;
         }
+        if (online.sharedPause) { showCoopToast("Oyun durduruldu"); return true; }
         if (g.netHold) { showCoopToast(online.partner ? "Arkadaşının dönmesi bekleniyor" : "Arkadaşın bağlı değil"); return true; }
         heroUse(g.online.myIdx);
         g.activeHero = g.online.myIdx;
