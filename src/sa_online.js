@@ -1037,7 +1037,7 @@
       // ---------- Mini oyunlar online (Faz L2) ----------
       // Ev sahibi oyunu yönetir; misafirin hamleleri "m" girdisi olarak gelir, durum aynı anlık görüntüyle döner.
       // Başlangıçta 3-2-1 geri sayım: iki taraf aynı anda başlar.
-      var ONLINE_MINIS = ["gems", "sled", "paint", "tag", "tron"];
+      var ONLINE_MINIS = ["gems", "mirror", "sled", "hide", "rhythm", "sumo", "paint", "tag", "tron", "final"];
       function miniMakeOnline(g, role, myIdx) {
         g.online = { role: role, myIdx: myIdx };
         g.ctx = null; heroUse(myIdx); g.activeHero = myIdx;
@@ -1055,7 +1055,10 @@
         if (!g || g.kind !== "mini") return;
         miniMakeOnline(g, "host", myIdxFor(online.ch));
         g.miniWait = true;
-        online.lastLv = { mini: id, ep: online.ep, hc: online.ch };
+        // Final turnuvası: tur bilgisi anlık görüntüyle misafire de gider (g.mini.tour)
+        var tour = miniTourInfo();
+        if (tour) g.mini.tour = tour;
+        online.lastLv = { mini: g.mini.id, ep: online.ep, hc: online.ch, tour: tour || null };
         online.sentKeys = null;
         roomPresence({ lv: online.lastLv, st: null });
         hostPushSnapshot(true);
@@ -1296,7 +1299,10 @@
           online.ch = lv.hc === "gunes" ? "bulut" : "gunes";
           if (ONLINE_MINIS.indexOf(lv.mini) >= 0) {
             miniStart(lv.mini, "online");
-            if (mazeGame && mazeGame.kind === "mini") { miniStopBot(); miniMakeOnline(mazeGame, "guest", myIdxFor(online.ch)); stopMazeWorld(); }
+            if (mazeGame && mazeGame.kind === "mini") {
+              miniStopBot(); miniMakeOnline(mazeGame, "guest", myIdxFor(online.ch)); stopMazeWorld();
+              if (lv.tour && typeof lv.tour.i === "number") { mazeGame.mini.tour = lv.tour; $("gameStageName").textContent = miniName(lv.mini) + " · Tur " + (lv.tour.i + 1) + "/" + (lv.tour.n || 3); }
+            }
           }
           if (online.guestTimer) window.clearInterval(online.guestTimer);
           online.guestTimer = window.setInterval(guestTick, 100);
