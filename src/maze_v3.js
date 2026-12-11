@@ -1216,6 +1216,42 @@
           physicsIssues: physics.issues,
           physicsMinSteps: physics.minSteps
         };
+        // ===== Anlamlı yerleşim (10 Aralık 2026, kullanıcı geri bildirimi): engel dolanılabiliyorsa ya da hiçbir şeyi
+        // korumuyorsa, lav kavşağa düşmüşse bölüm yeniden üretilir.
+        var BLOCKER_TYPES = { gate: 1, ldoor: 1, tgate: 1, lgate: 1, fire: 1, lava: 1, iceblock: 1, hgate: 1 };
+        var REWARD_SET = { shard: 1, chest: 1, gkey: 1, cage: 1, key: 1, lever: 1, box: 1, boots: 1, guitar: 1, dye: 1, dog: 1, cat: 1, kchest: 1, ckey: 1, plate: 1, water: 1, bucket: 1, hplate: 1 };
+        function reachWithout(blockedKey) {
+          var seen = {}, q = [start];
+          seen[mazeKey(start.x, start.y)] = true;
+          for (var ri = 0; ri < q.length; ri += 1) {
+            var rc = q[ri], ro = objects[mazeKey(rc.x, rc.y)];
+            var nbs = ro && ro.type === "portal" && ro.pair ? [ro.pair] : MAZE_DIRS.map(function (d) { return { x: rc.x + d.x, y: rc.y + d.y }; });
+            nbs.forEach(function (nb) {
+              var nk = mazeKey(nb.x, nb.y);
+              if (seen[nk] || nk === blockedKey || !open(nb.x, nb.y)) return;
+              seen[nk] = true; q.push(nb);
+            });
+          }
+          return seen;
+        }
+        var reachAll = reachWithout(null);
+        var rewardKeys = Object.keys(objects).filter(function (k) { return REWARD_SET[objects[k].type] && reachAll[k]; });
+        var bypassable = [], emptyGuards = [], lavaJunctions = [];
+        Object.keys(objects).forEach(function (k) {
+          var o = objects[k];
+          if (!BLOCKER_TYPES[o.type]) return;
+          var xy = k.split(",").map(Number), inf = info[k];
+          if (o.type === "lava") {
+            var openN = MAZE_DIRS.filter(function (d) { return open(xy[0] + d.x, xy[1] + d.y); }).length;
+            if (openN >= 3) lavaJunctions.push(k);
+          }
+          var r = reachWithout(k);
+          if (inf && inf.onPath) { if (r[mazeKey(goal.x, goal.y)]) bypassable.push(o.type + "@" + k); }
+          else if (rewardKeys.every(function (rk) { return r[rk]; })) emptyGuards.push(o.type + "@" + k);
+        });
+        quality.bypassableBlockers = bypassable;
+        quality.emptyGuards = emptyGuards;
+        quality.lavaJunctions = lavaJunctions;
         quality.issues = [];
         if (quality.pathLength < minGoalReq) quality.issues.push("short-goal-path");
         if (level >= 3 && pathTurns < GAMEPLAY_STANDARDS.minPathTurns) quality.issues.push("few-path-turns");
@@ -1231,6 +1267,9 @@
         var branchFloor = quality.pathLength >= 36 ? 1 : reqBranches;
         if (quality.branchCount < branchFloor && level >= 3) quality.issues.push("no-reward-branch");
         if (!physics.solvable || physics.issues.length) quality.issues.push("physics-unsolvable");
+        if (bypassable.length) quality.issues.push("bypassable-blocker");
+        if (emptyGuards.length) quality.issues.push("blocker-guards-nothing");
+        if (lavaJunctions.length) quality.issues.push("lava-at-junction");
         quality.ok = quality.issues.length === 0;
         return { objects: objects, vents: vents, wisps: wisps, shadows: shadows, shards: shards, required: required, pathLength: L - 1, portals: portals, duo: duo, optExtra: optExtra, quality: quality };
       }
