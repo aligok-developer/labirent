@@ -194,6 +194,8 @@
         g1.appendChild(sexes);
         var grid = document.createElement("div"); grid.className = "ready-presets";
         var shown = 0;
+        var styled = typeof stilPresetThumbs === "function" ? stilPresetThumbs(GEN_PRESETS.map(function (p) { return p.r; })) : null;
+        grid.classList.toggle("is-styled", Boolean(styled));
         GEN_PRESETS.forEach(function (p, i) {
           if (skinEd.cat !== "all" && p.c !== skinEd.cat) return;
           if (skinEd.sexF !== "all" && p.r.sex !== skinEd.sexF) return;
@@ -202,7 +204,8 @@
           b.type = "button"; b.className = "ready-preset";
           var same = r && JSON.stringify(r) === JSON.stringify(p.r);
           b.setAttribute("aria-pressed", String(Boolean(same)));
-          b.innerHTML = '<svg viewBox="0 0 52 72" aria-hidden="true">' + presetThumbs[i] + "</svg><span>" + p.t + "</span>";
+          var art = styled && styled[i] ? '<image href="' + styled[i] + '" x="0" y="0" width="52" height="72" preserveAspectRatio="xMidYMax meet" style="image-rendering:auto"/>' : presetThumbs[i];
+          b.innerHTML = '<svg viewBox="0 0 52 72" aria-hidden="true">' + art + "</svg><span>" + p.t + "</span>";
           b.addEventListener("click", function () { applyRecipe(JSON.parse(JSON.stringify(p.r))); });
           grid.appendChild(b);
         });
