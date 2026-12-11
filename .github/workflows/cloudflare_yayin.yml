@@ -1,0 +1,66 @@
+name: Cloudflare yayını
+
+# main'e her gönderimde aktarıcıyı (online/cf_worker.js) ve Pages sitesini (docs/) Cloudflare'e yayınlar.
+# Gerekli: depo sırrı CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit + Workers Scripts: Edit izinli API anahtarı).
+# Sır yoksa iş hata vermeden atlanır; elle yayın için tools/cloudflare_yayinla.bat kullanılabilir.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'online/cf_worker.js'
+      - 'online/wrangler.toml'
+      - '.github/workflows/cloudflare_yayin.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-yayin
+  cancel-in-progress: false
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 1371d16b9279c0c622ed2b0fdacbd52c
+    steps:
+      - name: Anahtar var mı
+        id: anahtar
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN sırrı yok; yayın atlandı." >> "$GITHUB_STEP_SUMMARY"
+            echo "var=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "var=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.anahtar.outputs.var == '1'
+      - uses: actions/setup-node@v4
+        if: steps.anahtar.outputs.var == '1'
+        with:
+          node-version: '20'
+      - name: wrangler kur
+        if: steps.anahtar.outputs.var == '1'
+        run: npm install --prefix "$RUNNER_TEMP/wr" wrangler@4 --no-audit --no-fund
+      - name: Aktarıcıyı yayınla
+        if: steps.anahtar.outputs.var == '1'
+        working-directory: online
+        run: '"$RUNNER_TEMP/wr/node_modules/.bin/wrangler" deploy'
+      - name: Pages sitesini yayınla
+        if: steps.anahtar.outputs.var == '1'
+        run: '"$RUNNER_TEMP/wr/node_modules/.bin/wrangler" pages deploy docs --project-name labirent --branch main --commit-hash "$GITHUB_SHA" --commit-message "$(git log -1 --format=%s | head -c 300)"'
+      - name: Canlı denetim
+        if: steps.anahtar.outputs.var == '1'
+        run: |
+          sleep 5
+          n=$(curl -s -A "Mozilla/5.0 (labirent-ci)" --max-time 20 https://labirent-relay.betteraligok.workers.dev/ice | python3 -c "import sys,json;d=json.load(sys.stdin);print(sum(len(s['urls']) if isinstance(s['urls'],list) else 1 for s in d['iceServers']))")
+          echo "ICE adres sayısı: $n"; test "$n" -le 4
+          yerel=$(md5sum < docs/index.html | cut -d' ' -f1)
+          for i in 1 2 3 4 5 6; do
+            canli=$(curl -s -A "Mozilla/5.0 (labirent-ci)" --max-time 30 "https://labirent.pages.dev/?nc=$GITHUB_SHA$i" | md5sum | cut -d' ' -f1)
+            [ "$canli" = "$yerel" ] && break; sleep 10
+          done
+          echo "Pages: canlı=$canli yerel=$yerel"; test "$canli" = "$yerel"
+          echo "Aktarıcı ve Pages yayında ($GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
