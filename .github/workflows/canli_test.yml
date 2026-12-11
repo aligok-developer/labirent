@@ -35,8 +35,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Playwright (imajda hazır)
-        run: python3 -c "import playwright; print('playwright hazır')"
+      - name: Playwright (tarayıcılar imajda hazır, yalnız Python paketi)
+        run: python3 -m pip install "playwright==1.63.0" || python3 -m pip install --break-system-packages "playwright==1.63.0"
       - name: Relay sağlık
         run: python3 -c "import urllib.request; print(urllib.request.urlopen('https://labirent-relay.betteraligok.workers.dev/healthz', timeout=30).read().decode())"
       - name: Canlı test
