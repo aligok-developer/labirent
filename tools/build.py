@@ -64,6 +64,7 @@ head = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10131d">
   <title>Labirent</title>
+  <meta name="kl-surum" content="%%KL_SURUM%%">
   <link rel="preconnect" href="https://labirent-relay.betteraligok.workers.dev" crossorigin>
   <meta name="description" content="İki kahramanlı bulmaca-labirent oyunu: ateş ve su birlikte kalbe ulaşır. 200 bölüm, 10 mini oyun, online ya da aynı cihazda birlikte oyna. Ücretsiz, tarayıcıda çalışır.">
   <meta property="og:type" content="website">
@@ -80,7 +81,7 @@ tail = open(SRC+'/sa_app_tail.js', encoding='utf-8').read()
 tail = tail.replace('%%SKIN_EDITOR%%', open(SRC+'/sa_skin_gen.js', encoding='utf-8').read() + open(SRC+'/sa_skin.js', encoding='utf-8').read())
 tail = tail.replace('%%MAPART%%', open(SRC+'/sa_mapart.js', encoding='utf-8').read())
 tail = tail.replace('%%ONLINE%%', open(SRC+'/sa_online.js', encoding='utf-8').read())
-tail = tail.replace('%%GLOBAL%%', open(SRC+'/sa_global.js', encoding='utf-8').read() + open(SRC+'/sa_scroll.js', encoding='utf-8').read() + (open(SRC+'/sa_adventure.js', encoding='utf-8').read() + open(SRC+'/sa_mini.js', encoding='utf-8').read() + open(SRC+'/sa_anim.js', encoding='utf-8').read() + open(SRC+'/sa_music.js', encoding='utf-8').read() + open(SRC+'/sa_hero.js', encoding='utf-8').read() + open(SRC+'/sa_arena.js', encoding='utf-8').read() + open(SRC+'/sa_hint.js', encoding='utf-8').read() + open(SRC+'/sa_story.js', encoding='utf-8').read() + open(SRC+'/sa_erisim.js', encoding='utf-8').read() + open(SRC+'/sa_stil.js', encoding='utf-8').read() + open(SRC+'/sa_hd.js', encoding='utf-8').read() + open(SRC+'/sa_genel.js', encoding='utf-8').read() + DIL_SOZLUK_JS + open(SRC+'/sa_dil.js', encoding='utf-8').read()).replace('%%ADVLEVELS%%', __import__('json').dumps({k: {kk: v[kk] for kk in ('name', 'intro', 't', 'map', 'macro', 'hs') if kk in v} for k, v in __import__('json').load(open(os.path.join(ROOT,'levels','levels.json'), encoding='utf-8')).items()}, ensure_ascii=False)))
+tail = tail.replace('%%GLOBAL%%', open(SRC+'/sa_global.js', encoding='utf-8').read() + open(SRC+'/sa_scroll.js', encoding='utf-8').read() + (open(SRC+'/sa_adventure.js', encoding='utf-8').read() + open(SRC+'/sa_mini.js', encoding='utf-8').read() + open(SRC+'/sa_anim.js', encoding='utf-8').read() + open(SRC+'/sa_music.js', encoding='utf-8').read() + open(SRC+'/sa_hero.js', encoding='utf-8').read() + open(SRC+'/sa_arena.js', encoding='utf-8').read() + open(SRC+'/sa_hint.js', encoding='utf-8').read() + open(SRC+'/sa_story.js', encoding='utf-8').read() + open(SRC+'/sa_erisim.js', encoding='utf-8').read() + open(SRC+'/sa_stil.js', encoding='utf-8').read() + open(SRC+'/sa_hd.js', encoding='utf-8').read() + open(SRC+'/sa_genel.js', encoding='utf-8').read() + open(SRC+'/sa_hiz.js', encoding='utf-8').read() + DIL_SOZLUK_JS + open(SRC+'/sa_dil.js', encoding='utf-8').read()).replace('%%ADVLEVELS%%', __import__('json').dumps({k: {kk: v[kk] for kk in ('name', 'intro', 't', 'map', 'macro', 'hs') if kk in v} for k, v in __import__('json').load(open(os.path.join(ROOT,'levels','levels.json'), encoding='utf-8')).items()}, ensure_ascii=False)))
 pixi = open(SRC+'/vendor/pixi.min.js', encoding='utf-8').read()
 assert '</script' not in pixi
 zzfx = open(SRC+'/vendor/zzfxm.js', encoding='utf-8').read()
@@ -117,12 +118,19 @@ def kucult_html(html):
     html = re.sub(r'<script>(.*?)</script>', js, html, flags=re.S)
     i = html.index('</head>')
     return re.sub(r'(<style id="[^"]+">)(.*?)</style>', css, html[:i], flags=re.S) + html[i:]
+son = kucult_html(full.replace(hook,''))
+# Sürüm (L15): yayın sayfasının içerik özeti; sayfadaki meta etikete ve sw.js'e yazılır (aynı kaynak = aynı sürüm).
+import hashlib
+KL_SURUM = hashlib.sha256(son.encode('utf-8')).hexdigest()[:12]
+son = son.replace('%%KL_SURUM%%', KL_SURUM)
+assert 'window.__kl={' not in son.replace(' ','')
 test_path=os.path.join(OUT,'_kl_test.html')
 if os.path.basename(os.path.normpath(OUT)).lower() == 'docs':
     if os.path.exists(test_path): os.remove(test_path)
 else:
-    open(test_path,'w',encoding='utf-8').write(kucult_html(test_full))
-son = kucult_html(full.replace(hook,''))
-assert 'window.__kl={' not in son.replace(' ','')
+    open(test_path,'w',encoding='utf-8').write(kucult_html(test_full).replace('%%KL_SURUM%%', KL_SURUM))
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(son)
-print("built", len(full), "->", len(son))
+sw = open(SRC+'/sw.js', encoding='utf-8').read().replace('%%KL_SURUM%%', KL_SURUM)
+assert KL_SURUM in sw
+open(os.path.join(OUT,'sw.js'),'w',encoding='utf-8').write(sw)
+print("built", len(full), "->", len(son), "surum", KL_SURUM)
