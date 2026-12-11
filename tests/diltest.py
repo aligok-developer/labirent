@@ -51,7 +51,9 @@ TR_CHARS = set("çğıöşüÇĞİÖŞÜâîû")
 # Türkçe harf içermeyen sık Türkçe sözcükler (ör. "≤ 31 hamle", "Solo listesi" bu yüzden kaçmıştı)
 TR_WORDS = {"hamle", "hamleler", "listesi", "oyun", "oyunu", "oyuna", "ve", "ile", "bir", "sonra", "devam", "kapat", "tamam",
             "geri", "kalp", "kalbe", "yeni", "hazir", "yok", "var", "tur", "oda", "odaya", "katil", "sen", "ben", "kez", "kere",
-            "en", "son", "sana", "seni", "bana", "ama", "daha", "kadar", "yine", "hep", "gibi", "bu", "da", "de", "mi"}
+            "en", "son", "sana", "seni", "bana", "ama", "daha", "kadar", "yine", "hep", "gibi", "bu", "da", "de", "mi",
+            "kahraman", "kahramanlar", "mavi", "turuncu", "kirmizi", "sari", "yesil", "mor", "pembe", "beyaz", "siyah",
+            "ayarlar", "oyna", "basla", "bolum", "dunya", "harita", "karakter", "arkadas", "ses", "muzik", "yardim", "ipucu"}
 WORD_RE = re.compile(r"[A-Za-z']+")
 
 
@@ -116,6 +118,11 @@ async def main():
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.on("console", lambda m: m.type == "error" and "GL Driver" not in m.text and not NET_ENV.search(m.text) and errs.append(m.text[:160]))
             await pg.goto(url); await bekle(pg, 600)
+            # İlk açılıştaki isim ekranı (L15'te bulunan çevrilmemiş etiketler) diğer ekranlardan önce taranır
+            # (test sürümünde kendiliğinden açılmaz: elle gösterilip taranır, sonra gizlenir)
+            await pg.evaluate("()=>{const o=document.getElementById('ovNames'); if(o) o.hidden=false}"); await bekle(pg, 200)
+            await tara(pg, "ilk_isim_ekrani", sonuc, overflows)
+            await pg.evaluate("()=>{const o=document.getElementById('ovNames'); if(o) o.hidden=true}")
 
             init = await pg.evaluate("() => ({lang:__kl.dil.lang, hlang:document.documentElement.lang, title:document.title, dict:__kl.dil.sozlukBoyu(), a:document.getElementById('nameBulut').value, l:document.getElementById('nameGunes').value})")
             if init["lang"] != "en" or init["hlang"] != "en" or init["title"] != "Maze":
