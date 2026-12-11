@@ -25,6 +25,7 @@ done
 out=$(python3 "$ROOT/tools/yapi_denetle.py" 2>&1 | tail -1); [ "$out" = "YAPI OK" ] && ok "Ad ve klasör standardı" || bad "Yapı: $(python3 "$ROOT/tools/yapi_denetle.py" | head -3)"
 out=$(python3 "$ROOT/tools/icerik_tara.py" 2>&1 | tail -1); [ "$out" = "ICERIK OK" ] && ok "İçerik taraması (kişisel/romantik iz yok)" || bad "İçerik taraması: $(python3 "$ROOT/tools/icerik_tara.py" | head -5)"
 out=$(timeout 300 python3 "$ROOT/tests/sweep.py" 2>&1 | tail -1); echo "$out" | grep -q "ERR none" && ok "Ekran taraması" || bad "Ekran taraması: $out"
+out=$(timeout 600 python3 "$ROOT/tests/maymuntest.py" 400 7 2>&1 | grep MAYMUN); echo "$out" | grep -q "MAYMUN OK" && ok "Rastgele kullanıcı testi (telefon/masaüstü/yatay, 1.200 dokunuş ve tuş, JS hatası yok)" || bad "Rastgele kullanıcı: $out"
 out=$(timeout 300 python3 "$ROOT/tests/minitest.py" 2>&1 | tail -1); [ "$out" = "ERR []" ] && ok "Mini oyunlar" || bad "Mini oyunlar: $out"
 out=$(timeout 300 python3 "$ROOT/tests/onlinetest.py" 2>&1); echo "$out" | grep -q "^ERR \[\]" && [ "$(echo "$out" | grep -c "'complete': True, 'title'")" -ge 4 ] && ok "Online (iki sekme)" || bad "Online: $(echo "$out" | tail -2)"
 out=$(timeout 120 python3 "$ROOT/tests/hdtest.py" 2>&1 | grep HDSONUC); echo "$out" | grep -q "HDSONUC OK" && ok "Yeni görünüm (HD, PixiJS)" || bad "Yeni görünüm: $out"

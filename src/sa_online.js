@@ -818,6 +818,9 @@
           if (online.role === "host") lobbyPresence({ klhost: { code: online.code, ch: online.ch, busy: true } });
           showCoopToast("Arkadaşın bağlandı!");
           playHug();
+          // Ortak duraklatma: yeni gelenin sayacı baştan başlar; süren duraklatma ona yeniden bildirilir
+          lastPzSeen = 0;
+          if (online.sharedPause) { online.pauseSeq = (online.pauseSeq || 0) + 1; roomPresence({ pz: online.pauseSeq }); }
           renderCoopOnline();
           // Yeni (ya da geri gelen) partner tam durumu hemen alsın
           if (online.role === "host" && mazeGame && mazeGame.online) { online.sentKeys = null; hostPushSnapshot(true); }

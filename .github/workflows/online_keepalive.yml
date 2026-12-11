@@ -1,9 +1,9 @@
-name: Online relay keepalive
+name: Online relay sağlık denetimi
 
 on:
   schedule:
-    # Yalnız 07:00–03:00 Türkiye saati (UTC 04–23); sunucu da kendini aynı aralıkta uyanık tutar (online/server.js)
-    - cron: '7-57/10 4-23 * * *'
+    # Cloudflare aktarıcısı uyumaz; bu iş saatte bir yalnız ayakta olduğunu denetler (düşerse iş kırmızı olur, e-posta gelir)
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Wake and verify the online relay
+      - name: Cloudflare aktarıcısını denetle
         run: |
-          response="$(curl --fail --silent --show-error --max-time 90 https://labirent-eu.onrender.com/healthz)"
+          response="$(curl --fail --silent --show-error --max-time 20 https://labirent-relay.betteraligok.workers.dev/healthz)"
           printf '%s' "$response" | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data.get("ok") is True, data'
