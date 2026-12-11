@@ -11894,6 +11894,8 @@ window.KLZZFX = (function () {
         g1.appendChild(sexes);
         var grid = document.createElement("div"); grid.className = "ready-presets";
         var shown = 0;
+        var styled = typeof stilPresetThumbs === "function" ? stilPresetThumbs(GEN_PRESETS.map(function (p) { return p.r; })) : null;
+        grid.classList.toggle("is-styled", Boolean(styled));
         GEN_PRESETS.forEach(function (p, i) {
           if (skinEd.cat !== "all" && p.c !== skinEd.cat) return;
           if (skinEd.sexF !== "all" && p.r.sex !== skinEd.sexF) return;
@@ -11902,7 +11904,8 @@ window.KLZZFX = (function () {
           b.type = "button"; b.className = "ready-preset";
           var same = r && JSON.stringify(r) === JSON.stringify(p.r);
           b.setAttribute("aria-pressed", String(Boolean(same)));
-          b.innerHTML = '<svg viewBox="0 0 52 72" aria-hidden="true">' + presetThumbs[i] + "</svg><span>" + p.t + "</span>";
+          var art = styled && styled[i] ? '<image href="' + styled[i] + '" x="0" y="0" width="52" height="72" preserveAspectRatio="xMidYMax meet" style="image-rendering:auto"/>' : presetThumbs[i];
+          b.innerHTML = '<svg viewBox="0 0 52 72" aria-hidden="true">' + art + "</svg><span>" + p.t + "</span>";
           b.addEventListener("click", function () { applyRecipe(JSON.parse(JSON.stringify(p.r))); });
           grid.appendChild(b);
         });
@@ -18664,6 +18667,38 @@ window.KLZZFX = (function () {
         });
         return urls;
       }
+      // Karakter Atölyesi "Hazır" galerisi: kartlar seçili stilde çizilir (piksel stilde ve klasik görünümde eski piksel kartlar).
+      // Hepsi aynı ölçekte kırpılır (uzun saçlı karakter küçük görünmesin diye ortak çerçeve); stil başına bir kez üretilir.
+      var STIL_PRESET = { key: "", urls: null };
+      function stilPresetThumbs(recipes) {
+        if (typeof HD_DEF === "undefined" || typeof hdDrawHero !== "function") return null;
+        var L = hdLook();
+        if (L.mode !== "hd" || L.char === "piksel" || !recipes || !recipes.length) return null;
+        var key = L.char + "|" + stilHash(JSON.stringify(recipes));
+        if (STIL_PRESET.key === key) return STIL_PRESET.urls;
+        var W = 300, H = 420, OX = 150, OY = 400, S = 200, cvs = [], minX = W, minY = H, maxX = 0, maxY = 0;
+        try {
+          recipes.forEach(function (rc) {
+            var c = document.createElement("canvas"); c.width = W; c.height = H;
+            var x = c.getContext("2d"); x.translate(OX, OY);
+            hdDrawHero(x, stilFromRecipe(rc), stilAnim("bulut", "front", 0), S, 1000, hdEye(HD_DEF.bulut.light));
+            var px = x.getImageData(0, 0, W, H).data;
+            for (var y = 0; y < H; y += 3) for (var xx = 0; xx < W; xx += 3) if (px[(y * W + xx) * 4 + 3] > 20) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+            cvs.push(c);
+          });
+        } catch (e) { return null; }
+        if (maxY <= minY) return null;
+        var bot = Math.min(H, maxY + 4), hh = bot - (minY - 4), ww = 2 * Math.max(OX - minX, maxX - OX) + 8;
+        if (ww > hh * 52 / 72) hh = ww * 72 / 52; else ww = hh * 52 / 72;
+        var urls = cvs.map(function (c) {
+          var o = document.createElement("canvas"); o.width = 104; o.height = 144;
+          var ox = o.getContext("2d"); ox.imageSmoothingQuality = "high";
+          ox.drawImage(c, OX - ww / 2, bot - hh, ww, hh, 0, 0, 104, 144);
+          return o.toDataURL("image/png");
+        });
+        STIL_PRESET = { key: key, urls: urls };
+        return urls;
+      }
       function stilSemboller() {
         if (typeof SKIN_CHARS === "undefined" || typeof HD_DEF === "undefined") return;
         var L = hdLook(), st = L.char, aktif = L.mode === "hd" && st !== "piksel", ids = stilSemIds();
@@ -18730,6 +18765,8 @@ window.KLZZFX = (function () {
             if (typeof skinEd !== "undefined") skinEd.dirty = true;
             STIL_AT.openAt = performance.now();
             stilAtolyeChips(); stilSemboller();
+            // Hazır galerisi de yeni stilde çizilsin
+            if (typeof renderReady === "function" && typeof skinEd !== "undefined" && skinEd.mode === "ready") renderReady();
           });
           box.appendChild(b);
         });
