@@ -18,6 +18,10 @@ Bu sözleşme, Android/iOS paketlerinden bağımsız olarak web, masaüstü ve o
 | Başlangıç çevresi | İlk `3` karo içinde tehdit/zehir yok | Oyuncuya güvenli başlangıç alanı bırakır |
 | Tam fizik doğrulaması (`physicsSolvable`) | Buz kayması, bant, lav atlama, ateş/su/kova, buz bloğu, anahtar, sandık, şalter, plaka, ayna/ışık, çöken zemin ve portalı simüle eden durum-uzayı çözücü `true` döner | Gerçekten geçilemeyen (imkânsız) harita üretimini %0'a indirir |
 | Online determinizm | Host tohumu misafire aynen gönderilir | İki oyuncuda farklı harita oluşmaz |
+| Dolanılan engel (`bypassable-blocker`) | Çözüm yolundaki engel (kapı, kilitli kapı, zamanlı kapı, ışık kapısı, kum saati kapısı, ateş, lav, buz bloğu) kaldırıldığında kalbe başka yoldan ulaşılabiliyorsa bölüm yeniden üretilir | Oyuncunun yanından dolaşıp geçtiği engel anlamsızdır |
+| Boş engel (`blocker-guards-nothing`) | Yol dışındaki engel kaldırıldığında hiçbir ödüle (elmas, sandık, anahtar, kafes, şalter, plaka…) yeni erişim açılmıyorsa bölüm yeniden üretilir | Boş köşeyi kapatan kapı oyuncuyu yanıltır |
+| Kavşakta lav (`lava-at-junction`) | Lav 3 ya da daha çok açık komşulu karede olmaz | Lav, koridorda düz çizgide atlanacak bir engeldir (Bulut lavdan düz atlar) |
+| Zamanlı kapı plakası | Plaka, zamanlı kapıya yol boyunca 2–9 / 2–8 / 2–6 adım uzaklıkta yerleşir (kolay / orta / zor; `plateSteps`), kapı 11 / 8 / 6 sn açık kalır (`plateTime`); denetim lav atlamasını da hesaba katar | Kapı kapanmadan yetişilebilmeli |
 
 ## Üretim ve test davranışı
 
@@ -29,3 +33,4 @@ Bu sözleşme, Android/iOS paketlerinden bağımsız olarak web, masaüstü ve o
 1. `tests/gameplaytest.py`: 1–100 rastgele tek oyunculu ve co-op bölüm (10.200 tohum), sıfır `quality.issues`, sıfır çözümsüzlük.
 2. `tests/fiziktest.py`: Buz kayması + dikey çıkış, lav + buz ayırımı, kapı-anahtar uzaklık garantisi, erken bitiş engeli ve `physicsSolvable` doğrulama testleri.
 3. 101–200 Macera: `tests/advbot.py` ve `tests/ipucutest.py` yeşil.
+4. `tests/bolumtest.py --tur 2 --bos`: kahramana duyarlı denetim (`tests/s1audit/kahraman.js`) — Bulut lavdan düz atlar, Güneş suya giremez, kum saati süresi, kavşakta lav, dolanılan/boş engel; 1–100 × tek/iki kişi × 3 zorluk × 2 tur.

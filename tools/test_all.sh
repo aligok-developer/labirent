@@ -40,6 +40,7 @@ if command -v node >/dev/null; then
 fi
 out=$(timeout 120 python3 "$ROOT/tests/muziktest.py" 2>&1 | grep MUZIKSONUC); echo "$out" | grep -q "MUZIKSONUC OK" && ok "Müzik (ZzFXM, dünya temaları)" || bad "Müzik: $out"
 out=$(timeout 900 python3 "$ROOT/tests/ipucutest.py" 2>&1 | grep IPUCUSONUC); echo "$out" | grep -q "IPUCUSONUC OK" && ok "İpucu sistemi (100 bölüm, sapma, 3 kademe)" || bad "İpucu: $out"
+out=$(timeout 1800 python3 "$ROOT/tests/bolumtest.py" --tur 2 --bos 2>&1 | grep BOLUMSONUC); echo "$out" | grep -q "BOLUMSONUC OK" && ok "Bölüm denetimi (kahramana göre çözülebilirlik, kum saati süresi, lav kavşağı, boş/dolanılan engel; 1.200 bölüm)" || bad "Bölüm denetimi: $out"
 out=$(timeout 300 python3 "$ROOT/tests/gameplaytest.py" 2>&1 | grep OYUNSTANDARTSONUC); echo "$out" | grep -q "OYUNSTANDARTSONUC OK" && ok "Rastgele oynanış standartları (10.200 seed)" || bad "Oynanış standartları: $out"
 out=$(timeout 120 python3 "$ROOT/tests/abilitymobiletest.py" 2>&1 | grep YETENEKMOBILSONUC); echo "$out" | grep -q "YETENEKMOBILSONUC OK" && ok "Yetenek dairesi (dokun, sürükleyip nişan, tahtayla çakışmaz)" || bad "Mobil yetenek: $out"
 out=$(timeout 300 python3 "$ROOT/tests/hikayetest.py" 2>&1 | grep HIKAYESONUC); echo "$out" | grep -q "HIKAYESONUC OK" && ok "Hikâye sahneleri (41 sahne, 83 panel, akış, taşma)" || bad "Hikâye: $out"
