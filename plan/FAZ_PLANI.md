@@ -14,11 +14,11 @@
 ## 0. Sıradaki faz ve Devir Kontrol Noktası (Checkpoint)
 
 **→ Sıradaki aktif / kalan fazlar:**
-1. **`[~] Faz D1–D3`** — Android Studio cihaz doğrulaması, `@capacitor/assets` uygulama simgesi ve imzalı AAB / mağaza paketi + Linux/macOS `webkittest.py` & gerçek Windows `.exe` testi (kullanıcı / yerel cihaz ortamında).
+1. **`[ ] Faz D1–D3` — kullanıcı kararıyla bekletiliyor (11 Aralık: "iOS ve Android, öncesi kusursuz olana kadar beklesin").** Önce `L14` (kusursuzluk turu) sürer. — Android Studio cihaz doğrulaması, `@capacitor/assets` uygulama simgesi ve imzalı AAB / mağaza paketi + Linux/macOS `webkittest.py` & gerçek Windows `.exe` testi (kullanıcı / yerel cihaz ortamında).
 2. **Opsiyonel Backlog:** `#ovSkin` `Hazır` galeri kartlarında stil uyumlu önizleme (şu an piksel SVG; görsel iş → önce prototip). L12 (5 mini oyun online) ve L13 (ortak duraklatma) 11 Aralık'ta bitti.
 3. **Kullanıcının elinde:** Cloudflare Pages (`labirent.pages.dev`) ve aktarıcı (`labirent-relay`) `wrangler` ile elle yayınlanır; GitHub Pages push'la güncellenir. `online/cf_worker.js` değişince `npx wrangler deploy` (online/), sayfa için `npx wrangler pages deploy docs` gerekir.
 
-**Aktif çalışma (kilit):** `_boş_`
+**Aktif çalışma (kilit):** `Claude · L14 · 11 Aralık 2026 18:20`
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise ya da kesinti/yarım kalma varsa yeni ajan `plan/BASLA.md` Bölüm 3'e göre devir tablosunu ve `git status`'u okuyup kaldığı adımdan devam eder.
 
 ### Son devir noktası (Checkpoint — bir sonraki ajan/sürüm için)
@@ -347,6 +347,13 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 - Çözüm (`sa_online.js` `onlineSetPause`/`readSharedPause`, `sa_app_tail.js` `openPause`/`resumeGame`): durum `pz` alanıyla (+n durdur, -n devam) karşıya gider; iki tarafta menü açılır, ev sahibi oyunu bekletir (süre ve hamleler durur), misafirin hamlesi gönderilmez; kim "Devam" derse ikisi için de sürer. Hata: ev sahibinin `netHold` bayrağı anlık görüntüyle misafire kopyalanıyordu → `SNAP_SKIP`.
 - Test: `tests/onlinepausetest.py` (test_all'da).
 - Gecikme notu (kullanıcı ~30 ms gördü): yerel testlerde hamle gecikmesi birkaç ms, 10 Aralık canlı çok tarayıcılı testte 9–85 ms, İstanbul ↔ ABD makineler arası ~131–147 ms. 30 ms aynı ülkedeki iki oyuncu için iyi bir değerdir; misafir hamlesi zaten yerelde anında tahmin edilir.
+
+### [~] Faz L14 — Kusursuzluk turu (oyun mağazaya hazır olmadan önce) — 11 Aralık 2026 (Claude)
+- **Kullanıcı kararı:** iOS ve Android (D1–D3) oyun kusursuz olana kadar bekler.
+- **Canlı doğrulama (11 Aralık 17:40, kullanıcının bilgisayarındaki tarayıcı, yayındaki GitHub Pages):** Cloudflare aktarıcısı `/healthz` 75–117 ms (uyku yok), oda kurma 0,59 sn, katılma 0,26 sn, bağlantı `doğrudan` 4 ms; ortak duraklatma canlıda iki yönde çalıştı.
+- **Bulunan ve düzeltilenler:** (1) İngilizce'de çevrilmemiş metinler: duraklatma menüsünde "≤ N hamle (M)", bölüm açılış kartında "★ ≤ N hamle", Koleksiyon'da "Solo listesi". `diltest.py` yalnız Türkçe harfli metinleri yakalıyordu → sık Türkçe sözcük listesi eklendi. (2) "Nasıl yürünür?" anlatım kartı klavyeyle hamlede kapanmıyordu (dokunmatik ekranlı dizüstünde tahta görünmüyordu) → ok/WASD ile de kapanır. (3) `canli_test.yml` ve sağlık denetimi hâlâ eski Render adresini kullanıyordu → Cloudflare; keepalive saatlik sağlık denetimine dönüştü (Cloudflare uyumaz).
+- **Yeni test:** `tests/maymuntest.py` (rastgele kullanıcı: telefon/masaüstü/yatay, iki dil, görünen düğmelere ve tahtaya rastgele dokunuş + tuş; her JS hatasını son adımlarıyla yazar). 4 tohum × 2.100 adım = 8.400 adımda hata 0; test_all'da 1.200 adım.
+- **Sıradaki adımlar:** online kenar durumları (oyun ortasında kopma/yeniden bağlanma, duraklatma sırasında kopma), Firefox (GitHub canlı testiyle), performans (gerçek cihazda kare hızı), Hazır galeri önizlemesi (prototip önce).
 
 ### Ertelenen teknik işler (fırsat olunca / L12 Backlog)
 - Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).
