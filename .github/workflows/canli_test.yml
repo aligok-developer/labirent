@@ -28,32 +28,25 @@ permissions:
 jobs:
   canli:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Tarayıcılar ve sistem kitaplıkları hazır gelen resmî imaj: apt kurulumu yok
+    # (11 Aralık'ta runner'da `playwright install --with-deps` iki kez 15–25 dk takıldı)
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.63.0-noble
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Playwright ve tarayıcılar
-        timeout-minutes: 15
-        env:
-          DEBIAN_FRONTEND: noninteractive
-        run: |
-          sudo apt-get update -qq
-          # Sürüm sabit: 11 Aralık'ta en yeni sürümün sistem paketi kurulumu 25 dk takıldı
-          pip install "playwright==1.63.0"
-          python -m playwright install-deps chromium firefox webkit
-          python -m playwright install chromium firefox webkit
+      - name: Playwright (imajda hazır)
+        run: python3 -c "import playwright; print('playwright hazır')"
       - name: Relay sağlık
-        run: curl -s --max-time 90 https://labirent-relay.betteraligok.workers.dev/healthz; echo
+        run: python3 -c "import urllib.request; print(urllib.request.urlopen('https://labirent-relay.betteraligok.workers.dev/healthz', timeout=30).read().decode())"
       - name: Canlı test
         env:
           KL_SHOTS: canli_shots
         run: |
           if [ "${{ inputs.mode }}" = "guest" ]; then
-            python tests/canlitest.py --mode guest --code "${{ inputs.code }}" --browser "${{ inputs.browser }}" --sure "${{ inputs.sure }}"
+            python3 tests/canlitest.py --mode guest --code "${{ inputs.code }}" --browser "${{ inputs.browser }}" --sure "${{ inputs.sure }}"
           else
-            python tests/canlitest.py --mode pair --browsers "${{ inputs.browsers }}"
+            python3 tests/canlitest.py --mode pair --browsers "${{ inputs.browsers }}"
           fi
       - name: Ekran görüntüleri
         if: always()
