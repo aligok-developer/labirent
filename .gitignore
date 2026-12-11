@@ -6,3 +6,4 @@ node_modules/
 /tmp/
 *.mp3
 paketler/
+tests/s1audit/res.json

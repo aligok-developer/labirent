@@ -1242,11 +1242,6 @@
         var issues = [];
         var h = grid.length, w = h ? grid[0].length : 0;
         function isOpen(x, y) { return x >= 0 && y >= 0 && x < w && y < h && grid[y][x] === 0; }
-        function oc(x, y) {
-          var n = 0;
-          for (var i = 0; i < 4; i += 1) if (isOpen(x + MAZE_DIRS[i].x, y + MAZE_DIRS[i].y)) n += 1;
-          return n;
-        }
         // 1) Statik geometri & yan yana sıkışma denetimi (buz/bant/lav kavşakta veya bitişiğinde olamaz)
         Object.keys(objects).forEach(function (k) {
           var o = objects[k];

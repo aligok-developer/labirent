@@ -252,7 +252,7 @@
             var peer = { sameTab: false, kind: "viewer", presence: {} };
             // ---- Doğrudan bağlantı (WebRTC DataChannel). Relay buluşma, kayıt ve yedek yoludur.
             // Her yama bir sıra numarası (_s) taşır; iki yoldan gelen yamalar anahtar bazında en yeniyle birleşir.
-            var serverV = 0, sendSeq = 0, keySeq = {}, rtc = null, rtcPend = {}, rtcPendSeq = 0, rtcFlushTimer = null, rtcPingTimer = null;
+            var serverV = 0, sendSeq = 0, keySeq = {}, rtc = null, rtcPend = {}, rtcPendSeq = 0, rtcFlushTimer = null, rtcPingTimer = null, rtcInRetryTimer = null;
             var RTC_ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
             function nextSeq() { sendSeq = Math.max(sendSeq + 1, Date.now()); return sendSeq; }
             function applyPresence(next) {
@@ -280,13 +280,24 @@
               if (!rtc) return;
               var was = rtc.open, r = rtc; rtc = null;
               if (rtcPingTimer) { window.clearInterval(rtcPingTimer); rtcPingTimer = null; }
+              if (rtcInRetryTimer) { window.clearTimeout(rtcInRetryTimer); rtcInRetryTimer = null; }
+              try { if (r.rt) r.rt.close(); } catch (e) {}
               try { if (r.dc) r.dc.close(); } catch (e) {}
               try { r.pc.close(); } catch (e) {}
               // Doğrudan yoldan gidip sunucuya yalnız kaydedilenleri şimdi karşıya da ilet (kayıp olmasın)
               if (was) flushPend(false);
               setPath("relay");
             }
-            function rtcSetupDc(dc) {
+            function rtcSetupDc(dc, isRt) {
+              if (isRt) {
+                rtc.rt = dc;
+                dc.onclose = function () { if (rtc && rtc.rt === dc) rtc.rt = null; };
+                dc.onmessage = function (ev) {
+                  var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+                  if (m.type === "presence") applyPresence(m.presence);
+                };
+                return;
+              }
               rtc.dc = dc;
               dc.onopen = function () {
                 if (!rtc || rtc.dc !== dc) return;
@@ -307,17 +318,18 @@
               rtcClose();
               if (!(serverV >= 3 && typeof window.RTCPeerConnection === "function") || window.__klNoRtc || dead) return null;
               var pc;
-              try { pc = new window.RTCPeerConnection({ iceServers: window.__klRtcIce || signalIce || RTC_ICE, iceCandidatePoolSize: 2 }); } catch (e) { return null; }
-              rtc = { pc: pc, dc: null, open: false, cands: [] };
+              try { pc = new window.RTCPeerConnection({ iceServers: window.__klRtcIce || signalIce || RTC_ICE, iceCandidatePoolSize: 4 }); } catch (e) { return null; }
+              rtc = { pc: pc, dc: null, rt: null, open: false, cands: [] };
               var me = rtc;
               pc.onicecandidate = function (e) { if (e.candidate && rtc === me) rawSend({ type: "rtc", data: { c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate } }); };
               pc.onconnectionstatechange = function () { if (rtc === me && (pc.connectionState === "failed" || pc.connectionState === "closed")) rtcClose(); };
               if (initiator) {
-                rtcSetupDc(pc.createDataChannel("kl", { ordered: true }));
+                rtcSetupDc(pc.createDataChannel("kl", { ordered: true }), false);
+                try { rtcSetupDc(pc.createDataChannel("kl-rt", { ordered: false, maxRetransmits: 0 }), true); } catch (e) {}
                 pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
                   .then(function () { if (rtc === me) rawSend({ type: "rtc", data: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } } }); })
                   .catch(function () { if (rtc === me) rtcClose(); });
-              } else pc.ondatachannel = function (e) { if (rtc === me) rtcSetupDc(e.channel); };
+              } else pc.ondatachannel = function (e) { if (rtc === me) rtcSetupDc(e.channel, e.channel && e.channel.label === "kl-rt"); };
               // NAT geçilemezse (simetrik NAT vb.) 10 sn sonra vazgeç: relay yolu zaten çalışıyor
               window.setTimeout(function () { if (rtc === me && !me.open) rtcClose(); }, 10000);
               return me;
@@ -376,16 +388,36 @@
             }
             var room = {
               presence: function (patch) {
-                var sq = nextSeq(), body = {};
-                Object.keys(patch || {}).forEach(function (k) { body[k] = patch[k]; });
+                var sq = nextSeq(), body = {}, ks = Object.keys(patch || {});
+                ks.forEach(function (k) { body[k] = patch[k]; });
                 body._s = sq;
                 if (rtcOpen()) {
-                  try { rtc.dc.send(JSON.stringify({ type: "presence", presence: body })); }
-                  catch (e) { rtcClose(); rawSend({ type: "presence", presence: body }); return; }
+                  var payload = JSON.stringify({ type: "presence", presence: body });
+                  var useRt = Boolean(rtc.rt && rtc.rt.readyState === "open" && ks.length && ks.every(function (k) {
+                    if (k === "in") return true;
+                    if (k === "st" && patch.st) return !patch.st.full && !patch.st.end && !patch.st.o && !(patch.st.fx && patch.st.fx.length);
+                    return false;
+                  }));
+                  var sent = false;
+                  if (useRt) { try { rtc.rt.send(payload); sent = true; } catch (e) {} }
+                  if (!sent) {
+                    try { rtc.dc.send(payload); sent = true; }
+                    catch (e) { rtcClose(); rawSend({ type: "presence", presence: body }); return; }
+                  } else if (patch && patch.in && Array.isArray(patch.in.q) && patch.in.q.length) {
+                    var tailSeq = patch.in.q[patch.in.q.length - 1][0];
+                    if (rtcInRetryTimer) { window.clearTimeout(rtcInRetryTimer); rtcInRetryTimer = null; }
+                    rtcInRetryTimer = window.setTimeout(function () {
+                      rtcInRetryTimer = null;
+                      if (!dead && rtcOpen() && online.ackIn < tailSeq && online.inQ && online.inQ.length) {
+                        var retryBody = { in: { sid: online.sid, q: online.inQ.slice() }, _s: nextSeq() };
+                        try { rtc.dc.send(JSON.stringify({ type: "presence", presence: retryBody })); } catch (e) {}
+                      }
+                    }, 85);
+                  }
                   // Sunucu da son durumu bilsin (yeniden katılan için) ama karşıya ikinci kez yollamasın
-                  Object.keys(patch || {}).forEach(function (k) { rtcPend[k] = patch[k]; });
+                  ks.forEach(function (k) { rtcPend[k] = patch[k]; });
                   rtcPendSeq = sq;
-                  if (!rtcFlushTimer) rtcFlushTimer = window.setTimeout(function () { rtcFlushTimer = null; flushPend(true); }, 600);
+                  if (!rtcFlushTimer) rtcFlushTimer = window.setTimeout(function () { rtcFlushTimer = null; flushPend(true); }, 500);
                   return;
                 }
                 flushPend(false);
@@ -1031,7 +1063,7 @@
         (function count() {
           if (mazeGame !== g || online.ep !== ep || g.complete) return;
           if (g.paused) { window.setTimeout(count, 300); return; }
-          if (n > 0) { showMazeFloatText(String(n), cx, cy, "gold"); sound(440, .08, "sine"); n -= 1; hostPushSnapshot(false); window.setTimeout(count, 800); return; }
+          if (n > 0) { showMazeFloatText(String(n), cx, cy, "gold"); sound(440, .08, "sine"); n -= 1; hostPushSnapshot(false); window.setTimeout(count, 1000); return; }
           g.miniWait = false; g.started = true;
           showMazeFloatText("Başla!", cx, cy, "gold"); sound(880, .12, "sine");
           try { dismissMazeBanner(); } catch (error) {}
@@ -1393,7 +1425,11 @@
       function predFree(g, x, y, idx) {
         if (!g.grid[y] || g.grid[y][x] !== 0) return false;
         var o = mazeObjAt(x, y);
-        if (o && !PRED_SAFE[o.type]) return false;
+        if (o && !PRED_SAFE[o.type]) {
+          var elemOk = (o.type === "water" && idx === 0) || (o.type === "fire" && idx === 1);
+          var doorOpen = Boolean(o.open && (o.type === "gate" || o.type === "lgate" || o.type === "ldoor"));
+          if (!elemOk && !doorOpen) return false;
+        }
         var hit = function (list) { return (list || []).some(function (e) { return e && e.alive !== false && e.x === x && e.y === y; }); };
         if (g.adv && hit(g.adv.crates)) return false;
         if (hit(g.shadows) || hit(g.wisps)) return false;
@@ -1658,5 +1694,5 @@
       // Davet bağlantısıyla açıldıysa doğrudan Birlikte Oyna ekranına git
       if (pendingInvite) window.setTimeout(function () { try { getRoomApi(); goCoop(); } catch (e) {} }, 0);
       // Oyun açılır açılmaz sunucuyu ve TURN kimlik bilgisini hazırla: oyuncu Birlikte Oyna'ya gelene kadar anında hazır olsun
-      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname)) window.setTimeout(function () { try { wakeSignalServer(); fetchIceServers(); } catch (e) {} }, 150);
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname)) window.setTimeout(function () { try { wakeSignalServer(); fetchIceServers(); } catch (e) {} }, 0);
       $("coopBack").addEventListener("click", goTitle);
