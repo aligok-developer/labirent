@@ -97,7 +97,12 @@
           }
           a.moving = true; a.still = 0; a.idleT = 0; a.idleTurned = false;
           a.walkAmt = Math.min(1, (a.walkAmt || 0) + dt * 18);
-          if (Math.abs(dx) > Math.abs(dy)) { a.face = dx > 0 ? 1 : -1; a.dirY = 0; } else a.dirY = dy > 0 ? 1 : -1;
+          // Duvara çarpma (is-bumping) ileri-geri küçük bir hareket: geri dönüşü yön sayılırsa kahraman ters yöne dönüyordu.
+          // Çarpma sürerken yön çarpmanın kendi yönünden (--bx/--by) alınır.
+          var bumpEl = actor && actor.querySelector(".is-bumping");
+          var bx = bumpEl ? Number(bumpEl.style.getPropertyValue("--bx")) || 0 : 0, by = bumpEl ? Number(bumpEl.style.getPropertyValue("--by")) || 0 : 0;
+          if (bumpEl && (bx || by)) { if (Math.abs(bx) >= Math.abs(by)) { a.face = bx > 0 ? 1 : -1; a.dirY = 0; } else a.dirY = by > 0 ? 1 : -1; }
+          else if (Math.abs(dx) > Math.abs(dy)) { a.face = dx > 0 ? 1 : -1; a.dirY = 0; } else a.dirY = dy > 0 ? 1 : -1;
           if (wasMoving && (f0 !== a.face || y0 !== a.dirY)) { a.turnK = .95; a.blink = .1; }
           a.dist += Math.min(d / cell, .6);
         } else if (a.moving) {
@@ -267,8 +272,11 @@
         var b = hdBuf(p.h.type, w, h), q = b.c.getContext("2d");
         q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, w, h);
         q.translate(w / 2, h * .92);
-        if (p.a.dirY === 0 && p.a.face < 0 && (p.a.moving || p.a.hold)) q.scale(-1, 1);
-        hdDrawHero(q, p.look, p.a, s, now, hdEye(p.light));
+        // Sola bakış: karakter her zaman sağa bakar çizilir, resim aynalanır (12 Aralık düzeltmesi). Önceden çizim
+        // yüzü zaten sola çeviriyor, resim de aynalanıyordu: çift çevirme yüzünden sola yürürken yüz sağa bakıyordu.
+        var sola = p.a.dirY === 0 && p.a.face < 0, f0 = p.a.face;
+        if (sola) { q.scale(-1, 1); p.a.face = 1; }
+        try { hdDrawHero(q, p.look, p.a, s, now, hdEye(p.light)); } finally { p.a.face = f0; }
         b.ox = w / 2; b.oy = h * .92;
         return b;
       }
