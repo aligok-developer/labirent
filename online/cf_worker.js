@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 
-// Labirent sıfır-uyku online aktarıcısı — Cloudflare Workers + Durable Objects (v3 uyumlu, WebSocket Hibernation).
+// Labirent sıfır-uyku online aktarıcısı — Cloudflare Workers + Durable Objects (v3 uyumlu, WebSocket Hibernation) + TURN (/ice).
 // Render ücretsiz planı 15 dk boşta uyuduğu için kesintisiz edge alternatif: 0 ms soğuk başlatma, Türkiye PoP (~40 ms).
 // Her oda kodu (?room=...) tek bir MazeRoom Durable Object örneğine deterministik yönlenir.
 
@@ -9,6 +9,10 @@ const MSG_RATE = 40;
 const MSG_BURST = 80;
 const MAX_RTC_BYTES = 16 * 1024;
 const MAX_ATTACH_BYTES = 14 * 1024;
+const DEFAULT_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+
+let iceCache = null;
+let iceCacheAt = 0;
 
 function normalizeRoom(raw) {
   return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32);
@@ -240,14 +244,52 @@ export class MazeRoom extends DurableObject {
   }
 }
 
+async function getIceServers(env) {
+  const now = Date.now();
+  if (iceCache && now - iceCacheAt < 5 * 60 * 1000) return iceCache;
+  if (!env.TURN_KEY_ID || !env.TURN_KEY_TOKEN) {
+    return { iceServers: DEFAULT_STUN, turn: false };
+  }
+  try {
+    const r = await fetch(
+      `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(env.TURN_KEY_ID)}/credentials/generate-ice-servers`,
+      {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${env.TURN_KEY_TOKEN}`,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({ ttl: 14400 })
+      }
+    );
+    if (r.ok) {
+      const data = await r.json();
+      if (data && Array.isArray(data.iceServers) && data.iceServers.length) {
+        const merged = [...DEFAULT_STUN, ...data.iceServers];
+        iceCache = { iceServers: merged, turn: true };
+        iceCacheAt = now;
+        return iceCache;
+      }
+    }
+  } catch {}
+  return { iceServers: DEFAULT_STUN, turn: false };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cors = { 'access-control-allow-origin': '*', 'cache-control': 'no-store' };
     if (url.pathname === '/healthz') {
       const colo = request.cf && request.cf.colo ? String(request.cf.colo) : '';
-      return new Response(JSON.stringify({ ok: true, v: VERSION, edge: 'cf', colo }), {
+      const hasTurn = Boolean(env.TURN_KEY_ID && env.TURN_KEY_TOKEN);
+      return new Response(JSON.stringify({ ok: true, v: VERSION, edge: 'cf', colo, turn: hasTurn }), {
         headers: { ...cors, 'content-type': 'application/json' }
+      });
+    }
+    if (url.pathname === '/ice') {
+      const ice = await getIceServers(env);
+      return new Response(JSON.stringify({ ok: true, turn: ice.turn, iceServers: ice.iceServers }), {
+        headers: { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=300', 'content-type': 'application/json' }
       });
     }
     if (url.pathname === '/nearby') {

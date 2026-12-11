@@ -18,9 +18,10 @@ python tools/build.py dist            # proje kökünden
 python platforms/web/paketle.py       # cikti/site/ ve cikti/labirent_web.zip
 ```
 
-- **GitHub Pages:** `cikti/site/` içeriğini `gh-pages` dalına ya da depo ayarlarında Pages kaynağı olan klasöre koy. CI taslağı: `tools/ci/ci.yml`.
+- **GitHub Pages:** `docs/index.html` dosyası ana daldan doğrudan yayınlanır (`https://aligok-developer.github.io/labirent/`). Paketleme için `cikti/site/` klasörü de `platforms/web/paketle.py` ile üretilir.
+- **Cloudflare Pages:** `dist/index.html` üretim kenar sunumuna Direct Upload ile eşitlenir (`https://labirent.pages.dev/`).
 - **itch.io:** "HTML" türünde proje aç, `labirent_web.zip` yükle, "This file will be played in the browser" seç, boyut 1280×800 ve "Fullscreen button" açık.
-- **Online mod** yalnız claude.ai içinde çalışır (Faz I: bağımsız online).
+- **Online mod:** `wss://labirent-relay.betteraligok.workers.dev` (Cloudflare Workers + Durable Objects sıfır uyku + `/ice` TURN destekli WebRTC P2P), `online/` içindeki yedek Node/Render relay ile birlikte tüm HTTP/HTTPS ve masaüstü sürümlerinde çalışır.
 - `cikti/` üretilir, elle düzenlenmez ve depoya girmez.
 
 ## Masaüstü (Windows .exe · Linux · macOS)

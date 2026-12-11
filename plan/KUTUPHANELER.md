@@ -38,7 +38,9 @@ Hedef: Karakterler ve arena her ekranda net, animasyonlar akıcı ve canlı olsu
 - [x] **Aralık 2026 · görseller baştan:** yeni arena (`sa_arena.js`) ve yeni karakter (`sa_hero.js`). Ayrıntı: `YOL_HARITASI.md` İlerleme.
 - [x] **ZzFX / ZzFXM** (MIT) müzik ve efekt üreteci: telifsiz, dosyasız, dünya başına özgün tema.
 - [x] **Electron 45** (MIT) masaüstü paketi: Windows .exe ve Linux.
-- [x] Test araçları: WebKitGTK WebDriver (Safari motoru), Playwright mobil cihaz profilleri.
+- [x] Test araçları: WebKitGTK WebDriver (Safari motoru), Playwright mobil cihaz profilleri, `tests/fiziktest.py`.
+- [x] **Lucide vektör simge seti** (ISC/MIT) geometrilerinden derlenmiş çevrimdışı `#ui-*` `<symbol>` takımı (`src/semboller.svg`) ve editör SVG simgeleri (`ED_CUSTOM_SVG`); dış ağ gerektirmez.
+- [x] **Cloudflare Edge altyapısı** (`online/cf_worker.js`, Durable Objects WebSocket Hibernation, Cloudflare Calls TURN `/ice` + Cloudflare Pages `https://labirent.pages.dev/`) ve Obsidian & Carved Brass tasarım sistemi (`plan/TASARIM_SISTEMI.md`).
 
 ### Araştırma notları (Aralık 2026)
 | Seçenek | Bulgu | Karar |
