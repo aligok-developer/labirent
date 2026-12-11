@@ -156,9 +156,9 @@
         { level: 16, size: 17 }, { level: 17, size: 17 }, { level: 18, size: 19 }, { level: 19, size: 19 }, { level: 20, size: 21 }
       ];
       var MAZE_MODES = {
-        easy: { label: "Kolay", sizeOffset: -2, wallPenalty: 1, minGoalDistance: 6, maxGoalDistance: 25 },
-        medium: { label: "Orta", sizeOffset: 0, wallPenalty: 2, minGoalDistance: 9, maxGoalDistance: 36 },
-        hard: { label: "Zor", sizeOffset: 2, wallPenalty: 6, minGoalDistance: 12, maxGoalDistance: 48 }
+        easy: { label: "Kolay", sizeOffset: -2, wallPenalty: 1, minGoalDistance: 12, maxGoalDistance: 44 },
+        medium: { label: "Orta", sizeOffset: 0, wallPenalty: 2, minGoalDistance: 16, maxGoalDistance: 54 },
+        hard: { label: "Zor", sizeOffset: 2, wallPenalty: 6, minGoalDistance: 20, maxGoalDistance: 64 }
       };
       var MAZE_STANDARD_SIZE = 15;
       var STAGE_ICONS = ["💎", "🗝️", "🔥", "💧", "♨️", "👻", "🧊", "🌀", "🌑", "❤️", "🔮", "✨", "👤", "⏳", "❄️", "👥", "🌀", "🌘", "🌪️", "🏆"];
@@ -208,17 +208,18 @@
           if (stg.duo) vision = Math.max(vision, 2);
         }
         var li = (l - 1) % 10;
+        var modeFloor = l <= 1 ? 8 : (l === 2 ? 10 : (modeKey === "hard" ? 26 : (modeKey === "medium" ? 22 : 18)));
         if (l > 20) {
           return {
             level: l, size: size, vision: vision, mode: modeKey, wallPenalty: rules.wallPenalty,
-            minGoalDistance: rules.minGoalDistance + Math.floor(li / 3) + (li >= 3 ? 5 : 3) + (li >= 7 ? 6 : 0),
-            maxGoalDistance: rules.maxGoalDistance + 14 + (li >= 7 ? 6 : 0)
+            minGoalDistance: Math.max(modeFloor, rules.minGoalDistance + Math.floor(li / 3) + (li >= 3 ? 5 : 3) + (li >= 7 ? 6 : 0)),
+            maxGoalDistance: rules.maxGoalDistance + 16 + (li >= 7 ? 6 : 0)
           };
         }
         return {
           level: l, size: size, vision: vision, mode: modeKey, wallPenalty: rules.wallPenalty,
-          minGoalDistance: rules.minGoalDistance + Math.floor((((l - 1) % 10)) / 3) + (l >= 4 ? 5 : (l >= 2 ? 3 : 0)) + (l >= 8 ? 8 : 0) + (l >= 16 ? 4 : 0),
-          maxGoalDistance: rules.maxGoalDistance + Math.min(14, l + 2) + (l >= 8 ? 8 : 0) + (l >= 11 ? 6 : 0)
+          minGoalDistance: Math.max(modeFloor, rules.minGoalDistance + Math.floor((((l - 1) % 10)) / 3) + (l >= 4 ? 5 : (l >= 2 ? 3 : 0)) + (l >= 8 ? 8 : 0) + (l >= 16 ? 4 : 0)),
+          maxGoalDistance: rules.maxGoalDistance + Math.min(18, l + 4) + (l >= 8 ? 8 : 0) + (l >= 11 ? 6 : 0)
         };
       }
       function getMazeDifficulty(mode) {

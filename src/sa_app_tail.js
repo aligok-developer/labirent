@@ -50,8 +50,9 @@
       var endless = null;
       function renderTitle() {
         var p = progressFor(store.mode);
-        $("titleProgress").innerHTML = MAZE_MODES[store.mode].label.toLocaleUpperCase("tr-TR") + " · BÖLÜM <b>" + nextUnplayed(p) + "</b>/100 · <b>★ " + starsTotal(store.mode) + "</b>/300 · 🎸 <b>" + store.collect.guitar + "</b>";
-        $("titleWallet").textContent = "💎 " + store.gems;
+        $("titleProgress").innerHTML = MAZE_MODES[store.mode].label.toLocaleUpperCase("tr-TR") + " · BÖLÜM <b>" + nextUnplayed(p) + "</b>/100 · <b>★ " + starsTotal(store.mode) + "</b>/300 · " + store.collect.guitar + " gitar";
+        var wc = $("titleWalletCount");
+        if (wc) wc.textContent = String(store.gems); else $("titleWallet").textContent = String(store.gems);
         $("titleLevelsInfo").textContent = "Bölüm " + nextUnplayed(p) + "/100 · ★ " + starsTotal(store.mode);
         var daily = store.daily[todayKey() + "|" + store.mode];
         $("titleDailyInfo").textContent = daily ? "✓ Bitti · " + "★".repeat(daily.stars) + " · " + formatTime(daily.time) : "Bugünün özel labirenti";

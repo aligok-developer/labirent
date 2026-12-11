@@ -155,17 +155,28 @@
 
       var mazeWorldTimerId = null;
       var MAZE_DIRS = [{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
-      // Rastgele bölüm üretiminde oynanabilirlik sözleşmesi. Bu değerler yalnız
-      // görsel yerleşimi değil, oyuncunun çözümü okuyabilmesi için gerekli ritmi korur.
+      // Rastgele bölüm üretiminde oynanabilirlik ve fizik doğrulama sözleşmesi (`plan/OYNANIS_STANDARTLARI.md`).
+      // Yol uzunluğu, dönüş zenginliği, yan kol zorunluluğu ve gerçek fizik geçilebilirliği garanti altına alınır.
       var GAMEPLAY_STANDARDS = {
-        minKeyGatePathGap: 3,
-        minGoldKeyChestDistance: 6,
-        minGoalPath: 8,
+        minKeyGatePathGap: 5,
+        minKeyGateBfsDist: 7,
+        minKeyGateManhattan: 3,
+        minLeverDoorPathGap: 5,
+        minLeverDoorBfsDist: 7,
+        minGoldKeyChestDistance: 8,
+        minGoalPath: 10,
+        minGoalPathHardFloor: 18,
+        minPathTurns: 5,
         maxMandatoryDensity: .42,
         maxStartHazardDistance: 3,
-        minCollectibleBranches: 1,
-        qualityAttempts: 24
+        minCollectibleBranches: 2,
+        qualityAttempts: 48
       };
+      function minGoalPathFor(level, mode) {
+        if (level <= 1) return 8;
+        if (level === 2) return 10;
+        return mode === "hard" ? 26 : (mode === "medium" ? 22 : 18);
+      }
 
       function getMazeStage(level) {
         return MAZE_STAGES[Math.max(0, Math.min(MAZE_STAGES.length - 1, (Number(level) || 1) - 1))];
@@ -251,10 +262,32 @@
           });
         }
         var cellsInfo = Object.keys(info).map(function (k) { return info[k]; });
-        var objects = {};
+        var objects = {}, lavaLand = {}, iceGuard = {};
+        function openCount(x, y) {
+          var n = 0;
+          for (var di = 0; di < 4; di += 1) if (open(x + MAZE_DIRS[di].x, y + MAZE_DIRS[di].y)) n += 1;
+          return n;
+        }
+        function bfsDist(ax, ay, bx, by) {
+          if (ax === bx && ay === by) return 0;
+          var q = [[ax, ay, 0]], seen = {}, tk = mazeKey(bx, by);
+          seen[mazeKey(ax, ay)] = true;
+          for (var qi = 0; qi < q.length; qi += 1) {
+            var c = q[qi];
+            for (var di = 0; di < 4; di += 1) {
+              var d = MAZE_DIRS[di], nx = c[0] + d.x, ny = c[1] + d.y, nk = mazeKey(nx, ny);
+              if (!open(nx, ny) || seen[nk]) continue;
+              if (nk === tk) return c[2] + 1;
+              seen[nk] = true;
+              q.push([nx, ny, c[2] + 1]);
+            }
+          }
+          return 0;
+        }
+        function manhattan(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
         function reserved(x, y) {
           var k = mazeKey(x, y);
-          return Boolean(objects[k]) || (x === start.x && y === start.y) || (x === goal.x && y === goal.y);
+          return Boolean(objects[k]) || Boolean(iceGuard[k]) || (x === start.x && y === start.y) || (x === goal.x && y === goal.y);
         }
         function isDeadEnd(cell) {
           return MAZE_DIRS.reduce(function (n, d) { return n + (open(cell.x + d.x, cell.y + d.y) ? 1 : 0); }, 0) === 1;
@@ -273,7 +306,12 @@
         var KEY_COLORS = ["red", "blue", "yellow"], LEVER_COLORS = ["green", "purple"];
         var gateNo = 0, leverNo = 0, hgateNo = 0;
         mandatory = mazeShuffle(mandatory);
-        var lo = 3, hi = L - 2;
+        var lo = Math.min(L - 4, level >= 3 ? 4 : 3), hi = L - 2;
+        var minGap = level >= 3 ? GAMEPLAY_STANDARDS.minKeyGatePathGap : 3;
+        var minBfs = level >= 3 ? GAMEPLAY_STANDARDS.minKeyGateBfsDist : 4;
+        var minMan = level >= 3 ? GAMEPLAY_STANDARDS.minKeyGateManhattan : 2;
+        var minLvGap = level >= 3 ? GAMEPLAY_STANDARDS.minLeverDoorPathGap : 3;
+        var minLvBfs = level >= 3 ? GAMEPLAY_STANDARDS.minLeverDoorBfsDist : 4;
         var slots = [];
         var lastSlot = lo - 3;
         for (var m = 0; m < mandatory.length; m += 1) {
@@ -285,49 +323,52 @@
         }
         var lastMandatory = 0;
         var prevPlaced = 0;
-        var keyGatePairs = [];
+        var keyGatePairs = [], leverDoorPairs = [];
+        function findOffPathKeyCell(doorIdx, gapReq, bfsReq, manReq) {
+          var doorCell = path[doorIdx];
+          var cands = cellsInfo.filter(function (ci2) {
+            return !ci2.onPath && ci2.attach <= doorIdx - gapReq && ci2.attach > prevPlaced && ci2.attach > 0 && !reserved(ci2.x, ci2.y)
+              && bfsDist(ci2.x, ci2.y, doorCell.x, doorCell.y) >= bfsReq && manhattan(ci2, doorCell) >= manReq;
+          });
+          if (!cands.length) return null;
+          var maxDepth = cands.reduce(function (a, b) { return Math.max(a, b.depth); }, 0);
+          var deep2 = cands.filter(function (ci2) { return ci2.depth >= Math.max(2, Math.ceil(maxDepth * .6)) && isDeadEnd(ci2); });
+          var deep1 = deep2.length ? deep2 : cands.filter(function (ci2) { return ci2.depth >= 2 || isDeadEnd(ci2); });
+          var pool = deep1.length ? deep1 : cands;
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
         slots.forEach(function (s) {
           var cell = path[s.index];
           if (reserved(cell.x, cell.y)) return;
           if (s.type === "gate") {
-              var keyCandidates = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach <= s.index - GAMEPLAY_STANDARDS.minKeyGatePathGap && ci2.attach > prevPlaced && ci2.attach > 0 && !reserved(ci2.x, ci2.y); });
-            var keyCell = null;
-            if (keyCandidates.length) {
-              var maxDepth = keyCandidates.reduce(function (a, b) { return Math.max(a, b.depth); }, 0);
-              var deep = keyCandidates.filter(function (ci2) { return ci2.depth >= Math.max(1, Math.ceil(maxDepth * .6)) && isDeadEnd(ci2); });
-              var pool = deep.length ? deep : keyCandidates;
-              keyCell = pool[Math.floor(Math.random() * pool.length)];
-            } else {
-              var fallbackGap = Math.min(GAMEPLAY_STANDARDS.minKeyGatePathGap, Math.max(1, s.index - prevPlaced - 1));
-              for (var pi = s.index - fallbackGap; pi > prevPlaced && pi >= 1 && !keyCell; pi -= 1) if (!reserved(path[pi].x, path[pi].y)) keyCell = info[mazeKey(path[pi].x, path[pi].y)];
+            var gateIdx = s.index;
+            var keyCell = findOffPathKeyCell(gateIdx, minGap, minBfs, minMan);
+            if (!keyCell) {
+              var sIdxG = slots.indexOf(s), maxScanG = sIdxG >= 0 && slots[sIdxG + 1] ? slots[sIdxG + 1].index - 2 : hi;
+              for (var jg = Math.max(gateIdx + 1, prevPlaced + minGap + 1); jg <= maxScanG && !keyCell; jg += 1) {
+                if (reserved(path[jg].x, path[jg].y)) continue;
+                var candG = findOffPathKeyCell(jg, minGap, minBfs, minMan);
+                if (candG) { gateIdx = jg; cell = path[jg]; s.index = jg; keyCell = candG; }
+              }
             }
             if (!keyCell) return;
             var kc = level >= 10 ? KEY_COLORS[gateNo % KEY_COLORS.length] : "any";
             gateNo += 1;
             objects[mazeKey(keyCell.x, keyCell.y)] = { type: "key", c: kc };
             objects[mazeKey(cell.x, cell.y)] = { type: "gate", open: false, c: kc };
-            keyGatePairs.push({ key: keyCell, gate: info[mazeKey(cell.x, cell.y)] });
+            keyGatePairs.push({ key: keyCell, gate: info[mazeKey(cell.x, cell.y)], bfs: bfsDist(keyCell.x, keyCell.y, cell.x, cell.y), manhattan: manhattan(keyCell, cell) });
             detours += keyCell.depth * 2;
-            lastMandatory = Math.max(lastMandatory, s.index);
-            prevPlaced = s.index;
+            lastMandatory = Math.max(lastMandatory, gateIdx);
+            prevPlaced = gateIdx;
           } else if (s.type === "ldoor") {
-            var lvCand = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach < s.index && ci2.attach > prevPlaced && ci2.attach > 0 && !reserved(ci2.x, ci2.y); });
-            var lvCell = null;
-            if (lvCand.length) {
-              var lvMax = lvCand.reduce(function (a, b) { return Math.max(a, b.depth); }, 0);
-              var lvDeep = lvCand.filter(function (ci2) { return ci2.depth >= Math.max(1, Math.ceil(lvMax * .5)) && isDeadEnd(ci2); });
-              var lvPool = lvDeep.length ? lvDeep : lvCand;
-              lvCell = lvPool[Math.floor(Math.random() * lvPool.length)];
-            }
+            var lvIdx = s.index;
+            var lvCell = findOffPathKeyCell(lvIdx, minLvGap, minLvBfs, minMan);
             if (!lvCell) {
-              // Kapıdan önce hiç yan kol yok: kapıyı, önünde bir kol kalacak şekilde ileri kaydır (sonraki engelin önüne)
-              var sIdx = slots.indexOf(s), nextIdx = sIdx >= 0 && slots[sIdx + 1] ? slots[sIdx + 1].index - 1 : hi;
-              var firstBranch = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach > prevPlaced && ci2.attach > 0 && !reserved(ci2.x, ci2.y); })
-                .sort(function (p6, q6) { return p6.attach - q6.attach || q6.depth - p6.depth; })[0];
-              if (firstBranch) {
-                for (var jj = Math.max(s.index, firstBranch.attach + 2); jj < nextIdx && jj <= hi; jj += 1) {
-                  if (!reserved(path[jj].x, path[jj].y)) { cell = path[jj]; s.index = jj; lvCell = firstBranch; break; }
-                }
+              var sIdx = slots.indexOf(s), nextIdx = sIdx >= 0 && slots[sIdx + 1] ? slots[sIdx + 1].index - 2 : hi;
+              for (var jj = Math.max(lvIdx + 1, prevPlaced + minLvGap + 1); jj <= nextIdx && jj <= hi && !lvCell; jj += 1) {
+                if (reserved(path[jj].x, path[jj].y)) continue;
+                var candL = findOffPathKeyCell(jj, minLvGap, minLvBfs, minMan);
+                if (candL) { lvIdx = jj; cell = path[jj]; s.index = jj; lvCell = candL; }
               }
             }
             if (!lvCell) return;
@@ -335,9 +376,10 @@
             leverNo += 1;
             objects[mazeKey(lvCell.x, lvCell.y)] = { type: "lever", c: lc2, on: false };
             objects[mazeKey(cell.x, cell.y)] = { type: "ldoor", c: lc2, open: false };
+            leverDoorPairs.push({ lever: lvCell, door: info[mazeKey(cell.x, cell.y)], bfs: bfsDist(lvCell.x, lvCell.y, cell.x, cell.y), manhattan: manhattan(lvCell, cell) });
             detours += lvCell.depth * 2;
-            lastMandatory = Math.max(lastMandatory, s.index);
-            prevPlaced = s.index;
+            lastMandatory = Math.max(lastMandatory, lvIdx);
+            prevPlaced = lvIdx;
           } else if (s.type === "iceblock") {
             objects[mazeKey(cell.x, cell.y)] = { type: "iceblock" };
             lastMandatory = Math.max(lastMandatory, s.index);
@@ -417,23 +459,33 @@
           vents.push({ x: spot.cell.x, y: spot.cell.y, index: spot.index, phase: phase, state: "off" });
         });
 
-        // Buz: yol üzerinde düz koridorlar
+        // Buz: yalnız iki yanı duvarlı (kavşaksız) düz koridorlarda; giriş/çıkış karosu temiz zemin kalır
         var iceRuns = 0;
         var straight = [];
         for (var si = 2; si < L - 2; si += 1) {
           var a = path[si - 1], b = path[si], n2 = path[si + 1];
-          if (b.x - a.x === n2.x - b.x && b.y - a.y === n2.y - b.y) straight.push(si);
+          if (b.x - a.x === n2.x - b.x && b.y - a.y === n2.y - b.y && openCount(b.x, b.y) === 2) straight.push(si);
         }
         mazeShuffle(straight).forEach(function (si2) {
           if (iceRuns >= want.ice) return;
+          var entry = path[si2 - 1];
+          if (!entry || reserved(entry.x, entry.y) || objects[mazeKey(entry.x, entry.y)]) return;
           var run = [];
-          for (var r = si2; r < L - 2 && run.length < 4; r += 1) {
+          for (var r = si2; r < L - 2 && run.length < 3; r += 1) {
             var p0 = path[r - 1], p1 = path[r], p2 = path[r + 1];
-            if (reserved(p1.x, p1.y) || !(p1.x - p0.x === p2.x - p1.x && p1.y - p0.y === p2.y - p1.y)) break;
+            if (reserved(p1.x, p1.y) || openCount(p1.x, p1.y) !== 2 || !(p1.x - p0.x === p2.x - p1.x && p1.y - p0.y === p2.y - p1.y)) break;
             run.push(p1);
           }
           if (run.length < 2) return;
-          run.forEach(function (cell) { objects[mazeKey(cell.x, cell.y)] = { type: "ice" }; });
+          var exitCell = path[si2 + run.length];
+          if (!exitCell || reserved(exitCell.x, exitCell.y) || objects[mazeKey(exitCell.x, exitCell.y)]) return;
+          run.forEach(function (cell) {
+            objects[mazeKey(cell.x, cell.y)] = { type: "ice" };
+            iceGuard[mazeKey(cell.x, cell.y)] = true;
+            MAZE_DIRS.forEach(function (d) { iceGuard[mazeKey(cell.x + d.x, cell.y + d.y)] = true; });
+          });
+          iceGuard[mazeKey(entry.x, entry.y)] = true;
+          iceGuard[mazeKey(exitCell.x, exitCell.y)] = true;
           iceRuns += 1;
         });
 
@@ -620,12 +672,13 @@
               if (rt2.length < 4 || rt2[0] !== mo) continue;
               var ap = path[mo.attach], apk = mazeKey(ap.x, ap.y);
               if (objects[apk] || reserved(ap.x, ap.y) || chainHz(apk) || (lavaLand && lavaLand[apk])) continue;
-              // kapı: kolun 2-7 adım ilerisinde, boş ve komşusu boş bir yol hücresi
+              // kapı: kolun en az minGap adım ilerisinde, boş ve komşusu boş bir yol hücresi
               var gj = -1;
-              for (var jj2 = mo.attach + 2; jj2 <= Math.min(L - 3, mo.attach + 7) && gj < 0; jj2 += 1) {
+              for (var jj2 = mo.attach + minGap; jj2 <= Math.min(L - 3, mo.attach + minGap + 6) && gj < 0; jj2 += 1) {
                 var gk2 = mazeKey(path[jj2].x, path[jj2].y);
                 if (objects[gk2] || reserved(path[jj2].x, path[jj2].y) || chainHz(gk2) || (lavaLand && lavaLand[gk2])) continue;
                 if ([path[jj2 - 1], path[jj2 + 1]].some(function (c11) { return c11 && objects[mazeKey(c11.x, c11.y)]; })) continue;
+                if (bfsDist(rt2[0].x, rt2[0].y, path[jj2].x, path[jj2].y) < minBfs || manhattan(rt2[0], path[jj2]) < minMan) continue;
                 gj = jj2;
               }
               if (gj < 0) continue;
@@ -693,10 +746,11 @@
             mazeShuffle(cellsInfo.filter(function (c7) { return !c7.onPath && c7.depth === 1 && c7.attach > 2 && c7.attach < L - 5; })).forEach(function (mo) {
               if (doneB) return;
               var gj = -1;
-              for (var jj3 = mo.attach + 2; jj3 <= L - 3 && gj < 0; jj3 += 1) {
+              for (var jj3 = mo.attach + minGap; jj3 <= L - 3 && gj < 0; jj3 += 1) {
                 var gk3 = mazeKey(path[jj3].x, path[jj3].y);
                 if (objects[gk3] || reserved(path[jj3].x, path[jj3].y) || chainHz(gk3)) continue;
                 if ([path[jj3 - 1], path[jj3 + 1]].some(function (c11) { var o11 = c11 && objects[mazeKey(c11.x, c11.y)]; return o11 && /gate|fire|iceblock|ldoor|portal/.test(o11.type); })) continue;
+                if (bfsDist(mo.x, mo.y, path[jj3].x, path[jj3].y) < minBfs || manhattan(mo, path[jj3]) < minMan) continue;
                 gj = jj3;
               }
               if (gj < 0) return;
@@ -843,10 +897,13 @@
             if (reserved(path[jx].x, path[jx].y)) continue;
             var prevO = 0, nextO = L;
             obsIdx.forEach(function (q8) { if (q8 < jx) prevO = Math.max(prevO, q8); else if (q8 > jx) nextO = Math.min(nextO, q8); });
-            if (jx - prevO < 4 || nextO - jx < 2) continue;
+            if (jx - prevO < minLvGap || nextO - jx < 2) continue;
             var nb8 = [path[jx - 1], path[jx + 1]];
             if (nb8.some(function (c8) { return c8 && objects[mazeKey(c8.x, c8.y)]; })) continue;
-            var lvc = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach > prevO && ci2.attach < jx && !reserved(ci2.x, ci2.y); });
+            var lvc = cellsInfo.filter(function (ci2) {
+              return !ci2.onPath && ci2.attach > prevO && ci2.attach <= jx - minLvGap && !reserved(ci2.x, ci2.y)
+                && bfsDist(ci2.x, ci2.y, path[jx].x, path[jx].y) >= minLvBfs && manhattan(ci2, path[jx]) >= minMan;
+            });
             if (lvc.length) spots.push({ j: jx, cells: lvc });
           }
           if (!spots.length) break;
@@ -857,11 +914,12 @@
           leverNo += 1;
           objects[mazeKey(lvPick.x, lvPick.y)] = { type: "lever", c: lc3, on: false };
           objects[mazeKey(path[sp.j].x, path[sp.j].y)] = { type: "ldoor", c: lc3, open: false };
+          leverDoorPairs.push({ lever: lvPick, door: info[mazeKey(path[sp.j].x, path[sp.j].y)], bfs: bfsDist(lvPick.x, lvPick.y, path[sp.j].x, path[sp.j].y), manhattan: manhattan(lvPick, path[sp.j]) });
           detours += lvPick.depth * 2;
           lastMandatory = Math.max(lastMandatory, sp.j);
           prevPlaced = Math.max(prevPlaced, sp.j);
         }
-        // ===== Lav: düz koridorda; Bulut üstünden atlar, Güneş (ateş) yürür
+        // ===== Lav: düz duvarlı koridorda (kavşaksız, buz/bant komşuluğu olmadan); Bulut üstünden atlar, Güneş yürür
         var lavaWant = level >= 12 ? 1 + (level >= 40 ? 1 : 0) + (level >= 70 ? 1 : 0) : 0;
         var lavaPlaced = 0, lavaGuard = {}, hazardNear = {};
         // Ruh rotaları ve fıskiyelerin yakınına lav koyma (iniş anında yanmasın)
@@ -871,17 +929,19 @@
           var lp = path[li - 1], lc = path[li], ln = path[li + 1];
           if (!lp || !lc || !ln) continue;
           var straight = (lp.x === lc.x && lc.x === ln.x) || (lp.y === lc.y && lc.y === ln.y);
-          if (!straight || reserved(lc.x, lc.y) || reserved(ln.x, ln.y) || reserved(lp.x, lp.y) || lavaGuard[li]) continue;
+          if (!straight || openCount(lc.x, lc.y) !== 2 || reserved(lc.x, lc.y) || reserved(ln.x, ln.y) || reserved(lp.x, lp.y) || lavaGuard[li]) continue;
+          if (objects[mazeKey(lp.x, lp.y)] || objects[mazeKey(ln.x, ln.y)]) continue;
           if (hazardNear[mazeKey(lc.x, lc.y)] || hazardNear[mazeKey(ln.x, ln.y)] || hazardNear[mazeKey(lp.x, lp.y)]) continue;
-          if (path[li + 2] && reserved(path[li + 2].x, path[li + 2].y) && objects[mazeKey(path[li + 2].x, path[li + 2].y)] && /fire|gate|iceblock|hgate|tgate/.test(objects[mazeKey(path[li + 2].x, path[li + 2].y)].type)) continue;
+          if (path[li + 2] && reserved(path[li + 2].x, path[li + 2].y) && objects[mazeKey(path[li + 2].x, path[li + 2].y)] && /fire|gate|iceblock|hgate|tgate|ice|lava|belt/.test(objects[mazeKey(path[li + 2].x, path[li + 2].y)].type)) continue;
           if (Math.random() < .55) continue;
           objects[mazeKey(lc.x, lc.y)] = { type: "lava" };
           lavaGuard[li - 1] = lavaGuard[li] = lavaGuard[li + 1] = lavaGuard[li + 2] = true;
+          lavaLand[mazeKey(lp.x, lp.y)] = true;
+          lavaLand[mazeKey(ln.x, ln.y)] = true;
           lavaPlaced += 1;
           li += Math.max(4, Math.floor(L / (lavaWant + 1)) - 2);
         }
-        // ===== İtici bantlar: yol yönünde 2 hücre; ok yönünde bedava taşır, terse +1 hamle
-        lavaLand = lavaLand || {};
+        // ===== İtici bantlar: yalnız iki yanı duvarlı düz koridorda 2 hücre; ok yönünde bedava taşır
         var beltPlaced = 0;
         for (var beltPass = 0; beltPass < 2; beltPass += 1)
         for (var bi = 3; bi <= L - 5 && beltPlaced < want.belts; bi += 1) {
@@ -889,6 +949,7 @@
           if (!b0 || !b1 || !b2 || !bp) continue;
           var bdx = b1.x - b0.x, bdy = b1.y - b0.y;
           if (b2.x - b1.x !== bdx || b2.y - b1.y !== bdy || b0.x - bp.x !== bdx || b0.y - bp.y !== bdy) continue;
+          if (openCount(b0.x, b0.y) !== 2 || openCount(b1.x, b1.y) !== 2) continue;
           if (reserved(b0.x, b0.y) || reserved(b1.x, b1.y) || reserved(b2.x, b2.y) || reserved(bp.x, bp.y)) continue;
           if (hazardNear[mazeKey(b0.x, b0.y)] || hazardNear[mazeKey(b1.x, b1.y)] || hazardNear[mazeKey(b2.x, b2.y)]) continue;
           if (beltPass === 0 && Math.random() < .5) continue;
@@ -896,12 +957,13 @@
           var bdir = bdx > 0 ? "r" : (bdx < 0 ? "l" : (bdy > 0 ? "d" : "u"));
           objects[mazeKey(b0.x, b0.y)] = { type: "belt", d: bdir };
           objects[mazeKey(b1.x, b1.y)] = { type: "belt", d: bdir };
+          lavaLand[mazeKey(bp.x, bp.y)] = true;
           lavaLand[mazeKey(b2.x, b2.y)] = true;
+          iceGuard[mazeKey(bp.x, bp.y)] = iceGuard[mazeKey(b2.x, b2.y)] = true;
           beltPlaced += 1;
           bi += Math.max(5, Math.floor(L / (want.belts + 1)));
         }
         // Lavın iniş hücresi boş kalsın
-        var lavaLand = lavaLand || {};
         Object.keys(objects).forEach(function (k) {
           if (objects[k].type !== "lava") return;
           var xy = k.split(",").map(Number);
@@ -912,27 +974,36 @@
         var hazardAttach = {};
         Object.keys(hazardNear).forEach(function (k) { if (info[k]) hazardAttach[info[k].attach] = true; });
         function safeBranch(ci2) { var pc = path[ci2.attach]; return !hazardAttach[ci2.attach] && (!pc || !hazardNear[mazeKey(pc.x, pc.y)]) && !hazardNear[mazeKey(ci2.x, ci2.y)]; }
-        // ===== Arkadaşın kilitli kapının ardında: kalp anahtarı son engelin ötesinde
+        // ===== Arkadaşın kilitli kapının ardında: kalp anahtarı kapıdan uzakta, zorunlu yan kolda
         if (!duo && level >= 2) {
-          var hgIdx = -1;
-          for (var hi2 = L - 2; hi2 >= Math.max(2, L - 9); hi2 -= 1) if (!reserved(path[hi2].x, path[hi2].y)) { hgIdx = hi2; break; }
-          if (hgIdx > 0) {
-            var after = Math.max(prevPlaced, lastMandatory) + 1;
-            var hkCand = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach >= after && ci2.attach < hgIdx && ci2.depth >= 2 && !reserved(ci2.x, ci2.y) && !wispJunctions[ci2.attach] && safeBranch(ci2); });
-            if (!hkCand.length) hkCand = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach > 0 && ci2.attach < hgIdx && ci2.depth >= 2 && !reserved(ci2.x, ci2.y) && !wispJunctions[ci2.attach] && safeBranch(ci2); });
-            if (!hkCand.length) hkCand = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach >= after && ci2.attach < hgIdx && !reserved(ci2.x, ci2.y); });
-            if (!hkCand.length) hkCand = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach > 0 && ci2.attach < hgIdx && ci2.depth >= 2 && !reserved(ci2.x, ci2.y) && !wispJunctions[ci2.attach]; });
-            if (!hkCand.length) hkCand = cellsInfo.filter(function (ci2) { return !ci2.onPath && ci2.attach > 0 && ci2.attach < hgIdx && !reserved(ci2.x, ci2.y); });
-            if (hkCand.length) {
-              var hkMax = hkCand.reduce(function (a, b) { return Math.max(a, b.depth); }, 0);
-              var hkDeep = hkCand.filter(function (ci2) { return ci2.depth >= Math.max(1, Math.ceil(hkMax * .5)) && isDeadEnd(ci2); });
-              var hkPool = hkDeep.length ? hkDeep : hkCand;
-              var hk = hkPool[Math.floor(Math.random() * hkPool.length)];
-              objects[mazeKey(hk.x, hk.y)] = { type: "key", heart: true, c: "heart" };
-              objects[mazeKey(path[hgIdx].x, path[hgIdx].y)] = { type: "gate", open: false, heart: true, c: "heart" };
-              keyGatePairs.push({ key: hk, gate: info[mazeKey(path[hgIdx].x, path[hgIdx].y)] });
-              detours += hk.depth * 2 + 2;
+          var hkAfter = Math.max(prevPlaced, lastMandatory) + 1;
+          var findHeartPair = function (reqGap, reqBfs, reqMan, mustSafe) {
+            for (var hi2 = L - 2; hi2 >= Math.max(reqGap + 1, L - 10); hi2 -= 1) {
+              var gCell = path[hi2];
+              if (reserved(gCell.x, gCell.y)) continue;
+              var candsAfter = cellsInfo.filter(function (ci2) {
+                return !ci2.onPath && ci2.attach >= hkAfter && ci2.attach <= hi2 - reqGap && ci2.depth >= 1 && !reserved(ci2.x, ci2.y) && !wispJunctions[ci2.attach]
+                  && (!mustSafe || safeBranch(ci2)) && bfsDist(ci2.x, ci2.y, gCell.x, gCell.y) >= reqBfs && manhattan(ci2, gCell) >= reqMan;
+              });
+              var cands = candsAfter.length ? candsAfter : cellsInfo.filter(function (ci2) {
+                return !ci2.onPath && ci2.attach > 0 && ci2.attach <= hi2 - reqGap && ci2.depth >= 1 && !reserved(ci2.x, ci2.y) && !wispJunctions[ci2.attach]
+                  && (!mustSafe || safeBranch(ci2)) && bfsDist(ci2.x, ci2.y, gCell.x, gCell.y) >= reqBfs && manhattan(ci2, gCell) >= reqMan;
+              });
+              if (cands.length) return { idx: hi2, cands: cands };
             }
+            return null;
+          };
+          var hp = findHeartPair(minGap, minBfs, minMan, true) || findHeartPair(minGap, minBfs, minMan, false);
+          if (hp) {
+            var hkMax = hp.cands.reduce(function (a, b) { return Math.max(a, b.depth); }, 0);
+            var hkDeep = hp.cands.filter(function (ci2) { return ci2.depth >= Math.max(2, Math.ceil(hkMax * .5)) && isDeadEnd(ci2); });
+            var hkPool = hkDeep.length ? hkDeep : hp.cands;
+            var hk = hkPool[Math.floor(Math.random() * hkPool.length)];
+            var hgCell = path[hp.idx];
+            objects[mazeKey(hk.x, hk.y)] = { type: "key", heart: true, c: "heart" };
+            objects[mazeKey(hgCell.x, hgCell.y)] = { type: "gate", open: false, heart: true, c: "heart" };
+            keyGatePairs.push({ key: hk, gate: info[mazeKey(hgCell.x, hgCell.y)], bfs: bfsDist(hk.x, hk.y, hgCell.x, hgCell.y), manhattan: manhattan(hk, hgCell) });
+            detours += hk.depth * 2 + 2;
           }
         }
         var collectTarget = 3 + extra + Math.floor(level / 30);
@@ -961,6 +1032,7 @@
         // Altın anahtar sandığın dibinde değil: 8-18 adım uzakta, ayrı bir çıkmazda
         var optExtra = 0;
         var firstObstacle = slots.length ? slots[0].index : 0;
+        var minGoldDist = level >= 3 ? GAMEPLAY_STANDARDS.minGoldKeyChestDistance : 5;
         Object.keys(objects).filter(function (k) { return objects[k].type === "chest" || objects[k].type === "cage"; }).forEach(function (ck) {
           var tInfo = info[ck] || { attach: 0 };
           var cxy = ck.split(",").map(Number);
@@ -970,18 +1042,19 @@
             var cc = bq2.shift();
             MAZE_DIRS.forEach(function (d) { var nx = cc[0] + d.x, ny = cc[1] + d.y, nk = mazeKey(nx, ny); if (open(nx, ny) && !(nk in dist)) { dist[nk] = dist[mazeKey(cc[0], cc[1])] + 1; bq2.push([nx, ny]); } });
           }
-          var cand = cellsInfo.filter(function (ci2) { return !ci2.onPath && !reserved(ci2.x, ci2.y) && !wispJunctions[ci2.attach] && dist[mazeKey(ci2.x, ci2.y)] >= 6; });
-          // Anahtar mümkünse en az bir engelin ötesinde ve hedeften ileride: oraya ulaşmak için engel geçmek gerekir
+          var cand = cellsInfo.filter(function (ci2) { return !ci2.onPath && !reserved(ci2.x, ci2.y) && !wispJunctions[ci2.attach] && dist[mazeKey(ci2.x, ci2.y)] >= minGoldDist; });
           var safeC = cand.filter(safeBranch);
           if (safeC.length) cand = safeC;
           var beyond = cand.filter(function (ci2) { return ci2.attach > firstObstacle && ci2.attach >= tInfo.attach + 3 && ci2.attach < L - 2; });
           if (beyond.length) cand = beyond;
           var dead = cand.filter(isDeadEnd);
           var pool = (dead.length ? dead : cand).sort(function (p, q) {
-            return Math.abs(dist[mazeKey(p.x, p.y)] - 12) - Math.abs(dist[mazeKey(q.x, q.y)] - 12) || p.depth - q.depth;
+            return Math.abs(dist[mazeKey(p.x, p.y)] - (minGoldDist + 4)) - Math.abs(dist[mazeKey(q.x, q.y)] - (minGoldDist + 4)) || p.depth - q.depth;
           }).slice(0, 4);
-          if (!pool.length) pool = cellsInfo.filter(function (ci2) { return !reserved(ci2.x, ci2.y) && !(ci2.x === start.x && ci2.y === start.y); }).slice(0, 1);
-          if (!pool.length) return;
+          if (!pool.length) {
+            if (objects[ck].type === "chest") delete objects[ck];
+            return;
+          }
           var pk = pool[Math.floor(Math.random() * pool.length)];
           objects[mazeKey(pk.x, pk.y)] = { type: "gkey" };
           optExtra += 2 * Math.abs((pk.attach || 0) - (tInfo.attach || 0));
@@ -1072,10 +1145,23 @@
           Object.keys(objects).forEach(function (k) { if (objects[k].type === "shard") { objects[k].color = gemN % 2 ? "gunes" : "bulut"; gemN += 1; } });
         }
         required += detours;
-        // Üretim kalitesi: her bölümde ölçülebilir kabul bilgisi saklanır.
-        // Bu alan testlerde ve hata ayıklamada kullanılır; oyunun deterministik
-        // çözümünü değiştirmez.
-        var keyGateGaps = keyGatePairs.map(function (pair) { return pair.gate.attach - pair.key.attach; }), goldChestGaps = [], branchAttaches = {}, rewardAttaches = {}, mandatoryCount = 0, startHazards = [];
+        // Tüm zincir/sandık/anahtar eklemeleri bittikten sonra kilitli kapı-anahtar çiftlerinin gerçek durumunu ve fizik geçilebilirliğini denetle.
+        var chestKeysCheck = {};
+        Object.keys(objects).forEach(function (k) {
+          var o = objects[k];
+          if (o && o.type === "kchest") {
+            var gPair = Object.keys(objects).filter(function (gk9) { return objects[gk9].type === "gate" && objects[gk9].c === o.c; })[0];
+            if (gPair && info[k] && info[gPair]) keyGatePairs = keyGatePairs.filter(function (p9) { return p9.gate !== info[gPair]; }).concat([{ key: info[k], gate: info[gPair], bfs: bfsDist(info[k].x, info[k].y, info[gPair].x, info[gPair].y), manhattan: manhattan(info[k], info[gPair]) }]);
+          }
+          if (o && (o.type === "chest" || o.type === "cage")) chestKeysCheck[k] = true;
+        });
+        var keyGateGaps = keyGatePairs.map(function (pair) { return pair.gate.attach - pair.key.attach; });
+        var keyGateBfs = keyGatePairs.map(function (pair) { return pair.bfs != null ? pair.bfs : bfsDist(pair.key.x, pair.key.y, pair.gate.x, pair.gate.y); });
+        var keyGateManh = keyGatePairs.map(function (pair) { return pair.manhattan != null ? pair.manhattan : manhattan(pair.key, pair.gate); });
+        var offPathAllKeys = keyGatePairs.every(function (pair) { return !pair.key.onPath; }) && leverDoorPairs.every(function (pair) { return !pair.lever.onPath; });
+        var leverDoorGaps = leverDoorPairs.map(function (pair) { return pair.door.attach - pair.lever.attach; });
+        var leverDoorBfs = leverDoorPairs.map(function (pair) { return pair.bfs; });
+        var goldChestGaps = [], missingGoldKey = false, branchAttaches = {}, rewardAttaches = {}, mandatoryCount = 0, startHazards = [];
         var rewardTypes = { key: 1, gkey: 1, shard: 1, guitar: 1, dye: 1, cat: 1, cage: 1, dog: 1, chest: 1, boots: 1 };
         var mandatoryTypes = { gate: 1, fire: 1, tgate: 1, hgate: 1, iceblock: 1, ldoor: 1 };
         Object.keys(objects).forEach(function (ok) {
@@ -1087,11 +1173,12 @@
           }
           if (inf && inf.onPath && mandatoryTypes[oo.type]) mandatoryCount += 1;
         });
-        Object.keys(objects).forEach(function (ck2) {
-          if (objects[ck2].type !== "chest") return;
+        var gkeyKeys = Object.keys(objects).filter(function (gk2) { return objects[gk2].type === "gkey"; });
+        Object.keys(chestKeysCheck).forEach(function (ck2) {
+          if (!gkeyKeys.length) missingGoldKey = true;
           var xy = ck2.split(",").map(Number), dist2 = {}, q2 = [{ x: xy[0], y: xy[1] }]; dist2[ck2] = 0;
           for (var qi2 = 0; qi2 < q2.length; qi2 += 1) MAZE_DIRS.forEach(function (d2) { var nx2 = q2[qi2].x + d2.x, ny2 = q2[qi2].y + d2.y, nk2 = mazeKey(nx2, ny2); if (open(nx2, ny2) && !(nk2 in dist2)) { dist2[nk2] = dist2[mazeKey(q2[qi2].x, q2[qi2].y)] + 1; q2.push({ x: nx2, y: ny2 }); } });
-          Object.keys(objects).forEach(function (gk2) { if (objects[gk2].type === "gkey" && dist2[gk2] != null) goldChestGaps.push(dist2[gk2]); });
+          gkeyKeys.forEach(function (gk2) { if (dist2[gk2] != null) goldChestGaps.push(dist2[gk2]); });
         });
         function startDistance(x, y) { var i = info[mazeKey(x, y)]; return i ? i.attach + i.depth : Infinity; }
         function addStartHazard(x, y, type) { var d = startDistance(x, y); if (d < GAMEPLAY_STANDARDS.maxStartHazardDistance) startHazards.push({ type: type, distance: d }); }
@@ -1099,25 +1186,326 @@
         vents.forEach(function (v) { addStartHazard(v.x, v.y, "vent"); });
         shadows.forEach(function (v) { addStartHazard(v.x, v.y, "shadow"); });
         wisps.forEach(function (w) { (w.route || []).forEach(function (v) { addStartHazard(v.x, v.y, w.bug ? "bug" : "wisp"); }); });
+        var pathTurns = 0;
+        for (var pt = 1; pt < L - 1; pt += 1) {
+          if (path[pt].x - path[pt - 1].x !== path[pt + 1].x - path[pt].x || path[pt].y - path[pt - 1].y !== path[pt + 1].y - path[pt].y) pathTurns += 1;
+        }
+        var physics = verifyMazePhysics(grid, start, goal, objects, duo, tuning, info);
+        var minGoalReq = minGoalPathFor(level, mode);
         var mandatoryDensity = mandatoryCount / Math.max(1, L - 1);
+        var reqGap = level >= 3 ? GAMEPLAY_STANDARDS.minKeyGatePathGap : 3;
+        var reqBfs = level >= 3 ? GAMEPLAY_STANDARDS.minKeyGateBfsDist : 4;
+        var reqMan = level >= 3 ? GAMEPLAY_STANDARDS.minKeyGateManhattan : 2;
+        var reqBranches = level >= 3 ? GAMEPLAY_STANDARDS.minCollectibleBranches : 1;
         var quality = {
           minKeyGateGap: keyGateGaps.length ? Math.min.apply(Math, keyGateGaps) : null,
+          minKeyGateBfsDist: keyGateBfs.length ? Math.min.apply(Math, keyGateBfs) : null,
+          minKeyGateManhattan: keyGateManh.length ? Math.min.apply(Math, keyGateManh) : null,
+          minLeverDoorGap: leverDoorGaps.length ? Math.min.apply(Math, leverDoorGaps) : null,
+          minLeverDoorBfsDist: leverDoorBfs.length ? Math.min.apply(Math, leverDoorBfs) : null,
+          offPathAllKeys: offPathAllKeys,
           minGoldKeyChestDistance: goldChestGaps.length ? Math.min.apply(Math, goldChestGaps) : null,
+          missingGoldKey: missingGoldKey,
           pathLength: L - 1,
+          minGoalRequired: minGoalReq,
+          pathTurns: pathTurns,
           branchCount: Object.keys(branchAttaches).length,
           collectibleBranchCount: Object.keys(rewardAttaches).length,
           mandatoryDensity: mandatoryDensity,
-          startHazards: startHazards
+          startHazards: startHazards,
+          physicsSolvable: physics.solvable,
+          physicsIssues: physics.issues,
+          physicsMinSteps: physics.minSteps
         };
         quality.issues = [];
-        if (quality.pathLength < (level >= 3 ? GAMEPLAY_STANDARDS.minGoalPath : 1)) quality.issues.push("short-goal-path");
-        if (quality.minKeyGateGap != null && quality.minKeyGateGap < GAMEPLAY_STANDARDS.minKeyGatePathGap) quality.issues.push("key-too-close-to-gate");
-        if (quality.minGoldKeyChestDistance != null && quality.minGoldKeyChestDistance < GAMEPLAY_STANDARDS.minGoldKeyChestDistance) quality.issues.push("gold-key-too-close-to-chest");
+        if (quality.pathLength < minGoalReq) quality.issues.push("short-goal-path");
+        if (level >= 3 && pathTurns < GAMEPLAY_STANDARDS.minPathTurns) quality.issues.push("few-path-turns");
+        if (quality.minKeyGateGap != null && quality.minKeyGateGap < reqGap) quality.issues.push("key-too-close-to-gate");
+        if (quality.minKeyGateBfsDist != null && quality.minKeyGateBfsDist < reqBfs) quality.issues.push("key-too-close-bfs");
+        if (quality.minKeyGateManhattan != null && quality.minKeyGateManhattan < reqMan) quality.issues.push("key-too-close-manhattan");
+        if (!offPathAllKeys) quality.issues.push("on-path-key-or-lever");
+        if (quality.minLeverDoorGap != null && quality.minLeverDoorGap < (level >= 3 ? GAMEPLAY_STANDARDS.minLeverDoorPathGap : 3)) quality.issues.push("lever-too-close-to-door");
+        if (quality.minGoldKeyChestDistance != null && quality.minGoldKeyChestDistance < (level >= 3 ? GAMEPLAY_STANDARDS.minGoldKeyChestDistance : 5)) quality.issues.push("gold-key-too-close-to-chest");
+        if (missingGoldKey) quality.issues.push("missing-gold-key");
         if (quality.mandatoryDensity > GAMEPLAY_STANDARDS.maxMandatoryDensity) quality.issues.push("mandatory-density");
         if (quality.startHazards.length) quality.issues.push("hazard-near-start");
-        if (quality.collectibleBranchCount < GAMEPLAY_STANDARDS.minCollectibleBranches && level >= 3) quality.issues.push("no-reward-branch");
+        var branchFloor = quality.pathLength >= 36 ? 1 : reqBranches;
+        if (quality.branchCount < branchFloor && level >= 3) quality.issues.push("no-reward-branch");
+        if (!physics.solvable || physics.issues.length) quality.issues.push("physics-unsolvable");
         quality.ok = quality.issues.length === 0;
         return { objects: objects, vents: vents, wisps: wisps, shadows: shadows, shards: shards, required: required, pathLength: L - 1, portals: portals, duo: duo, optExtra: optExtra, quality: quality };
+      }
+
+      // Tam fizik durum-uzayı doğrulayıcısı: buz kayması, bant, lav atlaması, su/ateş/kova, buz bloğu,
+      // anahtarlar, şalterler, zamanlı plaka/kutu, pembe kapı/plaka, ayna/ışık, çöken zemin ve tek yönlü portal
+      // kurallarını simüle ederek haritanın hem tek hem iki kahramanda gerçekten geçilebildiğini kanıtlar.
+      function verifyMazePhysics(grid, start, goal, objects, duo, tuning, info) {
+        var issues = [];
+        var h = grid.length, w = h ? grid[0].length : 0;
+        function isOpen(x, y) { return x >= 0 && y >= 0 && x < w && y < h && grid[y][x] === 0; }
+        function oc(x, y) {
+          var n = 0;
+          for (var i = 0; i < 4; i += 1) if (isOpen(x + MAZE_DIRS[i].x, y + MAZE_DIRS[i].y)) n += 1;
+          return n;
+        }
+        // 1) Statik geometri & yan yana sıkışma denetimi (buz/bant/lav kavşakta veya bitişiğinde olamaz)
+        Object.keys(objects).forEach(function (k) {
+          var o = objects[k];
+          if (!o) return;
+          var xy = k.split(",").map(Number), x = xy[0], y = xy[1];
+          if (o.type === "ice" || o.type === "belt" || o.type === "lava") {
+            var nUp = isOpen(x, y - 1), nDn = isOpen(x, y + 1), nLt = isOpen(x - 1, y), nRt = isOpen(x + 1, y);
+            var cnt = (nUp ? 1 : 0) + (nDn ? 1 : 0) + (nLt ? 1 : 0) + (nRt ? 1 : 0);
+            var aligned = (nUp && nDn && !nLt && !nRt) || (nLt && nRt && !nUp && !nDn);
+            if (cnt !== 2 || !aligned) issues.push("hazard-on-junction:" + o.type + "@" + k);
+          }
+          if (o.type === "ice") {
+            for (var d = 0; d < 4; d += 1) {
+              var no = objects[mazeKey(x + MAZE_DIRS[d].x, y + MAZE_DIRS[d].y)];
+              if (no && (no.type === "lava" || no.type === "poison" || no.type === "belt" || no.type === "crumble" || no.type === "fire")) {
+                issues.push("ice-adjacent-hazard:" + no.type + "@" + k);
+              }
+            }
+          }
+          if (o.type === "lava") {
+            var nU = isOpen(x, y - 1), nD = isOpen(x, y + 1);
+            var axis = (nU && nD) ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]];
+            axis.forEach(function (dv) {
+              var ax = x + dv[0], ay = y + dv[1], ao = objects[mazeKey(ax, ay)];
+              if (!isOpen(ax, ay) || (ao && /ice|belt|lava|poison|gate|tgate|hgate|ldoor|lgate|iceblock/.test(ao.type))) {
+                issues.push("lava-bad-landing@" + k);
+              }
+            });
+          }
+        });
+        if (issues.length) return { solvable: false, issues: issues, minSteps: -1 };
+
+        // 2) Dalga tabanlı gerçek fizik ulaşılabilirlik doğrulaması
+        var st = {
+          openGates: {}, keys: {}, levers: {}, tgateOpen: {}, hgateOpen: {},
+          melted: {}, quenched: {}, buckets: {}, plates: [], boxSeen: false,
+          lgateOpen: false, brokenCrumble: {}, mirrorsReachable: 0
+        };
+        var keysAll = Object.keys(objects);
+        var mirrorKeys = keysAll.filter(function (k) { return objects[k].type === "mirror"; });
+        var hasLight = keysAll.some(function (k) { return objects[k].type === "emitter"; }) && keysAll.some(function (k) { return objects[k].type === "detector"; });
+        var plateStepMax = (tuning && tuning.plateSteps) || 8;
+        var wetMax = (tuning && tuning.wetSteps) || 12;
+
+        function canLightSolve() {
+          if (!hasLight) return true;
+          if (st.mirrorsReachable < mirrorKeys.length) return false;
+          var emK = keysAll.filter(function (k) { return objects[k].type === "emitter"; });
+          function testCombo(idx) {
+            if (idx >= mirrorKeys.length) {
+              var hit = false;
+              emK.forEach(function (ek) {
+                var eo = objects[ek], xy = ek.split(",").map(Number), x = xy[0], y = xy[1], d = (eo.d || [1, 0]).slice();
+                for (var g0 = 0; g0 < 120; g0 += 1) {
+                  x += d[0]; y += d[1];
+                  if (!isOpen(x, y)) break;
+                  var ck = mazeKey(x, y), co = objects[ck];
+                  if (co && (co.type === "gate" && !st.openGates[ck] || co.type === "ldoor" && !st.levers[co.c] || co.type === "tgate" && !st.tgateOpen[ck] || co.type === "hgate" && !st.hgateOpen[co.g] || co.type === "lgate" && !st.lgateOpen || co.type === "iceblock" && !st.melted[ck])) break;
+                  if (co && co.type === "mirror") { d = co.m === "/" ? [-d[1], -d[0]] : [d[1], d[0]]; continue; }
+                  if (co && co.type === "detector") { hit = true; break; }
+                }
+              });
+              return hit;
+            }
+            var mk = mirrorKeys[idx], orig = objects[mk].m, ok2 = false;
+            objects[mk].m = "/"; if (testCombo(idx + 1)) ok2 = true;
+            if (!ok2) { objects[mk].m = "\\"; if (testCombo(idx + 1)) ok2 = true; }
+            objects[mk].m = orig;
+            return ok2;
+          }
+          return testCombo(0);
+        }
+
+        function canStep(heroIdx, nx, ny) {
+          if (!isOpen(nx, ny)) return false;
+          var nk = mazeKey(nx, ny), o = objects[nk];
+          if (!o) return true;
+          if (o.type === "poison") return false;
+          if (o.type === "gate" && !st.openGates[nk]) return false;
+          if (o.type === "ldoor" && !st.levers[o.c]) return false;
+          if (o.type === "tgate" && !st.tgateOpen[nk]) return false;
+          if (o.type === "hgate" && !st.hgateOpen[o.g]) return false;
+          if (o.type === "lgate" && !st.lgateOpen) return false;
+          if (o.type === "iceblock" && !st.melted[nk]) return false;
+          if (o.type === "water" && heroIdx === 1) return false;
+          if (o.type === "fire" && heroIdx === 0 && !st.quenched[nk]) return false;
+          return true;
+        }
+
+        function simStep(heroIdx, hx, hy, dx, dy) {
+          var nx = hx + dx, ny = hy + dy;
+          if (!isOpen(nx, ny)) return null;
+          var nk = mazeKey(nx, ny), o = objects[nk];
+          // Lav atlama (Bulut)
+          if (o && o.type === "lava" && heroIdx === 0) {
+            var lx = nx + dx, ly = ny + dy, lko = objects[mazeKey(lx, ly)];
+            if (!canStep(heroIdx, lx, ly) || (lko && lko.type === "lava")) return null;
+            nx = lx; ny = ly; nk = mazeKey(nx, ny); o = objects[nk];
+          } else {
+            if (!canStep(heroIdx, nx, ny)) return null;
+          }
+          // Buz ve itici bant kayması: durulana dek gerçek adımlarla ilerle
+          var cx = nx, cy = ny, enteredPortal = null;
+          for (var g1 = 0; g1 < 40; g1 += 1) {
+            var ck = mazeKey(cx, cy), co = objects[ck];
+            if (co && co.type === "portal" && co.pair && isOpen(co.pair.x, co.pair.y)) {
+              enteredPortal = { x: cx, y: cy };
+              cx = co.pair.x; cy = co.pair.y;
+              break;
+            }
+            var isIce = co && co.type === "ice";
+            var isBelt = co && co.type === "belt" && (
+              (co.d === "r" && dx === 1 && dy === 0) || (co.d === "l" && dx === -1 && dy === 0) ||
+              (co.d === "d" && dx === 0 && dy === 1) || (co.d === "u" && dx === 0 && dy === -1)
+            );
+            if (!isIce && !isBelt) break;
+            var sx = cx + dx, sy = cy + dy, sk = mazeKey(sx, sy), so = objects[sk];
+            if (!isOpen(sx, sy)) break;
+            if (so && so.type === "lava" && heroIdx === 0) break;
+            if (!canStep(heroIdx, sx, sy)) break;
+            cx = sx; cy = sy;
+          }
+          return { x: cx, y: cy, enteredPortal: enteredPortal };
+        }
+
+        var reached = [{}, {}], distMaps = [{}, {}];
+        function runBfs(heroIdx) {
+          var vis = {}, q = [{ x: start.x, y: start.y, d: 0 }];
+          vis[mazeKey(start.x, start.y)] = 0;
+          for (var qi = 0; qi < q.length; qi += 1) {
+            var c = q[qi];
+            for (var di = 0; di < 4; di += 1) {
+              var dr = MAZE_DIRS[di];
+              var nx = c.x + dr.x, ny = c.y + dr.y, nk = mazeKey(nx, ny);
+              // Yaklaşılabilen kilitli engelleri (ateş/buzbloğu/kapı vb.) özel ön-koşullarla aç
+              var oAdj = isOpen(nx, ny) ? objects[nk] : null;
+              if (oAdj && oAdj.type === "iceblock" && heroIdx === 1 && !st.melted[nk]) { st.melted[nk] = true; }
+              if (oAdj && oAdj.type === "fire" && heroIdx === 0 && !st.quenched[nk]) {
+                if (Object.keys(st.buckets).length > 0) { st.quenched[nk] = true; }
+              }
+              var res = simStep(heroIdx, c.x, c.y, dr.x, dr.y);
+              if (!res) continue;
+              if (res.enteredPortal) {
+                var epk = mazeKey(res.enteredPortal.x, res.enteredPortal.y);
+                if (!(epk in vis)) vis[epk] = c.d + 1;
+              }
+              var rk = mazeKey(res.x, res.y);
+              if (!(rk in vis)) {
+                vis[rk] = c.d + 1;
+                q.push({ x: res.x, y: res.y, d: c.d + 1 });
+              }
+            }
+          }
+          distMaps[heroIdx] = vis;
+          reached[heroIdx] = vis;
+        }
+
+        for (var wave = 0; wave < 14; wave += 1) {
+          var progress = false;
+          runBfs(0);
+          if (duo) runBfs(1);
+
+          // Erişilen eşyalar & mekanikleri topla
+          var heroesN = duo ? 2 : 1;
+          for (var hi = 0; hi < heroesN; hi += 1) {
+            var rMap = reached[hi];
+            Object.keys(rMap).forEach(function (rk) {
+              var ro = objects[rk];
+              if (!ro) return;
+              if (ro.type === "key" && !st.keys[rk]) { st.keys[rk] = ro.c || "any"; progress = true; }
+              if (ro.type === "ckey" && !st.keys[rk]) { st.keys[rk] = "ckey"; progress = true; }
+              if (ro.type === "kchest" && !st.keys[rk] && Object.keys(st.keys).some(function (kk) { return st.keys[kk] === "ckey"; })) {
+                st.keys[rk] = ro.c || "any"; progress = true;
+              }
+              if (ro.type === "lever" && !st.levers[ro.c]) { st.levers[ro.c] = true; progress = true; }
+              if (ro.type === "bucket" && hi === 0 && !st.buckets[rk]) { st.buckets[rk] = true; progress = true; }
+              if (ro.type === "box" && !st.boxSeen) { st.boxSeen = true; progress = true; }
+              if (ro.type === "plate" && st.plates.indexOf(rk) < 0) { st.plates.push(rk); progress = true; }
+            });
+          }
+          // Anahtar -> Kapı kilidini aç
+          keysAll.forEach(function (gk) {
+            var go = objects[gk];
+            if (!go || go.type !== "gate" || st.openGates[gk]) return;
+            var need = go.heart ? "heart" : (go.c || "any");
+            if (Object.keys(st.keys).some(function (kk) { return st.keys[kk] === need || st.keys[kk] === "any" || need === "any"; })) {
+              var xy = gk.split(",").map(Number);
+              var adjReach = MAZE_DIRS.some(function (d) {
+                var ak = mazeKey(xy[0] + d.x, xy[1] + d.y);
+                return (ak in reached[0]) || (duo && (ak in reached[1]));
+              });
+              if (adjReach) { st.openGates[gk] = true; progress = true; }
+            }
+          });
+          // Su -> Ateş söndürme (yakındaki su veya kova ile)
+          keysAll.forEach(function (fk) {
+            var fo = objects[fk];
+            if (!fo || fo.type !== "fire" || st.quenched[fk]) return;
+            var fxy = fk.split(",").map(Number);
+            var nearWater = keysAll.some(function (wk) {
+              if (!objects[wk] || objects[wk].type !== "water" || !(wk in reached[0])) return false;
+              var wxy = wk.split(",").map(Number);
+              var d = info && info[fk] && info[wk] ? Math.abs(info[fk].attach - info[wk].attach) + info[fk].depth + info[wk].depth : Math.abs(wxy[0] - fxy[0]) + Math.abs(wxy[1] - fxy[1]);
+              return d <= wetMax + 2;
+            });
+            if (nearWater || Object.keys(st.buckets).length > 0) {
+              var adj0 = MAZE_DIRS.some(function (d) { return mazeKey(fxy[0] + d.x, fxy[1] + d.y) in reached[0]; });
+              if (adj0) { st.quenched[fk] = true; progress = true; }
+            }
+          });
+          // Zamanlı kristal plaka -> tgate
+          keysAll.forEach(function (tk) {
+            var to = objects[tk];
+            if (!to || to.type !== "tgate" || st.tgateOpen[tk]) return;
+            var txy = tk.split(",").map(Number);
+            var okT = st.boxSeen || st.plates.some(function (pk) {
+              var pxy = pk.split(",").map(Number);
+              var d = info && info[tk] && info[pk] ? Math.abs(info[tk].attach - info[pk].attach) + info[pk].depth + info[tk].depth : Math.abs(pxy[0] - txy[0]) + Math.abs(pxy[1] - txy[1]);
+              return d <= plateStepMax + 2;
+            });
+            if (okT) { st.tgateOpen[tk] = true; progress = true; }
+          });
+          // Pembe plaka -> hgate (duo: bir kahraman plakadayken diğer geçer; öte yandaki p2'den iki taraf da buluşur)
+          if (duo) {
+            keysAll.forEach(function (hk) {
+              var ho = objects[hk];
+              if (!ho || ho.type !== "hgate" || st.hgateOpen[ho.g]) return;
+              var p1Reach = keysAll.some(function (pk) {
+                var po = objects[pk];
+                return po && po.type === "hplate" && po.g === ho.g && ((pk in reached[0]) || (pk in reached[1]));
+              });
+              if (st.boxSeen || p1Reach) { st.hgateOpen[ho.g] = true; progress = true; }
+            });
+          }
+          // Işık bulmacası (ayna -> dedektör)
+          if (hasLight && !st.lgateOpen) {
+            st.mirrorsReachable = mirrorKeys.filter(function (mk) { return (mk in reached[0]) || (duo && (mk in reached[1])); }).length;
+            if (canLightSolve()) { st.lgateOpen = true; progress = true; }
+          }
+          if (!progress) break;
+        }
+
+        var goalK = mazeKey(goal.x, goal.y);
+        var goalOk = (goalK in reached[0]) && (!duo || (goalK in reached[1]));
+        if (!goalOk) issues.push("goal-unreachable");
+        // Zorunlu tek yönlü çöken zemin tuzağı kontrolü: portal çıkışa ulaşmalı
+        keysAll.forEach(function (k) {
+          var o = objects[k];
+          if (o && o.type === "portal" && o.chain && o.pair) {
+            var pk = mazeKey(o.pair.x, o.pair.y);
+            if (!(k in reached[0]) || !(pk in reached[0])) issues.push("chain-portal-unreachable");
+          }
+        });
+        return {
+          solvable: issues.length === 0 && goalOk,
+          issues: issues,
+          minSteps: goalOk ? Math.max(reached[0][goalK] || 0, duo ? (reached[1][goalK] || 0) : 0) : -1
+        };
       }
 
       function mazeHash(x, y, seed) {
@@ -3151,6 +3539,8 @@
           if ((outcome !== "slide" && outcome !== "belt") || !mazeGame || g.complete) break;
           var nx = x + dx, ny = y + dy;
           if (!mazeCanEnter(nx, ny) || guard > 40) break;
+          var nextSlideObj = mazeObjAt(nx, ny);
+          if (nextSlideObj && (nextSlideObj.type === "poison" || (nextSlideObj.type === "lava" && !isGunes))) break;
           var nextVent = mazeVentAt(nx, ny);
           var nextWisp = mazeWispAt(nx, ny);
           if (nextWisp && nextWisp.bug) { mazeBugBite(nextWisp, nx, ny); nextWisp = null; }

@@ -62,8 +62,9 @@ head = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e1128">
+  <meta name="theme-color" content="#10131d">
   <title>Labirent</title>
+  <link rel="preconnect" href="https://labirent-relay.betteraligok.workers.dev" crossorigin>
   <meta name="description" content="İki kahramanlı bulmaca-labirent oyunu: ateş ve su birlikte kalbe ulaşır. 200 bölüm, 10 mini oyun, online ya da aynı cihazda birlikte oyna. Ücretsiz, tarayıcıda çalışır.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Labirent">
@@ -87,7 +88,7 @@ assert '</script' not in zzfx
 full = head + body + '  <script>' + pixi + '</script>\n  <script>' + zzfx + '</script>\n' + apphead + core + tail
 hook = '      window.__kl = { get game() { return mazeGame; }, start: function (l) { startMazeLevel(l); }, store: store, setMode: setMode, use: function (i) { heroUse(i); }, move: function (dx, dy) { moveMazePlayer(dx, dy); }, solo: function (n) { playGuitarSolo(n); }, coop: function (l, seed) { startCoop(l, { seed: seed }); }, online: function () { return online; }, coopNext: function (l, r) { coopNext(l, r); }, mini: function (id, who) { miniStart(id, who); }, objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, gameplayStandards: GAMEPLAY_STANDARDS, inspectStage: function (l, seed, mode, isCoop) { var m = MODES.indexOf(mode) >= 0 ? mode : store.mode, wasCoop = coopActive; coopActive = Boolean(isCoop); try { var d = getMazeModeLevel(l, m), r = generateQualityStage(d, { x: 1, y: 1 }, l, m, [], seed, GAMEPLAY_STANDARDS.qualityAttempts); return r && { quality: r.plan.quality, attempts: r.attempts, size: d.size, signature: r.grid.map(function (row) { return row.join(\"\"); }).join(\"|\") + \"#\" + Object.keys(r.plan.objects).sort().map(function (k) { return k + \":\" + r.plan.objects[k].type; }).join(\";\") }; } finally { coopActive = wasCoop; } } };\n'
 assert hook in full
-test_hook = hook.replace('objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, gameplayStandards:', 'objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, pets: { kittens: mazeKittenTick, dog: mazeDogTick }, finish: function (ok, why) { finishMazeLevel(ok, why); }, enemies: { tick: mazeWorldExtraTick, nextStep: mazeShadowNextStep, tuning: getMazeTuning }, gameplayStandards:')
+test_hook = hook.replace('objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, gameplayStandards:', 'objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, pets: { kittens: mazeKittenTick, dog: mazeDogTick }, finish: function (ok, why) { finishMazeLevel(ok, why); }, enemies: { tick: mazeWorldExtraTick, nextStep: mazeShadowNextStep, tuning: getMazeTuning }, verifyPhysics: function (grid, start, goal, objects, duo, mode) { return verifyMazePhysics(grid, start, goal, objects, Boolean(duo), getMazeTuning(mode || "easy"), null); }, inspectPlan: function (grid, start, goal, level, mode) { return planMazeStage(grid, start, goal, level || 3, mode || "easy"); }, gameplayStandards:')
 assert test_hook != hook
 test_full = full.replace(hook, test_hook)
 test_path=os.path.join(OUT,'_kl_test.html')
