@@ -169,6 +169,9 @@
       function renderReady() {
         var box = $("skinReady");
         if (!box) return;
+        // Atölye kapalıyken çizme (L15): açılışta 15 karakter önizlemesi ~100 ms (yavaş telefonda ~200 ms) sürüyordu.
+        // Atölye açılınca openSkinEditor → skinSetMode zaten yeniden çizer.
+        if ($("ovSkin") && $("ovSkin").hidden) return;
         box.replaceChildren();
         var r = skinEd.recipes[skinEd.ch];
         var cur = r || GEN_DEFAULT[skinEd.ch];
