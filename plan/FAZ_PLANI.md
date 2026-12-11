@@ -15,10 +15,10 @@
 
 **→ Sıradaki aktif / kalan fazlar:**
 1. **`[ ] Faz D1–D3` — kullanıcı kararıyla bekletiliyor (11 Aralık: "iOS ve Android, öncesi kusursuz olana kadar beklesin").** Önce `L14` (kusursuzluk turu) sürer. — Android Studio cihaz doğrulaması, `@capacitor/assets` uygulama simgesi ve imzalı AAB / mağaza paketi + Linux/macOS `webkittest.py` & gerçek Windows `.exe` testi (kullanıcı / yerel cihaz ortamında).
-2. **Opsiyonel Backlog:** `#ovSkin` `Hazır` galeri kartlarında stil uyumlu önizleme (şu an piksel SVG; görsel iş → önce prototip). L12 (5 mini oyun online) ve L13 (ortak duraklatma) 11 Aralık'ta bitti.
+2. **`[~] Faz L15 — Hız ve gecikme` (kullanıcı kararı 11 Aralık: "bundan sonrası tamamen hız; oyuncu fark etmese bile en iyisini yapıyoruz").** Ayrıntı ve sıra: Bölüm 4, L15. (Hazır galeri önizlemesi L14'te bitti.)
 3. **Yayın tamamen otomatik:** main'e her gönderimde GitHub Pages kendisi, Cloudflare Pages (`labirent.pages.dev`) ve aktarıcı (`labirent-relay`) `.github/workflows/cloudflare_yayin.yml` ile yayınlanır ve canlıda doğrulanır (`/ice` ≤ 4 adres, Pages içeriği `docs/index.html` ile aynı). Depo sırrı `CLOUDFLARE_API_TOKEN` (Pages: Edit + Workers Scripts: Edit) 11 Aralık'ta eklendi. Elle yayın betiği kullanıcı kararıyla kaldırıldı.
 
-**Aktif çalışma (kilit):** `_boş_`
+**Aktif çalışma (kilit):** `Claude · L15 (hız) · 2026-12-11 22:55`
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise ya da kesinti/yarım kalma varsa yeni ajan `plan/BASLA.md` Bölüm 3'e göre devir tablosunu ve `git status`'u okuyup kaldığı adımdan devam eder.
 
 ### Son devir noktası (Checkpoint — bir sonraki ajan/sürüm için)
@@ -358,6 +358,15 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 - **11 Aralık gece — sıradaki işler kapandı:** (8) Online kenar durumları: `tests/onlineedgetest.py` (misafir sekmesi aniden kapanır → ev sahibi süreyi tutar, yeni sekmede `coopRejoin` aynı bölüme döner, hamleler ve konumlar eşit; ev sahibi yenilenir → `.coop-continue` ile aynı bölüm). Chrome'un çevrimdışı öykünmesi localhost'u kesmediği için o senaryo bunlarla değiştirildi. (9) Firefox: `canli_test.yml` ile 3 tarayıcı çiftinde canlıda doğrulandı. (10) Hazır galeri: Atölye'deki hazır karakter kartları seçili stilde çiziliyor (`stilPresetThumbs`, ortak kırpma, 104×144, stil+tarif önbelleği); stil çipi galeriyi yeniden çizer; Piksel stilinde eski önizleme. (11) Cloudflare aktarıcısı + Pages yayınlandı (yukarıda madde 3).
 - **Tam test (11 Aralık 22:14):** bütün satırlar ✅, ❌ yok (Electron ve Sezon 1 denetimi 12/12 dahil).
 - **Açık kalan:** gerçek cihazda kare hızı ölçümü. Tarayıcı paneli gizliyken ölçüm ~35 fps çıktı ama gizli panel tarayıcı tarafından yavaşlatıldığı için güvenilir değil; takılma görülmedi, kodda fps sınırı yok. Görünür pencerede ya da telefonda ölçülmeli.
+
+### [~] Faz L15 — Hız ve gecikme — 11 Aralık 2026 (Claude)
+- **Hedef:** açılış süresi, ilk etkileşim, tekrar açılış ve online gecikme ölçülerek en aza indirilir. Her adım önce ölçülür, sonra değiştirilir, sonra yeniden ölçülür.
+- **Başlangıç ölçümü (kullanıcının bilgisayarı, labirent.pages.dev, 11 Aralık 22:50):** sayfa 2.387 KB (gzip 639 KB); sunucu ilk yanıt 230–680 ms, indirme 100–135 ms, DOMContentLoaded 590–1.050 ms. GitHub Pages ile Cloudflare Pages arasında oyuncunun fark edeceği fark yok (ortanca 120 / 195 ms, GitHub dalgalı). Online: doğrudan bağlantıda hamle 9–49 ms, rozet 1–44 ms.
+- **Online yol incelemesi:** hamleler zaten anında `kl-rt` (sırasız) kanalından gidiyor, misafir kendi hamlesini tahminle anında çiziyor, ev sahibi gelen hamleyi işler işlemez sonucu yolluyor (110 ms turunu beklemiyor). Kalan gecikme ağın kendisi; kodda bekletme yok.
+- **Adım 1 — küçültme (yapıldı):** `tools/build.py` uygulama betiğini ve stilleri esbuild ile küçültür (sürüm `package.json`'da sabit: esbuild 0.28.2; CI `npm ci` ile aynı çıktıyı üretir; `KL_KUCULTME=0` ile kapatılır). Uygulama betiği 1.234 → 817 KB.
+- **Adım 2 — PixiJS yalnız kullanılan parçalar (yapıldı):** oyun Pixi'den yalnız Application (WebGL), Container, Sprite, Texture, Graphics, BlurFilter kullanıyor. `tools/pixi_kur.mjs` (`npm run pixi`) bunları içeren, WebGPU ve Canvas çizicisi çıkarılmış paketi üretir: 912 → 473 KB. WebGL açılmazsa oyun zaten Canvas 2D ile çizer (`hdInitPixi` hata yolu). CI, `src/vendor/pixi.min.js`'in betiğin çıktısıyla aynı olduğunu denetler. `hdtest`: `engine pixi`, OK.
+- **Sonuç (adım 1+2):** sayfa 2.387 → 1.486 KB, gzip 639 → 454 KB (−%29).
+- **Sıradaki adımlar:** (3) tekrar açılışta ağ beklemesini sıfırlamak için service worker (önbellekten anında açılış + arka planda güncelleme) — online'da iki farklı sürüm buluşmasın diye sürüm el sıkışması ile birlikte; (4) açılışta ana iş parçacığı süresi (betik çalıştırma) ölçümü ve ağır başlangıç işlerinin ertelenmesi; (5) oyun içi kare süresi ve girişten ekrana gecikme ölçümü; (6) aktarıcı yolu (doğrudan bağlantı kurulamadığında) gecikme ölçümü.
 
 ### Ertelenen teknik işler (fırsat olunca / L12 Backlog)
 - Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).

@@ -40,7 +40,7 @@ if command -v node >/dev/null; then
   out=$(timeout 300 python3 "$ROOT/tests/onlinewaketest.py" 2>&1 | grep ONLINEWAKE); echo "$out" | grep -q "ONLINEWAKE OK" && ok "Uyuyan sunucu (uyanma beklenir, hata yok, oda kurulur)" || bad "Uyuyan sunucu: $out"
   out=$(timeout 300 python3 "$ROOT/tests/onlineminitest.py" 2>&1 | grep ONLINEMINI); echo "$out" | grep -q "ONLINEMINI OK" && ok "Online mini oyunlar (10 oyun + Final Turnuvası, geri sayım, eşitleme, ışın/ebe/ritim/sumo, rövanş)" || bad "Online mini: $out"
   out=$(timeout 240 python3 "$ROOT/tests/onlinepausetest.py" 2>&1 | grep ONLINEPAUSE); echo "$out" | grep -q "ONLINEPAUSE OK" && ok "Online ortak duraklatma (biri durdurunca ikisi de durur, biri devam edince ikisi sürer)" || bad "Online duraklatma: $out"
-  out=$(timeout 300 python3 "$ROOT/tests/onlineedgetest.py" 2>&1 | grep ONLINEEDGE); echo "$out" | grep -q "ONLINEEDGE OK" && ok "Online kenar durumları (misafirin sekmesi kapanır/döner, ev sahibi yeniler)" || bad "Online kenar: $out"
+  out=$(timeout 300 python3 "$ROOT/tests/onlineedgetest.py" 2>&1 | tail -4 | tr "\n" " "); echo "$out" | grep -q "ONLINEEDGE OK" && ok "Online kenar durumları (misafirin sekmesi kapanır/döner, ev sahibi yeniler)" || bad "Online kenar: $out"
   out=$(timeout 300 python3 "$ROOT/tests/onlinep2ptest.py" 2>&1 | grep ONLINEP2P); echo "$out" | grep -q "ONLINEP2P OK" && ok "Online doğrudan bağlantı (WebRTC, relay yedeği)" || bad "Online doğrudan: $out"
   out=$(timeout 240 python3 "$ROOT/tests/onlinepredtest.py" 2>&1 | grep ONLINEPRED); echo "$out" | grep -q "ONLINEPRED OK" && ok "Online hareket tahmini (gecikmeli relay), aynı ağdaki odalar, claude.ai'de ortak relay" || bad "Online tahmin: $out"
 fi

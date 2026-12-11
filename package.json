@@ -1,0 +1,12 @@
+{
+  "name": "labirent",
+  "private": true,
+  "description": "Derleme araçları (tools/build.py küçültme için esbuild kullanır)",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "pixi.js": "8.23.0"
+  },
+  "scripts": {
+    "pixi": "node tools/pixi_kur.mjs"
+  }
+}

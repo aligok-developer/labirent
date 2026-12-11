@@ -22,8 +22,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Derleme araçları (esbuild, sabit sürüm)
+        run: npm ci --no-audit --no-fund
       - name: Derleme (dist/index.html)
         run: python3 tools/build.py dist && ls -la dist
+      - name: PixiJS paketi kaynağıyla aynı mı (npm run pixi)
+        run: |
+          cp src/vendor/pixi.min.js /tmp/pixi_eski.js && npm run -s pixi
+          cmp -s /tmp/pixi_eski.js src/vendor/pixi.min.js || { echo "src/vendor/pixi.min.js tools/pixi_kur.mjs çıktısıyla aynı değil: npm run pixi"; exit 1; }
       - name: Yayın sayfası güncel mi (docs/index.html = yeni derleme)
         run: |
           if ! cmp -s dist/index.html docs/index.html; then
