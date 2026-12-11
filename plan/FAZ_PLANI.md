@@ -16,7 +16,7 @@
 **→ Sıradaki aktif / kalan fazlar:**
 1. **`[ ] Faz D1–D3` — kullanıcı kararıyla bekletiliyor (11 Aralık: "iOS ve Android, öncesi kusursuz olana kadar beklesin").** Önce `L14` (kusursuzluk turu) sürer. — Android Studio cihaz doğrulaması, `@capacitor/assets` uygulama simgesi ve imzalı AAB / mağaza paketi + Linux/macOS `webkittest.py` & gerçek Windows `.exe` testi (kullanıcı / yerel cihaz ortamında).
 2. **Opsiyonel Backlog:** `#ovSkin` `Hazır` galeri kartlarında stil uyumlu önizleme (şu an piksel SVG; görsel iş → önce prototip). L12 (5 mini oyun online) ve L13 (ortak duraklatma) 11 Aralık'ta bitti.
-3. **Kullanıcının elinde:** Cloudflare Pages (`labirent.pages.dev`) ve aktarıcı (`labirent-relay`) `wrangler` ile elle yayınlanır; GitHub Pages push'la güncellenir. `online/cf_worker.js` değişince `npx wrangler deploy` (online/), sayfa için `npx wrangler pages deploy docs` gerekir.
+3. **Kullanıcının elinde:** Cloudflare Pages (`labirent.pages.dev`) ve aktarıcı (`labirent-relay`) `wrangler` ile elle yayınlanır; GitHub Pages push'la güncellenir. Kolay yol: `tools/cloudflare_yayinla.bat` (çift tık; GitHub'dan çeker, wrangler'ı geçici klasöre temiz kurar, ilk seferde tarayıcıda Cloudflare izni ister, aktarıcıyı ve Pages'i yayınlar). 11 Aralık: kullanıcının bilgisayarında wrangler oturumu yoktu ve `npx` önbelleği bozuktu; izin onayı beklendiği için yayın henüz yapılmadı (aktarıcıdaki ICE düzeltmesi istemcide zaten yayında).
 
 **Aktif çalışma (kilit):** `_boş_`
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise ya da kesinti/yarım kalma varsa yeni ajan `plan/BASLA.md` Bölüm 3'e göre devir tablosunu ve `git status`'u okuyup kaldığı adımdan devam eder.
