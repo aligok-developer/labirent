@@ -9,6 +9,8 @@ cd /d "%~dp0.." || goto :son
 set "LOG=%~dp0cloudflare_yayinla_sonuc.txt"
 echo === BASLA %date% %time% > "%LOG%"
 echo GitHub ile esitleniyor...
+rem Elle kopyalanmis bu betik izlenmiyorsa pull takilmasin diye ayni icerik sahnelenir
+git add tools/cloudflare_yayinla.bat >nul 2>&1
 git pull --ff-only origin main >> "%LOG%" 2>&1 || (echo Uyari: git pull yapilamadi, yereldeki surum yayinlanacak. & echo === GIT_PULL_UYARI >> "%LOG%")
 git log --oneline -1 >> "%LOG%" 2>&1
 if not exist "%W%" (echo wrangler kuruluyor... & call npm install --prefix "%WR%" wrangler@4 --no-audit --no-fund >> "%LOG%" 2>&1)
