@@ -66,8 +66,10 @@
     [/^Sonsuz Tapınak · Oda (\d+)$/, function (m) { return "Endless Temple · Room " + m[1]; }],
     [/^🧭 MACERA · BÖLÜM (\d+)$/, function (m) { return "🧭 ADVENTURE · LEVEL " + m[1]; }],
     [/^🧭 MACERA (\d+)$/, function (m) { return "🧭 ADVENTURE " + m[1]; }],
-    [/^🌐 ONLINE · MACERA · BÖLÜM (\d+)$/, function (m) { return "🌐 ONLINE · ADVENTURE · LEVEL " + m[1]; }],
-    [/^🌐 ONLINE · (\d+)$/, function (m) { return "🌐 ONLINE · LEVEL " + m[1]; }],
+    [/^(?:🌐\s*)?ONLINE · MACERA · BÖLÜM (\d+)$/, function (m) { return "ONLINE · ADVENTURE · LEVEL " + m[1]; }],
+    [/^(?:🌐\s*)?ONLINE · (\d+)$/, function (m) { return "ONLINE · LEVEL " + m[1]; }],
+    [/^ONLINE · (.+)$/, function (m) { return "ONLINE · " + dilParcalarCev(m[1]); }],
+    [/^(.+) bekliyor · ([A-Z0-9]+) → Katıl$/, function (m) { return dilCev(m[1]) + " waiting · " + m[2] + " → Join"; }],
     [/^İleri atıl · (\d+) (hak|left)$/, function (m) { return "Dash ahead · " + m[1] + " left"; }],
     [/^🧭 Macera · (.+) · Bölüm (\d+) · (.+)$/, function (m) { return "🧭 Adventure · " + dilCev(m[1]) + " · Level " + m[2] + " · " + dilCev(m[3]); }],
 
@@ -199,8 +201,8 @@
     [/^(\d+) saniye! (.+)$/, function (m) { return m[1] + " seconds! " + dilCev(m[2]); }],
     [/^60 saniye! (?:Haritadaki )?[Kk]alpleri topla; en çok toplayan ya da (\d+) kalbe ilk ulaşan kazanır\.$/, function (m) { return "60 seconds! Collect hearts; highest score or first to " + m[1] + " wins."; }],
     [/^Yarış! En çok kalbi toplayan kazanır · (\d+) kalbe ulaşan anında kazanır\.$/, function (m) { return "Race! Most hearts wins · first to " + m[1] + " hearts wins instantly."; }],
-    [/^🏁 Kalp Avı · (.+) (\d+) ❤ · (.+) (\d+) ❤$/, function (m) { return "🏁 Heart Hunt · " + m[1] + " " + m[2] + " ❤ · " + m[3] + " " + m[4] + " ❤"; }],
-    [/^🏁 Kalp Avı · (.+) (\d+) – (\d+) (.+) · Kalan süre (.+)$/, function (m) { return "🏁 Heart Hunt · " + m[1] + " " + m[2] + " – " + m[3] + " " + m[4] + " · Time left " + m[5]; }],
+    [/^(?:🏁\s*)?Kalp Avı · (.+) (\d+) ❤ · (.+) (\d+) ❤$/, function (m) { return "Heart Hunt · " + m[1] + " " + m[2] + " ❤ · " + m[3] + " " + m[4] + " ❤"; }],
+    [/^(?:🏁\s*)?Kalp Avı · (.+) (\d+) – (\d+) (.+) · Kalan süre (.+)$/, function (m) { return "Heart Hunt · " + m[1] + " " + m[2] + " – " + m[3] + " " + m[4] + " · Time left " + m[5]; }],
     [/^(.+) kazandı! 🏆$/, function (m) { return m[1] + " won! 🏆"; }],
     [/^(.+) şampiyon! 🏆👑$/, function (m) { return m[1] + " is champion! 🏆👑"; }],
     [/^🏆 Sonraki tur \((\d+\/\d+)\) →$/, function (m) { return "🏆 Next round (" + m[1] + ") →"; }],
@@ -220,9 +222,9 @@
     [/^🔒 (.+) 5\. bölümü bitir$/, function (m) { return "🔒 Finish " + dilCev(m[1]) + " level 5"; }],
     [/^Emoji gönder (.+)$/, function (m) { return "Send emoji " + m[1]; }],
     [/^Online: sen (.+) · arkadaşın (.+)\. Kalpte buluşun!$/, function (m) { return "Online: you " + m[1] + " · partner " + m[2] + ". Meet at the heart!"; }],
-    [/^🌐 Online: yalnız kendi karakterini \((.+)\) yönetirsin\. Geri al kapalı; yeniden başlatmayı ev sahibi yapar\.$/, function (m) { return "🌐 Online: you only control your character (" + m[1] + "). Undo is off; host restarts."; }],
-    [/^🌐 Online: yalnız kendi karakterini \((.+)\) yönetirsin\. (.+)$/, function (m) { return "🌐 Online: you only control your character (" + m[1] + "). " + dilCev(m[2]); }],
-    [/^🌐 Online oyunda süre durmaz · (.+)$/, function (m) { return "🌐 Timer keeps running online · " + dilCev(m[1]); }],
+    [/^(?:🌐\s*)?Online: yalnız kendi karakterini \((.+)\) yönetirsin\. Geri al kapalı; yeniden başlatmayı ev sahibi yapar\.$/, function (m) { return "Online: you only control your character (" + m[1] + "). Undo is off; host restarts."; }],
+    [/^(?:🌐\s*)?Online: yalnız kendi karakterini \((.+)\) yönetirsin\. (.+)$/, function (m) { return "Online: you only control your character (" + m[1] + "). " + dilCev(m[2]); }],
+    [/^(?:🌐\s*)?Online oyunda süre durmaz · (.+)$/, function (m) { return "Timer keeps running online · " + dilCev(m[1]); }],
     [/^(.+) odasına bağlanılıyor…$/, function (m) { return "Connecting to room " + m[1] + "…"; }],
     [/^Bu bölümde: (.+)$/, function (m) { return "In this level: " + dilCev(m[1]); }],
 
@@ -411,7 +413,7 @@
     document.documentElement.lang = store.lang === "en" ? "en" : "tr";
     var st = document.createElement("style");
     st.id = "kl-dil-stil";
-    st.textContent = "#langPick{display:inline-flex;gap:6px;flex-wrap:wrap}#langPick .btn{min-height:44px}#langPick .btn[aria-pressed=\"true\"]{border-color:#f4d692;box-shadow:0 0 0 2px rgba(244,214,146,.35);color:#ffe9b0}";
+    st.textContent = "#langPick{display:inline-flex;gap:4px;flex-wrap:nowrap;width:auto;padding:4px;border-radius:12px;background:rgba(0,0,0,.32);border:1px solid rgba(226,212,178,.16)}#langPick .btn{width:auto;flex:0 0 auto;min-height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;box-shadow:none;color:var(--el-muted);font-size:13px}#langPick .btn[aria-pressed=\"true\"]{background:rgba(234,179,72,.16);color:#f6dc9c;box-shadow:inset 0 0 0 1px rgba(234,179,72,.55)}";
     document.head.appendChild(st);
     dilDugmeler();
     if (store.lang === "en") { dilUygula(document.body); dilBaslik(); }

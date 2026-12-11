@@ -85,8 +85,8 @@
         if (g.online) {
           g.activeHero = g.online.myIdx;
           heroUse(g.online.myIdx);
-          var me = g.online.myIdx === 0 ? NM("bulut") + " 💧" : NM("gunes") + " 🔥";
-          var other = g.online.myIdx === 0 ? NM("gunes") + " 🔥" : NM("bulut") + " 💧";
+          var me = NM(g.online.myIdx === 0 ? "bulut" : "gunes");
+          var other = NM(g.online.myIdx === 0 ? "gunes" : "bulut");
           $("touchHint").textContent = "Online: sen " + me + " · arkadaşın " + other + ". Kalpte buluşun!";
           $("btnRestart").hidden = g.online.role === "guest";
           syncSwapButton();
@@ -98,9 +98,9 @@
           setupRace(g, opts.seed);
           if (g.banner && g.banner.children.length >= 3) {
             g.banner.children[0].textContent = g.bannerKicker;
-            g.banner.children[1].textContent = "🏁 Kalp Avı";
+            g.banner.children[1].textContent = "Kalp Avı";
             g.banner.children[2].textContent = "60 saniye! Kalpleri topla; en çok toplayan ya da " + RACE_TARGET + " kalbe ilk ulaşan kazanır.";
-            if (g.banner.children[3]) g.banner.children[3].textContent = "💧 " + NM("bulut") + " – 🔥 " + NM("gunes");
+            if (g.banner.children[3]) g.banner.children[3].textContent = NM("bulut") + " – " + NM("gunes");
           }
         }
       }
@@ -126,9 +126,9 @@
           for (var y = 0; y < g.size; y += 1) for (var x = 0; x < g.size; x += 1) g.explored[y][x] = true;
           for (var i = 0; i < 5; i += 1) raceSpawnHeart();
         } finally { Math.random = real; }
-        g.bannerKicker = "🏁 KALP AVI · " + RACE_TARGET + " KALP KAZANIR";
-        $("gameKicker").textContent = (g.online ? "🌐 ONLINE · " : "👫 ") + "🏁 KALP AVI · 60 SN";
-        $("gameStageName").textContent = "🏁 Kalp Avı";
+        g.bannerKicker = "KALP AVI · " + RACE_TARGET + " KALP KAZANIR";
+        $("gameKicker").textContent = (g.online ? "ONLINE · " : "") + "KALP AVI · 60 SN";
+        $("gameStageName").textContent = "Kalp Avı";
         $("touchHint").textContent = "Yarış! En çok kalbi toplayan kazanır · " + RACE_TARGET + " kalbe ulaşan anında kazanır.";
         try { resetToasts(); } catch (error) {}
         renderMazeGrid(); updateMazeHud(); syncHintButton();
@@ -136,6 +136,7 @@
       function raceLevel() { return 21 + Math.floor(Math.random() * 30); }
       function goCoop() {
         wakeSignalServer();
+        fetchIceServers();
         window.setTimeout(function () { if (online.api && online.api.isSignal && !online.role) pollNearby(); }, 0);
         stopMazeActivity();
         mazeGame = null;
@@ -193,9 +194,30 @@
         return s;
       }
       var roomApiPromise = null;
-      // Relay: Cloudflare Workers + Durable Objects (sıfır uyku, Türkiye kenar sunucusu ~40 ms).
+      // Relay: Cloudflare Workers + Durable Objects (sıfır uyku, Türkiye kenar sunucusu ~40 ms) + Cloudflare TURN.
       var SIGNAL_URL = "wss://labirent-relay.betteraligok.workers.dev";
       var SIGNAL_WAKE_URL = "https://labirent-relay.betteraligok.workers.dev/healthz", signalWakePromise = null, signalWakeAt = 0;
+      var SIGNAL_ICE_URL = SIGNAL_URL.replace(/^ws/, "http").replace(/\/$/, "") + "/ice";
+      var signalIce = null, signalIceAt = 0, signalIcePromise = null, signalEdgeMode = "";
+      function fetchIceServers() {
+        if (signalIce && Date.now() - signalIceAt < 10 * 60 * 1000) return Promise.resolve(signalIce);
+        if (signalIcePromise) return signalIcePromise;
+        if (typeof window.fetch !== "function" || window.__klRtcIce || window.__klNoRtc) return Promise.resolve(null);
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = window.setTimeout(function () { if (controller) controller.abort(); }, 2500);
+        signalIcePromise = window.fetch(SIGNAL_ICE_URL, { cache: "no-store", signal: controller ? controller.signal : undefined })
+          .then(function (r) { window.clearTimeout(timer); return r && r.ok ? r.json() : null; })
+          .then(function (j) {
+            signalIcePromise = null;
+            if (j && Array.isArray(j.iceServers) && j.iceServers.length) {
+              signalIce = j.iceServers;
+              signalIceAt = Date.now();
+              return signalIce;
+            }
+            return null;
+          }, function () { window.clearTimeout(timer); signalIcePromise = null; return null; });
+        return signalIcePromise;
+      }
       // Arka planda sessiz ısıtma: bağlantıyı ASLA bloklamaz (WebSocket doğrudan açılır).
       function wakeSignalServer() {
         if (signalWakePromise && Date.now() - signalWakeAt < 60 * 1000) return signalWakePromise;
@@ -206,8 +228,14 @@
           var timer = window.setTimeout(function () { if (controller) controller.abort(); resolve(false); }, 5000);
           try {
             window.fetch(SIGNAL_WAKE_URL, { cache: "no-store", signal: controller ? controller.signal : undefined })
-              .then(function (r) { window.clearTimeout(timer); resolve(Boolean(r && r.ok)); },
-                function () { window.clearTimeout(timer); resolve(false); });
+              .then(function (r) {
+                window.clearTimeout(timer);
+                var ok = Boolean(r && r.ok);
+                if (ok && r.json) {
+                  r.json().then(function (j) { if (j && j.edge) signalEdgeMode = String(j.edge); }, function () {});
+                }
+                resolve(ok);
+              }, function () { window.clearTimeout(timer); resolve(false); });
           } catch (e) { window.clearTimeout(timer); resolve(false); }
         });
         return signalWakePromise;
@@ -216,6 +244,7 @@
         if (!window.WebSocket) return null;
         var api = { isSignal: true, presence: function () {}, onPeers: function () { return function () {}; }, join: function (name, role, opts) {
           opts = opts || {};
+          if (!signalIce && !window.__klRtcIce) fetchIceServers();
           return new Promise(function (resolve, reject) {
             var ws, callbacks = [], joined = false, settled = false, seenPresence = false, dead = false;
             var lastRx = Date.now(), pongSeen = false, pingTimer = null;
@@ -278,7 +307,7 @@
               rtcClose();
               if (!(serverV >= 3 && typeof window.RTCPeerConnection === "function") || window.__klNoRtc || dead) return null;
               var pc;
-              try { pc = new window.RTCPeerConnection({ iceServers: window.__klRtcIce || RTC_ICE, iceCandidatePoolSize: 2 }); } catch (e) { return null; }
+              try { pc = new window.RTCPeerConnection({ iceServers: window.__klRtcIce || signalIce || RTC_ICE, iceCandidatePoolSize: 2 }); } catch (e) { return null; }
               rtc = { pc: pc, dc: null, open: false, cands: [] };
               var me = rtc;
               pc.onicecandidate = function (e) { if (e.candidate && rtc === me) rawSend({ type: "rtc", data: { c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate } }); };
@@ -485,6 +514,7 @@
       function pollNearby() {
         if (nearbyTimer) { window.clearTimeout(nearbyTimer); nearbyTimer = null; }
         if (!online.api || !online.api.isSignal || online.role || screenCoop.hidden) return;
+        if (document.hidden) { nearbyTimer = window.setTimeout(pollNearby, 8000); return; }
         if (nearbyBusy || Date.now() - nearbyAt < 1500) { nearbyTimer = window.setTimeout(pollNearby, 4000); return; }
         nearbyBusy = true; nearbyAt = Date.now();
         var controller = typeof AbortController === "function" ? new AbortController() : null;
@@ -755,7 +785,7 @@
           if (online.role === "guest") online.ch = partner.presence.ch === "gunes" ? "bulut" : "gunes";
           if (online.role === "guest") applyOnlineLook(partner.presence.look);
           if (online.role === "host") lobbyPresence({ klhost: { code: online.code, ch: online.ch, busy: true } });
-          showCoopToast("🤝 Arkadaşın bağlandı!");
+          showCoopToast("Arkadaşın bağlandı!");
           playHug();
           renderCoopOnline();
           // Yeni (ya da geri gelen) partner tam durumu hemen alsın
@@ -763,13 +793,13 @@
         } else if (!partner && before) {
           online.status = "waiting";
           if (online.role === "host") lobbyPresence({ klhost: { code: online.code, ch: online.ch, busy: false } });
-          showCoopToast("📡 Arkadaşının bağlantısı koptu… bekleniyor");
+          showCoopToast("Arkadaşının bağlantısı koptu… bekleniyor");
           renderCoopOnline();
         }
         var away = Boolean(partner && partner.presence && partner.presence.aw === 1);
         if (partner && away !== Boolean(online.partnerAway)) {
           online.partnerAway = away;
-          if (mazeGame && mazeGame.online && !mazeGame.complete) showCoopToast(away ? "🌙 Arkadaşın oyundan ayrıldı · oyun bekletiliyor" : "✨ Arkadaşın geri döndü!");
+          if (mazeGame && mazeGame.online && !mazeGame.complete) showCoopToast(away ? "Arkadaşın oyundan ayrıldı · oyun bekletiliyor" : "Arkadaşın geri döndü!");
         } else if (!partner) online.partnerAway = false;
         renderNet();
         if (!partner) return;
@@ -788,7 +818,7 @@
         var el = document.createElement("div");
         el.className = "maze-ping" + (mine ? " is-mine" : "");
         el.style.setProperty("--ax", x); el.style.setProperty("--ay", y);
-        el.innerHTML = "<i></i><i></i><b>📍</b>";
+        el.innerHTML = '<i></i><i></i><b><svg class="ui-ic" aria-hidden="true"><use href="#ui-pin"></use></svg></b>';
         mazeGrid.appendChild(el);
         window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2400);
         tone(mine ? 988 : 1318.5, .09, "sine", .07); tone(mine ? 1318.5 : 1760, .12, "sine", .06, .1);
@@ -835,7 +865,7 @@
         bar.setAttribute("role", "group");
         bar.setAttribute("aria-label", "Arkadaşına işaret ve emoji gönder");
         var pin = document.createElement("button");
-        pin.type = "button"; pin.className = "emo-btn emo-pin"; pin.textContent = "📍"; pin.title = "İşaret koy: sonra tahtada bir kareye dokun";
+        pin.type = "button"; pin.className = "emo-btn emo-pin"; pin.innerHTML = '<svg class="ui-ic" aria-hidden="true"><use href="#ui-pin"></use></svg>'; pin.title = "İşaret koy: sonra tahtada bir kareye dokun";
         pin.setAttribute("aria-label", "İşaret koy");
         pin.addEventListener("click", function () { pingArmed = !pingArmed; pin.classList.toggle("is-armed", pingArmed); mazeGrid.classList.toggle("is-pinging", pingArmed); });
         bar.appendChild(pin);
@@ -910,15 +940,28 @@
         if (chip.dataset.k === key) return;
         chip.dataset.k = key;
         chip.className = "net-chip is-" + st;
-        var txt = { ok: "🟢 Bağlı", re: "🟡 Bağlantı yenileniyor…", off: "🔴 Arkadaşın bağlı değil · oyun bekletiliyor", away: "🌙 Arkadaşın oyundan ayrıldı · oyun bekletiliyor", "away-me": "⏸ Oyun bekletiliyor" }[st];
+        var txt = { ok: "Bağlı", re: "Bağlantı yenileniyor…", off: "Arkadaşın bağlı değil · oyun bekletiliyor", away: "Arkadaşın oyundan ayrıldı · oyun bekletiliyor", "away-me": "Oyun bekletiliyor" }[st];
         chip.replaceChildren();
+        var dot = document.createElement("span");
+        dot.className = "net-dot";
+        dot.setAttribute("aria-hidden", "true");
+        chip.appendChild(dot);
         var t = document.createElement("span");
         t.textContent = txt;
         chip.appendChild(t);
         if (st === "ok" && online.netPath) {
           var np = document.createElement("span");
           np.className = "net-path is-" + online.netPath;
-          np.textContent = online.netPath === "p2p" ? "⚡ doğrudan" : "☁️ sunucu";
+          var npi = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          npi.setAttribute("class", "ui-ic");
+          npi.setAttribute("aria-hidden", "true");
+          var npu = document.createElementNS("http://www.w3.org/2000/svg", "use");
+          npu.setAttribute("href", online.netPath === "p2p" ? "#ui-zap" : "#ui-wifi");
+          npi.appendChild(npu);
+          var npt = document.createElement("span");
+          npt.textContent = online.netPath === "p2p" ? "doğrudan" : "sunucu";
+          np.appendChild(npi);
+          np.appendChild(npt);
           np.title = online.netPath === "p2p" ? "Arkadaşınla doğrudan bağlısın (en düşük gecikme)" : "Bağlantı sunucu üzerinden gidiyor";
           chip.appendChild(np);
         }
@@ -967,8 +1010,8 @@
       function miniMakeOnline(g, role, myIdx) {
         g.online = { role: role, myIdx: myIdx };
         g.ctx = null; heroUse(myIdx); g.activeHero = myIdx;
-        $("gameKicker").textContent = "🌐 MİNİ OYUN · ONLINE";
-        $("touchHint").textContent = "🌐 Online: yalnız kendi karakterini (" + chEmoji(online.ch) + " " + chName(online.ch) + ") yönetirsin. " + ((MINI_RULES[g.mini.id] || {}).how || "");
+        $("gameKicker").textContent = "MİNİ OYUN · ONLINE";
+        $("touchHint").textContent = "Online: yalnız kendi karakterini (" + chName(online.ch) + ") yönetirsin. " + ((MINI_RULES[g.mini.id] || {}).how || "");
         syncSwapButton(); syncAdvButtons(); syncEmoBar();
         renderMazeGrid(); updateMazeHud();
       }
@@ -1001,8 +1044,8 @@
       function advMakeOnline(g, role, myIdx) {
         g.online = { role: role, myIdx: myIdx };
         g.ctx = null; heroUse(myIdx); g.activeHero = myIdx;
-        $("gameKicker").textContent = "🌐 " + g.level;
-        $("touchHint").textContent = "🌐 Online: yalnız kendi karakterini (" + chEmoji(online.ch) + " " + chName(online.ch) + ") yönetirsin. Geri al kapalı; yeniden başlatmayı ev sahibi yapar.";
+        $("gameKicker").textContent = "ONLINE · " + g.level;
+        $("touchHint").textContent = "Online: yalnız kendi karakterini (" + chName(online.ch) + ") yönetirsin. Geri al kapalı; yeniden başlatmayı ev sahibi yapar.";
         syncSwapButton(); syncAdvButtons(); syncEmoBar();
         renderMazeGrid(); updateMazeHud();
       }
@@ -1391,17 +1434,23 @@
         g.player = pos;
       }
       // Yerel hareket: online'da herkes yalnızca kendi karakterini yürütür
+      function uiIc(id, cls) {
+        return '<svg class="ui-ic' + (cls ? " " + cls : "") + '" aria-hidden="true"><use href="#ui-' + id + '"></use></svg>';
+      }
+      function chBadge(ch) {
+        return uiIc(ch === "gunes" ? "flame" : "drop", "ch-ic " + (ch === "gunes" ? "is-fire" : "is-water"));
+      }
       function onlineLocalMove(dx, dy) {
         var g = mazeGame;
         if (!g || !g.online) return false;
         if (g.online.role === "guest") {
-          if (!online.partner || online.reconnecting) { showCoopToast("📡 Arkadaşın bağlı değil"); return true; }
-          if (online.partnerAway) { showCoopToast("🌙 Arkadaşının dönmesi bekleniyor"); return true; }
+          if (!online.partner || online.reconnecting) { showCoopToast("Arkadaşın bağlı değil"); return true; }
+          if (online.partnerAway) { showCoopToast("Arkadaşının dönmesi bekleniyor"); return true; }
           sendInput("m", dx, dy);
           guestPredict(dx, dy);
           return true;
         }
-        if (g.netHold) { showCoopToast(online.partner ? "🌙 Arkadaşının dönmesi bekleniyor" : "📡 Arkadaşın bağlı değil"); return true; }
+        if (g.netHold) { showCoopToast(online.partner ? "Arkadaşının dönmesi bekleniyor" : "Arkadaşın bağlı değil"); return true; }
         heroUse(g.online.myIdx);
         g.activeHero = g.online.myIdx;
         moveMazePlayer(dx, dy);
@@ -1431,9 +1480,10 @@
         $("coopLevelsInfo").textContent = "Bölüm " + Math.min(200, cp.unlocked) + "/200 · ★ " + total + "/600";
         box.replaceChildren();
         if (guestLock) {
-          $("coopLevelsHint").textContent = online.partner ? "Bölümü ev sahibi seçiyor… seçince oyun burada otomatik başlar ⏳" : "Odaya bağlanınca ev sahibi bölümü seçecek.";
+          $("coopLevelsHint").textContent = online.partner ? "Bölümü ev sahibi seçiyor… seçince oyun burada otomatik başlar." : "Odaya bağlanınca ev sahibi bölümü seçecek.";
           return;
         }
+        var escText = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
         var nx = nextUnplayed(cp);
         if (nx === 100 && Number(cp.stars[100]) > 0) nx = 101;
         var w = Math.ceil(Math.min(nx, 100) / 10), wd = COOP_WORLDS[w - 1];
@@ -1441,17 +1491,17 @@
         var cont = document.createElement("button");
         cont.type = "button";
         cont.className = "btn btn-gold btn-big coop-continue";
-        cont.textContent = "▶ Bölüm " + nx + " · " + wd.icon + " " + stage.name;
+        cont.innerHTML = uiIc("play") + "<span>Bölüm " + nx + " · " + escText(stage.name) + "</span>";
         cont.addEventListener("click", function () { coopNext(nx); });
         var map = document.createElement("button");
         map.type = "button";
         map.className = "btn coop-mapbtn";
-        map.textContent = "🗺️ Hikâye kampanyası · 1–200";
+        map.innerHTML = uiIc("map") + "<span>Hikâye kampanyası · 1–200</span>";
         map.addEventListener("click", function () { goLevels("coop"); });
         var race = document.createElement("button");
         race.type = "button";
         race.className = "btn coop-racebtn";
-        race.textContent = "🏁 Kalp Avı yarışı · 60 sn";
+        race.innerHTML = uiIc("flag") + "<span>Kalp Avı yarışı · 60 sn</span>";
         race.addEventListener("click", function () { coopNext(raceLevel(), true); });
         box.appendChild(cont);
         box.appendChild(map);
@@ -1461,7 +1511,7 @@
           var mw = document.createElement("div");
           mw.className = "coop-minis";
           var mh = document.createElement("b");
-          mh.textContent = "🎮 Mini oyunlar · online";
+          mh.innerHTML = uiIc("game") + "<span>Mini oyunlar · online</span>";
           mw.appendChild(mh);
           ONLINE_MINIS.forEach(function (id) {
             var b = document.createElement("button");
@@ -1472,7 +1522,7 @@
           });
           box.appendChild(mw);
         }
-        $("coopLevelsHint").textContent = online.role === "host" && online.partner ? "Seçtiğin bölüm ikinizde aynı anda başlar 🌐" : (online.role === "host" ? "Arkadaşın bağlanınca online başlar; şimdi başlarsan bu cihazda oynarsın." : "Bu cihazda iki kişi oynarsınız 🎮 (online için yukarıdan oda kur).");
+        $("coopLevelsHint").textContent = online.role === "host" && online.partner ? "Seçtiğin bölüm ikinizde aynı anda başlar." : (online.role === "host" ? "Arkadaşın bağlanınca online başlar; şimdi başlarsan bu cihazda oynarsın." : "Bu cihazda iki kişi oynarsınız (online için yukarıdan oda kur).");
       }
       function renderCoopOnline() {
         var box = $("coopOnlineArea");
@@ -1481,33 +1531,33 @@
         var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
         var saved = !online.role ? savedRoom() : null;
         if (online.status === "init") {
-          html = '<p class="coop-status">⏳ Bağlantı hazırlanıyor…</p>';
+          html = '<p class="coop-status">' + uiIc("clock") + '<span>Bağlantı hazırlanıyor…</span></p>';
         } else if (online.status === "connecting") {
           var waited = online.waking && online.wakeAt ? Math.floor((Date.now() - online.wakeAt) / 1000) : 0;
           html = waited >= 3
-            ? '<p class="coop-status">☁️ Sunucu uyanıyor… <b class="coop-wake">' + waited + ' sn</b></p><p class="coop-mini">Sunucu bir süre boşta kalınca uykuya geçer; ilk bağlantı 1 dakikayı bulabilir. Sonrakiler anında.</p>'
-            : '<p class="coop-status">⏳ Sunucuya bağlanılıyor…</p>';
+            ? '<p class="coop-status">' + uiIc("wifi") + '<span>Sunucu uyanıyor…</span> <b class="coop-wake">' + waited + ' sn</b></p><p class="coop-mini">' + (signalEdgeMode === "cf" ? 'Ağa bağlanılıyor; birkaç saniye içinde oda açılır.' : 'Sunucu bir süre boşta kalınca uykuya geçer; ilk bağlantı 1 dakikayı bulabilir. Sonrakiler anında.') + '</p>'
+            : '<p class="coop-status">' + uiIc("wifi") + '<span>Sunucuya bağlanılıyor…</span></p>';
           if (!online.wakeTick) online.wakeTick = window.setInterval(function () { if (online.status !== "connecting") { window.clearInterval(online.wakeTick); online.wakeTick = null; return; } if (online.waking) renderCoopOnline(); }, 1000);
           html += '<button type="button" id="coopLeave" class="btn">' + (online.role ? "Odadan çık" : "Vazgeç") + "</button>";
         } else if (online.status === "unavailable") {
           html = '<p class="coop-status">Online bağlantı bu tarayıcıda açılamadı.</p><p class="coop-mini">İnternet bağlantını kontrol edip sayfayı yenile. Şimdilik aşağıdan aynı cihazda birlikte oynayabilirsiniz.</p>';
         } else if (!online.role) {
           if (pendingInvite) {
-            html += '<div class="coop-invite"><p class="coop-status">🎟️ Birlikte oynamaya davet edildin!</p><p class="coop-mini"><span>Oda kodu:</span> <b class="coop-code">' + esc(pendingInvite) + '</b></p>'
+            html += '<div class="coop-invite"><p class="coop-status">' + uiIc("ticket") + '<span>Birlikte oynamaya davet edildin!</span></p><p class="coop-mini"><span>Oda kodu:</span> <b class="coop-code">' + esc(pendingInvite) + '</b></p>'
               + '<button type="button" id="coopInviteJoin" class="btn btn-gold btn-big">Odaya katıl</button>'
               + '<button type="button" id="coopInviteSkip" class="btn">Davetsiz devam et</button></div>';
           } else if (saved) {
             html += '<div class="coop-invite"><p class="coop-mini"><span>Önceki odan:</span> <b class="coop-code">' + esc(saved.code) + '</b></p>'
-              + '<button type="button" id="coopRejoin" class="btn btn-gold">↩ Odaya geri dön</button></div>';
+              + '<button type="button" id="coopRejoin" class="btn btn-gold">' + uiIc("undo") + '<span>Odaya geri dön</span></button></div>';
           }
           html += '<div class="coop-pick" role="group" aria-label="Karakterin"><span>Ben:</span>'
-            + '<button type="button" class="coop-ch" data-ch="bulut" aria-pressed="' + (online.ch === "bulut") + '"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg>' + esc(NM("bulut")) + ' 💧</button>'
-            + '<button type="button" class="coop-ch" data-ch="gunes" aria-pressed="' + (online.ch === "gunes") + '"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-gunes"></use></svg>' + esc(NM("gunes")) + ' 🔥</button></div>';
-          html += '<button type="button" id="coopHost" class="btn' + (pendingInvite ? "" : " btn-gold") + '">🏠 Oda kur</button>';
+            + '<button type="button" class="coop-ch" data-ch="bulut" aria-pressed="' + (online.ch === "bulut") + '"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg><span>' + esc(NM("bulut")) + '</span>' + uiIc("drop", "ch-ic is-water") + '</button>'
+            + '<button type="button" class="coop-ch" data-ch="gunes" aria-pressed="' + (online.ch === "gunes") + '"><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-gunes"></use></svg><span>' + esc(NM("gunes")) + '</span>' + uiIc("flame", "ch-ic is-fire") + '</button></div>';
+          html += '<button type="button" id="coopHost" class="btn' + (pendingInvite ? "" : " btn-gold") + '">' + uiIc("home") + '<span>Oda kur</span></button>';
           var open = online.rooms.filter(function (r) { return !r.busy; });
           if (open.length) {
-            html += '<div class="coop-rooms"><small>' + (online.api && online.api.isSignal ? "Aynı ağdaki odalar" : "Açık odalar") + '</small>' + open.map(function (r) {
-              return '<button type="button" class="btn coop-room" data-code="' + esc(r.code) + '">' + chEmoji(r.ch) + " " + esc(chName(r.ch)) + " bekliyor · " + esc(r.code) + " → Katıl</button>";
+            html += '<div class="coop-rooms"><small>' + (online.api && online.api.isSignal ? "Açık odalar" : "Açık odalar") + '</small>' + open.map(function (r) {
+              return '<button type="button" class="btn coop-room" data-code="' + esc(r.code) + '">' + chBadge(r.ch) + '<span>' + esc(chName(r.ch)) + " bekliyor · " + esc(r.code) + " → Katıl</span></button>";
             }).join("") + "</div>";
           }
           html += '<div class="coop-join"><input id="coopCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD" aria-label="Oda kodu"><button type="button" id="coopJoin" class="btn">Koda katıl</button></div>';
@@ -1515,19 +1565,19 @@
           if (online.role === "host") {
             html += '<p class="coop-status"><span>Oda kodun:</span> <b class="coop-code">' + esc(online.code) + '</b></p>';
             html += '<div class="coop-share">'
-              + (navigator.share ? '<button type="button" id="coopShare" class="btn btn-gold">📤 Davet gönder</button>' : "")
-              + '<button type="button" id="coopCopy" class="btn' + (navigator.share ? "" : " btn-gold") + '">🔗 Bağlantıyı kopyala</button></div>';
-            html += '<p class="coop-mini">Arkadaşın bağlantıya dokununca doğrudan bu odaya gelir. Ya da kodu söyle: Birlikte Oyna → Koda katıl. Bekleniyor…</p>';
+              + (navigator.share ? '<button type="button" id="coopShare" class="btn btn-gold">' + uiIc("share") + '<span>Davet gönder</span></button>' : "")
+              + '<button type="button" id="coopCopy" class="btn' + (navigator.share ? "" : " btn-gold") + '">' + uiIc("link") + '<span>Bağlantıyı kopyala</span></button></div>';
+            html += '<p class="coop-mini">Arkadaşın bağlantıya dokununca doğrudan bu odaya gelir. Ya da kodu paylaş: Bekleniyor…</p>';
           } else {
-            html += '<p class="coop-status">⏳ <span>Odaya bağlanılıyor:</span> <b class="coop-code">' + esc(online.code) + '</b></p><p class="coop-mini">Ev sahibi çevrimiçi olunca otomatik bağlanırsın.</p>';
+            html += '<p class="coop-status">' + uiIc("clock") + '<span>Odaya bağlanılıyor:</span> <b class="coop-code">' + esc(online.code) + '</b></p><p class="coop-mini">Ev sahibi çevrimiçi olunca otomatik bağlanırsın.</p>';
           }
           html += '<button type="button" id="coopLeave" class="btn">Odadan çık</button>';
         } else {
           var other = online.ch === "gunes" ? "bulut" : "gunes";
-          html += '<p class="coop-status">🤝 Bağlandınız! Sen <b>' + esc(chName(online.ch)) + " " + chEmoji(online.ch) + "</b> · arkadaşın <b>" + esc(chName(other)) + " " + chEmoji(other) + "</b></p>";
+          html += '<p class="coop-status">' + uiIc("users") + '<span>Bağlandınız!</span> <span>Sen</span> <b>' + esc(chName(online.ch)) + '</b> ' + chBadge(online.ch) + ' · <span>arkadaşın</span> <b>' + esc(chName(other)) + '</b> ' + chBadge(other) + '</p>';
           html += online.role === "host" ? '<p class="coop-mini">Aşağıdan bir bölüm seç; ikinizde aynı anda başlar.</p>' : '<p class="coop-mini">Ev sahibi bölümü seçince oyun otomatik başlar.</p>';
-          if (mazeGame && mazeGame.online && !mazeGame.complete) html += '<button type="button" id="coopResume" class="btn btn-gold">▶ Oyuna dön</button>';
-          if (online.role === "host") html += '<button type="button" id="coopAdv" class="btn">🧭 Sezon 2 · Macera\'yı birlikte oyna</button>';
+          if (mazeGame && mazeGame.online && !mazeGame.complete) html += '<button type="button" id="coopResume" class="btn btn-gold">' + uiIc("play") + '<span>Oyuna dön</span></button>';
+          if (online.role === "host") html += '<button type="button" id="coopAdv" class="btn">' + uiIc("compass") + '<span>Sezon 2 · Macera\'yı birlikte oyna</span></button>';
           html += '<button type="button" id="coopLeave" class="btn">Odadan çık</button>';
         }
         if (online.error) html += '<p class="coop-err">' + esc(online.error) + "</p>";
@@ -1573,7 +1623,7 @@
         } catch (e) { return false; }
       }
       function copyInvite(url) {
-        var done = function () { showCoopToast("🔗 Bağlantı kopyalandı"); };
+        var done = function () { showCoopToast("Bağlantı kopyalandı"); };
         var fail = function () { if (fallbackCopy(url)) done(); else window.prompt(store.lang === "en" ? "Copy the link:" : "Bağlantıyı kopyala:", url); };
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail);
@@ -1608,6 +1658,6 @@
       });
       // Davet bağlantısıyla açıldıysa doğrudan Birlikte Oyna ekranına git
       if (pendingInvite) window.setTimeout(function () { try { getRoomApi(); goCoop(); } catch (e) {} }, 0);
-      // Oyun açılır açılmaz sunucuyu uyandırmaya başla: oyuncu Birlikte Oyna'ya gelene kadar hazır olsun
-      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname)) window.setTimeout(function () { try { wakeSignalServer(); } catch (e) {} }, 1200);
+      // Oyun açılır açılmaz sunucuyu ve TURN kimlik bilgisini hazırla: oyuncu Birlikte Oyna'ya gelene kadar anında hazır olsun
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname)) window.setTimeout(function () { try { wakeSignalServer(); fetchIceServers(); } catch (e) {} }, 150);
       $("coopBack").addEventListener("click", goTitle);

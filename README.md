@@ -5,7 +5,8 @@
 - **Sezon 1:** 10 dünya, 100 bölüm.
 - **Sezon 2 · Macera:** 10 dünya, 100 el yapımı bulmaca (101–200). Sandık, ayna-ışık, buz, portal, şalter, mıknatıs, rüzgâr, sihirli bahçe ve taşıyıcı bant mekanikleri var.
 - **Mini oyunlar:** 9 iki kişilik yarışma ve bir Final Turnuvası.
-- **Online:** Oda kodu ya da davet bağlantısıyla iki cihazdan birlikte oynama (`online/` relay sunucusu, Render).
+- **Online:** Oda kodu ya da davet bağlantısıyla iki cihazdan birlikte oynama (`online/cf_worker.js` Cloudflare Workers + Durable Objects sıfır-uyku aktarıcı + Cloudflare Calls TURN `/ice` destekli WebRTC P2P; yedek `online/server.js`).
+- **Canlı adresler:** Cloudflare Pages (`https://labirent.pages.dev/`) · GitHub Pages (`https://aligok-developer.github.io/labirent/`).
 
 ## Klasörler
 
@@ -15,11 +16,11 @@
 | `levels/` | Sezon 2 bölümleri (ASCII harita + çözücünün bulduğu makro çözüm + ipucu özetleri) |
 | `ceviri/arsiv_2026_12_09/` | H2 çeviri parçaları (girdi/çıktı JSON); kanonik sözlük `levels/dil_en.json` |
 | `tools/` | `build.py` (tek HTML üretir), `test_all.sh`, `yapi_denetle.py` (ad standardı), `ipucu_hazirla.py`, bölüm çözücüsü `solver/` |
-| `tests/` | Playwright testleri: bölüm botu, ipucu, ekran taraması, mini oyunlar, online (sahte oda + gerçek relay), mobil, WebKit, Sezon 1 denetimi |
-| `online/` | Online relay sunucusu (`server.js`, Node + ws) ve Render ayarı |
+| `tests/` | Playwright testleri: bölüm botu, fizik (`fiziktest.py`), 10.200 tohumluk rastgele kalite (`gameplaytest.py`), ipucu, ekran taraması, mini oyunlar, online (sahte oda + gerçek relay + canlı P2P), mobil, WebKit, Sezon 1 denetimi |
+| `online/` | Online aktarıcılar (`cf_worker.js` Cloudflare Workers/Durable Objects + `wrangler.toml`, `server.js` Node/Render yedeği) |
 | `docs/` | GitHub Pages yayını (`docs/index.html` = derlenmiş oyun) ve `gorsel/` stil denemeleri |
 | `platforms/` | `web/` (Pages, itch.io) · `masaustu/` (Windows .exe, Electron) · `mobil/` (Android + iOS, Capacitor) |
-| `plan/` | Bütün belgeler: `BASLA.md` (giriş), `FAZ_PLANI.md`, `YOL_HARITASI.md`, `PLATFORMLAR.md`… |
+| `plan/` | Bütün belgeler: `BASLA.md` (giriş), `FAZ_PLANI.md`, `OYNANIS_STANDARTLARI.md`, `TASARIM_SISTEMI.md`, `YOL_HARITASI.md`, `PLATFORMLAR.md`… |
 
 Kurallar: .md belgeler yalnız `plan/` içinde; klasör ve dosya adları küçük harf, rakam ve `_` (araçların zorunlu kıldığı `package.json` vb. hariç); `tools/yapi_denetle.py` denetler.
 
@@ -48,7 +49,7 @@ Testin ölçtükleri:
 
 ## Yayın
 
-Derledikten sonra `dist/index.html` dosyasını `docs/index.html` olarak kopyala (GitHub Pages bu dosyayı yayınlar). Online sunucu değiştiyse Render'da yeniden kur.
+Derledikten sonra `dist/index.html` dosyasını `docs/index.html` olarak kopyala (`python tools/build.py docs`, GitHub Pages bu dosyayı yayınlar) ve Cloudflare Pages (`labirent.pages.dev`) yayınıyla eşitle. Online aktarıcı değiştiyse `online/` içinden `wrangler deploy` ile Worker'ı güncelle.
 
 ## Yeni bölüm doğrulama
 

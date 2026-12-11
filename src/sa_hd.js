@@ -331,7 +331,16 @@
         L.style.left = (-pad - mazeGrid.clientLeft) + "px"; L.style.top = (-pad - mazeGrid.clientTop) + "px";
         L.style.width = W + "px"; L.style.height = H + "px";
         var x = L.getContext("2d");
-        x.globalCompositeOperation = "source-over"; x.fillStyle = amb; x.fillRect(0, 0, w, h);
+        x.globalCompositeOperation = "source-over";
+        x.clearRect(0, 0, w, h);
+        // Yalnız tahtanın ve 3/4 yükseltilmiş üst duvar kenarının içi boyanır; dış kenara taşan krem kare oluşmaz
+        var lift = (typeof HDA === "object" && HDA && HDA.lift) ? HDA.lift : 0;
+        var bx = pad * k, by = (pad - lift) * k, bw = (W - pad * 2) * k, bh = (H - pad * 2 + lift) * k;
+        x.save();
+        x.beginPath();
+        if (typeof x.roundRect === "function") x.roundRect(bx, by, bw, bh, 8 * k); else x.rect(bx, by, bw, bh);
+        x.clip();
+        x.fillStyle = amb; x.fillRect(bx, by, bw, bh);
         x.globalCompositeOperation = "lighten";   // ışıklar üst üste gelince en parlak kanal kazanır: mavi + turuncu = pembe-beyaz
         function light(cx, cy, r, rgb, a) {
           var g = x.createRadialGradient(cx * k, cy * k, 0, cx * k, cy * k, r * k);
@@ -346,6 +355,7 @@
         hdObjCache(pad).emit.forEach(function (o) {
           light(o.x, o.y, o.w * (o.heart ? (gece ? 3 : 1.8) : (gece ? 1.7 : 1.1)), o.heart ? "255,215,235" : "255,248,225", gece ? 1 : .9);
         });
+        x.restore();
         x.globalCompositeOperation = "source-over";
       }
       function hdMixHex(a, b, t) { var n = parseInt(a.slice(1), 16), m = parseInt(b.slice(1), 16); var r = Math.round((n >> 16) * (1 - t) + (m >> 16) * t), g = Math.round((n >> 8 & 255) * (1 - t) + (m >> 8 & 255) * t), c = Math.round((n & 255) * (1 - t) + (m & 255) * t); return "#" + ((1 << 24) | (r << 16) | (g << 8) | c).toString(16).slice(1); }
@@ -498,7 +508,7 @@
           "#ovLook .lk-chip.on{background:#ffd36a;color:#2a1a00;font-weight:700}" +
           "#ovLook .lk-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}" +
           "#ovLook .lk-sw.on{border-color:#fff;box-shadow:0 0 0 2px #ffd36a}" +
-          "#ovLook canvas{display:block;margin:4px auto 8px;width:160px;height:120px;border-radius:14px;background:radial-gradient(circle at 50% 70%,#f3e8d2,#cfe0bd)}" +
+          "#ovLook canvas{display:block;margin:4px auto 8px;width:160px;height:120px;border-radius:14px;border:1px solid rgba(226,212,178,.18);background:radial-gradient(circle at 50% 68%,#262e46,#141826)}" +
           "#ovLook .lk-note{font-size:12px;opacity:.75;margin:2px 0 8px}" +
           "@media(max-width:600px){#ovLook .lk-row{margin:10px 0}#ovLook .lk-row>b{flex:0 0 100%}#ovLook .lk-row>span{flex-basis:100%}#ovLook .lk-chip{min-height:44px}#ovLook .lk-sw{width:44px;height:44px}}";
         document.head.appendChild(st);
@@ -528,7 +538,7 @@
         if (setPanel) {
           var row = document.createElement("div");
           row.className = "setting-row";
-          row.innerHTML = '<span>Görünüm ve karakterler<small>Yeni HD görünüm, animasyon, saç, kıyafet</small></span><button id="btnLook" class="btn" type="button">🎨 Aç</button>';
+          row.innerHTML = '<span>Görünüm ve karakterler<small>Yeni HD görünüm, animasyon, saç, kıyafet</small></span><button id="btnLook" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-palette"></use></svg><span>Aç</span></button>';
           var anchor = setPanel.querySelector(".setting-block") || setPanel.querySelector(".panel-actions");
           setPanel.insertBefore(row, anchor);
           $("btnLook").addEventListener("click", function () { hdRenderPanel(); openOverlay("ovLook"); });
