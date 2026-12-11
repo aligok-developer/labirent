@@ -13,7 +13,8 @@ if python3 -c "import socket,sys;s=socket.socket();sys.exit(0 if s.connect_ex(('
 trap 'kill $SRV 2>/dev/null' EXIT
 sleep 1
 FAIL=0; SUM=""
-ok(){ SUM="$SUM\n✅ $1"; }; bad(){ SUM="$SUM\n❌ $1"; FAIL=1; }
+# Her sonuç anında da yazılır: uzun koşu yarıda kesilirse o ana kadarki sonuçlar günlükte kalır
+ok(){ SUM="$SUM\n✅ $1"; echo "✅ $1 ($(date +%H:%M:%S))"; }; bad(){ SUM="$SUM\n❌ $1"; FAIL=1; echo "❌ $1 ($(date +%H:%M:%S))"; }
 LEVELS="w11_final w12_sorted w13_final w14_final w15_final w16_final w17_final w18_final w19_final w20_final"
 [ "${1:-}" = "hizli" ] && LEVELS="w11_final w20_final"
 TOT=0
@@ -33,7 +34,7 @@ out=$(timeout 120 python3 "$ROOT/tests/shadowtest.py" 2>&1 | grep GOLGETEST); ec
 if command -v node >/dev/null; then
   (cd "$ROOT/online" && npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1) || bad "Online relay bağımlılıkları kurulamadı"
   out=$(timeout 180 node "$ROOT/tests/relaycapacity.cjs" 2>&1 | tail -1); echo "$out" | grep -q "RELAYCAPACITY OK" && ok "Online relay (500 oda / 1.000 bağlantı, oda ve bağlantı sınırları)" || bad "Online relay kapasitesi: $out"
-  out=$(timeout 120 node "$ROOT/tests/relayprotocol.cjs" 2>&1 | tail -1); echo "$out" | grep -q "RELAYPROTOCOL OK" && ok "Online relay protokolü (yanlış kod, yeniden bağlanma, ping, yama, hız/IP sınırı)" || bad "Online relay protokolü: $out"
+  out=$(timeout 120 node "$ROOT/tests/relayprotocol.cjs" 2>&1 | tail -1); echo "$out" | grep -q "RELAYPROTOCOL OK" && ok "Online relay protokolü (yanlış kod, yeniden bağlanma, ping, yama, durum boyutu sınırı, hız/IP sınırı)" || bad "Online relay protokolü: $out"
   out=$(timeout 300 python3 "$ROOT/tests/onlinerelaytest.py" 2>&1 | grep ONLINERELAY); echo "$out" | grep -q "ONLINERELAY OK" && ok "Online uçtan uca (davet bağlantısı, gecikme, trafik, bekletme, kopma algılama, yenileme)" || bad "Online uçtan uca: $out"
   out=$(timeout 300 python3 "$ROOT/tests/onlinewaketest.py" 2>&1 | grep ONLINEWAKE); echo "$out" | grep -q "ONLINEWAKE OK" && ok "Uyuyan sunucu (uyanma beklenir, hata yok, oda kurulur)" || bad "Uyuyan sunucu: $out"
   out=$(timeout 300 python3 "$ROOT/tests/onlineminitest.py" 2>&1 | grep ONLINEMINI); echo "$out" | grep -q "ONLINEMINI OK" && ok "Online mini oyunlar (10 oyun + Final Turnuvası, geri sayım, eşitleme, ışın/ebe/ritim/sumo, rövanş)" || bad "Online mini: $out"

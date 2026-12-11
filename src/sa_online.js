@@ -259,7 +259,7 @@
               next = next || {};
               var sq = typeof next._s === "number" ? next._s : 0;
               Object.keys(next).forEach(function (key) {
-                if (key === "_s") return;
+                if (key === "_s" || key === "__proto__") return;
                 if (sq && (keySeq[key] || 0) > sq) return; // daha yenisi öteki yoldan geldi
                 if (sq) keySeq[key] = sq;
                 if (next[key] === null) delete peer.presence[key]; else peer.presence[key] = next[key];
