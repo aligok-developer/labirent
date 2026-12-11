@@ -706,7 +706,7 @@
           online.lastInSeq = 0; online.lastInSid = null; online.pending = [];
           online.status = "waiting";
           online.reconnectTries = 0;
-          roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: null, st: null, aw: document.hidden ? 1 : 0 });
+          roomPresence({ kl: 1, v: KL_SURUM, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: null, st: null, aw: document.hidden ? 1 : 0 });
           lobbyPresence({ klhost: { code: code, ch: online.ch, busy: false } });
           sessSet("kl.room", JSON.stringify({ code: code, role: "host" }));
           listenRoom();
@@ -744,7 +744,7 @@
           online.status = "waiting";
           online.reconnectTries = 0;
           pendingInvite = null;
-          roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: [] }, aw: document.hidden ? 1 : 0 });
+          roomPresence({ kl: 1, v: KL_SURUM, r: "guest", code: code, in: { sid: online.sid, q: [] }, aw: document.hidden ? 1 : 0 });
           sessSet("kl.room", JSON.stringify({ code: code, role: "guest" }));
           listenRoom();
           renderCoopOnline();
@@ -815,8 +815,8 @@
           online.reconnectTries = 0;
           online.lastSig = ""; online.sentKeys = null;
           var playing = mazeGame && mazeGame.online && !mazeGame.complete;
-          if (role === "host") roomPresence({ kl: 1, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: playing ? online.lastLv : null, st: null, aw: document.hidden ? 1 : 0 });
-          else roomPresence({ kl: 1, r: "guest", code: code, in: { sid: online.sid, q: online.inQ.filter(function (it) { return it[0] > online.ackIn; }) }, aw: document.hidden ? 1 : 0 });
+          if (role === "host") roomPresence({ kl: 1, v: KL_SURUM, r: "host", code: code, ch: online.ch, look: onlineLookPacket(), lv: playing ? online.lastLv : null, st: null, aw: document.hidden ? 1 : 0 });
+          else roomPresence({ kl: 1, v: KL_SURUM, r: "guest", code: code, in: { sid: online.sid, q: online.inQ.filter(function (it) { return it[0] > online.ackIn; }) }, aw: document.hidden ? 1 : 0 });
           online.reconnecting = false;
           listenRoom();
           renderCoopOnline();
@@ -869,6 +869,7 @@
         } else if (!partner) online.partnerAway = false;
         renderNet();
         if (!partner) return;
+        if (partner.presence && typeof partner.presence.v === "string") klSurumDenetle(partner.presence.v);
         readSharedPause(partner.presence);
         readPing(partner.presence);
         if (online.role === "host") hostReadInputs(partner.presence);
