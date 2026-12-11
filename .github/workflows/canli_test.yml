@@ -35,10 +35,15 @@ jobs:
         with:
           python-version: '3.12'
       - name: Playwright ve tarayıcılar
+        timeout-minutes: 15
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
           sudo apt-get update -qq
-          pip install playwright
-          python -m playwright install --with-deps chromium firefox webkit
+          # Sürüm sabit: 11 Aralık'ta en yeni sürümün sistem paketi kurulumu 25 dk takıldı
+          pip install "playwright==1.63.0"
+          python -m playwright install-deps chromium firefox webkit
+          python -m playwright install chromium firefox webkit
       - name: Relay sağlık
         run: curl -s --max-time 90 https://labirent-relay.betteraligok.workers.dev/healthz; echo
       - name: Canlı test
