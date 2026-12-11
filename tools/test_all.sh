@@ -29,6 +29,7 @@ out=$(timeout 600 python3 "$ROOT/tests/maymuntest.py" 400 7 2>&1 | grep MAYMUN);
 out=$(timeout 300 python3 "$ROOT/tests/minitest.py" 2>&1 | tail -1); [ "$out" = "ERR []" ] && ok "Mini oyunlar" || bad "Mini oyunlar: $out"
 out=$(timeout 300 python3 "$ROOT/tests/onlinetest.py" 2>&1); echo "$out" | grep -q "^ERR \[\]" && [ "$(echo "$out" | grep -c "'complete': True, 'title'")" -ge 4 ] && ok "Online (iki sekme)" || bad "Online: $(echo "$out" | tail -2)"
 out=$(timeout 240 python3 "$ROOT/tests/swtest.py" 2>&1 | tail -3 | tr "\n" " "); echo "$out" | grep -q "SWTEST OK" && ok "Anında açılış (service worker: önbellekten açılış, çevrimdışı, yeni sürüm, online sürüm uyumu)" || bad "Service worker: $out"
+out=$(timeout 120 python3 "$ROOT/tests/yontest.py" 2>&1 | grep YONTEST); echo "$out" | grep -q "YONTEST OK" && ok "Yürüme yönü (7 stil × 2 kahraman: sola bakış sağa bakışın aynası)" || bad "Yürüme yönü: $out"
 out=$(timeout 120 python3 "$ROOT/tests/hdtest.py" 2>&1 | grep HDSONUC); echo "$out" | grep -q "HDSONUC OK" && ok "Yeni görünüm (HD, PixiJS)" || bad "Yeni görünüm: $out"
 out=$(timeout 120 python3 "$ROOT/tests/kayittest.py" 2>&1 | grep KAYITSONUC); echo "$out" | grep -q "KAYITSONUC OK" && ok "Kayıt taşıma (eski sürümün ilerlemesi yeni anahtara, üzerine yazmaz)" || bad "Kayıt taşıma: $out"
 out=$(timeout 120 python3 "$ROOT/tests/animaltest.py" 2>&1 | grep ANIMALSONUC); echo "$out" | grep -q "ANIMALSONUC OK" && ok "Hayvanlar (stil, duvar üstü kedi, kovalamaca, kazı izi)" || bad "Hayvanlar: $out"
