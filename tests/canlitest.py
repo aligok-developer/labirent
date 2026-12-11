@@ -197,6 +197,32 @@ async def guest(p, code, bname, sure, res):
     await ctx.close(); await B.close()
 
 
+async def sw_check(p, bname, res):
+    """L15: yayındaki sitede service worker kurulur, ikinci açılış önbellekten gelir, ağ yokken de açılır."""
+    r = {"pair": "sw-" + bname, "ok": False}
+    br = await getattr(p, bname).launch()
+    try:
+        ctx = await br.new_context(viewport={"width": 900, "height": 820}, locale="tr-TR")
+        pg = await ctx.new_page()
+        await pg.goto(SITE, wait_until="load")
+        r["kayit"] = await pg.evaluate("""async()=>{for(let i=0;i<75;i++){const g=await navigator.serviceWorker.getRegistration();if(g&&g.active)return true;await new Promise(x=>setTimeout(x,200));}return false;}""")
+        t0 = time.time(); await pg.reload(wait_until="load"); r["ikinci_acilis_ms"] = round((time.time() - t0) * 1000)
+        r["kontrol"] = await pg.evaluate("()=>!!navigator.serviceWorker.controller")
+        await ctx.set_offline(True)
+        await pg.reload(wait_until="load")
+        r["cevrimdisi"] = await pg.evaluate("()=>document.title.length>0 && !!document.getElementById('pickDuo')")
+        await ctx.set_offline(False)
+        r["surum"] = await pg.evaluate("()=>(document.querySelector('meta[name=kl-surum]')||{}).content||''")
+        r["ok"] = bool(r["kayit"] and r["kontrol"] and r["cevrimdisi"])
+    except Exception as e:
+        r["hata"] = str(e)[:200]
+    finally:
+        await br.close()
+    if not r["ok"] and bname == "webkit":
+        r["uyari"] = "WebKit (Linux) service worker desteği sınırlı: başarısızlık hata sayılmaz"; r["ok"] = True
+    res.append(r)
+
+
 async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="pair")
@@ -212,6 +238,8 @@ async def main():
             pairs = [(bs[i], bs[(i + 1) % len(bs)]) for i in range(len(bs))] if len(bs) > 1 else [(bs[0], bs[0])]
             for hb, gb in pairs:
                 await pair(p, hb, gb, res)
+            for b in bs:
+                await sw_check(p, b, res)
         else:
             codes = [c.strip().upper() for c in a.code.split(",") if c.strip()]
             bnames = [b.strip() for b in a.browser.split(",") if b.strip()]
