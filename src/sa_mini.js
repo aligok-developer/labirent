@@ -29,6 +29,8 @@
         final: { t: 0, unit: "", how: "Rastgele üç mini oyun art arda. En çok turu alan şampiyon!" }
       };
       var miniTour = null;
+      // Online final turnuvası için ev sahibinin tur bilgisi (misafire g.mini.tour olarak gider)
+      function miniTourInfo() { return miniTour ? { i: miniTour.idx, n: miniTour.list.length, w: miniTour.wins.slice() } : null; }
       var MINI_ARENAS = {
         gems: [
           "###############",
@@ -501,6 +503,11 @@
           miniTour.idx += 1;
           tourDone = miniTour.idx >= miniTour.list.length;
           if (tourDone) { var ta = miniTour.wins[0], tb = miniTour.wins[1]; if (ta === tb) w.tie += 1; else if (ta > tb) w.bulut += 1; else w.gunes += 1; }
+        } else if (g.online && g.mini.tour) {
+          // Online turnuvada misafir: genel skora yalnız turnuva sonucu işlenir
+          var tw = g.mini.tour.w.slice(); if (a > b) tw[0] += 1; else if (b > a) tw[1] += 1;
+          g.mini.tourAfter = tw;
+          if (g.mini.tour.i + 1 >= g.mini.tour.n) { if (tw[0] === tw[1]) w.tie += 1; else if (tw[0] > tw[1]) w.bulut += 1; else w.gunes += 1; }
         } else { if (a === b) w.tie += 1; else if (a > b) w.bulut += 1; else w.gunes += 1; }
         saveStore();
         baseFinishMini(success, reason);
@@ -520,10 +527,21 @@
         } else { next.textContent = "🔁 Rövanş"; next.dataset.action = "mini-again"; }
         next.disabled = false;
         if (g.online) {
-          // Online: rövanşı ev sahibi başlatır; misafir bekler
-          next.dataset.action = g.online.role === "host" ? "mini-online" : "";
-          next.textContent = g.online.role === "host" ? "Rövanş (online)" : "Rövanşı ev sahibi başlatır";
-          next.disabled = g.online.role !== "host";
+          // Online: rövanşı / sonraki turu ev sahibi başlatır; misafir bekler
+          if (g.online.role === "host") {
+            if (next.dataset.action === "mini-tour") next.dataset.action = "mini-online-tour";
+            else if (next.dataset.action === "mini-final") next.dataset.action = "mini-online-final";
+            else { next.dataset.action = "mini-online"; next.textContent = "Rövanş (online)"; }
+          } else {
+            var gt = g.mini.tour, ga = g.mini.tourAfter;
+            next.dataset.action = ""; next.disabled = true;
+            next.textContent = gt && gt.i + 1 < gt.n ? "Sonraki turu ev sahibi başlatır" : "Rövanşı ev sahibi başlatır";
+            if (gt && ga) {
+              $("resultNote").hidden = false;
+              $("resultNote").textContent = (gt.i + 1 >= gt.n ? "Final Turnuvası: 💧 " : "Turnuva: 💧 ") + ga[0] + " – " + ga[1] + " 🔥";
+              if (gt.i + 1 >= gt.n) $("resultTitle").textContent = ga[0] === ga[1] ? "Turnuva berabere! 🤝🏆" : NM(ga[0] > ga[1] ? "bulut" : "gunes") + " şampiyon! 🏆👑";
+            }
+          }
           $("resLevels").textContent = "Odaya dön";
           return;
         }
@@ -548,6 +566,8 @@
         if (a === "mini-tour" && miniTour) { e.stopImmediatePropagation(); miniStart(miniTour.list[miniTour.idx], miniTour.who); }
         else if (a === "mini-final" && g && g.mini) { e.stopImmediatePropagation(); miniStart("final", g.mini.who); }
         else if (a === "mini-online" && g && g.mini && typeof onlineStartMini === "function") { e.stopImmediatePropagation(); onlineStartMini(g.mini.id); }
+        else if (a === "mini-online-tour" && miniTour && typeof onlineStartMini === "function") { e.stopImmediatePropagation(); onlineStartMini(miniTour.list[miniTour.idx]); }
+        else if (a === "mini-online-final" && typeof onlineStartMini === "function") { e.stopImmediatePropagation(); onlineStartMini("final"); }
       }, true);
       function miniReapply(g, only) {
         if (!g || !g.mini || !g.board) return;
@@ -559,7 +579,10 @@
           if (g.mini.beam[k]) miniCellClass(g, x, y, "mini-beam", true);
         };
         if (only) apply(only);
-        else { Object.keys(g.mini.paint).forEach(apply); Object.keys(g.mini.trail).forEach(apply); Object.keys(g.mini.beam).forEach(apply); }
+        else {
+          Object.keys(g.mini.paint).forEach(apply); Object.keys(g.mini.trail).forEach(apply); Object.keys(g.mini.beam).forEach(apply);
+          if (g.mini.id === "tag" || g.mini.id === "hide") miniEbeMark(g); // misafirde ebe işareti anlık görüntüden
+        }
       }
       var baseRenderMini = renderMazeGrid;
       renderMazeGrid = function () { baseRenderMini(); var g = mazeGame; if (g && g.kind === "mini" && g.mini) miniReapply(g); };
