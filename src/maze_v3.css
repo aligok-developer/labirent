@@ -189,17 +189,16 @@
     #mazeGrid .maze-float-text.is-info { color:#fff3d0; text-shadow:0 2px 0 rgba(0,0,0,.7); }
     #mazeGrid .maze-float-text.is-burn { color:#ffb08a; }
     #mazeGrid.is-dark .maze-light-layer { background:radial-gradient(circle calc(var(--maze-lr) * 1.05) at var(--maze-lx) var(--maze-ly),rgba(255,226,160,.1) 0,rgba(255,226,160,.02) 50%,rgba(5,10,12,.74) 86%,rgba(5,10,12,.8) 100%); }
-    #mazeGrid .maze-stage-banner { position:absolute; left:50%; top:50%; z-index:9; display:grid; gap:6px; width:min(86%,440px); border:1px solid rgba(234,179,72,.45); border-radius:16px; padding:clamp(14px,3vw,22px) clamp(16px,3vw,26px); background:linear-gradient(175deg,rgba(24,29,44,.97),rgba(13,16,26,.98)); box-shadow:0 20px 52px rgba(0,0,0,.62),inset 0 1px rgba(255,244,214,.09); color:#f3ecdc; text-align:center; transform:translate(-50%,-50%); animation:maze-note-in .45s cubic-bezier(.2,.9,.3,1.15) both; pointer-events:none; }
-    #mazeGrid .maze-stage-banner small { color:#e8c56f; font:800 10px/1 system-ui,sans-serif; letter-spacing:.18em; }
-    #mazeGrid .maze-stage-banner strong { color:#fff2cc; font:700 clamp(22px,4vw,32px)/1.05 Georgia,serif; }
-    #mazeGrid .maze-stage-banner span { color:rgba(243,236,220,.82); font:500 clamp(12px,2vw,14px)/1.45 system-ui,sans-serif; }
-    #mazeGrid .maze-stage-banner.is-leaving { animation:maze-banner-out .35s ease-in both; }
-    @keyframes maze-banner-out { to { opacity:0; transform:translate(-50%,-60%) scale(.92); } }
+    #mazeGrid .maze-stage-banner { position:absolute; left:50%; top:auto; bottom:12px; z-index:9; display:grid; gap:4px; width:min(90%,430px); border:1px solid rgba(212,162,78,.42); border-radius:14px; padding:10px 14px; background:linear-gradient(180deg,rgba(20,24,36,.95),rgba(12,15,24,.97)); box-shadow:0 16px 40px rgba(0,0,0,.62),inset 0 1px rgba(255,244,214,.08); color:#f1efe9; text-align:center; transform:translateX(-50%); animation:maze-note-in .35s cubic-bezier(.2,.9,.3,1.15) both; pointer-events:none; }
+    #mazeGrid .maze-stage-banner small { color:#e6c072; font:800 10px/1 system-ui,sans-serif; letter-spacing:.16em; }
+    #mazeGrid .maze-stage-banner strong { color:#fff2cc; font:800 clamp(17px,3.2vw,23px)/1.1 system-ui,sans-serif; }
+    #mazeGrid .maze-stage-banner span { color:rgba(241,239,233,.82); font:500 clamp(11.5px,1.9vw,13px)/1.35 system-ui,sans-serif; }
+    #mazeGrid .maze-stage-banner.is-leaving { animation:maze-banner-out .3s ease-in both; }
+    @keyframes maze-banner-out { to { opacity:0; transform:translateX(-50%) translateY(8px); } }
     @media (prefers-reduced-motion: reduce) {
       #mazeGrid .maze-obj,#mazeGrid .maze-flame-a,#mazeGrid .maze-flame-b,#mazeGrid .maze-wisp i,#mazeGrid .maze-wisp b,#mazeGrid .maze-cell.obj-ice,#mazeGrid .maze-obj-water,#mazeGrid .maze-obj-water::after { animation:none !important; }
     }
-    #mazeGrid .maze-ready-chip { position:absolute; left:50%; bottom:5%; z-index:8; border:1px solid rgba(255,211,77,.6); border-radius:999px; padding:9px 16px; background:rgba(14,17,42,.88); box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 18px rgba(255,211,77,.25); color:#ffe08a; font:800 clamp(11px,2.4vw,14px)/1 system-ui,sans-serif; white-space:nowrap; transform:translateX(-50%); animation:maze-ready 1.2s ease-in-out infinite alternate; pointer-events:none; }
-    @keyframes maze-ready { to { transform:translateX(-50%) scale(1.05); box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 26px rgba(255,211,77,.45); } }
+    #mazeGrid .maze-ready-chip { position:absolute; left:50%; top:10px; bottom:auto; z-index:8; border:1px solid rgba(212,162,78,.45); border-radius:999px; padding:7px 14px; background:rgba(13,16,25,.92); box-shadow:0 8px 20px rgba(0,0,0,.45); color:#e6c072; font:800 clamp(11px,2.2vw,13px)/1 system-ui,sans-serif; white-space:nowrap; transform:translateX(-50%); pointer-events:none; }
     #mazeGrid .maze-hint-dot { position:absolute; left:var(--px); top:var(--py); z-index:7; width:calc(46% / var(--maze-columns)); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#fff7c2,#ffd34d 45%,rgba(255,180,60,0) 72%); box-shadow:0 0 14px 4px rgba(255,211,77,.55); transform:translate(-50%,-50%) scale(0); animation:maze-hint 4.4s ease-out var(--hd,0s) both; pointer-events:none; }
     @keyframes maze-hint { 0% { opacity:0; transform:translate(-50%,-50%) scale(0); } 8% { opacity:1; transform:translate(-50%,-50%) scale(1.25); } 14% { transform:translate(-50%,-50%) scale(1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-50%) scale(.6); } }
     /* ===== Dünya 2 ===== */
@@ -524,32 +523,33 @@
     .world-road .world-band.is-first { border-radius:24px 24px 0 0; border-top:1px solid rgba(255,255,255,.08); }
     .world-road .world-band.is-last { border-radius:0 0 24px 24px; border-bottom:1px solid rgba(255,255,255,.08); }
     .world-road .world-band::after { position:absolute; left:0; right:0; bottom:0; height:60px; content:""; pointer-events:none; background:linear-gradient(180deg,transparent,rgba(0,0,0,.18)); }
-    .world-road .world-band-head { position:absolute; z-index:4; top:22px; left:50%; display:flex; align-items:center; gap:9px; width:max-content; max-width:calc(100% - 24px); padding:7px 14px 7px 9px; transform:translateX(-50%); border:2px solid rgba(255,224,138,.75); border-radius:16px; background:linear-gradient(180deg,rgba(34,30,70,.96),rgba(20,18,46,.96)); box-shadow:0 6px 0 rgba(8,8,24,.85),0 12px 26px rgba(0,0,0,.45); }
-    .world-road .world-band-head .wb-ico { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:rgba(255,255,255,.08); font-size:22px; }
+    .world-road .world-band-head { position:absolute; z-index:4; top:22px; left:50%; display:flex; align-items:center; gap:9px; width:max-content; max-width:calc(100% - 24px); padding:7px 14px 7px 9px; transform:translateX(-50%); border:1.5px solid rgba(212,162,78,.58); border-radius:16px; background:linear-gradient(180deg,rgba(24,29,42,.96),rgba(13,16,25,.97)); box-shadow:0 6px 0 rgba(9,12,20,.85),0 12px 26px rgba(0,0,0,.45); }
+    .world-road .world-band-head .wb-ico { display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:rgba(212,162,78,.12); border:1px solid rgba(212,162,78,.28); color:#e6c072; }
+    .world-road .world-band-head .wb-ico .ui-ic { width:18px; height:18px; }
     .world-road .world-band-head .wb-txt { display:grid; gap:1px; text-align:left; }
-    .world-road .world-band-head .wb-no { color:#ffd34d; font:900 9.5px/1 system-ui,sans-serif; letter-spacing:.16em; }
+    .world-road .world-band-head .wb-no { color:#e6c072; font:800 9.5px/1 system-ui,sans-serif; letter-spacing:.16em; }
     .world-road .world-band-head h3 { flex:none; font:900 clamp(15px,2.4vw,19px)/1.1 system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .world-road .world-band-head .wb-stars { margin-left:4px; padding:4px 8px; border-radius:999px; background:rgba(255,211,77,.14); color:#ffe08a; font:900 12px/1 system-ui,sans-serif; white-space:nowrap; }
-    .world-road .world-band.is-locked .world-band-head { border-color:rgba(255,255,255,.3); }
+    .world-road .world-band-head .wb-stars { margin-left:4px; padding:4px 8px; border-radius:999px; background:rgba(212,162,78,.14); color:#e6c072; font:900 12px/1 system-ui,sans-serif; white-space:nowrap; }
+    .world-road .world-band.is-locked .world-band-head { border-color:rgba(226,212,178,.25); }
     .world-road .level-map { margin-top:0; }
     .level-map > svg.map-roads { position:absolute; inset:0; z-index:1; width:100%; height:100%; overflow:visible; pointer-events:none; }
     .map-scenery { position:absolute; inset:0; z-index:0; pointer-events:none; }
-    .map-deco { position:absolute; opacity:.5; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+    .map-deco { position:absolute; opacity:.34; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
     .map-deco.is-float { animation:deco-float 5s ease-in-out infinite; }
     @keyframes deco-float { 50% { transform:translateY(-6px) rotate(-2deg); } }
     .map-node { z-index:2; }
     .map-hero { z-index:3; }
-    /* Tema arka planları */
-    .world-band.wt-temple { background:radial-gradient(circle at 20% 30%,rgba(255,106,43,.22),transparent 45%),radial-gradient(circle at 85% 70%,rgba(43,182,255,.2),transparent 45%),linear-gradient(180deg,#2c1626,#22162e 55%,#1c1838); }
-    .world-band.wt-crystal { background:radial-gradient(circle at 80% 25%,rgba(180,140,255,.25),transparent 45%),radial-gradient(circle at 15% 75%,rgba(90,180,255,.18),transparent 45%),linear-gradient(180deg,#1c1838,#231a5a 55%,#1a1840); }
-    .world-band.wt-duo { background:radial-gradient(circle at 25% 25%,rgba(255,95,158,.24),transparent 45%),radial-gradient(circle at 80% 75%,rgba(255,156,196,.18),transparent 45%),linear-gradient(180deg,#1a1840,#3a1a44 55%,#2a1a4c); }
-    .world-band.wt-rock { background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 46px),radial-gradient(circle at 50% 10%,rgba(255,211,77,.18),transparent 40%),linear-gradient(180deg,#2a1a4c,#2a0f1e 55%,#1a0c1c); }
-    .world-band.wt-ankara { background:radial-gradient(circle at 80% 18%,rgba(255,200,120,.22),transparent 40%),linear-gradient(180deg,#1a0c1c,#3a2a2a 30%,#2a2440 70%,#1a1a34); }
-    .world-band.wt-ice { background:radial-gradient(circle,rgba(255,255,255,.35) 1px,transparent 1.6px) 0 0/34px 34px,radial-gradient(circle at 30% 30%,rgba(127,216,255,.25),transparent 50%),linear-gradient(180deg,#1a1a34,#183a5a 50%,#14243f); }
-    .world-band.wt-forest { background:radial-gradient(circle at 20% 40%,rgba(255,230,128,.12),transparent 35%),linear-gradient(180deg,#14243f,#12301e 40%,#0e1c1c); }
-    .world-band.wt-portal { background:radial-gradient(circle,rgba(255,255,255,.4) 1px,transparent 1.5px) 0 0/60px 60px,radial-gradient(circle at 50% 50%,rgba(122,60,255,.3),transparent 55%),linear-gradient(180deg,#0e1c1c,#2a1260 45%,#160f3a); }
-    .world-band.wt-chaos { background:radial-gradient(circle at 70% 20%,rgba(255,211,77,.14),transparent 35%),repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 3px,transparent 3px 22px),linear-gradient(180deg,#160f3a,#2c2c40 45%,#14142a); }
-    .world-band.wt-heart { background:radial-gradient(circle at 50% 50%,rgba(255,79,139,.25),transparent 55%),radial-gradient(circle,rgba(255,200,220,.35) 1px,transparent 1.6px) 0 0/40px 40px,linear-gradient(180deg,#14142a,#5a1a44 45%,#241038); }
+    /* Tema arka planları — birleşik Obsidian diorama atmosferi */
+    .world-band.wt-temple { background:radial-gradient(circle at 20% 25%,rgba(239,108,53,.09),transparent 46%),linear-gradient(180deg,#161822,#12151f); }
+    .world-band.wt-crystal { background:radial-gradient(circle at 80% 25%,rgba(125,180,224,.09),transparent 46%),linear-gradient(180deg,#12151f,#141926); }
+    .world-band.wt-duo { background:radial-gradient(circle at 25% 25%,rgba(212,162,78,.09),transparent 46%),linear-gradient(180deg,#141926,#151824); }
+    .world-band.wt-rock { background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 44px),linear-gradient(180deg,#151824,#12141d); }
+    .world-band.wt-ankara { background:radial-gradient(circle at 80% 18%,rgba(212,162,78,.08),transparent 44%),linear-gradient(180deg,#12141d,#151924); }
+    .world-band.wt-ice { background:radial-gradient(circle,rgba(191,234,255,.18) 1px,transparent 1.5px) 0 0/34px 34px,linear-gradient(180deg,#151924,#121a26); }
+    .world-band.wt-forest { background:radial-gradient(circle at 20% 40%,rgba(90,180,120,.08),transparent 42%),linear-gradient(180deg,#121a26,#111b19); }
+    .world-band.wt-portal { background:radial-gradient(circle,rgba(255,255,255,.16) 1px,transparent 1.5px) 0 0/58px 58px,linear-gradient(180deg,#111b19,#141726); }
+    .world-band.wt-chaos { background:repeating-linear-gradient(115deg,rgba(255,255,255,.02) 0 2px,transparent 2px 22px),linear-gradient(180deg,#141726,#161922); }
+    .world-band.wt-heart { background:radial-gradient(circle at 50% 45%,rgba(212,162,78,.1),transparent 52%),linear-gradient(180deg,#161922,#141620); }
     @media (max-width:560px) {
       .world-road .world-band-head { top:18px; gap:7px; padding:6px 10px 6px 7px; }
       .world-road .world-band-head .wb-ico { width:32px; height:32px; font-size:19px; }
@@ -580,25 +580,25 @@
       .game-top { gap:4px !important; }
       .game-top .btn-icon { width:40px !important; min-width:40px; height:40px; min-height:40px !important; font-size:17px; }
     }
-    /* ===== Yetenek dairesi (Faz L4) — kenar oklarıyla aynı lacivert + altın dil ===== */
-    .action-dial { position:relative; z-index:7; flex:none; align-self:stretch; display:flex; justify-content:flex-end; align-items:flex-end; gap:10px; padding:0 4px 2px; min-height:70px; pointer-events:none; }
+    /* ===== Yetenek barı (Atari Obsidyen + Pirinç dokunsal tuşlar) ===== */
+    .action-dial { position:relative; z-index:7; flex:none; align-self:stretch; display:flex; justify-content:flex-end; align-items:flex-end; gap:10px; padding:0 4px 2px; min-height:66px; pointer-events:none; }
     .action-dial:not(:has(.dial-btn:not([hidden]))) { display:none; }
-    .dial-btn { pointer-events:auto; position:relative; display:grid; place-items:center; width:52px; height:52px; padding:0; border-radius:50%; border:1.5px solid rgba(255,224,138,.8); background:radial-gradient(circle at 34% 28%,rgba(96,108,170,.98),rgba(34,40,78,.98) 68%); box-shadow:0 3px 0 rgba(10,12,28,.9),0 6px 14px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.2); color:#ffe08a; font:400 22px/1 system-ui,sans-serif; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; transition:transform .08s ease,box-shadow .08s ease,filter .15s; }
+    .dial-btn { pointer-events:auto; position:relative; display:grid; place-items:center; width:52px; height:52px; padding:0; border-radius:16px; border:1.5px solid rgba(226,212,178,.28); background:linear-gradient(180deg,#202739,#141824); box-shadow:0 4px 0 #090c14,0 8px 16px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.08); color:#e6c072; font:400 21px/1 system-ui,sans-serif; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; transition:transform .08s ease,box-shadow .08s ease,filter .15s; }
     .dial-btn[hidden] { display:none; }
-    .dial-btn:active { transform:translateY(2px) scale(.94); box-shadow:0 1px 0 rgba(10,12,28,.9),0 3px 8px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.2); }
+    .dial-btn:active { transform:translateY(2px); box-shadow:0 1px 0 #090c14,0 3px 8px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.08); }
     .dial-btn:focus-visible { outline:3px solid #ffe08a; outline-offset:3px; }
     .dial-btn[disabled] { filter:grayscale(.85) brightness(.7); cursor:not-allowed; }
-    .dial-btn .dial-ic { pointer-events:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
-    .dial-btn > b { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; padding:0 5px; border-radius:11px; display:grid; place-items:center; background:var(--el-gold); color:#2a1800; font:900 12px/1 system-ui,sans-serif; box-shadow:0 2px 6px rgba(0,0,0,.4); pointer-events:none; }
+    .dial-btn .dial-ic { pointer-events:none; }
+    .dial-btn > b { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; padding:0 5px; border-radius:11px; display:grid; place-items:center; background:var(--el-gold); color:#211402; font:900 12px/1 system-ui,sans-serif; box-shadow:0 2px 6px rgba(0,0,0,.45); pointer-events:none; }
     .dial-btn > b:empty { display:none; }
-    .dial-btn kbd { position:absolute; bottom:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:6px; background:#0b0e24; border:1px solid rgba(255,224,138,.55); color:#f4dc9c; font:800 10px/17px system-ui,sans-serif; text-align:center; pointer-events:none; display:none; }
+    .dial-btn kbd { position:absolute; bottom:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:6px; background:#0d1019; border:1px solid rgba(212,162,78,.45); color:#e6c072; font:800 10px/17px system-ui,sans-serif; text-align:center; pointer-events:none; display:none; }
     @media (hover:hover) and (pointer:fine) { .dial-btn kbd { display:block; } }
-    .dial-main { width:70px; height:70px; font-size:32px; border:2px solid #ffd34d; background:radial-gradient(circle at 34% 28%,#8a5cf0,#3a2380 70%); box-shadow:0 4px 0 rgba(20,10,48,.95),0 8px 20px rgba(0,0,0,.5),0 0 18px rgba(192,139,255,.45),inset 0 1px rgba(255,255,255,.25); }
-    .dial-main[data-ability="dash"],.dial-main[data-ability="adv_dash"] { background:radial-gradient(circle at 34% 28%,#ff9a4a,#b2340f 72%); box-shadow:0 4px 0 #4a1606,0 8px 20px rgba(0,0,0,.5),0 0 18px rgba(255,138,61,.45),inset 0 1px rgba(255,255,255,.25); }
-    .dial-main[data-ability="freeze"] { background:radial-gradient(circle at 34% 28%,#8fe6ff,#1d6fb0 72%); box-shadow:0 4px 0 #0a2a46,0 8px 20px rgba(0,0,0,.5),0 0 18px rgba(143,230,255,.45),inset 0 1px rgba(255,255,255,.25); }
-    .dial-main[data-ability="flare"] { background:radial-gradient(circle at 34% 28%,#ffe08a,#b07a10 72%); box-shadow:0 4px 0 #4a3204,0 8px 20px rgba(0,0,0,.5),0 0 18px rgba(255,211,77,.45),inset 0 1px rgba(255,255,255,.25); }
-    .dial-main.is-armed { box-shadow:0 0 0 4px rgba(255,211,77,.55),0 0 22px rgba(255,211,77,.7); animation:beam-pulse .8s ease-in-out infinite; }
-    .dial-main.is-fired::after { content:""; position:absolute; inset:-6px; border-radius:50%; border:3px solid #ffd34d; animation:dial-ring .45s ease-out both; pointer-events:none; }
+    .dial-main { width:68px; height:68px; font-size:30px; border:2px solid #d4a24e; background:linear-gradient(180deg,#262d40,#171b27); box-shadow:0 4px 0 #090c14,0 10px 20px rgba(0,0,0,.5),inset 0 1px rgba(255,244,214,.14); }
+    .dial-main[data-ability="dash"],.dial-main[data-ability="adv_dash"] { border-color:#ef6c35; box-shadow:0 4px 0 #090c14,inset 0 2px rgba(239,108,53,.25); }
+    .dial-main[data-ability="freeze"] { border-color:#60a5fa; box-shadow:0 4px 0 #090c14,inset 0 2px rgba(96,165,250,.25); }
+    .dial-main[data-ability="flare"] { border-color:#e6c072; box-shadow:0 4px 0 #090c14,inset 0 2px rgba(230,192,114,.25); }
+    .dial-main.is-armed { box-shadow:0 0 0 3px rgba(212,162,78,.5),0 0 16px rgba(212,162,78,.45); }
+    .dial-main.is-fired::after { content:""; position:absolute; inset:-6px; border-radius:18px; border:2.5px solid #d4a24e; animation:dial-ring .4s ease-out both; pointer-events:none; }
     @keyframes dial-ring { from { opacity:1; transform:scale(.85); } to { opacity:0; transform:scale(1.25); } }
     .dial-aim { position:absolute; inset:-16px; pointer-events:none; opacity:0; transition:opacity .1s; }
     .dial-aim::before { content:""; position:absolute; left:50%; top:0; width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent; border-bottom:13px solid #ffd34d; transform:translateX(-50%); filter:drop-shadow(0 0 4px rgba(255,211,77,.9)); }
@@ -621,14 +621,15 @@
     }
     @media (max-height:700px) and (orientation:portrait) { .action-dial { min-height:60px; } .dial-btn { width:48px; height:48px; } .dial-main { width:62px; height:62px; font-size:28px; } }
     @media (prefers-reduced-motion:reduce) { .dial-btn { transition:none; } .dial-main.is-armed,.dial-main.is-fired::after { animation:none; } }
-    .ability-wheel-dirs button.is-selected { border-color:#ffd34d; background:#6544ad; box-shadow:0 0 14px rgba(255,211,77,.6); }
+    .ability-wheel-dirs button.is-selected { border-color:#ffd34d; background:#2b3650; box-shadow:0 0 14px rgba(255,211,77,.48); }
     #mazeGrid.is-frozen { filter:saturate(.7) hue-rotate(-12deg) brightness(1.05); box-shadow:0 0 0 3px rgba(127,216,255,.55),0 0 30px rgba(127,216,255,.45) !important; }
     #mazeGrid.is-frozen .maze-wisp, #mazeGrid.is-frozen .maze-shadow { filter:grayscale(.4) brightness(1.4) drop-shadow(0 0 6px #7fd8ff); animation-play-state:paused !important; }
 
     /* ===== Skor tablosu ===== */
     .board-panel { width:min(520px,100%); }
     .board-tabs { display:flex; justify-content:center; gap:6px; margin:6px 0; flex-wrap:wrap; }
-    .board-tabs .seg-btn { min-height:38px; padding:0 14px; border:1px solid var(--el-line); background:rgba(255,255,255,.05); color:#fff; }
+    .board-tabs .seg-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:0 14px; border:1px solid var(--el-line); background:rgba(255,255,255,.05); color:#fff; }
+    .board-tabs .seg-btn[aria-pressed="true"] { border-color:#f3cf7a; background:linear-gradient(180deg,#e2b659,#c89132); color:#181207; }
     .board-tabs.small .seg-btn { min-height:32px; font-size:11.5px; }
     .board-tabs .seg-btn[hidden] { display:none; }
     .board-list { display:grid; gap:6px; max-height:52vh; overflow:auto; margin:8px 0; text-align:left; }
@@ -727,19 +728,20 @@
     .season-tabs button i { font-style:normal; font-size:16px; }
     .season-tabs button[aria-pressed="true"] { background:linear-gradient(180deg,rgba(234,179,72,.22),rgba(212,148,46,.14)); color:#f8e2a6; box-shadow:inset 0 0 0 1px rgba(234,179,72,.55); }
     .season-tabs .season-lock { margin-left:2px; }
-    .adv-toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:90; max-width:min(92vw,420px); padding:10px 16px; border:1px solid rgba(255,211,77,.5); border-radius:14px; background:rgba(16,18,46,.94); color:#fff; font:800 13.5px/1.35 system-ui,sans-serif; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.5); transform:translateX(-50%); animation:adv-toast-in .25s ease both; transition:opacity .4s ease, transform .4s ease; pointer-events:none; }
+    .adv-toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:90; max-width:min(92vw,420px); padding:10px 16px; border:1px solid rgba(212,162,78,.48); border-radius:14px; background:rgba(16,20,30,.96); color:#f1efe9; font:800 13.5px/1.35 system-ui,sans-serif; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.5); transform:translateX(-50%); animation:adv-toast-in .25s ease both; transition:opacity .4s ease, transform .4s ease; pointer-events:none; }
     .adv-toast.is-out { opacity:0; transform:translate(-50%,10px); }
     @keyframes adv-toast-in { from { opacity:0; transform:translate(-50%,12px); } }
-    .adv-locked, .adv-soon { margin:14px 0; padding:18px 16px; border:1px dashed rgba(255,211,77,.45); border-radius:18px; background:rgba(16,18,46,.6); color:#e9e6ff; text-align:center; }
-    .adv-locked b, .adv-soon b { display:block; font:900 16px system-ui,sans-serif; color:#ffd34d; margin-bottom:6px; }
+    .adv-locked, .adv-soon { margin:14px 0; padding:18px 16px; border:1px dashed rgba(212,162,78,.42); border-radius:18px; background:rgba(16,20,30,.72); color:#e8e4d8; text-align:center; }
+    .adv-locked b, .adv-soon b { display:inline-flex; align-items:center; gap:6px; justify-content:center; font:900 16px system-ui,sans-serif; color:#e6c072; margin-bottom:6px; }
     .adv-locked p { margin:0; color:var(--el-muted); font:600 13.5px/1.4 system-ui,sans-serif; }
     .adv-soon-row { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:8px; }
-    .adv-soon-row span { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border:1px solid var(--el-line); border-radius:999px; background:rgba(255,255,255,.04); font:700 12px system-ui,sans-serif; color:#bdb9e6; }
-    .adv-soon-row i { font-style:normal; }
-    .world-band.wt-workshop { background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 40px),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 40px),radial-gradient(circle at 75% 20%,rgba(255,170,60,.2),transparent 42%),radial-gradient(circle at 20% 80%,rgba(127,216,255,.14),transparent 45%),linear-gradient(180deg,#1b1d2a,#2a2433 45%,#1c2230); }
+    .adv-soon-row span { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border:1px solid var(--el-line); border-radius:999px; background:rgba(255,255,255,.04); font:700 12px system-ui,sans-serif; color:#c8c4b8; }
+    .adv-soon-row i { font-style:normal; display:inline-flex; color:#e6c072; }
+    .world-band.wt-workshop { background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 40px),linear-gradient(180deg,#151822,#12151f); }
     /* ===== Mini oyunlar ===== */
-    .adv-mini-btn { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 12px; padding:12px 14px; border:1px solid rgba(234,179,72,.38); border-radius:16px; background:linear-gradient(175deg,#1e2438,#131724); color:var(--el-text); text-align:left; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px rgba(255,244,214,.08); }
-    .adv-mini-btn i { font-style:normal; font-size:26px; }
+    .adv-mini-btn { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 12px; padding:12px 14px; border:1px solid rgba(212,162,78,.42); border-radius:16px; background:linear-gradient(180deg,#1b2131,#131724); color:var(--el-text); text-align:left; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px rgba(255,244,214,.08); }
+    .adv-mini-btn i { font-style:normal; display:grid; place-items:center; width:38px; height:38px; border-radius:10px; background:rgba(212,162,78,.12); color:#e6c072; }
+    .adv-mini-btn i .ui-ic { width:22px; height:22px; }
     .adv-mini-btn span { flex:1; display:grid; gap:2px; }
     .adv-mini-btn b { font:900 16px system-ui,sans-serif; }
     .adv-mini-btn small { color:var(--el-muted); font:600 12px system-ui,sans-serif; }
@@ -749,7 +751,8 @@
     .mini-list { display:grid; gap:8px; margin:0 0 14px; text-align:left; }
     .mini-card { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; padding:10px 12px; border:1px solid var(--el-line); border-radius:14px; background:rgba(255,255,255,.04); }
     .mini-card.is-locked { opacity:.55; }
-    .mini-ico { grid-row:span 2; font-size:28px; }
+    .mini-ico { grid-row:span 2; display:grid; place-items:center; width:40px; height:40px; border-radius:11px; background:rgba(212,162,78,.1); border:1px solid rgba(212,162,78,.24); color:#e6c072; }
+    .mini-ico .ui-ic { width:20px; height:20px; }
     .mini-txt b { display:block; font:900 15px system-ui,sans-serif; }
     .mini-txt small { display:block; color:var(--el-muted); font:600 12px/1.35 system-ui,sans-serif; }
     .mini-btns { display:flex; gap:6px; flex-wrap:wrap; }
@@ -761,14 +764,14 @@
     #mazeGrid.theme-mirror .maze-cell.is-wall, #mazeGrid.theme-mirror .maze-cell.is-wall.wall-v1 { filter:none; background:linear-gradient(135deg,rgba(255,255,255,.32) 0 12%,transparent 12% 46%,rgba(255,255,255,.14) 46% 52%,transparent 52%),linear-gradient(160deg,#7d6cc4,#4c3f91 55%,#2f2766); box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(201,182,255,.35); }
     #mazeGrid.theme-mirror .maze-cell.is-wall::before, #mazeGrid.theme-mirror .maze-cell.is-wall::after { display:none; }
     #mazeGrid.theme-mirror .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:linear-gradient(45deg,rgba(255,255,255,.04) 25%,transparent 25% 75%,rgba(255,255,255,.04) 75%) 0 0/16px 16px,linear-gradient(160deg,#241f4a,#1a1638); }
-    .world-band.wt-mirror { background:radial-gradient(circle at 25% 20%,rgba(201,182,255,.25),transparent 42%),radial-gradient(circle at 80% 75%,rgba(127,216,255,.18),transparent 45%),repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 30px),linear-gradient(180deg,#1c1838,#2a2154 50%,#191633); }
+    .world-band.wt-mirror { background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 2px,transparent 2px 32px),linear-gradient(180deg,#12151f,#161826); }
     #mazeGrid .adv-crate.is-mirror .adv-crate-body { filter:drop-shadow(0 0 6px rgba(127,216,255,.6)) drop-shadow(0 3px 2px rgba(0,0,0,.45)); }
     /* Buzul Laboratuvarı */
     #mazeGrid.theme-glacier .maze-cell.is-wall, #mazeGrid.theme-glacier .maze-cell.is-wall.wall-v1 { filter:none; background:linear-gradient(180deg,#f4fbff 0 16%,#cfe8f7 16% 22%,transparent 22%),linear-gradient(120deg,rgba(255,255,255,.1) 0 30%,transparent 30%),linear-gradient(160deg,#41587a,#2c3d5a 60%,#1f2b42); box-shadow:inset 0 -3px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12); }
     #mazeGrid.theme-glacier .maze-cell.is-wall::before, #mazeGrid.theme-glacier .maze-cell.is-wall::after { display:none; }
     #mazeGrid.theme-glacier .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.06),transparent 40%),linear-gradient(160deg,#1d3550,#152840); }
     #mazeGrid .adv-crate.is-ice .adv-crate-body { inset:4%; filter:drop-shadow(0 0 0 #0d3a5c) drop-shadow(0 0 2px #0d3a5c) drop-shadow(0 0 8px rgba(127,216,255,.9)) drop-shadow(0 3px 2px rgba(0,0,0,.5)); }
-    .world-band.wt-glacier { background:radial-gradient(circle at 20% 15%,rgba(191,234,255,.3),transparent 40%),radial-gradient(circle at 80% 80%,rgba(127,216,255,.2),transparent 45%),linear-gradient(180deg,#14283f,#1d3a5c 50%,#132538); }
+    .world-band.wt-glacier { background:radial-gradient(circle,rgba(191,234,255,.18) 1px,transparent 1.5px) 0 0/36px 36px,linear-gradient(180deg,#161826,#131924); }
     /* Portal Fabrikası */
     #mazeGrid.theme-factory .maze-cell.is-wall, #mazeGrid.theme-factory .maze-cell.is-wall.wall-v1 { filter:none; background:repeating-linear-gradient(45deg,#f5c542 0 5px,#20202c 5px 10px) 0 0/100% 18% no-repeat,linear-gradient(160deg,#4a4458,#332e40 60%,#241f30); box-shadow:inset 0 -3px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1); }
     #mazeGrid.theme-factory .maze-cell.is-wall::before, #mazeGrid.theme-factory .maze-cell.is-wall::after { display:none; }
@@ -776,12 +779,12 @@
     #mazeGrid .maze-cell.obj-aportal .maze-obj svg { animation:portal-spin 3.2s linear infinite; }
     @keyframes portal-spin { to { transform:rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { #mazeGrid .maze-cell.obj-aportal .maze-obj svg { animation:none; } }
-    .world-band.wt-factory { background:radial-gradient(circle at 25% 20%,rgba(43,182,255,.22),transparent 40%),radial-gradient(circle at 78% 70%,rgba(255,138,42,.2),transparent 42%),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 46px),linear-gradient(180deg,#1d1a2b,#2a2440 50%,#1a1726); }
+    .world-band.wt-factory { background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 2px,transparent 2px 44px),linear-gradient(180deg,#131924,#161822); }
     /* Saat Kulesi */
     #mazeGrid.theme-clock .maze-cell.is-wall, #mazeGrid.theme-clock .maze-cell.is-wall.wall-v1 { filter:none; background:linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px) 0 0/100% 50%,linear-gradient(90deg,rgba(0,0,0,.2) 0 2px,transparent 2px) 0 0/50% 100%,linear-gradient(160deg,#8a6a48,#6a4e34 55%,#4a3524); box-shadow:inset 0 2px 0 rgba(255,230,180,.25),inset 0 -3px 0 rgba(0,0,0,.4); }
     #mazeGrid.theme-clock .maze-cell.is-wall::before, #mazeGrid.theme-clock .maze-cell.is-wall::after { display:none; }
     #mazeGrid.theme-clock .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:radial-gradient(circle at 50% 50%,rgba(255,211,77,.06) 0 30%,transparent 31%),linear-gradient(160deg,#2b2234,#211a2a); }
-    .world-band.wt-clock { background:radial-gradient(circle at 70% 25%,rgba(255,211,77,.2),transparent 40%),radial-gradient(circle at 25% 75%,rgba(255,90,106,.14),transparent 42%),linear-gradient(180deg,#221a2b,#33263a 50%,#1e1726); }
+    .world-band.wt-clock { background:radial-gradient(circle at 70% 25%,rgba(212,162,78,.09),transparent 42%),linear-gradient(180deg,#161822,#141720); }
     .magnet-btn { font-size:20px; }
     .magnet-btn[data-mode="pull"] { box-shadow:0 0 0 2px #ff8a2a inset; }
     .magnet-btn[data-mode="push"] { box-shadow:0 0 0 2px #2bb6ff inset; }
@@ -791,7 +794,7 @@
     #mazeGrid.theme-mine .maze-cell.is-wall, #mazeGrid.theme-mine .maze-cell.is-wall.wall-v1 { filter:none; background:radial-gradient(circle at 30% 35%,#c98a4a 0 7%,transparent 8%),radial-gradient(circle at 70% 70%,#9aa4bf 0 6%,transparent 7%),linear-gradient(160deg,#5a4636,#3e3026 55%,#2a2019); box-shadow:inset 0 2px 0 rgba(255,220,180,.15),inset 0 -3px 0 rgba(0,0,0,.45); }
     #mazeGrid.theme-mine .maze-cell.is-wall::before, #mazeGrid.theme-mine .maze-cell.is-wall::after { display:none; }
     #mazeGrid.theme-mine .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:linear-gradient(90deg,transparent 46%,rgba(120,90,60,.35) 46% 54%,transparent 54%) 0 0/100% 100%,linear-gradient(160deg,#2a221c,#201a15); }
-    .world-band.wt-mine { background:radial-gradient(circle at 25% 25%,rgba(255,138,42,.18),transparent 40%),radial-gradient(circle at 75% 75%,rgba(154,164,191,.16),transparent 42%),linear-gradient(180deg,#221a14,#33261c 50%,#1d1611); }
+    .world-band.wt-mine { background:radial-gradient(circle at 25% 25%,rgba(239,108,53,.08),transparent 42%),linear-gradient(180deg,#141720,#171614); }
     /* Rüzgâr Vadisi */
     #mazeGrid .maze-cell.wind-r, #mazeGrid .maze-cell.wind-l, #mazeGrid .maze-cell.wind-u, #mazeGrid .maze-cell.wind-d { box-shadow:inset 0 0 0 999px rgba(154,220,255,.16); }
     #mazeGrid .maze-cell.wind-r::after, #mazeGrid .maze-cell.wind-l::after, #mazeGrid .maze-cell.wind-u::after, #mazeGrid .maze-cell.wind-d::after { content:""; display:block !important; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg,transparent 20%,rgba(220,244,255,.75) 20% 55%,transparent 55%) 0 30%/50% 2px repeat-x,linear-gradient(90deg,transparent 45%,rgba(220,244,255,.6) 45% 85%,transparent 85%) 0 72%/50% 2px repeat-x; opacity:.85; animation:wind-flow .9s linear infinite; }
@@ -805,12 +808,12 @@
     #mazeGrid.theme-wind .maze-cell.is-wall, #mazeGrid.theme-wind .maze-cell.is-wall.wall-v1 { filter:none; background:radial-gradient(ellipse at 50% 110%,#6fbf6a 0 40%,transparent 41%),linear-gradient(160deg,#a8b8a0,#7c8c74 55%,#5a6a54); box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.35); }
     #mazeGrid.theme-wind .maze-cell.is-wall::before, #mazeGrid.theme-wind .maze-cell.is-wall::after { display:none; }
     #mazeGrid.theme-wind .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:linear-gradient(160deg,#2c3a3a,#223030); }
-    .world-band.wt-wind { background:radial-gradient(ellipse at 30% 20%,rgba(207,238,255,.22),transparent 45%),radial-gradient(ellipse at 75% 70%,rgba(111,191,106,.18),transparent 45%),linear-gradient(180deg,#1c2a2c,#263a3a 50%,#182424); }
+    .world-band.wt-wind { background:radial-gradient(ellipse at 30% 20%,rgba(191,234,255,.09),transparent 45%),linear-gradient(180deg,#171614,#131b1d); }
     /* Sihirli Bahçe */
     #mazeGrid.theme-garden .maze-cell.is-wall, #mazeGrid.theme-garden .maze-cell.is-wall.wall-v1 { filter:none; background:radial-gradient(circle at 30% 30%,#7ad85a 0 18%,transparent 19%),radial-gradient(circle at 72% 62%,#5cbc48 0 22%,transparent 23%),radial-gradient(circle at 25% 78%,#ff8ab0 0 7%,transparent 8%),linear-gradient(160deg,#3f8a3a,#2a6a2a 55%,#1d4a1e); box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.35); }
     #mazeGrid.theme-garden .maze-cell.is-wall::before, #mazeGrid.theme-garden .maze-cell.is-wall::after { display:none; }
     #mazeGrid.theme-garden .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:linear-gradient(160deg,#3a3326,#2e281e); }
-    .world-band.wt-garden { background:radial-gradient(ellipse at 25% 25%,rgba(122,216,90,.22),transparent 45%),radial-gradient(ellipse at 80% 70%,rgba(255,138,176,.18),transparent 45%),linear-gradient(180deg,#1a2a18,#24381e 50%,#141f12); }
+    .world-band.wt-garden { background:radial-gradient(ellipse at 25% 25%,rgba(90,180,100,.08),transparent 45%),linear-gradient(180deg,#131b1d,#121814); }
     /* Yıldız İstasyonu */
     #mazeGrid .belt-move { animation:belt-move .6s linear infinite; }
     @keyframes belt-move { from { transform:translateX(0); } to { transform:translateX(9px); } }
@@ -818,12 +821,12 @@
     #mazeGrid.theme-station .maze-cell.is-wall, #mazeGrid.theme-station .maze-cell.is-wall.wall-v1 { filter:none; background:radial-gradient(circle at 70% 30%,#fff 0 3%,transparent 4%),radial-gradient(circle at 25% 70%,#cfe0ff 0 2.5%,transparent 3.5%),linear-gradient(160deg,#4a5378,#353c5c 55%,#252a44); box-shadow:inset 0 0 0 2px rgba(122,134,184,.45),inset 0 -3px 0 rgba(0,0,0,.35); }
     #mazeGrid.theme-station .maze-cell.is-wall::before, #mazeGrid.theme-station .maze-cell.is-wall::after { display:none; }
     #mazeGrid.theme-station .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:linear-gradient(160deg,#1c2036,#161a2c); box-shadow:inset 0 0 0 1px rgba(122,134,184,.12); }
-    .world-band.wt-station { background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.5) 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.45) 0 1px,transparent 2px),radial-gradient(ellipse at 60% 20%,rgba(122,134,184,.3),transparent 50%),linear-gradient(180deg,#0e1024,#1a1d3a 50%,#0a0c1c); }
+    .world-band.wt-station { background:radial-gradient(circle,rgba(255,255,255,.22) 1px,transparent 1.5px) 0 0/48px 48px,linear-gradient(180deg,#121814,#121622); }
     /* Kalbin Sarayı */
     #mazeGrid.theme-palace .maze-cell.is-wall, #mazeGrid.theme-palace .maze-cell.is-wall.wall-v1 { filter:none; background:linear-gradient(90deg,transparent 46%,rgba(255,211,106,.35) 46% 54%,transparent 54%),linear-gradient(0deg,transparent 46%,rgba(255,211,106,.25) 46% 54%,transparent 54%),linear-gradient(160deg,#ffc7d9,#e893b3 55%,#b8668a); box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(90,20,50,.35); }
     #mazeGrid.theme-palace .maze-cell.is-wall::before, #mazeGrid.theme-palace .maze-cell.is-wall::after { display:none; }
     #mazeGrid.theme-palace .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:linear-gradient(45deg,#3a2038 25%,transparent 25% 75%,#3a2038 75%) 0 0/50% 50%,linear-gradient(45deg,#3a2038 25%,#2c1830 25% 75%,#3a2038 75%) 25% 25%/50% 50%; }
-    .world-band.wt-palace { background:radial-gradient(ellipse at 50% 20%,rgba(255,211,106,.3),transparent 50%),radial-gradient(ellipse at 20% 80%,rgba(255,138,176,.25),transparent 45%),linear-gradient(180deg,#2a1430,#3a1a40 50%,#1c0c22); }
+    .world-band.wt-palace { background:radial-gradient(ellipse at 50% 20%,rgba(212,162,78,.11),transparent 50%),linear-gradient(180deg,#121622,#171520); }
     /* Mini oyunlar */
     #mazeGrid .maze-cell.paint-a::after, #mazeGrid .maze-cell.paint-l::after, #mazeGrid .maze-cell.trail-a::after, #mazeGrid .maze-cell.trail-l::after { content:""; display:block !important; position:absolute; inset:6%; border-radius:22%; pointer-events:none; z-index:1; }
     #mazeGrid .maze-cell.paint-a::after { background:rgba(90,180,255,.42); box-shadow:inset 0 0 0 2px rgba(160,215,255,.6); }

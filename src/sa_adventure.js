@@ -97,7 +97,7 @@
       function advStart(level) {
         level = Number(level);
         if (!advOnlineInternal && typeof online !== "undefined" && online.role && online.partner) {
-          if (online.role === "guest") { advToast("🌐 Bölümü arkadaşın seçiyor"); return; }
+          if (online.role === "guest") { advToast("Bölümü arkadaşın seçiyor"); return; }
           onlineStartAdv(level); return;
         }
         var def = ADV_LEVELS[String(level)];
@@ -118,13 +118,13 @@
         g.player = { x: P.A.x, y: P.A.y }; g.prevCell = { x: P.A.x, y: P.A.y };
         mazeGrid.classList.remove("is-foggy");
         if (g.banner) {
-          var bk = g.banner.querySelector("small"); if (bk) bk.textContent = "🧭 " + level;
+          var bk = g.banner.querySelector("small"); if (bk) bk.textContent = "MACERA " + level;
           var bg = g.banner.querySelector(".maze-banner-goals");
           if (bg) { var tt = g.adv.target, mm = Math.floor(tt / 60), ss = tt % 60; bg.textContent = "★ Buluş  ·  ★ " + (P.shards ? P.shards + " elmas" : "Hata yok") + "  ·  ★ ≤ " + mm + ":" + String(ss).padStart(2, "0"); }
         }
-        $("gameKicker").textContent = "🧭 " + level;
-        $("gameStageName").textContent = "👫 " + TX(def.name);
-        $("touchHint").textContent = "↶ Geri al (Z) · ⇄ karakter değiştir · Klavyede " + NM("bulut") + " ok tuşları, " + NM("gunes") + " WASD.";
+        $("gameKicker").textContent = "MACERA " + level;
+        $("gameStageName").textContent = TX(def.name);
+        $("touchHint").textContent = IS_TOUCH ? "Dokun veya kaydır · ⇄ değiştir · Geri al / İpucu." : "↶ Geri al (Z) · ⇄ karakter değiştir · Klavyede " + NM("bulut") + " ok tuşları, " + NM("gunes") + " WASD.";
         advSyncDoors(g);
         renderMazeGrid();
         updateMazeHud();
@@ -992,7 +992,7 @@
         var st = advStore();
         var sum = Object.keys(st.stars).reduce(function (s, k) { return s + (Number(st.stars[k]) || 0); }, 0);
         $("starTotal").textContent = "★ " + sum + "/300";
-        $("levelsTitle").textContent = "🧭 Macera";
+        $("levelsTitle").textContent = "Macera";
         $("worldTitle").textContent = "";
         var chips = $("worldChips"), holder = $("levelGrid");
         chips.replaceChildren();
@@ -1001,13 +1001,13 @@
         if (!advUnlocked()) {
           var lockBox = document.createElement("div");
           lockBox.className = "adv-locked";
-          lockBox.innerHTML = '<b>🔒 Macera kilitli</b><p>Sezon 1\'in 100. bölümünü bitirince 10 yeni dünya açılır.</p>';
+          lockBox.innerHTML = '<b><svg class="ui-ic" aria-hidden="true"><use href="#ui-lock"></use></svg> Macera kilitli</b><p>Sezon 1\'in 100. bölümünü bitirince 10 yeni dünya açılır.</p>';
           holder.appendChild(lockBox);
           return;
         }
         var mg = document.createElement("button");
         mg.type = "button"; mg.className = "adv-mini-btn";
-        mg.innerHTML = "<i>🎮</i><span><b>Mini Oyunlar</b><small>İki kişilik kapışmalar · bilgisayara karşı da oynanır</small></span><em>›</em>";
+        mg.innerHTML = '<i><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg></i><span><b>Mini Oyunlar</b><small>İki kişilik kapışmalar · bilgisayara karşı da oynanır</small></span><em>›</em>';
         mg.addEventListener("click", openMiniMenu);
         holder.appendChild(mg);
         var nextL = advNextLevel(), bestMap = st.best, built = ADV_WORLDS.filter(function (w) { return advBuilt((w.id - 1) * 10 + 1); });
@@ -1018,7 +1018,7 @@
           var chip = document.createElement("button");
           chip.type = "button";
           chip.className = "world-chip w" + w.id;
-          chip.innerHTML = "<i>" + w.icon + "</i><b></b><small>★ " + got + "/30</small>";
+          chip.innerHTML = "<i>" + worldIconSvg(w.theme, false) + "</i><b></b><small>★ " + got + "/30</small>";
           chip.querySelector("b").textContent = w.id + ". " + w.short;
           chip.addEventListener("click", function () { var sec = $("world-sec-" + w.id); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); });
           chips.appendChild(chip);
@@ -1029,8 +1029,7 @@
           sec.appendChild(map);
           var head = document.createElement("header");
           head.className = "world-band-head";
-          head.innerHTML = '<span class="wb-ico" aria-hidden="true"></span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small>';
-          head.querySelector(".wb-ico").textContent = w.icon;
+          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, false) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small>';
           head.querySelector(".wb-no").textContent = w.id + ". DÜNYA";
           head.querySelector("h3").textContent = w.name;
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
@@ -1043,8 +1042,8 @@
         if (soon.length) {
           var tease = document.createElement("div");
           tease.className = "adv-soon";
-          tease.innerHTML = "<b>🛠️ Yapım aşamasında</b><div class=\"adv-soon-row\"></div>";
-          soon.forEach(function (w) { var s2 = document.createElement("span"); s2.innerHTML = "<i>" + w.icon + "</i>" + w.id + ". " + w.name; tease.querySelector(".adv-soon-row").appendChild(s2); });
+          tease.innerHTML = '<b><svg class="ui-ic" aria-hidden="true"><use href="#ui-compass"></use></svg> Yapım aşamasında</b><div class="adv-soon-row"></div>';
+          soon.forEach(function (w) { var s2 = document.createElement("span"); s2.innerHTML = "<i>" + worldIconSvg(w.theme, true) + "</i>" + w.id + ". " + w.name; tease.querySelector(".adv-soon-row").appendChild(s2); });
           holder.appendChild(tease);
         }
       }

@@ -2117,13 +2117,14 @@
       function showMazeStageBanner() {
         var g = mazeGame;
         if (!g || !g.board) return;
+        if ($("edgeCoach") && !$("edgeCoach").hidden) return;
         var stage = getMazeStage(g.level);
         var banner = document.createElement("div");
         banner.className = "maze-stage-banner";
         var kicker = document.createElement("small");
         kicker.textContent = g.bannerKicker || ("BÖLÜM " + String(g.level).padStart(2, "0") + " · " + getMazeDifficulty(g.mode).name.toLocaleUpperCase("tr-TR"));
         var title = document.createElement("strong");
-        title.textContent = g.race ? "🏁 Kalp Avı" : stage.name;
+        title.textContent = g.race ? "Kalp Avı" : stage.name;
         var text = document.createElement("span");
         text.textContent = g.race ? "60 saniye! Haritadaki kalpleri topla; en çok toplayan ya da " + (g.race.target || 12) + " kalbe ilk ulaşan kazanır." : stage.intro;
         banner.appendChild(kicker);

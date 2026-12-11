@@ -187,21 +187,29 @@
       }
       var miniBotTimer = null;
       function miniStopBot() { if (miniBotTimer) window.clearInterval(miniBotTimer); miniBotTimer = null; }
+      var MINI_ICONS = {
+        gems: "gem", mirror: "sparkles", sled: "snowflake", hide: "eye",
+        rhythm: "clock", sumo: "magnet", paint: "palette", tag: "zap",
+        tron: "bolt", final: "trophy"
+      };
+      function miniIconSvg(id) {
+        return '<svg class="ui-ic" aria-hidden="true"><use href="#ui-' + (MINI_ICONS[id] || "gamepad") + '"></use></svg>';
+      }
       function openMiniMenu() {
         var box = $("miniList");
         box.replaceChildren();
         var w = miniStore().wins;
-        $("miniScore").textContent = "💧 " + NM("bulut") + " " + w.bulut + "  ·  " + w.gunes + " " + NM("gunes") + " 🔥" + (w.tie ? "  ·  🤝 " + w.tie : "");
+        $("miniScore").textContent = NM("bulut") + " " + w.bulut + "  ·  " + w.gunes + " " + NM("gunes") + (w.tie ? "  ·  Berabere " + w.tie : "");
         MINI_GAMES.forEach(function (m) {
           var ready = MINI_READY[m.id], open = ready && miniUnlocked(m);
           var li = document.createElement("div");
           li.className = "mini-card" + (open ? "" : " is-locked");
           li.innerHTML = '<span class="mini-ico" aria-hidden="true"></span><span class="mini-txt"><b></b><small></small></span><span class="mini-btns"></span>';
-          li.querySelector(".mini-ico").textContent = m.icon;
+          li.querySelector(".mini-ico").innerHTML = miniIconSvg(m.id);
           li.querySelector("b").textContent = m.name;
-          li.querySelector("small").textContent = !ready ? "🛠️ Yakında · " + advWorldOf((m.world - 1) * 10 + 1).name + " ile gelecek" : (open ? m.d : "🔒 Açmak için: " + advWorldOf((m.world - 1) * 10 + 1).name + " · 5. bölüm");
+          li.querySelector("small").textContent = !ready ? "Yakında · " + advWorldOf((m.world - 1) * 10 + 1).name + " ile gelecek" : (open ? m.d : "Açmak için: " + advWorldOf((m.world - 1) * 10 + 1).name + " · 5. bölüm");
           if (open) {
-            [["duo", "👫 Aynı cihaz"], ["bot", "🤖 Bilgisayar"]].forEach(function (b) {
+            [["duo", "Aynı cihaz"], ["bot", "Bilgisayar"]].forEach(function (b) {
               var btn = document.createElement("button");
               btn.type = "button"; btn.className = "btn mini-play"; btn.textContent = b[1];
               btn.setAttribute("aria-label", m.name + (b[0] === "duo" ? ": aynı cihazda oyna" : ": bilgisayara karşı oyna"));
@@ -516,7 +524,7 @@
           next.dataset.action = g.online.role === "host" ? "mini-online" : "";
           next.textContent = g.online.role === "host" ? "🔁 Rövanş (online)" : "⏳ Rövanşı ev sahibi başlatır";
           next.disabled = g.online.role !== "host";
-          $("resLevels").textContent = "🌐 Odaya dön";
+          $("resLevels").textContent = "Odaya dön";
           return;
         }
         $("resLevels").textContent = "🎮 Mini Oyunlar";

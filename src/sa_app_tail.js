@@ -91,7 +91,7 @@
         var bestMap = p.best || {};
         var starSum = Object.keys(p.stars).reduce(function (sum, k) { return sum + (Number(p.stars[k]) || 0); }, 0);
         $("starTotal").textContent = "★ " + starSum + "/300";
-        $("levelsTitle").textContent = coopMap ? "👫 İki Kişilik" : "Bölümler";
+        $("levelsTitle").textContent = coopMap ? "İki Kişilik" : "Bölümler";
         var nextL = nextUnplayed(p);
         var curWorld = Math.ceil(nextL / 10);
         var chips = $("worldChips");
@@ -104,23 +104,22 @@
         WORLDS.forEach(function (w) {
           var got = 0;
           for (var q = (w.id - 1) * 10 + 1; q <= w.id * 10; q += 1) got += Number(p.stars[q]) || 0;
+          var locked = !ALL_LEVELS_OPEN && p.unlocked < (w.id - 1) * 10 + 1;
           var chip = document.createElement("button");
           chip.type = "button";
           chip.className = "world-chip w" + w.id;
-          chip.innerHTML = "<i>" + w.icon + "</i><b></b><small>★ " + got + "/30</small>";
+          chip.innerHTML = "<i>" + worldIconSvg(w.theme, locked) + "</i><b></b><small>★ " + got + "/30</small>";
           chip.querySelector("b").textContent = w.id + ". " + TX(w.short);
           chip.addEventListener("click", function () { var sec = $("world-sec-" + w.id); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); });
           chips.appendChild(chip);
           var sec = document.createElement("section");
-          var locked = !ALL_LEVELS_OPEN && p.unlocked < (w.id - 1) * 10 + 1;
           sec.className = "world-band wb" + w.id + " wt-" + w.theme + (locked ? " is-locked" : "") + (w.id === 1 ? " is-first" : "") + (w.id === WORLDS.length ? " is-last" : "");
           sec.id = "world-sec-" + w.id;
           var map = document.createElement("div");
           sec.appendChild(map);
           var head = document.createElement("header");
           head.className = "world-band-head";
-          head.innerHTML = '<span class="wb-ico" aria-hidden="true"></span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small>';
-          head.querySelector(".wb-ico").textContent = locked ? "🔒" : w.icon;
+          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, locked) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small>';
           head.querySelector(".wb-no").textContent = w.id + ". DÜNYA";
           head.querySelector("h3").textContent = TX(w.name);
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
@@ -520,11 +519,11 @@
         var modeLabel = MAZE_MODES[mode].label.toLocaleUpperCase("tr-TR");
         if (cfg.kind === "daily") mazeGame.bannerKicker = "GÜNLÜK LABİRENT · " + modeLabel;
         else if (cfg.kind === "endless") mazeGame.bannerKicker = "SONSUZ TAPINAK · ODA " + endless.room;
-        $("gameKicker").textContent = cfg.kind === "coop" ? (cfg.online ? "🌐 ONLINE · " : "👫 BİRLİKTE · ") + "BÖLÜM " + String(level).padStart(2, "0") + " · " + modeLabel : cfg.kind === "daily" ? "📅 GÜNLÜK · " + modeLabel : (cfg.kind === "endless" ? "♾️ ODA " + endless.room + " · " + "❤".repeat(endless.lives) + "♡".repeat(3 - endless.lives) : "BÖLÜM " + String(level).padStart(2, "0") + " · " + modeLabel);
-        $("gameStageName").textContent = (duo ? "👫 " : "") + stage.name;
+        $("gameKicker").textContent = cfg.kind === "coop" ? (cfg.online ? "ONLINE · " : "BİRLİKTE · ") + "BÖLÜM " + String(level).padStart(2, "0") + " · " + modeLabel : cfg.kind === "daily" ? "GÜNLÜK · " + modeLabel : (cfg.kind === "endless" ? "ODA " + endless.room + " · " + "♥".repeat(endless.lives) + "♡".repeat(3 - endless.lives) : "BÖLÜM " + String(level).padStart(2, "0") + " · " + modeLabel);
+        $("gameStageName").textContent = stage.name;
         revealMazeCells();
         syncSwapButton();
-        $("touchHint").textContent = duo ? "İkili bölüm: ⇄ ile karakter değiştir. Klavyede " + NM("bulut") + " ok tuşları, " + NM("gunes") + " WASD." : controlHint();
+        $("touchHint").textContent = duo ? (IS_TOUCH ? "İkili bölüm · dokun veya kaydır, ⇄ ile kahraman değiştir." : "İkili bölüm · ⇄ ile değiştir · " + NM("bulut") + " oklar, " + NM("gunes") + " WASD.") : controlHint();
         showScreen(screenGame);
         fitBoard();
         try { teachEdges(); } catch (error) {}
@@ -603,7 +602,7 @@
             if (g.level < 100) cp.unlocked = Math.max(cp.unlocked, g.level + 1);
             saveStore();
           }
-          sub = (g.online ? "🌐 Online" : "👫 Birlikte") + " · Bölüm " + g.level + " · " + stage.name;
+          sub = (g.online ? "Online" : "Birlikte") + " · Bölüm " + g.level + " · " + stage.name;
           noteText = "";
           if (g.online && g.online.role === "host" && success && g.level === 100) { next.textContent = "🧭 Macera 101'e geç"; next.dataset.action = "coop-next"; }
           else if (g.online && g.online.role === "guest") { next.textContent = success ? "⏳ Arkadaşın sonraki bölümü açıyor…" : "⏳ Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
@@ -705,7 +704,7 @@
         var g = mazeGame;
         if (!g || g.complete || g.transitioning || screenGame.hidden || anyOverlayOpen()) return;
         if (g.online) {
-          $("pauseSub").textContent = "🌐 Online oyunda süre durmaz · " + (g.race ? "🏁 Kalp Avı" : "Bölüm " + g.level);
+          $("pauseSub").textContent = "Online oyunda süre durmaz · " + (g.race ? "Kalp Avı" : "Bölüm " + g.level);
           renderMissions($("pauseMissions"), g);
           openOverlay("ovPause");
           return;
@@ -992,7 +991,7 @@
         return hh ? hh + " sa " + mm + " dk" : mm + " dk";
       }
       function renderCollection() {
-        $("colStats").textContent = "👣 " + store.stats.steps.toLocaleString("tr-TR") + " adım · ⏱️ " + formatPlayTime(store.stats.seconds) + " · 🏁 " + store.stats.wins + " bölüm · 🐾 " + store.stats.pets + " kez sevdin";
+        $("colStats").textContent = store.stats.steps.toLocaleString("tr-TR") + " adım · " + formatPlayTime(store.stats.seconds) + " · " + store.stats.wins + " bölüm · " + store.stats.pets + " sevgi";
         $("colGuitar").textContent = String(store.collect.guitar);
         $("colDye").textContent = String(store.collect.dye);
         $("colFindik").textContent = String(store.collect.findik || 0);
@@ -1030,6 +1029,12 @@
         if (!$("ovPause").hidden && (key === "escape" || key === "p")) { event.preventDefault(); resumeGame(); return; }
         if (!$("ovSettings").hidden && key === "escape") { event.preventDefault(); $("settingsClose").click(); return; }
         if (!$("ovHow").hidden && key === "escape") { event.preventDefault(); $("howClose").click(); return; }
+        if (key === "escape") {
+          var escMap = [["ovPlayers", "pickClose"], ["ovCollection", "colClose"], ["ovBoard", "boardClose"], ["ovMini", "miniClose"], ["ovLook", "lkClose"], ["ovSkin", "skinCancel"]];
+          for (var ei = 0; ei < escMap.length; ei += 1) {
+            if ($(escMap[ei][0]) && !$(escMap[ei][0]).hidden) { event.preventDefault(); $(escMap[ei][1]).click(); return; }
+          }
+        }
         if (!$("ovResult").hidden && key === "enter" && document.activeElement && document.activeElement.tagName !== "BUTTON") { event.preventDefault(); $("resNext").click(); return; }
         if (screenGame.hidden || anyOverlayOpen()) return;
         if (key === "escape" || key === "p") { event.preventDefault(); openPause(); return; }
@@ -1247,6 +1252,7 @@
         fr.classList.toggle("is-teach", store.edgeTip < 4);
         if (store.edgeTip === 0 && IS_TOUCH) {
           $("edgeCoach").hidden = false;
+          if (typeof dismissMazeBanner === "function") dismissMazeBanner();
         }
       }
       function edgeLearned() {

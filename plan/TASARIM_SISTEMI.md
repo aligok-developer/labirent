@@ -1,6 +1,6 @@
 # Labirent — Tasarım Sistemi ve UI/UX Standardı
 
-Bu belge oyunun web, masaüstü ve mobil arayüzündeki bütün ekranların **tek bir görsel dil** ve **simetrik yerleşim** altında kalması için kanonik standarttır (`Faz L6–L8`).
+Bu belge oyunun web, masaüstü ve mobil arayüzündeki bütün ekranların **tek bir görsel dil** ve **simetrik yerleşim** altında kalması için kanonik standarttır (`Faz L6–L9`).
 
 ## 1. Estetik kimlik: Obsidian Observatory & Carved Brass Diorama
 

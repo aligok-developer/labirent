@@ -501,23 +501,25 @@
           // nesneler: biraz büyük, oyuncak gibi koyu dış çizgi ve zemin gölgesi (düz zemin nesneleri hariç)
           "body.kl-hd #mazeGrid .maze-obj:not(.maze-obj-water):not(.maze-obj-portal):not(.maze-obj-portalout):not(.maze-obj-lava):not(.maze-obj-belt):not(.maze-obj-plate):not(.maze-obj-hplate):not(.maze-obj-hole):not(.maze-obj-pplate):not(.maze-obj-raft):not(.maze-obj-crumble)>svg{transform:scale(1.14);filter:drop-shadow(0 1.5px 0 rgba(42,24,56,.85)) drop-shadow(1px 0 0 rgba(42,24,56,.35)) drop-shadow(-1px 0 0 rgba(42,24,56,.35))}" +
           "body.kl-hd #mazeGrid .maze-obj:not(.maze-obj-water):not(.maze-obj-portal):not(.maze-obj-portalout):not(.maze-obj-lava):not(.maze-obj-belt):not(.maze-obj-plate):not(.maze-obj-hplate):not(.maze-obj-hole):not(.maze-obj-pplate):not(.maze-obj-raft):not(.maze-obj-crumble)::before{content:\"\";position:absolute;left:16%;right:16%;bottom:-6%;height:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,10,30,.4),rgba(20,10,30,0));z-index:-1;pointer-events:none}" +
-          "#ovLook .lk-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}" +
-          "#ovLook .lk-row>b{min-width:84px;font-size:13px;opacity:.8}" +
-          "#ovLook .lk-row>span{display:flex;flex:1 1 0;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}" +
-          "#ovLook .lk-chip{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:inherit;font:inherit;font-size:13px;cursor:pointer}" +
-          "#ovLook .lk-chip.on{background:#ffd36a;color:#2a1a00;font-weight:700}" +
-          "#ovLook .lk-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}" +
-          "#ovLook .lk-sw.on{border-color:#fff;box-shadow:0 0 0 2px #ffd36a}" +
-          "#ovLook canvas{display:block;margin:4px auto 8px;width:160px;height:120px;border-radius:14px;border:1px solid rgba(226,212,178,.18);background:radial-gradient(circle at 50% 68%,#262e46,#141826)}" +
-          "#ovLook .lk-note{font-size:12px;opacity:.75;margin:2px 0 8px}" +
-          "@media(max-width:600px){#ovLook .lk-row{margin:10px 0}#ovLook .lk-row>b{flex:0 0 100%}#ovLook .lk-row>span{flex-basis:100%}#ovLook .lk-chip{min-height:44px}#ovLook .lk-sw{width:44px;height:44px}}";
+          "#ovLook .panel{width:min(600px,100%)}" +
+          "#ovLook .lk-row{display:grid;grid-template-columns:108px minmax(0,1fr);gap:6px 10px;align-items:center;margin:7px 0;text-align:left}" +
+          "#ovLook .lk-row>b{font-size:12.5px;color:#b8c0d4;font-weight:700}" +
+          "#ovLook .lk-row>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}" +
+          "#ovLook .lk-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid rgba(226,212,178,.16);border-radius:10px;padding:6px 11px;background:#171c29;color:#e8e4d8;font:700 12.5px/1.1 system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}" +
+          "#ovLook .lk-chip.on{border-color:#d4a24e;background:linear-gradient(180deg,#e4b455,#ba8226);color:#1c1203;font-weight:800}" +
+          "#ovLook .lk-sw{width:28px;height:28px;border-radius:8px;border:2px solid rgba(255,255,255,.12);cursor:pointer;padding:0}" +
+          "#ovLook .lk-sw.on{border-color:#fff;box-shadow:0 0 0 2px #d4a24e}" +
+          "#ovLook canvas{display:block;margin:6px auto 10px;width:168px;height:122px;border-radius:14px;border:1px solid rgba(212,162,78,.22);background:radial-gradient(circle at 50% 68%,#1e2436,#111521)}" +
+          "#ovLook .lk-note{font-size:12px;color:#9da7bd;margin:2px 0 10px;line-height:1.4}" +
+          "#ovLook .panel-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}" +
+          "@media(max-width:600px){#ovLook .lk-row{grid-template-columns:1fr;gap:5px;margin:9px 0}#ovLook .lk-chip{min-height:44px}#ovLook .lk-sw{width:44px;height:44px}}";
         document.head.appendChild(st);
         var ov = document.createElement("div");
         ov.id = "ovLook"; ov.className = "overlay"; ov.hidden = true;
         ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "ovLookTitle");
         ov.innerHTML = '<div class="panel"><h2 id="ovLookTitle">Görünüm ve karakterler</h2>' +
           '<div class="lk-row"><b>Görünüm</b><span id="lkMode"></span></div>' +
-          '<p class="lk-note">Karakter stili, Karakter Atölyesi\'nde seçtiğin karakteri istediğin biçimde çizer: piksel, yumuşak çizim, gerçekçi, blok ya da oyuncak figür. Aşağıdaki saç/ten/kıyafet ayarları yalnız Atölye\'de karakter seçmediysen kullanılır.</p>' +
+          '<p class="lk-note">Dünya ve efekt tercihleri anında uygulanır; kahraman detaylarını Karakter Atölyesi\'nden de düzenleyebilirsin.</p>' +
           '<div class="lk-row"><b>Arena stili</b><span id="lkArena"></span></div>' +
           '<div class="lk-row"><b>Hayvan stili</b><span id="lkPet"></span></div>' +
           '<div class="lk-row"><b>Karakter stili</b><span id="lkChar"></span></div>' +
@@ -529,10 +531,11 @@
           '<div class="lk-row"><b>Ten</b><span id="lkSkin"></span></div>' +
           '<div class="lk-row"><b>Kıyafet</b><span id="lkCloth"></span></div>' +
           '<div class="lk-row"><b>Aksesuar</b><span id="lkAcc"></span></div>' +
-          '<div class="panel-actions"><button id="lkClose" class="btn btn-gold" type="button">Tamam</button></div></div>';
+          '<div class="panel-actions"><button id="lkGoSkin" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-palette"></use></svg><span>Karakter Atölyesi</span></button><button id="lkClose" class="btn btn-gold" type="button">Tamam</button></div></div>';
         document.body.appendChild(ov);
         overlays.push("ovLook");
         $("lkClose").addEventListener("click", function () { closeOverlay("ovLook"); });
+        $("lkGoSkin").addEventListener("click", function () { closeOverlay("ovLook"); if ($("btnSkin")) $("btnSkin").click(); });
         // Ayarlar paneline giriş düğmesi
         var setPanel = $("ovSettings") && $("ovSettings").querySelector(".panel");
         if (setPanel) {
@@ -571,7 +574,7 @@
         hdChips("lkArena", [["diorama", "Diorama"], ["pastel", "Pastel defter"], ["gece", "Gece ışıkları"]], function () { return l.arena; }, function (v) { l.arena = v; });
         hdChips("lkPet", [["natural", "Doğal"], ["storybook", "Masalsı"], ["moon", "Ay ışığı"], ["pastel", "Pastel"]], function () { return l.petStyle; }, function (v) { l.petStyle = v; });
         hdChips("lkChar", STIL_LIST, function () { return l.char; }, function (v) { l.char = v; });
-        hdChips("lkWho", [["bulut", "💧 " + NM("bulut")], ["gunes", "🔥 " + NM("gunes")]], function () { return hdWho; }, function (v) { hdWho = v; });
+        hdChips("lkWho", [["bulut", NM("bulut")], ["gunes", NM("gunes")]], function () { return hdWho; }, function (v) { hdWho = v; });
         hdSwatches("lkHair", HD_HAIR, "hair"); hdSwatches("lkSkin", HD_SKIN, "skin"); hdSwatches("lkCloth", HD_CLOTH, "cloth");
         hdChips("lkHairStyle", HD_HAIRSTYLES, function () { return l.heroes[hdWho].hairStyle; }, function (v) { l.heroes[hdWho].hairStyle = v; });
         hdChips("lkAcc", HD_ACC, function () { return l.heroes[hdWho].acc; }, function (v) { l.heroes[hdWho].acc = v; });

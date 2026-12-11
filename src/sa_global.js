@@ -63,7 +63,7 @@
         Array.prototype.forEach.call(document.querySelectorAll("#ovBoard [data-bmode]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.bmode === boardMode)); b.hidden = boardTab !== "daily"; });
         $("boardSub").textContent = boardTab === "daily" ? "Bugünün Günlük Labirenti · herkes aynı labirenti oynar · en hızlı süre" : "Tüm bölümlerde toplanan yıldızlar (tek + iki kişilik)";
         syncGlobalUi();
-        if (!glOnline()) { box.innerHTML = '<p class="board-empty">🌐 Skor tablosu, oyunun paylaşılan linkinde çalışır. Şu an çevrimdışısın.</p>'; return; }
+        if (!glOnline()) { box.innerHTML = '<p class="board-empty">Skor tablosu, oyunun paylaşılan linkinde çalışır. Şu an çevrimdışısın.</p>'; return; }
         box.innerHTML = '<p class="board-empty">⏳ Yükleniyor…</p>';
         var field = boardTab === "daily" ? dayField(todayKey(), boardMode) : "stars";
         var q;
@@ -450,7 +450,7 @@
       }
       function renderCommunity() {
         var box = $("edCommunity");
-        if (!glOnline()) { box.innerHTML = '<p class="board-empty">🌐 Topluluk bölümleri oyunun paylaşılan linkinde görünür. Kodla açmayı kullanabilirsin.</p>'; return; }
+        if (!glOnline()) { box.innerHTML = '<p class="board-empty">Topluluk bölümleri oyunun paylaşılan linkinde görünür. Kodla açmayı kullanabilirsin.</p>'; return; }
         box.innerHTML = '<p class="board-empty">⏳ Yükleniyor…</p>';
         GL.db.collection("levels").limit(200).get().then(function (snap) {
           var items = [];
@@ -504,3 +504,13 @@
       });
       $("edPublish").addEventListener("click", publishLevel);
       $("edComm").addEventListener("click", function () { var w = $("edCommWrap"); w.hidden = !w.hidden; if (!w.hidden) renderCommunity(); });
+      var WORLD_ICONS = {
+        temple: "flame", crystal: "gem", duo: "users", rock: "music", ankara: "cat",
+        ice: "snowflake", forest: "tree", portal: "orb", chaos: "zap", heart: "heart",
+        workshop: "settings", mirror: "sparkles", glacier: "snowflake", factory: "shield",
+        clock: "clock", mine: "magnet", wind: "wind", garden: "tree", station: "bolt", palace: "trophy"
+      };
+      function worldIconSvg(theme, locked) {
+        var id = locked ? "lock" : (WORLD_ICONS[theme] || "compass");
+        return '<svg class="ui-ic" aria-hidden="true"><use href="#ui-' + id + '"></use></svg>';
+      }
