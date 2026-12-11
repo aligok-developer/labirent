@@ -17,6 +17,9 @@ const maxPerIp = envInt('MAX_PER_IP', 16, 2);           // aynı IP'den eşzaman
 const joinsPerMinute = envInt('JOINS_PER_MINUTE', 40, 5); // aynı IP'den dakikada katılma denemesi
 const msgRate = envInt('MSG_RATE', 40, 5);               // saniyede ileti (sürekli)
 const msgBurst = envInt('MSG_BURST', 80, 10);            // ani yığılma payı
+// Bir oyuncunun saklanan durumunun (birleşik presence) üst sınırı. Oyunun gerçek durumu ~5 KB'tır;
+// sınır, sürekli yeni anahtar yollayarak sunucu belleğini şişirmeyi önler.
+const maxPresenceBytes = envInt('MAX_PRESENCE_BYTES', 64 * 1024, 4096);
 // İsteğe bağlı: virgülle ayrılmış izinli kökenler (ör. "https://aligok-developer.github.io,null").
 // Boşsa kontrol yapılmaz (Windows paketi ve claude.ai gibi farklı kökenler bozulmasın).
 const allowedOrigins = String(process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -55,6 +58,18 @@ function mergePresence(previous, patch) {
     else next[key] = value;
   }
   return next;
+}
+
+// Yamadan sonra birleşik durumun yaklaşık boyutu (anahtar başına JSON uzunluğu; yalnız yama kadar iş yapılır)
+function presenceSizeAfter(sizes, patch) {
+  let total = sizes.total;
+  const changes = [];
+  for (const [key, value] of Object.entries(patch)) {
+    const after = value === null ? 0 : key.length + JSON.stringify(value).length;
+    total += after - (sizes.keys.get(key) || 0);
+    changes.push([key, after]);
+  }
+  return { total, changes };
 }
 
 function clientIp(req) {
@@ -233,6 +248,8 @@ wss.on('connection', (ws, req) => {
 
     const room = rooms.get(ws.roomName);
     if (!room || !room.peers.has(ws)) return;
+    // "__proto__" anahtarı nesnenin prototipini değiştirir: ne saklanır ne iletilir
+    if (Object.prototype.hasOwnProperty.call(message.presence, '__proto__')) delete message.presence.__proto__;
     if (!ws.role && (message.presence.r === 'host' || message.presence.r === 'guest')) {
       const advertisedRole = message.presence.r;
       if ([...room.peers].some((peer) => peer !== ws && peer.role === advertisedRole)) {
@@ -242,6 +259,15 @@ wss.on('connection', (ws, req) => {
       }
       ws.role = advertisedRole;
     }
+    const sizes = ws.presenceSizes || (ws.presenceSizes = { total: 0, keys: new Map() });
+    const est = presenceSizeAfter(sizes, message.presence);
+    if (est.total > maxPresenceBytes) {
+      // Sınırı aşan yama ne saklanır ne iletilir; istemci (katıldıktan sonra) bu hatayı yok sayar
+      send(ws, { type: 'error', code: 'presence-too-large' });
+      return;
+    }
+    sizes.total = est.total;
+    for (const [key, n] of est.changes) { if (n) sizes.keys.set(key, n); else sizes.keys.delete(key); }
     room.presence.set(ws, mergePresence(room.presence.get(ws) || {}, message.presence));
     // quiet: istemci bu yamayı doğrudan bağlantıdan zaten yolladı; sunucu yalnız kaydeder (yeniden katılan için).
     if (message.quiet === 1) return;

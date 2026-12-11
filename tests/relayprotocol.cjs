@@ -1,6 +1,6 @@
 'use strict';
 // Online relay protokol testi: yanlış kod, yeniden bağlanan oyuncunun eski soketin yerine geçmesi,
-// ping/pong, yama iletimi, eski istemci uyumu, ileti hız sınırı ve IP başına bağlantı sınırı.
+// ping/pong, yama iletimi, eski istemci uyumu, saklanan durum boyutu sınırı, ileti hız sınırı ve IP başına bağlantı sınırı.
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const net = require('node:net');
@@ -92,6 +92,27 @@ async function main() {
     assert.equal(stored.presence.q, 7, 'quiet yama sonradan katılana tam durumda gelmeli');
     late.close(); qh.close(); await sleep(100);
 
+    // 3c) Saklanan durum sınırlı (64 KB): sınırı aşan yama ne saklanır ne iletilir, gönderene hata döner;
+    //     anahtar silinince yer açılır. "__proto__" anahtarı saklanmaz ve iletilmez. (Ayrı oda.)
+    const big = 'x'.repeat(25000);
+    const sh = await join(url, 'kl-size', 'host', { pid: 'sizehost0001' }); all.push(sh);
+    const sg = await join(url, 'kl-size', 'guest', { strict: 1, pid: 'sizeguest001' }); all.push(sg);
+    for (const key of ['b1', 'b2', 'b3']) sh.send(JSON.stringify({ type: 'presence', presence: { [key]: big } }));
+    await waitFor(sh, (x) => x.type === 'error' && x.code === 'presence-too-large');
+    await sleep(200);
+    const bigKeys = sg.inbox.filter((x) => x.type === 'presence').map((x) => Object.keys(x.presence).join(','));
+    assert.deepEqual(bigKeys, ['b1', 'b2'], 'sınırı aşan yama iletilmemeli');
+    sh.send(JSON.stringify({ type: 'presence', presence: { b1: null, b2: null } }));
+    sh.send(JSON.stringify({ type: 'presence', presence: { b3: big } }));
+    await waitFor(sg, (x) => x.type === 'presence' && typeof x.presence.b3 === 'string');
+    sh.send('{"type":"presence","presence":{"__proto__":{"polluted":1},"pp":1,"b3":null}}');
+    const pp = await waitFor(sg, (x) => x.type === 'presence' && x.presence.pp === 1);
+    assert.ok(!Object.prototype.hasOwnProperty.call(pp.presence, '__proto__'), '__proto__ iletilmemeli');
+    const sg2 = await join(url, 'kl-size', 'guest', { pid: 'sizeguest001' }); all.push(sg2);
+    const full2 = await waitFor(sg2, (x) => x.type === 'presence');
+    assert.ok(full2.presence.pp === 1 && !('b1' in full2.presence) && !('b3' in full2.presence) && !Object.prototype.hasOwnProperty.call(full2.presence, '__proto__'), 'saklanan durum temiz olmalı');
+    sg2.close(); sh.close(); await sleep(150);
+
     // 4) Aynı oyuncu yeniden bağlanır (eski soket henüz kapanmadı): eskisinin yerine geçer, partnere "ayrıldı" gitmez
     guest.inbox.length = 0;
     const host2 = await join(url, 'kl-abcd', 'host', { pid: 'hostpid00001' }); all.push(host2);
@@ -137,7 +158,7 @@ async function main() {
     all.push(...extra);
     assert.ok(refused >= 1, 'IP sınırı aşılınca bağlantı reddedilmeli');
 
-    console.log('RELAYPROTOCOL OK no-room=1 pong=1 patch=1 rtc=1 quiet=1 replace=1 nearby=1 rate=' + got + ' ip-refused=' + refused);
+    console.log('RELAYPROTOCOL OK no-room=1 pong=1 patch=1 rtc=1 quiet=1 size-cap=1 proto=1 replace=1 nearby=1 rate=' + got + ' ip-refused=' + refused);
   } finally {
     for (const c of all) { try { c.close(); } catch {} }
     server.kill();
