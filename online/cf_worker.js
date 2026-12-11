@@ -188,6 +188,8 @@ export class MazeRoom extends DurableObject {
 
     if (m.type !== 'presence') return;
     if (!m.presence || typeof m.presence !== 'object' || Array.isArray(m.presence)) return;
+    // "__proto__" anahtarı nesnenin prototipini değiştirir: ne saklanır ne iletilir
+    if (Object.prototype.hasOwnProperty.call(m.presence, '__proto__')) delete m.presence.__proto__;
 
     if (!meta.role && (m.presence.r === 'host' || m.presence.r === 'guest')) {
       const advertisedRole = m.presence.r;

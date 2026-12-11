@@ -231,7 +231,8 @@
     [/^Online: sen (.+) · arkadaşın (.+)\. Kalpte buluşun!$/, function (m) { return "Online: you " + m[1] + " · partner " + m[2] + ". Meet at the heart!"; }],
     [/^(?:🌐\s*)?Online: yalnız kendi karakterini \((.+)\) yönetirsin\. Geri al kapalı; yeniden başlatmayı ev sahibi yapar\.$/, function (m) { return "Online: you only control your character (" + m[1] + "). Undo is off; host restarts."; }],
     [/^(?:🌐\s*)?Online: yalnız kendi karakterini \((.+)\) yönetirsin\. (.+)$/, function (m) { return "Online: you only control your character (" + m[1] + "). " + dilCev(m[2]); }],
-    [/^(?:🌐\s*)?Online oyunda süre durmaz · (.+)$/, function (m) { return "Timer keeps running online · " + dilCev(m[1]); }],
+    [/^Oyun ikiniz için de durdu · (.+)$/, function (m) { return "The game is paused for both of you · " + dilCev(m[1]); }],
+    [/^(.+) oyunu durdurdu · ikiniz için de durdu$/, function (m) { return m[1] + " paused the game · it is paused for both of you"; }],
     [/^(.+) odasına bağlanılıyor…$/, function (m) { return "Connecting to room " + m[1] + "…"; }],
     [/^Bu bölümde: (.+)$/, function (m) { return "In this level: " + dilCev(m[1]); }],
 
