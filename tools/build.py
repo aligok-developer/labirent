@@ -21,7 +21,7 @@ assert "setInterval(gameTick" in core
 # css: v3 maze css (has v2 + obstacles) + theme maze section
 v3css = open(SRC+'/maze_v3.css', encoding='utf-8').read()
 theme = open(SRC+'/theme.css', encoding='utf-8').read()
-t0 = theme.index("    /* --- Labirent ekranı --- */"); t1 = theme.index("    /* Sonuç ve duraklatma")
+t0 = theme.index("    /* --- Labirent ekranı --- */"); t1 = theme.index("  </style>")
 theme_maze = "  <style id=\"kl-theme\">\n" + theme[t0:t1] + "  </style>\n"
 base = open(SRC+'/sa_base.css', encoding='utf-8').read()
 extra_css = """  <style id="kl-final">

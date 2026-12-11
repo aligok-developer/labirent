@@ -140,6 +140,7 @@
         var gen = genChar(rec);
         SKIN_VIEWS.forEach(function (v) { skinEd.work[skinEd.ch + v] = gen[v].slice(); });
         skinEd.recipes[skinEd.ch] = rec;
+        if (typeof STIL_AT === "object") STIL_AT.openAt = performance.now();
         skinChanged();
         renderReady();
         if (!quiet) { sound(660, .06, "triangle"); haptic(8); }
@@ -240,7 +241,9 @@
         $("ovSkin").classList.toggle("mode-ready", skinEd.mode === "ready");
         $("ovSkin").classList.toggle("mode-draw", skinEd.mode === "draw");
         Array.prototype.forEach.call(document.querySelectorAll("#ovSkin [data-smode]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.smode === skinEd.mode)); });
+        if (typeof STIL_AT === "object") STIL_AT.gk = "";
         if (skinEd.mode === "ready") renderReady();
+        else skinPreview();
         window.setTimeout(skinResize, 10);
       }
       Array.prototype.forEach.call(document.querySelectorAll("#ovSkin [data-smode]"), function (b) { b.addEventListener("click", function () { skinSetMode(b.dataset.smode); }); });
@@ -258,6 +261,7 @@
         skinEd.dirty = false;
         skinEd.ch = store.skin === "gunes" ? "gunes" : "bulut";
         skinEd.recipes = JSON.parse(JSON.stringify(skinRecipes || {}));
+        try { var l0 = hdLook(); skinEd.origLook = { mode: l0.mode, char: l0.char }; } catch (error) { skinEd.origLook = null; }
         try { syncNames(); } catch (error) {}
         var pending = SKIN_CHARS.length * SKIN_VIEWS.length;
         SKIN_CHARS.forEach(function (ch) {
@@ -277,8 +281,13 @@
       function skinResize() {
         if ($("ovSkin").hidden) return;
         var wrap = skinCanvas.parentNode;
-        var maxW = Math.max(160, wrap.clientWidth - 4);
-        var maxH = Math.max(skinEd.mode === "ready" ? 160 : 220, Math.min(window.innerHeight * (window.innerWidth <= 720 ? (skinEd.mode === "ready" ? .22 : .44) : .62), 560));
+        var maxW = Math.max(160, wrap.clientWidth - 16);
+        var body = $("ovSkin").querySelector(".skin-body");
+        var topBox = $("ovSkin").querySelector(".skin-top"), stilBox = $("skinStil"), prevBox = $("skinPreview");
+        var avail = body && body.clientHeight ? body.clientHeight - 24 : window.innerHeight * .7;
+        var over = (topBox ? topBox.offsetHeight : 54) + (stilBox ? stilBox.offsetHeight : 120) + (prevBox ? prevBox.offsetHeight : 78) + 96;
+        var fitH = window.innerWidth > 720 && skinEd.mode === "draw" ? Math.max(210, avail - over) : window.innerHeight * (window.innerWidth <= 720 ? (skinEd.mode === "ready" ? .22 : .4) : .56);
+        var maxH = Math.max(skinEd.mode === "ready" ? 160 : 210, Math.min(fitH, 520));
         skinCell = Math.max(6, Math.floor(Math.min(maxW / SKIN_W, maxH / SKIN_H)));
         var dpr = Math.min(3, window.devicePixelRatio || 1);
         skinCanvas.style.width = (skinCell * SKIN_W) + "px";
@@ -388,13 +397,17 @@
         skinResize();
       }
       function skinSnapshot() {
-        var snap = { ch: skinEd.ch, grids: {} };
+        var snap = { ch: skinEd.ch, recipe: skinEd.recipes[skinEd.ch] ? JSON.parse(JSON.stringify(skinEd.recipes[skinEd.ch])) : null, grids: {} };
         SKIN_VIEWS.forEach(function (v) { snap.grids[v] = skinEd.work[skinEd.ch + v].slice(); });
         return snap;
       }
       function skinRestore(snap) {
         SKIN_VIEWS.forEach(function (v) { skinEd.work[snap.ch + v] = snap.grids[v].slice(); });
+        if (snap.recipe) skinEd.recipes[snap.ch] = JSON.parse(JSON.stringify(snap.recipe));
+        else delete skinEd.recipes[snap.ch];
+        if (typeof STIL_AT === "object") STIL_AT.gk = "";
         if (skinEd.ch !== snap.ch) skinSetChar(snap.ch);
+        if (skinEd.mode === "ready") renderReady();
       }
       function skinPushUndo() {
         skinEd.undo.push(skinSnapshot());
@@ -573,16 +586,21 @@
       $("skinSize").addEventListener("click", function () { skinEd.size = skinEd.size === 1 ? 2 : 1; $("skinSize").textContent = skinEd.size === 1 ? "Fırça 1" : "Fırça 2"; });
       $("skinUndo").addEventListener("click", function () {
         if (!skinEd.undo.length) return;
+        skinEd.redo.push(skinSnapshotFor(skinEd.undo[skinEd.undo.length - 1].ch));
         var snap = skinEd.undo.pop();
-        skinEd.redo.push({ ch: snap.ch, grids: SKIN_VIEWS.reduce(function (o, v) { o[v] = skinEd.work[snap.ch + v].slice(); return o; }, {}) });
         skinRestore(snap); skinSyncUndo(); skinChanged();
       });
       $("skinRedo").addEventListener("click", function () {
         if (!skinEd.redo.length) return;
+        skinEd.undo.push(skinSnapshotFor(skinEd.redo[skinEd.redo.length - 1].ch));
         var snap = skinEd.redo.pop();
-        skinEd.undo.push({ ch: snap.ch, grids: SKIN_VIEWS.reduce(function (o, v) { o[v] = skinEd.work[snap.ch + v].slice(); return o; }, {}) });
         skinRestore(snap); skinSyncUndo(); skinChanged();
       });
+      function skinSnapshotFor(ch) {
+        var snap = { ch: ch, recipe: skinEd.recipes[ch] ? JSON.parse(JSON.stringify(skinEd.recipes[ch])) : null, grids: {} };
+        SKIN_VIEWS.forEach(function (v) { snap.grids[v] = skinEd.work[ch + v].slice(); });
+        return snap;
+      }
       $("skinColorInput").addEventListener("input", function () { skinSetColor(this.value); if (skinEd.tool === "eraser" || skinEd.tool === "picker") skinSetTool("pen"); });
       $("skinResetView").addEventListener("click", function () {
         if (!skinEd.ready) return;
@@ -595,17 +613,27 @@
         skinPushUndo();
         SKIN_VIEWS.forEach(function (v) { skinEd.work[skinEd.ch + v] = skinOrigGrid[skinEd.ch + v].slice(); });
         delete skinEd.recipes[skinEd.ch];
+        if (typeof STIL_AT === "object") STIL_AT.gk = "";
         skinChanged();
         if (skinEd.mode === "ready") renderReady();
+        sound(520, .06, "triangle");
       });
       $("skinClear").addEventListener("click", function () {
         if (!skinEd.ready) return;
         skinPushUndo();
+        delete skinEd.recipes[skinEd.ch];
+        if (typeof STIL_AT === "object") STIL_AT.gk = "";
         var grid = skinGrid();
         for (var i = 0; i < grid.length; i += 1) grid[i] = null;
         skinPainted();
       });
-      $("skinCancel").addEventListener("click", function () { closeOverlay("ovSkin"); });
+      $("skinCancel").addEventListener("click", function () {
+        if (skinEd.origLook) {
+          try { var l = hdLook(); l.mode = skinEd.origLook.mode; l.char = skinEd.origLook.char; } catch (error) {}
+        }
+        closeOverlay("ovSkin");
+        try { if (typeof stilAtolyeChips === "function") stilAtolyeChips(); if (typeof stilSemboller === "function") stilSemboller(); } catch (error) {}
+      });
       $("skinSave").addEventListener("click", function () {
         if (!skinEd.ready) return;
         var out = {};
@@ -629,7 +657,9 @@
           });
         });
         try { window.localStorage.setItem(SKIN_KEY, JSON.stringify(out)); window.localStorage.setItem(SKIN_R_KEY, JSON.stringify(skinRecipes)); window.localStorage.setItem(SKIN_G_KEY, JSON.stringify(skinGenViews)); } catch (error) {}
+        try { saveStore(); } catch (error) {}
         applyAllSkins();
+        try { if (typeof STIL_CACHE === "object") STIL_CACHE = {}; if (typeof stilSemboller === "function") stilSemboller(); } catch (error) {}
         closeOverlay("ovSkin");
         playHug();
         haptic([20, 30, 20]);

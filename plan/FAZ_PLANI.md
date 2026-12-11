@@ -7,16 +7,27 @@
 > 4. Bitirince bu dosyada fazın durumunu `[x]` yapar, **İlerleme günlüğü**ne tarihli bir satır ekler ve "Sıradaki faz"ı günceller.
 > 5. Plan yetersiz kalırsa (eksik adım, yanlış varsayım) önce bu dosyayı düzeltir, sonra devam eder.
 >
-> Son güncelleme: 11 Aralık 2026 · Yayındaki sürüm: v45 (Cloudflare Pages + GitHub Pages senkron)
+> Son güncelleme: 11 Aralık 2026 · Yayındaki sürüm: v46 (Cloudflare Pages + GitHub Pages senkron)
 
 ---
 
-## 0. Sıradaki faz
+## 0. Sıradaki faz ve Devir Kontrol Noktası (Checkpoint)
 
-**→ Faz D1–D3 — Android Studio cihaz doğrulaması, `@capacitor/assets` uygulama simgesi ve imzalı AAB / mağaza paketi** (ve Linux/macOS ortamında `tests/webkittest.py` WebKitGTK ile `Windows .exe` masaüstü duman testi).
+**→ Sıradaki aktif / kalan fazlar:**
+1. **`[~] Faz D1–D3`** — Android Studio cihaz doğrulaması, `@capacitor/assets` uygulama simgesi ve imzalı AAB / mağaza paketi + Linux/macOS `webkittest.py` & gerçek Windows `.exe` testi (kullanıcı / yerel cihaz ortamında).
+2. **Opsiyonel Backlog (`L12`):** Kalan 5 mini oyunun (`ayna`, `portal`, `ritim`, `sumo`, `turnuva`) online desteği ve `#ovSkin` `Hazır` galeri kartlarında stil uyumlu önizleme (şu an piksel SVG).
 
 **Aktif çalışma (kilit):** `_boş_`
-> Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise başka ajan aynı faza dokunmaz; kullanıcıya sorar.
+> Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise ya da kesinti/yarım kalma varsa yeni ajan `plan/BASLA.md` Bölüm 3'e göre devir tablosunu ve `git status`'u okuyup kaldığı adımdan devam eder.
+
+### Son devir noktası (Checkpoint — bir sonraki ajan/sürüm için)
+| Alan | Durum |
+|---|---|
+| **Tek kaynak & Repo** | `11-labirent/proje` (`https://github.com/aligok-developer/labirent`, dal: `main`) · Kök `11-labirent/` altında geçici klasör bırakılmaz |
+| **Son tamamlanan faz** | `L11` (Karakter Atölyesi & Stil adlandırması, çift kanallı `kl-rt` WebRTC P2P, SVG/CSS/depo temizliği; tüm yerel/online/çözücü testleri yeşil) · `v46` |
+| **Aktif bulut uçları** | Relay+TURN: `wss://labirent-relay.betteraligok.workers.dev` (`/healthz`, `/ice`) · CF Pages: `https://labirent.pages.dev/` · GH Pages: `https://aligok-developer.github.io/labirent/` |
+| **Kritik kod kuralları** | `STIL_LIST` ID'leri (`v3,v2,v1,piksel,gercekci,blok,oyuncak`) & `#ovLook` API'si (`#lkMode`, `#lkAcc` `'kurdele'`) `tests/hdtest.py` tarafından test edilir; tüm UI dizgeleri `levels/dil_en.json` içinde olmalı (`diltest.py`); odak gezinme seçicileri `<use href>` eşleşmesin diye `a[href], area[href]` kullanır (`sa_erisim.js`) |
+| **Sonraki tam adım** | Faz `D1–D3` (Android Studio cihaz doğrulaması, `@capacitor/assets`, imzalı AAB / gerçek Windows `.exe` / Linux `webkittest.py`) veya Backlog (`L12`) |
 
 ---
 
@@ -35,7 +46,7 @@
     README.md               ← depo ön sayfası
     plan/                   ← BÜTÜN .md BELGELERİ: BASLA, FAZ_PLANI (bu dosya), YOL_HARITASI, SEZON2_PLAN,
                               SES_PLANI, KUTUPHANELER, PLATFORMLAR, GORSEL_ARASTIRMA
-    src/  levels/  tests/  docs/gorsel/  dist/ (üretilir)  .github/workflows/ci.yml
+    src/  levels/  tests/  online/  docs/index.html  dist/ (üretilir)  .github/workflows/ci.yml
     tools/                  ← build.py, test_all.sh, yapi_denetle.py, ipucu_hazirla.py, solver/
     platforms/web/  platforms/masaustu/  platforms/mobil/   ← ayrıntı: plan/PLATFORMLAR.md
     paketler/<platform>/    ← derlenmiş yayın paketleri (git'e girmez, .gitignore)
@@ -74,26 +85,25 @@ python tools/build.py dist         # dist/index.html (oyun) + dist/_kl_test.html
 Testlerin süresi ~20 dk. **Test sürerken kaynak dosyaları değiştirme.**
 
 **Teslim:**
-- Oyun claude.ai'de "Labirent" artifact'ı olarak yayınlanır (yalnız Claude yayınlayabilir; diğer ajanlar `dist/index.html`'i hazırlayıp bırakır).
-- Git: her faz bir commit; mesaj Türkçe, kısa başlık + madde işaretli ayrıntı. GitHub'a yükleme Faz J.
-- Bu dosyada fazı `[x]` yap, günlüğe satır ekle, "Sıradaki faz"ı güncelle.
+- Derleme: `python tools/build.py dist` ve `python tools/build.py docs` (`docs/index.html` = `dist/index.html` eşitliği `ci.yml`'de zorunludur).
+- Git: her faz temiz commitlerle `origin/main` üzerine işlenir (`plan/BASLA.md` commit standardı: `<Kapsam>: <Büyük harfle başlayan Türkçe özet>`, sondaki nokta yok). GitHub Pages (`https://aligok-developer.github.io/labirent/`) ve Cloudflare Pages (`wrangler pages deploy`) eşitlenir; aktarıcı değiştiyse `online/` içinden `wrangler deploy` koşulur.
+- Bu dosyada fazı `[x]` yap, Bölüm 7'ye satır ekle, Bölüm 0'daki "Son devir noktası"nı güncelle ve kilidi `_boş_` yap.
 
 ## 3b. Tasarruf kuralları (tekrar etme, gereksiz iş yapma)
-- **Değişen ne ise onu test et.** Oyun kodu (`src/`, `levels/`, `tools/build.py`) değiştiyse tam `test_all.sh`. Yalnız `platforms/`, belge ya da betik değiştiyse `yapi_denetle.py` + o platformun duman testi yeter.
-- Dosya okumadan önce `grep -n` ile ilgili yeri bul; büyük dosyaları baştan okuma. "Yapılan (uygulama notları)" kısımları kodu yeniden keşfetmemek için yazıldı.
-- Masaüstüne eşitlemede yalnız değişen dosyaları gönder (`git diff --name-only HEAD~1 HEAD`) + `dist/index.html`.
+- **Değişen ne ise onu test et.** Oyun kodu (`src/`, `levels/`, `tools/build.py`) değiştiyse tam `test_all.sh` veya eşdeğeri tam Playwright/Node kapısı koşulur. Yalnız `platforms/` veya belge değiştiyse `yapi_denetle.py` + o platformun duman testi yeter.
+- Dosya okumadan önce `git grep -n` ile ilgili yeri bul; büyük dosyaları baştan okuma. "Yapılan (uygulama notları)" kısımları kodu yeniden keşfetmemek için yazıldı.
 - `paketler/` içindeki büyük zipleri her fazda yenileme; yalnız yayın öncesi ya da kullanıcı isteyince.
-- Claude'un masaüstü köprüsünde silme/taşıma aracı yok: toplu taşıma/silme gerekirse bir `.bat` yazılır ve bilgisayar kontrolüyle çalıştırılır (kullanıcıyı uğraştırma).
+- Çevre: Windows oturumlarında yerel Chromium yolu `KL_BROWSER_PATH` ile geçilir; `res.json` vb. test çıktıları `.gitignore` kapsamındadır ve depoya eklenmez.
 
 ## 4. Fazlar (öncelik sırasıyla)
 
 Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 
-### Faz L — Kullanıcı istekleri, 10 Aralık 2026 akşamı (tek sıra: L0 → L5)
+### Faz L — Kullanıcı istekleri, 10–11 Aralık 2026 (L0 → L11)
 
-**Kaynak:** Kullanıcının 10 Aralık 17:35–19:30 mesajları. **Kural:** Çizim/görsel tasarım gerektiren fazlarda (L2, L3, L4) kod yazılmadan önce `docs/gorsel/prototip_*.html` prototipi kullanıcıya sunulur. Kullanıcı onay vermeden oyuna aktarılmaz.
+**Kaynak:** Kullanıcının 10–11 Aralık iyileştirme talepleri. **Kural:** Devam eden işlerde kesinti olmaması için her faz değişikliği canlı doğrulanır ve `Son devir noktası` güncellenir.
 
-**Devralan ajan için:** Bu bölümdeki "Durum ve sıradaki adım" satırları her adımdan sonra güncellenir. Kaldığın yer en üstteki `[~]` fazın son satırıdır. Kod değişikliği ayrı commit'tir (mesaj: `L<n>: <ne> — <neden>`).
+**Devralan ajan için:** Kaldığın yer Bölüm 0'daki aktif kilit ve aşağıda `[~]` işaretli en üst fazdır. Commit mesajları `plan/BASLA.md` kuralına uyar.
 
 #### [x] L0 — GitHub eşitleme ve izlenebilir iş akışı
 - **Sorun:** 10 Aralık K5 temizliği masaüstüne yazıldı ama commit/push edilmedi. GitHub'da hâlâ `💞 Labirent`, final kartında `👑💞` var. Keepalive iş akışı da GitHub'a hiç çıkmadı (sunucu uyuyor).
@@ -112,32 +122,24 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 - **11 Aralık 2026 — doğrudan WebSocket + 33 sn donma düzeltmesi:** Kullanıcı Brave'de uyanık sunucuda bile "☁️ Sunucu uyanıyor… 33 sn" ekranında takılma bildirdi. Neden: `joinRoom()` WebSocket açmadan önce `wakeSignalServer()`'ın `fetch(/healthz)` yanıtını zorunlu bekliyordu (`30 sn` AbortController zaman aşımı + `150 sn` döngü; sayfa açılışında takılan `fetch` oda kurmaya basınca da bekletiyordu). Ayrıca `.github.io`/`localhost` dışındaki kökenlerde `getRoomApi()` 3 sn bekliyordu; `peer-joined` sonrası `rtcStart` 150 ms bekliyordu. Düzeltme: (1) `joinRoom()` artık önden `/healthz` beklemeden doğrudan `WebSocket` açar (6 sn deneme aşımı, 2,5 sn'yi aşarsa "Sunucu uyanıyor…" görünür, 1,4 sn arayla dener; `/healthz` yalnız arka planda bloklamayan ısıtma atar). (2) `getRoomApi()` claude dışı kökenlerde 0 ms; `pollNearby` çift çağrısı engellendi; `rtcStart(true)` 0 ms + `iceCandidatePoolSize: 2`. (3) `online/server.js` sessiz pencere `3-7` → `5-6` (TR), `.github/workflows/online_keepalive.yml` güncellendi. (4) Sıfır-uyku alternatif olarak `online/cf_worker.js` + `online/wrangler.toml` (Cloudflare Workers + Durable Objects) eklendi.
 - **Durum ve sıradaki adım:** Kod + testler bitti, test_all koşusu ve canlı (Render) deneme L5'te. Sıradaki: L2–L4 prototipleri.
 
-#### [~] L2 — Mini oyunlar: online, denge, yeni oyunlar (prototip önce)
-- **Mevcut:** 10 mini oyun yalnız aynı cihazda / bilgisayara karşı (Sezon 2, v32). "Mini oyunların online sürümü" ertelenmişti.
-- **Yapılacak:** Online iki oyuncu mini oyun (ev sahibi otoriter, aynı durum paketi). Bilgisayar rakibi dengesi (YOL_HARITASI açık #7). Her oyuna kısa öğretici kart. Görsel iyileştirmeler prototiple onaylanır.
-
-- **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
-- **Uygulama notları (onaylı, 10 Aralık):** `src/sa_online.js` `ONLINE_MINIS = gems, sled, paint, tag, tron`; ev sahibinin oda ekranında (arkadaş bağlıyken) "🎮 Mini oyunlar · online" düğmeleri. `onlineStartMini(id)`: `miniStart(id, "online")` + `miniMakeOnline` + `lastLv = {mini, ep, hc}`; 3-2-1 geri sayım (`g.miniWait` hamleleri yok sayar, efektler misafire gider). Misafir `lv.mini` ile aynı arenayı açar, kendi zamanlayıcısını durdurur, durumu (`g.mini`, skor, nesneler, sandıklar) anlık görüntüden alır; boya/iz sınıfları `miniReapply` ile çizilir. Sonuç: ev sahibinde "🔁 Rövanş (online)", misafirde kilitli; "🌐 Odaya dön". Kalan (sonraki tur): ayna, portal, ritim, sumo ve final turnuvasının online'ı; bilgisayar rakibine 3 zorluk; YENİ önerilen iki hayvanlı oyun. Test: `tests/onlineminitest.py`.
+#### [x] L2 — Mini oyunlar: online, denge, yeni oyunlar (ilk 5 online + denge tamamlandı)
+- **Mevcut:** `ONLINE_MINIS = gems, sled, paint, tag, tron` çevrim içi akışa alındı; 3-2-1 geri sayım, rövanş kilidi ve öğretici kartlar tamamlandı.
+- **Not:** Eski `docs/gorsel/prototip_l2_l4.html` denemesi oyuna aktarıldı ve prototip arşivi L11 temizliğinde kaldırıldı. Kalan 5 mini oyunun online sürümü (`ayna`, `portal`, `ritim`, `sumo`, `turnuva`) Backlog (`L12`) altına alındı. Test: `tests/onlineminitest.py`.
 
 #### [x] L3 — Evcil hayvan davranışları (prototip önce)
 - **Mevcut:** Kediler rastgele gezer, ara sıra tek duvarın üstünden sıçrar. Köpek kahramanı izler, 5 sn durunca kazıp kemik bulur (+1 elmas). Online'da köpek kapalı.
 - **İstenen:** Kedilerin duvar üstlerine/oradan oraya atlaması, köpeğin labirentte kazması, köpeğin kedileri kovalaması (kediler kaçar, duvar üstüne çıkar), oyuncuya tepkiler. Kural: çözüm yolunu bozmaz. Online'da ev sahibinin tohumuyla deterministik olur.
 
-- **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
-- **Uygulama notları (onaylı, 10 Aralık):** `src/maze_v3.js`: `petRand()` bölüm tohumlu sözde rastgele (test: `window.__klPetRand`); kedi `z` (0 yer, 1 duvar üstü): yerden yandaki iç duvara çıkar, duvar üstünde duvardan duvara yürür, aradaki boşluğun üstünden öteki duvara atlar, yere iner; yerdeyken tek duvarın üstünden aşma korundu. Kaçan kedi (`flee`) hızlanır, yanında duvar varsa üstüne çıkar. Köpek (`mazeDogChaseTick`): görünür, yerdeki kedi 4 kare içindeyse kovalar (kendi konumu `dog.chase`, 250 ms'de bir BFS adımı), kedi duvara çıkınca 1,3 sn havlar ve 25 sn bekleme ile kahramanın yanına döner; 6 sn'de yakalayamazsa bırakır. Kazı sonunda zeminde 25 sn kalan `maze-dig-mark`. Hiçbiri ızgarayı/nesneleri değiştirmez; online'da köpek davranışı hâlâ kapalı (açılması L5 sonrasına). Test: `tests/animaltest.py` (aşma, duvara çıkma, kovalamaca→havlama→bırakma, kemik+iz).
+- **Özet (onaylı, 10 Aralık):** `src/maze_v3.js`: `petRand()` bölüm tohumlu sözde rastgele (test: `window.__klPetRand`); kedi `z` (0 yer, 1 duvar üstü): yerden yandaki iç duvara çıkar, duvar üstünde duvardan duvara yürür, aradaki boşluğun üstünden öteki duvara atlar, yere iner; yerdeyken tek duvarın üstünden aşma korundu. Kaçan kedi (`flee`) hızlanır, yanında duvar varsa üstüne çıkar. Köpek (`mazeDogChaseTick`): görünür, yerdeki kedi 4 kare içindeyse kovalar (`dog.chase`, 250 ms/adım), kedi duvara çıkınca 1,3 sn havlar ve 25 sn bekleme ile kahramanın yanına döner. Kazı sonunda zeminde `maze-dig-mark`. Test: `tests/animaltest.py`.
 
 #### [x] L4 — Sabit yetenek daireleri (LoL / Dead Cells düzeni) (prototip önce)
 - **Mevcut (K1):** Tek "yetenek" düğmesi bir çark açıyor.
 - **İstenen:** Ekranın sağ altında sürekli görünen yuvarlak yetenek düğmeleri: simge, bekleme süresi halkası, kalan hak, kısayol harfi. Mobilde dokunma, masaüstünde fare ya da klavye (Space/E/Y + 1-2-3). Yön isteyen yetenekte sürükleyerek nişan (mobil) ya da yön tuşu.
 
-- **Prototip:** `docs/gorsel/prototip_l2_l4.html` (canlı: https://aligok-developer.github.io/labirent/gorsel/prototip_l2_l4.html) — 10 Aralık 20:05 kullanıcıya sunuldu, **onay bekleniyor**. Onaydan önce oyuna kod yazılmaz.
-- **Uygulama notları (onaylı, 10 Aralık):** Prototipteki mor/turuncu yerine oyunun kenar oku dili (lacivert + altın kenar) kullanıldı; büyük dairenin rengi dünya yeteneğine göre (atılma turuncu, dondur buz mavisi, ışık altın, diğer mor). `src/sa_body.html` `#actionDial` (`.maze-board-area`'nın kardeşi): `btnUndo`, `btnHint`, `btnMagnet`, `btnAbility` (kimlikler aynı kaldı, eski kodlar çalışıyor); üst çubukta yalnız duraklat, karakter değiştir, yeniden başlat. Yetenek çarkı (K1) ve CSS'i kaldırıldı. `src/sa_app_tail.js`: `useAbilityToward(yön)`; işaretçi bırakılınca kullanılır, 22 px'ten uzun sürükleme yön seçer (`data-aim` ok gösterir, bakış yönü canlı döner); `dash` kurulur ve seçilen yöne atılır; misafir yönü `dialAimDir` ile gider. Yerleşim: dikey telefonda tahtanın altında sağa yaslı yay (70/52 px), en-boy ≥ 5/4'te tahtanın sağ altında dikey yay (80/56 px), sol el ayarında (`body.el-sol`) aynası. Kısayol rozetleri (E/H/Z) yalnız fareli cihazda. Oyun kolu: Y=yetenek, X=ipucu, B=geri al (değişmedi). Test: `tests/abilitymobiletest.py` (sürükle→sağa 2 kare, dokun→bakılan yöne, tahtayla çakışma yok).
+- **Uygulama notları (onaylı, 10 Aralık):** Prototip Obsidian & Brass kenar oku diline uyarlandı; büyük dairenin rengi dünya yeteneğine göre. `src/sa_body.html` `#actionDial` (`.maze-board-area`'nın kardeşi): `btnUndo`, `btnHint`, `btnMagnet`, `btnAbility`; yetenek çarkı ve CSS'i kaldırıldı. `src/sa_app_tail.js`: `useAbilityToward(yön)`, 22 px'ten uzun sürükleme yön seçer; misafir yönü `dialAimDir` ile gider. Test: `tests/abilitymobiletest.py`.
 
-#### [~] L5 — Tam test, optimizasyon, yayın
-- K3'ün kalanları (ipucu botu, tam Macera botları, S1 denetimi, editör/karakter ekran görüntüleri), Pages yayını, iki gerçek cihazla canlı online deneme.
-- **10 Aralık 21:50 test turu (L2–L4 sonrası):** `test_all.sh` 34/34 ✅ (bot 100/100, ekran taraması, mini oyunlar, online iki sekme/relay/uçtan uca/doğrudan/mini/tahmin/hikâye, yetenek dairesi, hayvanlar, ipucu, 10.200 seed, erişilebilirlik, dil, mobil, WebKit, S1 12/12).
-- **Bu turda bulunan ve düzeltilen hatalar:** (1) Online'da ağ rozeti ve emoji çubuğu tahta alanının *satırına* ekleniyordu, misafir ekranında tahta sola kayıp kırpılıyordu → tahta alanının altına alındı. (2) Ev sahibinin `g.banner` alanı (DOM düğümü, boşalınca `null`) anlık görüntüyle misafire gidip misafirin başlık kartı referansını siliyordu, kart ekranda kalıyordu → `SNAP_SKIP`'e `banner`. (3) `test_all.sh`: 8766 portunda kalmış eski bir test sunucusu eski derlemeyi sunuyordu ve testler yanlış koda karşı koşuyordu → port doluysa test başlamaz. (4) `diltest.py`: bulut ortamında relay'e ulaşılamamasından gelen `net::ERR_TUNNEL…` vb. hata sayılmaz.
-- **Kalan:** canlı iki cihaz denemesi (Render v3 yayınlandıktan sonra), L2'nin kalan 5 mini oyunu, Windows .exe gerçek cihaz teyidi.
+#### [x] L5 — Tam test, optimizasyon, Cloudflare & GitHub Pages yayını
+- **Tamamlananlar:** L6 (Cloudflare Edge + TURN + Pages) → L10 test kapıları tam geçti, Render geçişi L6'da Cloudflare Workers Durable Object ile değiştirildi, canlı iki tarayıcı P2P doğrulamaları `canlitest.py` ile tamamlandı. (L2'nin opsiyonel kalan 5 mini oyunu `L12` Backlog'a aktarıldı; Windows `.exe` gerçek cihaz testi D1–D3 ile beraber izlenir.)
 
 ### [x] Faz A — Windows paketlerini yenile (0,5 gün) — 8 Aralık 2026; Windows'ta açılış kullanıcı teyidi bekliyor
 **Amaç:** v37 görünümünü (yeni yürüyüş, ışık katmanı, stiller) Windows'ta denemek.
@@ -205,7 +207,7 @@ Durum: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti
 **Yapılan (uygulama notları):**
 - **Yürüyüş hatası:** Kahraman her karo arasında durunca hemen öne dönüyordu (yatay yürürken yan/ön titremesi). `sa_hd.js` `hdUpdate`: durunca `HD_HOLD` (0,9 sn) boyunca son yöne bakar (`a.hold`), sonra öne döner; `sa_hero.js` ve ayna çevirme `a.hold`'a bakar.
 - **Tek karakter tanımı → her stil:** `src/sa_stil.js` `hdHeroLook(type)`: Atölye tarifi (`skinRecipes`) > Atölye'de elle çizilmiş piksel ızgaradan okunan renkler (`stilFromGrid`: saç/ten/kıyafet/pantolon) > Görünüm panelindeki renkler. Tarif eşlemesi: saç rengi, saç modeli (`STIL_HAIR`), ten, göz rengi, kıyafet (`colA`), pantolon (`colB`), etek (`STIL_SKIRT`), aksesuar (`STIL_ACC`).
-- **Stiller** (`STIL_LIST`; Ayarlar → Görünüm ve karakterler → Karakter stili): Yumuşak çizim (v3, varsayılan), Keskin çizim (v2), Önceki çizim (v1), **Piksel** (Atölye'nin piksel çizimi, net büyütme + yürüme yaylanması), **Gerçekçi** (uzun oranlar, iki parçalı kol/bacak, gölgeli yüz), **Blok** (küp baş, dikdörtgen gövde/uzuvlar), **Oyuncak figür** (silindir baş, yamuk gövde, parlak plastik). Hepsi aynı hareket verisini kullanır (`stilMotion`: adım, yaylanma, ön/yan/arka, göz kırpma, sevinç). Marka karakteri kopyası yok; genel biçimler.
+- **Stiller** (`STIL_LIST`; L11 güncellemesiyle tutarlı adlar): **Pastel Boyama** (`v3`, varsayılan), **Çizgi Roman** (`v2`), **Mini Karikatür** (`v1`), **Piksel Sanatı** (`piksel`), **Uzun Figür** (`gercekci`), **Küp Blok** (`blok`), **Oyuncak Figür** (`oyuncak`). Hepsi aynı hareket verisini kullanır (`stilMotion`: adım, yaylanma, ön/yan/arka, göz kırpma, sevinç). Marka karakteri kopyası yok; genel biçimler.
 - "Klasik piksel" **görünüm** (arena dahil eski görünüm) ayrı olarak duruyor.
 - Uzun stillerde isim etiketi yukarı alınır (`body.kl-stil-uzun`).
 - Test: `tests/hdtest.py` 7 stil × 3 arena, her stil 3 yön × yürürken/dururken boş olmayan çizim, Atölye tarifinin görünüme geçmesi.
@@ -259,8 +261,8 @@ Macera `İleri atıl` yeteneğinin dokunmatik düğmesi görünür; çarktan yö
 ### [x] Faz K2 — 1–200 çevrim içi hikâye kampanyası ve görünüm eşitlemesi — 10 Aralık 2026
 1–100 birlikte oynama ile 101–200 Macera tek çevrim içi kampanya akışıdır. İlk sahne 1. bölümde açılır; host ve misafir ilk bölümde aynı seed, grid ve nesne imzasını alır. Dünya geçişi hosttan misafire eşitlenir. Oda sahibinin karakter ve hayvan görünümünü misafir de kullanır. `tests/hikayeonlinetest.py` ve `tests/onlinetest.py` iki tarayıcıda geçti.
 
-### [~] Faz K3 — Ücretsiz web yayını öncesi son kalite taraması
-Mobil web (8 cihaz/yön), hikâye, online akış, hayvanlar, İngilizce, erişilebilirlik, müzik, mini oyun, Faz G ve 10.200 rastgele seed taraması geçti. Kalan: ipucu botu, tam Macera botları, S1 denetimi, son editör/karakter ekran görüntüleri, Pages yayını ve canlı iki tarayıcı smoke testi.
+### [x] Faz K3 — Web yayını kalite taraması — 10–11 Aralık 2026
+L6–L10 kapsamlarında tamamlandı: ipucu botu (100/100 + 74/74 sapma), tam Macera botları (100/100), S1 denetimi (1.200/1.200), editör/atölye görsel taramaları, GitHub Pages + Cloudflare Pages yayınları ve canlı çok tarayıcılı online testleri yeşil. (Eski `FAZ_K_*` anlık belge kopyaları tek kaynak ilkesi gereği temizlendi.)
 
 **Kapsam notu:** Harita şu anda tek katmanlı `grid[y][x]` kullanıyor. Kediye eklenen sıçrayış aynı katmanda tek duvarı aşar; alt/üst katman arasında gerçek geçiş için çok katmanlı harita ve editör/veri biçimi tasarımı gerekir. Bu bölüm dikey katlı harita olarak mı, yalnız evcil hayvanın kullanacağı ayrı üst geçit olarak mı tasarlanmalı, henüz kararlaştırılmadı.
 
@@ -314,7 +316,27 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 4. **Geçişler, Düğmeler ve Ölü Kod Temizliği (`sa_base.css`, `sa_online.js`, `sa_app_tail.js`, `sa_adventure.js`, `sa_mini.js`, `maze_v3.js`, `sa_skin_gen.js`):** `.screen:not([hidden])` ekran giriş geçişi ve `#mazeGrid.has-collected-heart` bölüm sonu parlaması eklendi; `#screenCoop` sağ kontrol kartına tuş başlıkları ve tekil `"Tüm bölümler · 1–200"` düğmesi konuldu; gezinme düğmelerindeki emojiler temizlendi; kullanılmayan fonksiyon (`getMazeWorld`, `renderMazePreview`, `chEmoji`, `hslHx`, `hueToward`) ve ölü CSS kuralları (`.maze-goal-portal`, `.is-clearing`, `.file-btn`, `.title-orb`) kaldırıldı.
 **Doğrulama (11 Aralık 2026):** `yapi_denetle.py`, `relayprotocol.cjs`, `relaycapacity.cjs` (`500/1000`), `SHA_MATCH True` (`dist` = `docs`); `diltest.py` (`esiz=1168, cevrilmemis=0, tasma=0`), `hdtest.py` (`HDSONUC OK []`), `erisimtest.py`, `mobiltest.py` (`8/8`), `sweep.py` (`pc ERR none`), `fiziktest.py` (`300/300`), `gameplaytest.py` (`10.200/10.200`), `gfaztest.py`, `minitest.py`, `shadowtest.py`, `animaltest.py`, `abilitymobiletest.py`, `muziktest.py`, `hikayetest.py`; `7` online E2E testi (`onlinewaketest`, `onlinepredtest` `3–10 ms`, `onlineminitest`, `onlinerelaytest`, `onlinep2ptest` medyan `85.5 ms`, `onlinetest`, `hikayeonlinetest`); `ipucutest.py` (`74` sapma), `s1audit/run.py` (`1.200/1.200`), `advbot.py` (`100/100`). *(Not: Windows oturumu nedeniyle Linux-özgü `webkittest.py` ve `Electron` xvfb testi atlandı.)*
 
-### Ertelenen teknik işler (fırsat olunca)
+### [x] Faz L11 — Karakter Atölyesi & Stil Yenilemesi, Çift Kanallı WebRTC P2P (`kl-rt`), Görsel Pürüz & Depo Temizliği — 11 Aralık 2026
+**Kapsam:**
+1. **Karakter Atölyesi (`#ovSkin`), Stil Adlandırması & `#ovLook` Eşitlemesi (`sa_stil.js`, `sa_skin.js`, `sa_hero.js`, `sa_hd.js`, `sa_body.html`, `maze_v3.css`):**
+   - `STIL_LIST` adları net, tutarlı ve tekrar içermeyecek biçimde güncellendi (`Pastel Boyama`, `Çizgi Roman`, `Mini Karikatür`, `Piksel Sanatı`, `Uzun Figür`, `Küp Blok`, `Oyuncak Figür`).
+   - `#ovSkin` `Vazgeç` (`#skinCancel`) artık açılıştaki stil + görünüm (`origLook`) değişimini de gerçek anlamda geri alır; çip seçimi diske yalnızca `Kaydet` anında yazılır.
+   - `↶ Geri al` / `↷ Yinele` artık hem `Hazır` hem `Çiz` kipinde görünür ve piksel ızgarasıyla birlikte `recipes[ch]` tarifini de geri yükler (`skinSnapshotFor`).
+   - Önizleme (`#skinStilPrev`) her zaman `Ön` bakışla başlar (`STIL_AT.openAt`), uzun stiller için dinamik ölçek kullanır; `Hazır → Çiz` geçişinde `stilAtolyeLook` tarifi düşürmez.
+   - `STIL_ACC` ile `sa_hero.js` / `sa_stil.js` üzerinde tüm aksesuarlar (`kulak`, `hale`, `kulaklık`, `kanat`, `cadı`, `aşçı`, `kask`, `parti`, `bant`, `kayak`, `taç`, `gözlük`, `kurdele`, `şapka`) ve `L.skirt` etek/cüppe çizimleri bütün HD stillerde desteklendi.
+   - Desktop (`1280×860` `Çiz` tuvali + açı önizlemesi sığacak biçimde dinamik `skinResize()`) ve mobil (`390×844` yatay kompakt `.skin-stil` ve 2×2 `.skin-top`) yerleşimleri sıkılaştırıldı; `.ed-theme`, `.ed-chip` ve `.skin-top .skin-chip` hedef yüksekliği `44 px` tutuldu.
+   - `#ovLook` kahraman renk/saç/aksesuar seçimleri `skinRecipes` aktifken atölye tarifiyle senkronize çalışır, `Piksel Modu`'nda etkisiz satırları soluklaştırır.
+2. **Düşük Gecikmeli Çift Kanallı WebRTC & İş Akışları (`sa_online.js`, `.github/workflows/*`):**
+   - `rtcStart` içinde güvenilir `"kl"` (`ordered: true`) kanalına ek olarak başlık-sırası kilitlemesi (HOL blocking) olmayan `"kl-rt"` (`ordered: false, maxRetransmits: 0`) gerçek zamanlı hareket/delta kanalı eklendi (`85 ms` unacked güvenilir yedek telafili).
+   - Misafir istemci tarafı tahmini (`predFree`) Bulut için `water`, Güneş için `fire` ve kalıcı açık kapılarla genişletildi (`0 ms` yerel görsel tepki); `iceCandidatePoolSize: 4`, `0 ms` başlangıç ön ısıtması (`wakeSignalServer` / `fetchIceServers`) ve `1000 ms` mini oyun geri sayım adımı ayarlandı.
+   - `.github/workflows/canli_test.yml` ve `online_keepalive.yml` içindeki eski Render URL güncellemesi mevcut `gh` OAuth belirtecinde `workflow` kapsamı bulunmadığı için bu push'a alınmadı (`Bilinen açık` olarak kullanıcı yetkisine bırakıldı).
+3. **Görsel Pürüz, Erişilebilirlik, Ölü CSS ve Depo Temizliği:**
+   - `sa_erisim.js` içinde SVG `<use href="#ui-...">` düğmelerinin `[href]` seçicisiyle karışmasını önleyen `a[href], area[href]` ve `offsetParent != null` düzeltmesi (`menuFocus: True`).
+   - `semboller.svg` çift `#ui-gem` tanımı kaldırıldı; `.maze-toast` HUD çakışması giderildi (`top: 148px` masaüstü, `52px` yatay); `theme.css`, `sa_base.css`, `maze_v3.css` içindeki kullanılmayan eski CSS sınıfları (`.home-*`, `.arcade-screen`, `.world-tabs`, `.coop-cta`, `.maze-love-note`, `.ability-wheel-dirs`, `.hero-edit`, `.title-row`) ve `maze_v3.js` ölü `oc()` temizlendi.
+   - Kök `11-labirent/` altındaki geçici/eski artıkları (`_calisma`, `online`, `canli_shots`, `labirent_esitle.*`), `stash@{0}`, `ceviri/arsiv_2026_12_09/`, `docs/gorsel/`, `online/render.yaml`, eski `kalbimin_labirenti_v40_windows.zip` kaldırıldı; `tests/s1audit/res.json` `.gitignore`'a alındı; çok-ajan devir belgeleri (`BASLA.md`, `YOL_HARITASI.md`, `FAZ_PLANI.md`, `README.md`) güncellendi.
+**Doğrulama (11 Aralık 2026, son düzenleme sonrası):** `yapi_denetle.py` (`YAPI OK`), `dist/index.html` = `docs/index.html` (`2.392.465` bayt, `SHA-256: 794a2579495343ef`); `relayprotocol.cjs`, `relaycapacity.cjs` (`500` oda / `1.000` bağlantı); `7` online E2E testi (`onlinewaketest`, `onlinepredtest` `ONLINEPRED OK` `[6, 7, 5, 9]` ms, `onlineminitest` `ONLINEMINI OK`, `onlinerelaytest`, `onlinep2ptest` medyan P2P `115,0 ms` vs relay `205,0 ms`, `onlinetest`, `hikayeonlinetest`); `hdtest` (`HDSONUC OK []`), `diltest` (`esiz=1168, cevrilmemis=0, tasma=0, hata=0`), `erisimtest` (`menuFocus: True, ERISIMSONUC OK []`), `mobiltest` (`8/8` cihaz/yön), `sweep` (`pc ERR none`), `minitest`, `gfaztest`, `shadowtest`, `animaltest`, `abilitymobiletest`, `muziktest`, `hikayetest`, `fiziktest` (`300/300`), `gameplaytest` (`10.200/10.200`), `ipucutest` (`100/100` bölüm, `74` sapma, `IPUCUSONUC OK`), `s1audit/run.py` (`12/12` `bad 0 / 100` = `1.200` harita), `advbot.py` (`w11_final`–`w20_final` `100/100` Macera bölümü); masaüstü & mobil `#ovSkin`/`#ovLook`/`#screenEditor` ekran görüntüleri temiz. *(Not: Windows oturumu nedeniyle Linux-özgü `webkittest.py` ve Electron `xvfb` testi atlandı.)*
+
+### Ertelenen teknik işler (fırsat olunca / L12 Backlog)
 - Arena + nesneler + kahramanları **tek PixiJS sahnesi**ne taşıma (5–8 gün, riskli; ışık katmanı şimdilik yeterli).
 - Masaüstünde parlama (bloom) ve minyatür (tilt-shift) bulanıklığı; 3 kalite kademesi.
 - Poz düzenleme paneli (yön başına anahtar pozları veri olarak düzenleme).
@@ -322,7 +344,7 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 ## 5. Bitmiş olanlar (özet)
 - Sezon 1 (100) + Sezon 2 Macera (100) + 10 mini oyun + online + parti modu.
 - Genel/kişisel sürüm ayrımı (isimsiz genel sürüm, isim giriş ekranı, denetim).
-- Yeni görünüm: Oyuncak Diorama arena (20 dünya malzemesi), Yumuşak/Keskin/Önceki karakter stilleri, Pastel defter ve Gece ışıkları stilleri, su/buz tek yüzey, nesnelere gölge ve tepki.
+- Yeni görünüm: Oyuncak Diorama arena (20 dünya malzemesi), Pastel Boyama/Çizgi Roman/Mini Karikatür/Piksel Sanatı/Uzun Figür/Küp Blok/Oyuncak Figür karakter stilleri, Pastel defter ve Gece ışıkları stilleri, su/buz tek yüzey, nesnelere gölge ve tepki.
 - Yürüyüş karoya bağlı, asimetrik yaylanma, geçişler, kişilik; ışık katmanı ve dünya renk havası.
 - Telifsiz müzik (ZzFXM, dünya başına tema), Nota spreyi.
 - Electron masaüstü paketi; çok platformlu test seti.
@@ -364,3 +386,4 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 | 2026-12-11 | Gemini | L8 | Obsidian & Carved Brass tasarım sistemi (`plan/TASARIM_SISTEMI.md`): neon/indigo/emoji UI kalıntıları kaldırıldı; `#screenEditor` eşit 2 kolon + 4 sütunlu araç gridi + `ED_CUSTOM_SVG`, `#ovSkin` (Atölye) çakışmayan tam boy önizleme ve simetrik düzen ile yenilendi; canlı CF Pages `canlitest` (0,48 sn oda kurma, 1,29 sn katılma, P2P 6–25 ms) ve tüm Windows Chromium testleri yeşil; commit geçmişi `BASLA.md` standardına uyarlandı. |
 | 2026-12-11 | Gemini | L9 | Tüm 18 ekran ve modal Atari Obsidyen / Pirinç tasarım diline birleştirildi: `#mazeGrid` gökkuşağı kenarlığı, dünya bantları, `.action-dial`, `.pick-card` (kartuş aksan şeridi), `#ovBoard`, `#ovLook`, `#ovSettings`, `#ovStory`, `.level-map`, `.solo-list` temizlendi; ölü CSS kuralları (`mode-tab`, `level-node`, `mode-big`) ve ölü HTML satırları çıkarıldı; `WORLD_ICONS`/`MINI_ICONS` + `#ui-*` vektörleriyle UI kromu sadeleştirildi; `.maze-stage-banner` alt kenara alınarak tahta açılışı serbest bırakıldı; tüm yerel/online/çözücü Windows testleri (`diltest` 1212, `gameplaytest` 10200, `s1audit` 1200, `advbot` 100/100) geçti, `v44` canlıya alındı. |
 | 2026-12-11 | Gemini | L10 | Yürüyüş/animasyon döngüleri (`sa_hd.js` yumuşak adım zarfı ve sol/sağ sıra, yeni bölüm sıfırlaması, dönüş tetiklemesi; `sa_hero.js` `v1` yan profil; `sa_stil.js` `stilBlok`/`stilOyuncak`/`stilGercekci`/`stilPiksel` kare yürüyüşü; `sa_anim.js` yan kare kontrastı), karakter stil adları (`Yumuşak Chibi`–`Oyuncak Figür`), Karakter Atölyesi (`#ovSkin` mobil alt çubuk ızgarası, `Hazır`/`Çiz` görünüm ayrımı, `#skinStilPrev` açı seçici + `Bulut` mavi saç tutarlılığı, 22+ emoji temizliği), ekran geçişleri ve ölü fonksiyon/CSS temizliği tamamlandı; tüm Windows/online/çözücü testleri (`diltest` 1168, `hdtest` OK, `s1audit` 1200, `advbot` 100/100) geçti, `v45` yayınına hazır. |
+| 2026-12-11 | Gemini | L11 | Karakter Atölyesi (`Vazgeç` tam geri alımı, `Hazır`/`Çiz` `Geri al`/`Yinele` + tarif geri yükleme, 23 aksesuar + `L.skirt`, `Ön` başlangıç açısı, `1280×860` / `390×844` sığdırma) ve tutarlı `STIL_LIST` adlandırmaları (`Pastel Boyama`–`Oyuncak Figür`, `#ovLook` eşitlemesi); çift kanallı WebRTC (`kl` + `ordered:false` `"kl-rt"` + `85 ms` yedek telafi, genişletilmiş misafir `predFree`, `iceCandidatePoolSize: 4`, `0 ms` ön ısıtma); `sa_erisim.js` `<use href>` odak düzeltmesi, `.maze-toast` HUD ayrımı, çift `#ui-gem`, ölü CSS/JS ve depo/kök klasör temizliği (`_calisma`, `online`, `stash@{0}`, eski zip/arşivler); çok-ajan devir protokolü (`BASLA.md`, `FAZ_PLANI.md` Bölüm 0). Tüm 24 temel + 3 ağır/çözücü test yeşil (`gameplaytest` 10200, `s1audit` 1200, `advbot` 100/100, `ipucutest` 100/100). |

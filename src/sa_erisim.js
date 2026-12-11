@@ -36,7 +36,7 @@
       }
       function erFocusMove(step) {
         var root = erVisibleOverlay() || document.querySelector("section.screen:not([hidden])") || document.body;
-        var list = Array.prototype.filter.call(root.querySelectorAll("button, [href], input, select, [tabindex]:not([tabindex='-1'])"), function (e) { return !e.disabled && e.offsetParent !== null; });
+        var list = Array.prototype.filter.call(root.querySelectorAll("button, a[href], area[href], input, select, [tabindex]:not([tabindex='-1'])"), function (e) { return !e.disabled && e.offsetParent != null; });
         if (!list.length) return;
         var i = list.indexOf(document.activeElement);
         list[(i + step + list.length) % list.length].focus();

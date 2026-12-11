@@ -275,14 +275,14 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 3. Para modeli (öneri: reklamsız; ücretsiz web + ücretli mağaza sürümü ya da tamamen ücretsiz).
 4. Steam şimdi mi, sonra mı.
 5. ✅ **Karar verildi:** kişisel sürümdeki şarkı dosyası yalnız kişisel sürümde kalır; herkese açık projeden çıkarılır. Ses ve müzik `docs/SES_PLANI.md` planıyla elde edilecek.
-6. Görsel stil: şimdilik Diorama + Yumuşak karakter varsayılan; Pastel defter, Gece ışıkları, Keskin gölge, Önceki ve Klasik piksel oyuncu seçeneği olarak duruyor. Nihai karar kullanıcıda.
+6. Görsel stil: şimdilik Diorama + Pastel Boyama varsayılan; Pastel defter, Gece ışıkları, Çizgi Roman, Mini Karikatür, Piksel Sanatı, Uzun Figür, Küp Blok ve Oyuncak Figür oyuncu seçeneği olarak duruyor. Nihai karar kullanıcıda.
 
 > Not: Masaüstü klasörüne uzaktan `.github/` yazılamıyor (korumalı klasör). CI dosyası `tools/ci/ci.yml` olarak duruyor; GitHub'a yüklerken `.github/workflows/ci.yml` konumuna taşınacak.
 
 ## 10. İlerleme
 - [x] Araştırma ve analiz (bu belge)
 - [x] Faz 0 — Depo ve test altyapısı
-- [x] Görsel araştırma ve stil karesi (Işıklı Piksel Diorama, `docs/gorsel/`)
+- [x] Görsel araştırma ve stil denemeleri (prototipler uygulandı, geçici `docs/gorsel/` arşivi temizlendi)
 - [x] Üç stil adayı (A/B/C) karşılaştırması
 - [x] Ses ve müzik araştırması ve planı (`docs/SES_PLANI.md`)
 - [x] Genel/kişisel sürüm ayrımı: `Masaüstü\Labirent` isimsiz ve şarkısız (ilk açılışta isim girişi); kişisel sürüm `Masaüstü\Labirent_Ozel` (genelleştirme betiği + isim denetimi). Genel sürümde bütün testler geçti.
@@ -298,8 +298,8 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [x] Platform testleri `tools/test_all.sh` içinde: Chrome (bilgisayar), mobil (iPhone 13, iPhone SE, Pixel 7, Galaxy Tab; dikey ve yatay, dokunma), Safari motoru (WebKitGTK), masaüstü uygulaması (Electron).
 - [x] Stil seçenekleri (Aralık 2026, karar oyuncuya bırakıldı): Ayarlar → Görünüm ve karakterler.
   - Arena stili: **Diorama** (varsayılan) · **Pastel defter** (kâğıt zemin, kalın çizgi, sade duvar) · **Gece ışıkları** (loş sahne, kahraman ışıkları büyük ve parlak).
-  - Karakter stili: **Yumuşak** (varsayılan; boya gibi gölge, kahraman renginde kenar ışığı, iri göz) · **Keskin gölge** (v2) · **Önceki** (v1).
-  - Karşılaştırma: `docs/gorsel/stil_karsilastirma_175.png`, `docs/gorsel/karakter_stilleri.png`.
+  - Karakter stili: **Pastel Boyama** (`v3`, varsayılan; boya gibi gölge, kahraman renginde kenar ışığı, iri göz) · **Çizgi Roman** (`v2`) · **Mini Karikatür** (`v1`) · **Piksel Sanatı** · **Uzun Figür** · **Küp Blok** · **Oyuncak Figür**.
+  - Görsel prototipler sonradan canlı oyuna geçirildi ve geçici `docs/gorsel/` denemeleri depo temizliğinde kaldırıldı.
 - [x] Nesneler yeni görünümde: su ve buz kare kare değil, kıyı çizgili tek yüzey (dere, göl); ayakta duran ve toplanan nesneler biraz büyük, koyu dış çizgili ve zemin gölgeli.
 - [x] Görsel araştırma raporu (Aralık 2026, `claude/gorsel-arastirma-raporu.md`) ve uygulaması:
   - **Yürüyüş karoya bağlı:** faz zamanla değil kat edilen mesafeyle ilerler; karo başına bir ayak basışı, iki karoda tam döngü; durunca ayak karo merkezinde basar.
@@ -312,7 +312,7 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
   - Ertelendi: arena + nesnelerin tek Pixi sahnesine taşınması (5–8 gün, riskli; ışık katmanı aynı görsel kazancın çoğunu verdi), poz düzenleme paneli, bloom/minyatür bulanıklığı.
 - [ ] Faz 1 kalanlar: en görünür nesnelerin (sandık, kasa, kapı, plaka) yeni stile özel çizimleri; mini oyun arenaları için özel malzemeler; nihai stil kararı.
 - [x] Faz 2 — Hikâye: "Unutkan Gölge", online kampanyada bölüm 1–200'ü kapsayan 41 sahne/83 panel; atlanabilir, ayarlardan kapatılır ve yeniden izlenir. Anı kartları ertelendi.
-- [~] Faz 3 — Zorluk ve ipucu sistemi: **ipucu sistemi bitti** (8 Aralık 2026; `src/sa_hint.js`, 💡 üç kademe, sapmada "↶ N kez geri al", takılma parlaması, Ayarlar → İpuçları; `tests/ipucutest.py` 100/100). Kalan: dünya 17–20 ve 121–128 zorluk yeniden tasarımı. Ayrıntı ve sıra: masaüstündeki `FAZ_PLANI.md`.
+- [x] Faz 3 — Zorluk ve ipucu sistemi: **ipucu sistemi ve zorluk/fizik standartları tamamlandı** (`src/sa_hint.js` 💡 3 kademe + `tests/ipucutest.py` 100/100; `tests/fiziktest.py` 300/300; `tests/gameplaytest.py` 10.200/10.200). Ayrıntı: `plan/FAZ_PLANI.md`.
 - [x] Faz 4 — Ertelenen mekanikler (Faz G; rüzgâr, yetenek, bant, portal ve 200 sonrası kaçış)
 - [x] Faz 5 — Kontroller, erişilebilirlik, dil: renk körlüğü simgeleri, sol/sağ el yön tuşu, gamepad, mobil yetenek çarkı ve İngilizce arayüz.
 - [x] Faz 6 — Bağımsız online (relay, yeniden bağlanma, oda kapasitesi ve canlı smoke)
@@ -320,4 +320,4 @@ Her faz şu kurala uyar: **önce kontrol listesi geçer, sonra yayınlanır, son
 - [~] Faz 8 — Paketleme: **Windows .exe ve Linux paketi hazır** (`platforms/masaustu`, Electron 45). Linux paketi ekransız açılış testinden geçti; Windows .exe bu ortamda çalıştırılamadı, gerçek Windows'ta denenmeli. **Platformlar ayrıldı** (`platforms/web`, `platforms/masaustu`, `platforms/mobil`). Android + iOS Capacitor 9 projesi hazır; APK Android Studio'da derlenir (`platforms/mobil/BENIOKU.md`).
 - [x] Faz 9 — Yayın ve geri bildirim (GitHub Pages ücretsiz yayın; canlı HTTP ve smoke kontrolleri)
 - [x] Faz K1/K2 — Mobil web yetenek çarkı ve online 1–200 hikâye/görünüm eşitlemesi.
-- [~] Faz K3 — Son web regresyonları ve yayın sonrası canlı smoke: güncel sıra `FAZ_PLANI.md` içinde.
+- [x] Faz K3 — Web regresyonları, Cloudflare Edge yayını ve canlı P2P doğrulamaları: güncel sıra `plan/FAZ_PLANI.md` içinde.

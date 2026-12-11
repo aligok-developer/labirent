@@ -14,11 +14,11 @@
 |---|---|
 | `src/` | Oyunun kaynak parçaları (`sa_*.js` modüller, `maze_v3.*` labirent çekirdeği, CSS, HTML gövdesi, `vendor/` dış kütüphaneler) |
 | `levels/` | Sezon 2 bölümleri (ASCII harita + çözücünün bulduğu makro çözüm + ipucu özetleri) |
-| `ceviri/arsiv_2026_12_09/` | H2 çeviri parçaları (girdi/çıktı JSON); kanonik sözlük `levels/dil_en.json` |
+| `levels/` | Sezon 2 bölümleri (ASCII harita + makro çözüm + ipucu özetleri) ve kanonik İngilizce sözlük `levels/dil_en.json` |
 | `tools/` | `build.py` (tek HTML üretir), `test_all.sh`, `yapi_denetle.py` (ad standardı), `ipucu_hazirla.py`, bölüm çözücüsü `solver/` |
 | `tests/` | Playwright testleri: bölüm botu, fizik (`fiziktest.py`), 10.200 tohumluk rastgele kalite (`gameplaytest.py`), ipucu, ekran taraması, mini oyunlar, online (sahte oda + gerçek relay + canlı P2P), mobil, WebKit, Sezon 1 denetimi |
 | `online/` | Online aktarıcılar (`cf_worker.js` Cloudflare Workers/Durable Objects + `wrangler.toml`, `server.js` Node/Render yedeği) |
-| `docs/` | GitHub Pages yayını (`docs/index.html` = derlenmiş oyun) ve `gorsel/` stil denemeleri |
+| `docs/` | GitHub Pages yayını (`docs/index.html` = `dist/index.html` ile eşit derlenmiş oyun) |
 | `platforms/` | `web/` (Pages, itch.io) · `masaustu/` (Windows .exe, Electron) · `mobil/` (Android + iOS, Capacitor) |
 | `plan/` | Bütün belgeler: `BASLA.md` (giriş), `FAZ_PLANI.md`, `OYNANIS_STANDARTLARI.md`, `TASARIM_SISTEMI.md`, `YOL_HARITASI.md`, `PLATFORMLAR.md`… |
 
@@ -49,7 +49,9 @@ Testin ölçtükleri:
 
 ## Yayın
 
-Derledikten sonra `dist/index.html` dosyasını `docs/index.html` olarak kopyala (`python tools/build.py docs`, GitHub Pages bu dosyayı yayınlar) ve Cloudflare Pages (`labirent.pages.dev`) yayınıyla eşitle. Online aktarıcı değiştiyse `online/` içinden `wrangler deploy` ile Worker'ı güncelle.
+Derledikten sonra `dist/index.html` dosyasını `docs/index.html` olarak kopyala (`python tools/build.py docs`, GitHub Pages bu dosyayı yayınlar) ve `wrangler pages deploy` ile Cloudflare Pages (`labirent.pages.dev`) yayınıyla eşitle. Online aktarıcı değiştiyse `online/` içinden `wrangler deploy` ile Worker'ı güncelle.
+
+> Ajan devam/devir kuralları için [`plan/BASLA.md`](plan/BASLA.md) ve aktif durum noktası için [`plan/FAZ_PLANI.md`](plan/FAZ_PLANI.md) dosyasına bakın.
 
 ## Yeni bölüm doğrulama
 
