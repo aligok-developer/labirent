@@ -337,7 +337,7 @@
                 var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
                 if (m.type === "presence") applyPresence(m.presence);
                 else if (m.type === "ping") { try { dc.send(JSON.stringify({ type: "pong", t: m.t })); } catch (e) {} }
-                else if (m.type === "pong" && typeof m.t === "number") { online.rtt = Math.max(1, Date.now() - m.t); renderNet(); }
+                else if (m.type === "pong" && typeof m.t === "number") { rttSample(Date.now() - m.t, "p2p"); renderNet(); }
               };
             }
             function rtcStart(initiator) {
@@ -485,7 +485,7 @@
               if (m.type === "pong") {
                 pongSeen = true;
                 if (typeof m.v === "number") serverV = m.v;
-                if (!rtcOpen() && typeof m.t === "number" && m.t > 0) { online.rtt = Math.max(1, Date.now() - m.t); renderNet(); }
+                if (!rtcOpen() && typeof m.t === "number" && m.t > 0) { rttSample(Date.now() - m.t, "ws"); renderNet(); }
                 return;
               }
               if (m.type === "joined") {
@@ -763,7 +763,7 @@
         if (online.room && online.room !== online.api && online.room.leave) { try { online.room.leave().catch(function () {}); } catch (error) {} }
         else if (online.room) roomPresence({ kl: null, r: null, code: null, ch: null, lv: null, st: null, in: null });
         if (online.role === "host") lobbyPresence({ klhost: null });
-        online.room = null; online.role = null; online.code = null; online.partner = null; online.partnerSeen = false; online.rtt = 0; online.lastLv = null; online.sharedPause = false;
+        online.room = null; online.role = null; online.code = null; online.partner = null; online.partnerSeen = false; online.rtt = 0; rttList = []; rttPath = ""; online.lastLv = null; online.sharedPause = false;
         online.status = online.api ? "idle" : "unavailable";
         if (online.stTimer) { window.clearInterval(online.stTimer); online.stTimer = null; }
         if (online.guestTimer) { window.clearInterval(online.guestTimer); online.guestTimer = null; }
@@ -933,6 +933,16 @@
         roomPresence({ px: px });
       }
       function myIdx() { var g = mazeGame; return g && g.online ? g.online.myIdx : 0; }
+      // Gecikme rozeti: tek ölçüm yerine son 5 ölçümün ortancası; yol değişince (doğrudan ↔ sunucu) yeniden başlar
+      // ve doğrudan bağlantının ilk "ısınma" ölçümü (~300 ms) atılır (11 Aralık canlı testi: rozet 332 ms, gerçek 20–40 ms).
+      var rttList = [], rttPath = "";
+      function rttSample(ms, path) {
+        ms = Math.max(1, ms);
+        if (path !== rttPath) { rttPath = path; rttList = []; if (path === "p2p") return; }
+        rttList.push(ms); if (rttList.length > 5) rttList.shift();
+        var sorted = rttList.slice().sort(function (a, b) { return a - b; });
+        online.rtt = sorted[Math.floor(sorted.length / 2)];
+      }
       function readPing(pr) {
         var px = pr && pr.px;
         if (!px || typeof px.s !== "number") return;
