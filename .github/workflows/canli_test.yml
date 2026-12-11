@@ -43,6 +43,7 @@ jobs:
       - name: Canlı test
         env:
           KL_SHOTS: canli_shots
+          HOME: /root  # konteynerde Firefox, sahibi olmadığı ev klasörüyle açılmıyor
         run: |
           if [ "${{ inputs.mode }}" = "guest" ]; then
             python3 tests/canlitest.py --mode guest --code "${{ inputs.code }}" --browser "${{ inputs.browser }}" --sure "${{ inputs.sure }}"
