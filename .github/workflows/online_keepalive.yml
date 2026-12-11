@@ -20,5 +20,5 @@ jobs:
     steps:
       - name: Cloudflare aktarıcısını denetle
         run: |
-          response="$(curl --fail --silent --show-error --max-time 20 https://labirent-relay.betteraligok.workers.dev/healthz)"
+          response="$(curl --fail --silent --show-error --max-time 20 -A "Mozilla/5.0 (labirent-ci)" https://labirent-relay.betteraligok.workers.dev/healthz)"
           printf '%s' "$response" | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data.get("ok") is True, data'
