@@ -7,4 +7,3 @@ node_modules/
 *.mp3
 paketler/
 tests/s1audit/res.json
-tools/cloudflare_yayinla_sonuc.txt
