@@ -267,7 +267,12 @@ async function getIceServers(env) {
     if (r.ok) {
       const data = await r.json();
       if (data && Array.isArray(data.iceServers) && data.iceServers.length) {
-        const merged = [...DEFAULT_STUN, ...data.iceServers];
+        // Firefox 5+ adreste aday aramayı yavaşlatır: tek STUN + Cloudflare TURN'ün UDP/TCP 3478 ve TLS 443 adresleri
+        const turnSrv = data.iceServers.find((s) => s.username) || data.iceServers[0];
+        const urls = [].concat(turnSrv.urls || []).filter((u) => /^turn:[^?]+:3478\?transport=(udp|tcp)$|^turns:[^?]+:443\?transport=tcp$/.test(u));
+        const merged = urls.length
+          ? [{ urls: ['stun:stun.cloudflare.com:3478'] }, { urls, username: turnSrv.username, credential: turnSrv.credential }]
+          : [...DEFAULT_STUN, ...data.iceServers];
         iceCache = { iceServers: merged, turn: true };
         iceCacheAt = now;
         return iceCache;

@@ -199,6 +199,32 @@
       var SIGNAL_WAKE_URL = "https://labirent-relay.betteraligok.workers.dev/healthz", signalWakePromise = null, signalWakeAt = 0;
       var SIGNAL_ICE_URL = SIGNAL_URL.replace(/^ws/, "http").replace(/\/$/, "") + "/ice";
       var signalIce = null, signalIceAt = 0, signalIcePromise = null, signalEdgeMode = "";
+      // Firefox: "beş ya da daha çok STUN/TURN adresi aday aramayı yavaşlatır" → en çok 4 adres.
+      // Öncelik: tek STUN, TURN UDP 3478, TURN TCP 3478, TURNS 443 (güvenlik duvarlarından en kolay geçen).
+      function trimIce(list) {
+        if (!Array.isArray(list)) return list;
+        var flat = [];
+        list.forEach(function (s) {
+          (Array.isArray(s.urls) ? s.urls : [s.urls]).forEach(function (u) {
+            if (u && !flat.some(function (f) { return f.u === u; })) flat.push({ u: String(u), s: s });
+          });
+        });
+        if (flat.length <= 4) return list;
+        var want = [/^stun:stun\.cloudflare\.com:3478$/, /^turn:[^?]+:3478\?transport=udp$/, /^turn:[^?]+:3478\?transport=tcp$/, /^turns:[^?]+:443\?transport=tcp$/, /^stun:/, /^turn:.*udp/, /^turns:/, /^turn:/];
+        var pick = [];
+        want.forEach(function (re) {
+          if (pick.length >= 4) return;
+          var f = flat.filter(function (x) { return re.test(x.u) && pick.indexOf(x) < 0; })[0];
+          if (f && !(re.source.indexOf("^stun:") === 0 && pick.some(function (p) { return /^stun:/.test(p.u); }))) pick.push(f);
+        });
+        var out = [];
+        pick.forEach(function (x) {
+          var g = out.filter(function (o) { return o.username === x.s.username && o.credential === x.s.credential; })[0];
+          if (!g) { g = { urls: [] }; if (x.s.username) { g.username = x.s.username; g.credential = x.s.credential; } out.push(g); }
+          g.urls.push(x.u);
+        });
+        return out.length ? out : list;
+      }
       function fetchIceServers() {
         if (signalIce && Date.now() - signalIceAt < 10 * 60 * 1000) return Promise.resolve(signalIce);
         if (signalIcePromise) return signalIcePromise;
@@ -210,7 +236,7 @@
           .then(function (j) {
             signalIcePromise = null;
             if (j && Array.isArray(j.iceServers) && j.iceServers.length) {
-              signalIce = j.iceServers;
+              signalIce = trimIce(j.iceServers);
               signalIceAt = Date.now();
               return signalIce;
             }
