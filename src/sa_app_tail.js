@@ -593,7 +593,7 @@
           sub = "Bölüm " + g.level + " · " + stage.name + " · " + MAZE_MODES[g.mode].label;
           noteText = "";
           if (success && g.level < 100) { next.textContent = (g.level % 10 === 0 ? "Yeni dünya: " + MAZE_WORLDS[g.level / 10].name + " →" : "Sonraki bölüm →"); next.dataset.action = "next"; }
-          else if (success) { next.textContent = "🗺️ Bölümler"; next.dataset.action = "levels"; }
+          else if (success) { next.textContent = "Bölümler"; next.dataset.action = "levels"; }
           else { next.textContent = "↻ Tekrar dene"; next.dataset.action = "retry"; }
         } else if (g.kind === "coop") {
           var cp = store.coop;
@@ -604,14 +604,14 @@
           }
           sub = (g.online ? "Online" : "Birlikte") + " · Bölüm " + g.level + " · " + stage.name;
           noteText = "";
-          if (g.online && g.online.role === "host" && success && g.level === 100) { next.textContent = "🧭 Macera 101'e geç"; next.dataset.action = "coop-next"; }
-          else if (g.online && g.online.role === "guest") { next.textContent = success ? "⏳ Arkadaşın sonraki bölümü açıyor…" : "⏳ Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
+          if (g.online && g.online.role === "host" && success && g.level === 100) { next.textContent = "Macera 101'e geç"; next.dataset.action = "coop-next"; }
+          else if (g.online && g.online.role === "guest") { next.textContent = success ? "Arkadaşın sonraki bölümü açıyor…" : "Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
           else if (success && g.level < 100) { next.textContent = "Sonraki bölüm →"; next.dataset.action = "coop-next"; }
-          else if (success) { next.textContent = "👫 Birlikte menüsü"; next.dataset.action = "coop-menu"; }
+          else if (success) { next.textContent = "Birlikte menüsü"; next.dataset.action = "coop-menu"; }
           else { next.textContent = "↻ Tekrar dene"; next.dataset.action = "coop-retry"; }
         } else if (g.kind === "custom") {
-          sub = "✏️ Özel bölüm · " + (customStage ? customStage.name : "");
-          next.textContent = "✏️ Editöre dön"; next.dataset.action = "editor";
+          sub = "Özel bölüm · " + (customStage ? customStage.name : "");
+          next.textContent = "Editöre dön"; next.dataset.action = "editor";
         } else if (g.kind === "daily") {
           var dkey = g.dateKey + "|" + g.mode;
           var prev = store.daily[dkey];
@@ -622,7 +622,7 @@
           }
           sub = "Günlük Labirent · " + fmtDateKey(g.dateKey) + " · " + stage.name;
           noteText = "";
-          next.textContent = success ? "🏠 Ana menü" : "↻ Tekrar dene";
+          next.textContent = success ? "Ana menü" : "↻ Tekrar dene";
           next.dataset.action = success ? "title" : "daily";
         } else {
           if (success) {
@@ -639,7 +639,7 @@
               next.dataset.action = "endless-retry";
             } else {
               sub = "Oyun bitti · " + (endless.room - 1) + " oda geçtin · Rekor: " + (Number(store.endlessBest[g.mode]) || 0);
-              next.textContent = "♾️ Yeniden başla";
+              next.textContent = "Yeniden başla";
               next.dataset.action = "endless-new";
             }
           }
@@ -660,7 +660,7 @@
         next.hidden = false;
         next.disabled = next.dataset.action === "coop-wait";
         $("resRetry").hidden = !success || (g.kind !== "campaign" && g.kind !== "custom" && !(g.kind === "coop" && !(g.online && g.online.role === "guest")));
-        $("resLevels").textContent = g.kind === "campaign" ? "🗺️ Bölümler" : (g.kind === "coop" ? "👫 Bölümler" : "🏠 Menü");
+        $("resLevels").textContent = g.kind === "campaign" ? "Bölümler" : (g.kind === "coop" ? "Bölümler" : "Menü");
         if (success) { playVictory(); haptic([18, 40, 24]); } else { playFail(); haptic(60); }
         announceMaze(success ? "Tamamlandı. " + stars + " yıldız." : (reason === "time" ? "Süre doldu." : "Hamle hakkı bitti."));
         window.setTimeout(function () {
@@ -677,7 +677,7 @@
         store.stats.races = (store.stats.races || 0) + 1;
         saveStore();
         $("resultTitle").textContent = win < 0 ? "Berabere! 🤝" : NM(win === 0 ? "bulut" : "gunes") + " kazandı! 🏆";
-        $("resultSub").textContent = "🏁 Kalp Avı · " + NM("bulut") + " " + a + " ❤ · " + NM("gunes") + " " + b + " ❤";
+        $("resultSub").textContent = "Kalp Avı · " + NM("bulut") + " " + a + " ❤ · " + NM("gunes") + " " + b + " ❤";
         $("resultStars").hidden = true;
         $("resMissions").replaceChildren();
         $("resTime").textContent = formatTime(g.seconds);
@@ -690,11 +690,11 @@
         var next = $("resNext");
         var guest = g.online && g.online.role === "guest";
         next.hidden = false;
-        next.textContent = guest ? "⏳ Arkadaşın yeni yarışı açıyor…" : "🏁 Rövanş";
+        next.textContent = guest ? "Arkadaşın yeni yarışı açıyor…" : "Rövanş";
         next.dataset.action = guest ? "coop-wait" : "race-again";
         next.disabled = guest;
         $("resRetry").hidden = true;
-        $("resLevels").textContent = "👫 Bölümler";
+        $("resLevels").textContent = "Bölümler";
         playVictory(); haptic([18, 40, 24]);
         announceMaze($("resultTitle").textContent);
         window.setTimeout(function () { if (mazeGame === g) openOverlay("ovResult"); }, 400);
@@ -710,7 +710,7 @@
           return;
         }
         pauseMazeGame();
-        if (g.race) $("pauseSub").textContent = "🏁 Kalp Avı · " + NM("bulut") + " " + (g.race.scores[0] || 0) + " – " + (g.race.scores[1] || 0) + " " + NM("gunes") + " · Kalan süre " + formatTime(g.timeLimit - g.seconds);
+        if (g.race) $("pauseSub").textContent = "Kalp Avı · " + NM("bulut") + " " + (g.race.scores[0] || 0) + " – " + (g.race.scores[1] || 0) + " " + NM("gunes") + " · Kalan süre " + formatTime(g.timeLimit - g.seconds);
         else if (g.adv) $("pauseSub").textContent = "Bölüm " + g.level + " · " + getMazeStage(g.level).name + " · Süre " + formatTime(g.seconds) + (g.adv.target ? " · ★≤" + formatTime(g.adv.target) : "");
         else $("pauseSub").textContent = "Bölüm " + g.level + " · " + getMazeStage(g.level).name + " · Kalan süre " + formatTime(g.timeLimit - g.seconds);
         renderMissions($("pauseMissions"), g);

@@ -75,31 +75,46 @@
       }
       function hdState(key) {
         var a = HD.st[key];
-        if (!a) a = HD.st[key] = { key: key, pers: (HD_DEF[key] && HD_DEF[key].pers) || { bob: 1, hair: 1, calm: 0 }, dist: 0, tv: 0, turnK: 0, hop: 0, idleT: 0, x: null, y: null, moving: false, still: 0, phase: 0, face: 1, dirY: 1, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 1 + Math.random() * 3, cheer: 0, live: true };
+        if (!a) a = HD.st[key] = { key: key, pers: (HD_DEF[key] && HD_DEF[key].pers) || { bob: 1, hair: 1, calm: 0 }, dist: 0, tv: 0, walkAmt: 0, parity: 0, gameRef: null, idleTurned: false, turnK: 0, hop: 0, idleT: 0, x: null, y: null, moving: false, still: 0, phase: 0, face: 1, dirY: 1, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 1 + Math.random() * 3, cheer: 0, live: true };
         return a;
       }
-      // Yürüme karoya bağlı: faz zamanla değil kat edilen mesafeyle ilerler.
-      // Karo başına bir ayak basışı, iki karoda tam döngü; durunca ayak karo merkezinde basar.
+      // Yürüme karoya bağlı: faz zamanla değil kat edilen mesafeyle ilerler; ayrı adımlarda sağ-sol ayak sırayla basar.
       function hdUpdate(a, cx, cy, cell, dt, actor) {
-        if (a.x === null) { a.x = cx; a.y = cy; }
+        if (a.x === null || a.gameRef !== mazeGame) {
+          a.gameRef = mazeGame; a.x = cx; a.y = cy;
+          a.moving = false; a.dist = 0; a.still = 0; a.walkAmt = 0; a.parity = 0; a.idleTurned = false;
+          a.dirY = 1; a.face = 1; a.turnK = 0; a.sq = 0; a.hairO = 0; a.hairV = 0; a.bumpOn = false;
+        }
         var dx = cx - a.x, dy = cy - a.y, d = Math.sqrt(dx * dx + dy * dy);
         a.live = hdLive();
         if (d > cell * .004) {
           var f0 = a.face, y0 = a.dirY, wasMoving = a.moving;
-          if (!a.moving) { a.sq = -.32; a.hairV += -(dx > 0 ? 1 : dx < 0 ? -1 : 0) * .08 * a.pers.hair; hdDust(cx, cy, cell, dx, dy, 3); a.dist = 0; }
-          a.moving = true; a.still = 0; a.idleT = 0;
+          if (!a.moving) {
+            a.sq = -.28; a.hairV += -(dx > 0 ? 1 : dx < 0 ? -1 : 0) * .08 * a.pers.hair;
+            hdDust(cx, cy, cell, dx, dy, 3);
+            a.parity = 1 - (a.parity || 0);
+            a.dist = a.parity;
+          }
+          a.moving = true; a.still = 0; a.idleT = 0; a.idleTurned = false;
+          a.walkAmt = Math.min(1, (a.walkAmt || 0) + dt * 18);
           if (Math.abs(dx) > Math.abs(dy)) { a.face = dx > 0 ? 1 : -1; a.dirY = 0; } else a.dirY = dy > 0 ? 1 : -1;
-          if (wasMoving && (f0 !== a.face || y0 !== a.dirY)) { a.turnK = 1; a.blink = .1; }
+          if (wasMoving && (f0 !== a.face || y0 !== a.dirY)) { a.turnK = .95; a.blink = .1; }
           a.dist += Math.min(d / cell, .6);
         } else if (a.moving) {
           a.still += dt;
+          a.walkAmt = Math.max(0, (a.walkAmt || 0) - dt * 10);
           if (a.still > .06) {
-            a.moving = false; a.dist = Math.round(a.dist); a.sq = .3;
+            a.moving = false; a.dist = Math.round(a.dist); a.sq = .28;
             hdDust(cx, cy, cell, 0, 0, 2);
           }
         } else {
           a.still += dt;                                   // durduktan sonra bir süre son yöne bakmaya devam eder
-          if (a.still > HD_HOLD && a.dirY < 0) a.dirY = 1;
+          a.walkAmt = Math.max(0, (a.walkAmt || 0) - dt * 10);
+          if (a.still > HD_HOLD && !a.idleTurned) {
+            a.idleTurned = true;
+            if (a.dirY !== 1) { a.turnK = .85; a.blink = .08; }
+            if (a.dirY < 0) a.dirY = 1;
+          }
         }
         a.hold = a.moving || a.still < HD_HOLD;
         a.tv = a.dist - Math.floor(a.dist);                 // karo içi ilerleme: 0 = basış (contact), ~.5 = geçiş (passing)
@@ -541,7 +556,7 @@
         if (setPanel) {
           var row = document.createElement("div");
           row.className = "setting-row";
-          row.innerHTML = '<span>Görünüm ve karakterler<small>Yeni HD görünüm, animasyon, saç, kıyafet</small></span><button id="btnLook" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-palette"></use></svg><span>Aç</span></button>';
+          row.innerHTML = '<span>Görünüm ve karakterler<small>HD karakter stili, arena atmosferi, hayvan görünümü ve animasyonlar</small></span><button id="btnLook" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-palette"></use></svg><span>Aç</span></button>';
           var anchor = setPanel.querySelector(".setting-block") || setPanel.querySelector(".panel-actions");
           setPanel.insertBefore(row, anchor);
           $("btnLook").addEventListener("click", function () { hdRenderPanel(); openOverlay("ovLook"); });
@@ -569,9 +584,9 @@
       }
       function hdRenderPanel() {
         var l = hdLook();
-        hdChips("lkMode", [["klasik", "Klasik piksel"], ["hd", "Yeni görünüm"]], function () { return l.mode; }, function (v) { l.mode = v; });
+        hdChips("lkMode", [["klasik", "Piksel Modu"], ["hd", "HD Görünüm"]], function () { return l.mode; }, function (v) { l.mode = v; });
         hdChips("lkAnim", [["canli", "Canlı"], ["sade", "Sade"]], function () { return l.anim; }, function (v) { l.anim = v; });
-        hdChips("lkArena", [["diorama", "Diorama"], ["pastel", "Pastel defter"], ["gece", "Gece ışıkları"]], function () { return l.arena; }, function (v) { l.arena = v; });
+        hdChips("lkArena", [["diorama", "Taş Diorama"], ["pastel", "Pastel Defter"], ["gece", "Gece Feneri"]], function () { return l.arena; }, function (v) { l.arena = v; });
         hdChips("lkPet", [["natural", "Doğal"], ["storybook", "Masalsı"], ["moon", "Ay ışığı"], ["pastel", "Pastel"]], function () { return l.petStyle; }, function (v) { l.petStyle = v; });
         hdChips("lkChar", STIL_LIST, function () { return l.char; }, function (v) { l.char = v; });
         hdChips("lkWho", [["bulut", NM("bulut")], ["gunes", NM("gunes")]], function () { return hdWho; }, function (v) { hdWho = v; });
@@ -579,7 +594,7 @@
         hdChips("lkHairStyle", HD_HAIRSTYLES, function () { return l.heroes[hdWho].hairStyle; }, function (v) { l.heroes[hdWho].hairStyle = v; });
         hdChips("lkAcc", HD_ACC, function () { return l.heroes[hdWho].acc; }, function (v) { l.heroes[hdWho].acc = v; });
       }
-      var hdPrevA = { x: 0, y: 0, moving: true, still: 0, phase: 0, face: 1, dirY: 0, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 2, cheer: 0, live: true };
+      var hdPrevA = { x: 0, y: 0, moving: true, still: 0, phase: 0, walkAmt: 1, face: 1, dirY: 0, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 2, cheer: 0, live: true };
       function hdPreview(now) {
         var c = $("lkPrev");
         if (!c || $("ovLook").hidden) return;
@@ -588,7 +603,8 @@
         var cyc = t % 4;
         a.moving = cyc < 2.6; a.dirY = cyc < 1.3 ? 0 : (cyc < 2.6 ? 1 : 1);
         a.face = 1;
-        if (a.moving) a.dist = (a.dist || 0) + .016 / .14; else a.dist = 0;  // oyundaki hız: karo başına 0,14 s
+        if (a.moving) { a.dist = (a.dist || 0) + .016 / .14; a.walkAmt = Math.min(1, (a.walkAmt || 0) + .016 * 12); }
+        else { a.dist = 0; a.walkAmt = Math.max(0, (a.walkAmt || 0) - .016 * 8); }  // oyundaki hız: karo başına 0,14 s
         a.tv = a.dist - Math.floor(a.dist); a.phase = Math.PI * a.dist + Math.PI / 2; a.pers = HD_DEF[hdWho].pers;
         if (a.live) { a.hairV += (-a.hairO * 60 - a.hairV * 7) * .016 + (a.moving ? Math.sin(a.phase) * .004 : 0); a.hairO += a.hairV * .016; }
         a.blinkT -= .016; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2.5; } a.blink = Math.max(0, a.blink - .016);

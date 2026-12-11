@@ -57,7 +57,7 @@
           <p id="edInfo" class="ed-info"></p>
           <div class="ed-actions">
             <button id="edTest" class="btn btn-gold" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-play"></use></svg><span>Dene</span></button>
-            <button id="edGen" class="btn" type="button"><span>Rastgele labirent</span></button>
+            <button id="edGen" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-sparkles"></use></svg><span>Rastgele labirent</span></button>
             <button id="edNew" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trash"></use></svg><span>Temizle</span></button>
           </div>
         </div>
@@ -93,7 +93,12 @@
         </div>
         <div class="coop-card is-local">
           <h3><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg><span>Aynı cihazda</span></h3>
-          <p class="coop-mini tx">Tek ekranda iki kişi: Bulut ok tuşları, Güneş WASD; telefonda ⇄ ile karakter değiştir.</p>
+          <p class="coop-mini tx">Tek ekranda iki kişi yan yana oynayın; dokunmatik cihazlarda ⇄ ile kahraman değiştirin.</p>
+          <div class="coop-keys" aria-hidden="true">
+            <div class="coop-key-row"><span>Bulut</span><kbd>↑ ↓ ← →</kbd></div>
+            <div class="coop-key-row"><span>Güneş</span><kbd>W A S D</kbd></div>
+            <div class="coop-key-row"><span>Kahraman geçişi</span><kbd>⇄</kbd></div>
+          </div>
         </div>
       </div>
       <div class="coop-levels-head"><h3><svg class="ui-ic" aria-hidden="true"><use href="#ui-book"></use></svg><span>Hikâye kampanyası · 1–200</span></h3><small id="coopLevelsInfo"></small></div>
@@ -313,7 +318,10 @@
           </div>
         </div>
         <div class="skin-main">
-          <div class="skin-canvas-wrap"><canvas id="skinCanvas" width="260" height="360" aria-label="Piksel tuvali. Boyamak için dokun ya da sürükle."></canvas></div>
+          <div class="skin-left">
+            <div class="skin-canvas-wrap"><canvas id="skinCanvas" width="260" height="360" aria-label="Piksel tuvali. Boyamak için dokun ya da sürükle."></canvas></div>
+            <div id="skinPreview" class="skin-previews" aria-label="Açılar önizlemesi"></div>
+          </div>
           <div class="skin-side">
             <div id="skinReady" class="skin-ready"></div>
             <div class="skin-tools" role="group" aria-label="Araçlar">
@@ -338,15 +346,14 @@
             <div id="skinUsed" class="skin-palette used" role="group" aria-label="Kullanılan renkler"></div>
             <label class="skin-check skin-auto"><input type="checkbox" id="skinAuto" checked> <span><b>Arka ve yan görünüm otomatik</b><small>Sadece önden çiz; arka ve yan kendiliğinden oluşur. Kapatırsan (gelişmiş) her açıyı elle düzeltebilirsin.</small></span></label>
             <label class="skin-check"><input type="checkbox" id="skinAllViews" checked> Renk değiştir ön, arka ve yan görünüme birlikte uygulansın</label>
-            <p class="skin-tip">İpucu: Saç rengini değiştirmek için bir renk seç, renk değiştirme aracıyla saça bir kez dokun.</p>
-            <div id="skinPreview" class="skin-previews" aria-label="Önizleme"></div>
+            <p class="skin-tip">İpucu: Bir renk seçip Renk değiştir aracıyla saç veya kıyafet tonunu tek dokunuşla değiştirebilirsin.</p>
           </div>
         </div>
       </div>
       <div class="skin-actions">
-        <button type="button" id="skinResetView" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Bu görünümü sıfırla</span></button>
-        <button type="button" id="skinResetChar" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Orijinale döndür</span></button>
-        <button type="button" id="skinClear" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trash"></use></svg><span>Tuvali temizle</span></button>
+        <button type="button" id="skinResetView" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Açıyı sıfırla</span></button>
+        <button type="button" id="skinResetChar" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Varsayılan</span></button>
+        <button type="button" id="skinClear" class="btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trash"></use></svg><span>Temizle</span></button>
         <button type="button" id="skinCancel" class="btn">Vazgeç</button>
         <button type="button" id="skinSave" class="btn btn-gold"><svg class="ui-ic" aria-hidden="true"><use href="#ui-save"></use></svg><span>Kaydet</span></button>
       </div>

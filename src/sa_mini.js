@@ -281,13 +281,13 @@
         advSyncDoors(g);
         for (var i = 0; i < (R.hearts || 0); i += 1) raceSpawnHeart();
         var title = miniName(id) + (miniTour ? " · Tur " + (miniTour.idx + 1) + "/3" : "");
-        $("gameKicker").textContent = "🎮 MİNİ OYUN · " + R.t + " SN";
+        $("gameKicker").textContent = "MİNİ OYUN · " + R.t + " SN";
         $("gameStageName").textContent = title;
         $("touchHint").textContent = (who === "bot" ? "Sen: 💧 " + NM("bulut") + " · Rakip: 🔥 " + NM("gunes") + " (bilgisayar). " : NM("bulut") + ": ok tuşları · " + NM("gunes") + ": WASD. ") + R.how;
         screenGame.classList.add("is-mini");
         screenGame.classList.toggle("is-mini-bot", who === "bot");
         if (g.banner && g.banner.children.length >= 3) {
-          g.banner.children[0].textContent = miniTour ? "🏆 FİNAL TURNUVASI · TUR " + (miniTour.idx + 1) + "/3" : "🎮 MİNİ OYUN";
+          g.banner.children[0].textContent = miniTour ? "FİNAL TURNUVASI · TUR " + (miniTour.idx + 1) + "/3" : "MİNİ OYUN";
           g.banner.children[1].textContent = miniName(id);
           g.banner.children[2].textContent = R.t + " saniye! " + R.how;
           if (g.banner.children[3]) g.banner.children[3].textContent = "💧 " + NM("bulut") + " – 🔥 " + NM("gunes");
@@ -509,25 +509,25 @@
         else $("resultSub").textContent = miniName(g.mini.id) + " · " + NM("bulut") + " " + a + unit + " · " + NM("gunes") + " " + b + unit + " · Genel: " + w.bulut + "–" + w.gunes;
         var next = $("resNext");
         if (miniTour && !tourDone) {
-          next.textContent = "🏆 Sonraki tur (" + (miniTour.idx + 1) + "/3) →"; next.dataset.action = "mini-tour";
+          next.textContent = "Sonraki tur (" + (miniTour.idx + 1) + "/3) →"; next.dataset.action = "mini-tour";
           $("resultNote").hidden = false; $("resultNote").textContent = "Turnuva: 💧 " + miniTour.wins[0] + " – " + miniTour.wins[1] + " 🔥";
         } else if (miniTour && tourDone) {
           var t0 = miniTour.wins[0], t1 = miniTour.wins[1];
           $("resultTitle").textContent = t0 === t1 ? "Turnuva berabere! 🤝🏆" : NM(t0 > t1 ? "bulut" : "gunes") + " şampiyon! 🏆👑";
           $("resultNote").hidden = false; $("resultNote").textContent = "Final Turnuvası: 💧 " + t0 + " – " + t1 + " 🔥";
-          next.textContent = "🏆 Yeni turnuva"; next.dataset.action = "mini-final";
+          next.textContent = "Yeni turnuva"; next.dataset.action = "mini-final";
           miniTour = null;
         } else { next.textContent = "🔁 Rövanş"; next.dataset.action = "mini-again"; }
         next.disabled = false;
         if (g.online) {
           // Online: rövanşı ev sahibi başlatır; misafir bekler
           next.dataset.action = g.online.role === "host" ? "mini-online" : "";
-          next.textContent = g.online.role === "host" ? "🔁 Rövanş (online)" : "⏳ Rövanşı ev sahibi başlatır";
+          next.textContent = g.online.role === "host" ? "Rövanş (online)" : "Rövanşı ev sahibi başlatır";
           next.disabled = g.online.role !== "host";
           $("resLevels").textContent = "Odaya dön";
           return;
         }
-        $("resLevels").textContent = "🎮 Mini Oyunlar";
+        $("resLevels").textContent = "Mini Oyunlar";
       };
       var baseStopMini = stopMazeActivity;
       stopMazeActivity = function () { miniStopBot(); return baseStopMini(); };
