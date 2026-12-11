@@ -5,7 +5,7 @@
         crystal: { x: [.28, .72, .3, .74, .3, .72, .28, .7, .34, .56] },
         duo: { x: [.5, .26, .2, .38, .64, .8, .74, .5, .28, .48] },
         rock: { x: [.22, .46, .78, .8, .5, .2, .22, .52, .8, .6] },
-        ankara: { x: [.5, .76, .8, .6, .34, .2, .28, .52, .74, .5] },
+        sehir: { x: [.5, .76, .8, .6, .34, .2, .28, .52, .74, .5] },
         ice: { x: [.5, .72, .78, .56, .3, .22, .42, .7, .62, .4] },
         forest: { x: [.34, .22, .38, .64, .78, .6, .34, .26, .52, .72] },
         portal: { x: [.5, .76, .82, .7, .5, .3, .2, .3, .52, .62], y: [0, .1, .22, .34, .42, .46, .56, .7, .84, 1] },
@@ -110,7 +110,7 @@
           '<path d="M50 14L16 100h68z" fill="#ffd34d" opacity=".22"/><rect x="38" y="0" width="24" height="16" rx="4" fill="#5a5a6a"/><circle cx="50" cy="14" r="6" fill="#fff3c0"/>',
           '<path d="M32 18v50a10 8 0 1 1-6-7V26l44-11v46a10 8 0 1 1-6-7V27z" fill="#ff8fbf"/>'
         ],
-        ankara: [
+        sehir: [
           // Atakule
           '<rect x="44" y="38" width="12" height="60" fill="#c0c6e0"/><rect x="44" y="38" width="4" height="60" fill="#e0e4f6"/><ellipse cx="50" cy="33" rx="19" ry="10" fill="#e8ecff"/><rect x="31" y="30" width="38" height="6" fill="#7fb6ff"/><rect x="48" y="4" width="4" height="18" fill="#c0c6e0"/><ellipse cx="50" cy="24" rx="11" ry="5" fill="#d4d8f0"/><rect x="30" y="94" width="40" height="4" fill="#8a90b0"/>',
           // Anıtkabir

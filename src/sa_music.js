@@ -25,7 +25,7 @@
         crystal: { bpm: 100, root: 4, scale: "lydian", lead: "bell", drums: 1 },
         duo: { bpm: 108, root: 0, scale: "major", lead: "pluck", drums: 2 },
         rock: { bpm: 128, root: 9, scale: "minor", lead: "saw", drums: 3 },
-        ankara: { bpm: 104, root: 2, scale: "phryg", lead: "pluck", drums: 2 },
+        sehir: { bpm: 104, root: 2, scale: "phryg", lead: "pluck", drums: 2 },
         ice: { bpm: 88, root: 7, scale: "major", lead: "bell", drums: 0 },
         forest: { bpm: 96, root: 5, scale: "dorian", lead: "flute", drums: 1 },
         portal: { bpm: 112, root: 1, scale: "lydian", lead: "chip", drums: 2 },

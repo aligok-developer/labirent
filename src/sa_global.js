@@ -116,8 +116,8 @@
         { g: "Işık ve portal", items: [{ id: "emitter:r", t: "Işık →" }, { id: "emitter:l", t: "Işık ←" }, { id: "emitter:u", t: "Işık ↑" }, { id: "emitter:d", t: "Işık ↓" }, { id: "mirror", t: "Ayna (tekrar dokun: döndür)" }, { id: "detector", t: "Dedektör" }, { id: "lgate", t: "Işık kapısı" }, { id: "portal", t: "Portal girişi" }, { id: "portalout", t: "Portal çıkışı" }] },
         { g: "Ödüller", items: [{ id: "shard", t: "Elmas" }, { id: "chest", t: "Sandık" }, { id: "gkey", t: "Altın anahtar" }, { id: "boots", t: "Hız ayakkabısı" }, { id: "guitar", t: "Gitar" }] }
       ];
-      var ED_THEMES = ["temple", "crystal", "duo", "rock", "ankara", "ice", "forest", "portal", "chaos", "heart"];
-      var ED_THEME_NAMES = { temple: "Tapınak", crystal: "Kristal", duo: "İkimiz", rock: "Rock", ankara: "Şehir", ice: "Buz", forest: "Orman", portal: "Portal", chaos: "Kaos", heart: "Kalp" };
+      var ED_THEMES = ["temple", "crystal", "duo", "rock", "sehir", "ice", "forest", "portal", "chaos", "heart"];
+      var ED_THEME_NAMES = { temple: "Tapınak", crystal: "Kristal", duo: "İkimiz", rock: "Rock", sehir: "Şehir", ice: "Buz", forest: "Orman", portal: "Portal", chaos: "Kaos", heart: "Kalp" };
       var DIRV = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] };
       var ed = null, edTool = "wall", lastCustom = null, edPainting = null;
       var ED_KEY = SAVE_KEY + ".editor";
@@ -400,6 +400,8 @@
         var d = JSON.parse(b64d(m[1]));
         var def = edBlank();
         def.name = String(d.n || "Paylaşılan labirent").slice(0, 32);
+        var oldTheme = { ankara: "sehir" }; // icerik-izin: eski paylaşım kodlarındaki tema adı yeni adına çevrilir
+        if (oldTheme[d.t]) d.t = oldTheme[d.t];
         def.theme = ED_THEMES.indexOf(d.t) >= 0 ? d.t : "temple";
         def.fog = [2, 3, 99].indexOf(Number(d.f)) >= 0 ? Number(d.f) : 3;
         var bits = String(d.w || "").split("").map(function (h) { return ("0000" + parseInt(h, 16).toString(2)).slice(-4); }).join("");
@@ -505,7 +507,7 @@
       $("edPublish").addEventListener("click", publishLevel);
       $("edComm").addEventListener("click", function () { var w = $("edCommWrap"); w.hidden = !w.hidden; if (!w.hidden) renderCommunity(); });
       var WORLD_ICONS = {
-        temple: "flame", crystal: "gem", duo: "users", rock: "music", ankara: "cat",
+        temple: "flame", crystal: "gem", duo: "users", rock: "music", sehir: "cat",
         ice: "snowflake", forest: "tree", portal: "orb", chaos: "zap", heart: "heart",
         workshop: "settings", mirror: "sparkles", glacier: "snowflake", factory: "shield",
         clock: "clock", mine: "magnet", wind: "wind", garden: "tree", station: "bolt", palace: "trophy"

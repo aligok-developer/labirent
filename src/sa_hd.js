@@ -311,7 +311,7 @@
       // Dünyanın renk havası (ortam rengi) zemini, duvarları ve nesneleri hafifçe boyar; kahramanların
       // mavi/turuncu ışığı ve parlayan nesneler etraflarını gerçekten aydınlatır. Gece stilinde sahne loştur.
       var HD_AMBCOL = {
-        temple: "#f2e4cf", ankara: "#f3e3d3", palace: "#f6e8dc", clock: "#f1e6d0", crystal: "#e4e0f6", portal: "#dcd8f2",
+        temple: "#f2e4cf", sehir: "#f3e3d3", palace: "#f6e8dc", clock: "#f1e6d0", crystal: "#e4e0f6", portal: "#dcd8f2",
         mirror: "#e8e8f6", ice: "#dfeaf6", glacier: "#dce9f5", forest: "#dfe8d6", garden: "#eceadc", wind: "#e6ecdc",
         duo: "#f6e4ec", heart: "#f6e2ea", rock: "#d8d0ea", chaos: "#ead6cc", mine: "#e2d8cc", workshop: "#f0e2d0",
         factory: "#e2e6ea", station: "#dfe4ee"

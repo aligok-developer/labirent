@@ -31,11 +31,8 @@ jobs:
           fi
       - name: Ad ve klasör standardı
         run: test "$(python3 tools/yapi_denetle.py | tail -1)" = "YAPI OK"
-      - name: Kişisel/romantik içerik taraması
-        run: |
-          if grep -nE "💞|💕|💖|💋|😘|Kavuştunuz|Mutlu yıllar|AŞKIM|DOĞDUN" dist/index.html src/*.js src/*.html levels/levels.json levels/dil_en.json README.md; then
-            echo "Genel sürümde kişisel/romantik içerik bulundu"; exit 1
-          fi
+      - name: Kişisel/romantik içerik taraması (tools/icerik_tara.py)
+        run: test "$(python3 tools/icerik_tara.py | tail -1)" = "ICERIK OK" || { python3 tools/icerik_tara.py; exit 1; }
       - name: Relay bağımlılıkları
         run: cd online && npm ci
       - name: Relay protokolü (WebRTC sinyali dahil)

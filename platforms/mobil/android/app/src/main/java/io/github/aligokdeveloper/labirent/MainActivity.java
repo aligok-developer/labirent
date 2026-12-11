@@ -1,4 +1,4 @@
-package com.kalbiminlabirenti.oyun;
+package io.github.aligokdeveloper.labirent;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

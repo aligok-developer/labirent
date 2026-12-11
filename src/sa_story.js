@@ -11,7 +11,7 @@
         c3b: [["ani", "Buz çözüldü ve üçüncü anı geri geldi. Gölge artık daha yavaş kaçıyordu."], ["bakis", "‘Belki bu anılar yalnızca onların değil,’ diye düşündü ve festivale gitti."]],
         c4a: [["kacis", "Rock Festivali'nde Gölge, anıyı ışıkların ve müziğin arasına gizledi."], ["iz", "Sahne ışıkları yanınca kahramanlar birbirini buldu. Gölge sessizce izledi."]],
         c4b: [["ani", "Dördüncü anı müziğe karışıp geri döndü. Gölge'nin içinden küçük bir melodi yükseldi."], ["bakis", "Melodiyi takip ederek Şehir Buluşması'na doğru yola çıktı."]],
-        c5a: [["kacis", "Şehir Buluşması'nda Gölge, anıyı sokakların ve kampüs yollarının arasına bıraktı."], ["iz", "Kayıp kedilerin izini süren kahramanlar anıyı buldu. Gölge de onlara yetişti."]],
+        c5a: [["kacis", "Şehir Buluşması'nda Gölge, anıyı sokakların ve metro yollarının arasına bıraktı."], ["iz", "Kayıp kedilerin izini süren kahramanlar anıyı buldu. Gölge de onlara yetişti."]],
         c5b: [["ani", "Beşinci anı geri geldi. Gölge, kedilerin yanında ilk kez güvende hissetti."], ["bakis", "Ormandan bir fısıltı duydu ve sisin içine girdi."]],
         c6a: [["kacis", "Gölge Ormanı'nda sis, yolları ve eski anıları saklıyordu."], ["iz", "Kahramanlar birbirlerinin ışığını izledi. Gölge karanlıkta tek olmadığını anladı."]],
         c6b: [["ani", "Altıncı anı döndü. Ormanın gölgeleri artık eskisi kadar korkutucu değildi."], ["bakis", "Gölge, iki ayrı kapının aynı yere ulaşıp ulaşmadığını merak etti."]],
