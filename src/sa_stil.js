@@ -393,7 +393,9 @@
           var o = document.createElement("canvas"); o.width = 156; o.height = 216;
           var ox = o.getContext("2d"); ox.imageSmoothingQuality = "high";
           ox.drawImage(cvs[i], OX - ww / 2, bot - hh, ww, hh, 0, 0, 156, 216);
-          urls[it.id] = o.toDataURL("image/png");
+          // WebP (kayıpsıza yakın, saydamlıklı) PNG'nin ~1/5'i: tarayıcıda saklanan menü resimleri küçük kalır. WebP yazamayan tarayıcıda PNG.
+          var wp = o.toDataURL("image/webp", 0.9);
+          urls[it.id] = wp.indexOf("data:image/webp") === 0 ? wp : o.toDataURL("image/png");
         });
         return urls;
       }
@@ -445,7 +447,17 @@
           return m.getAttribute("data-stil") !== key;
         });
         if (!need.length) return;
-        if (STIL_SEM.key !== key) { var u = stilSemCiz(st, looks, ids); if (!u) return; STIL_SEM = { key: key, urls: u }; }
+        if (STIL_SEM.key !== key) {
+          // L15: çizilen menü resimleri tarayıcıda saklanır; aynı stil ve görünümle sonraki açılışlarda yeniden çizilmez
+          // (40 resim, açılışta ~70 ms, yavaş telefonda ~250 ms sürüyordu).
+          var kayit = null;
+          try { kayit = JSON.parse(localStorage.getItem("kl.stilSem.v1") || "null"); } catch (e) {}
+          if (kayit && kayit.key === key && kayit.urls && ids.every(function (it) { return kayit.urls[it.id]; })) STIL_SEM = kayit;
+          else {
+            var u = stilSemCiz(st, looks, ids); if (!u) return; STIL_SEM = { key: key, urls: u };
+            try { localStorage.setItem("kl.stilSem.v1", JSON.stringify(STIL_SEM)); } catch (e) {}
+          }
+        }
         need.forEach(function (it) {
           var el = document.getElementById(it.id), url = STIL_SEM.urls[it.id];
           if (el && url) el.innerHTML = '<image data-stil="' + key + '" href="' + url + '" x="0" y="0" width="52" height="72" preserveAspectRatio="xMidYMax meet" style="image-rendering:auto"/>';
