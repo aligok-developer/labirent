@@ -866,10 +866,10 @@
         renderMissions($("resMissions"), g, success);
         var next = $("resNext"), stage = advStageFor(lv), w = advWorldOf(lv);
         $("resultTitle").textContent = success ? "Buluştunuz! 🎉" : "Bölüm bitti";
-        $("resultSub").textContent = "🧭 Macera · " + w.name + " · Bölüm " + lv + " · " + TX(stage.name);
-        if (g.online && g.online.role === "guest") { next.textContent = success ? "⏳ Arkadaşın sonraki bölümü açıyor…" : "⏳ Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
+        $("resultSub").textContent = "Macera · " + w.name + " · Bölüm " + lv + " · " + TX(stage.name);
+        if (g.online && g.online.role === "guest") { next.textContent = success ? "Arkadaşın sonraki bölümü açıyor…" : "Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
         else if (success && advBuilt(lv + 1)) { next.textContent = lv % 10 === 0 ? "Yeni dünya: " + advWorldOf(lv + 1).name + " →" : "Sonraki bölüm →"; next.dataset.action = "adv-next"; }
-        else if (success) { next.textContent = "🗺️ Macera haritası"; next.dataset.action = "adv-map"; }
+        else if (success) { next.textContent = "Macera haritası"; next.dataset.action = "adv-map"; }
         else { next.textContent = "↻ Tekrar dene"; next.dataset.action = "adv-retry"; }
         Array.prototype.forEach.call($("resultStars").children, function (star, i) { star.className = i < stars ? "on" : ""; });
         $("resultStars").hidden = !success;
@@ -895,7 +895,7 @@
         }
         next.hidden = false; next.disabled = false;
         $("resRetry").hidden = !success;
-        $("resLevels").textContent = "🧭 Macera";
+        $("resLevels").textContent = "Macera";
         if (success) { playVictory(); haptic([18, 40, 24]); } else { playFail(); haptic(60); }
         announceMaze(success ? "Tamamlandı. " + stars + " yıldız." : "Bölüm bitti.");
         if (g.online && g.online.role === "host") { online.end = { s: success, r: String(reason || "") }; hostPushSnapshot(true); }
@@ -931,7 +931,7 @@
         if (!list) return;
         var head = document.createElement("li");
         head.className = "how-head";
-        head.textContent = "🧭 Macera (Sezon 2)";
+        head.textContent = "Macera · Sezon 2";
         list.appendChild(head);
         Object.keys(ADV_HELP).forEach(function (k) {
           var item = ADV_HELP[k], li = document.createElement("li");

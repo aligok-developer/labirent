@@ -437,8 +437,10 @@
     #ovSkin.mode-ready #skinResetView, #ovSkin.mode-ready #skinClear, #ovSkin.mode-ready [data-view] { display:none !important; }
     #ovSkin.mode-ready .skin-seg:has([data-view]) { display:none; }
     #ovSkin.mode-draw #skinReady { display:none; }
+    #ovSkin.mode-ready .skin-left { display:none !important; }
+    #ovSkin.mode-ready .skin-main { grid-template-columns:minmax(0,1fr); }
     .skin-ready { display:grid; gap:12px; }
-    @media (max-width:720px) { #ovSkin.mode-ready .skin-canvas-wrap { position:sticky; top:-18px; z-index:4; padding:6px; } #ovSkin.mode-ready .skin-canvas-wrap.is-stuck { box-shadow:0 -20px 0 6px #141927,0 10px 24px rgba(0,0,0,.45); } }
+    .skin-left { display:grid; gap:10px; min-width:0; }
     .ready-group { display:grid; gap:6px; }
     .ready-presets { display:grid; grid-template-columns:repeat(auto-fill,minmax(74px,1fr)); gap:6px; }
     .ready-preset { display:grid; justify-items:center; gap:3px; padding:6px 4px 5px; border:1px solid rgba(226,212,178,.14); border-radius:12px; background:radial-gradient(circle at 50% 35%,#22293d,#151926); color:var(--el-text); font:700 10.5px/1.15 system-ui,sans-serif; text-align:center; cursor:pointer; transition:transform .1s, border-color .1s; }
@@ -452,7 +454,11 @@
     .ready-chip i { font-style:normal; font-size:16px; }
     .ready-chip[aria-pressed="true"] { border-color:#ffd34d; background:rgba(255,211,77,.16); box-shadow:inset 0 0 0 1px #ffd34d; color:#fff; }
     .ready-dice { justify-self:start; min-height:40px; }
-    @media (max-width:720px) { #ovSkin .skin-actions { flex-wrap:nowrap; } #ovSkin .skin-actions .btn { flex:1 1 0 !important; min-width:0 !important; min-height:44px; padding:6px 6px; font-size:12.5px; } }
+    @media (max-width:720px) {
+      #ovSkin .skin-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      #ovSkin .skin-actions .btn { flex:none !important; width:100%; min-width:0 !important; min-height:44px; padding:0 10px; font-size:13px; white-space:nowrap; }
+      #ovSkin #skinSave { grid-column:1 / -1; min-height:46px; }
+    }
     .skin-actions { position:static; flex:none; margin-top:12px; padding:12px 0 2px; border-top:1px solid rgba(226,212,178,.14); background:transparent; }
 
     /* ===== Sade ana ekran: üstte cüzdan + ayarlar, ortada oyun, altta mod çubuğu ===== */

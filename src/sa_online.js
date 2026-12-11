@@ -506,7 +506,6 @@
       }
       function myIdxFor(ch) { return ch === "gunes" ? 1 : 0; }
       function chName(ch) { return NM(ch); }
-      function chEmoji(ch) { return ch === "gunes" ? "🔥" : "💧"; }
 
       // Lobi: açık odaları listele (oda kuran lobide kendini duyurur)
       // Relay: aynı ağdaki (aynı genel IP) bekleyen odalar
@@ -1496,7 +1495,7 @@
         var map = document.createElement("button");
         map.type = "button";
         map.className = "btn coop-mapbtn";
-        map.innerHTML = uiIc("map") + "<span>Hikâye kampanyası · 1–200</span>";
+        map.innerHTML = uiIc("map") + "<span>Tüm bölümler · 1–200</span>";
         map.addEventListener("click", function () { goLevels("coop"); });
         var race = document.createElement("button");
         race.type = "button";

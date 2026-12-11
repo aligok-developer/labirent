@@ -143,7 +143,6 @@
         stage.world = world.id;
         stage.theme = world.theme;
       });
-      function getMazeWorld(level) { return MAZE_WORLDS[Math.max(0, Math.min(9, Math.floor(((Number(level) || 1) - 1) / 10)))]; }
 
 
 
@@ -2156,20 +2155,6 @@
         if (g.bannerTimeout) window.clearTimeout(g.bannerTimeout);
         banner.classList.add("is-leaving");
         window.setTimeout(function () { if (banner.parentNode) banner.parentNode.removeChild(banner); }, 360);
-      }
-
-      function renderMazePreview() {
-        var preview = document.getElementById("mazeMapPreview");
-        if (!preview) return;
-        var layout = ["#######", "#..#..#", "#.##.##", "#....H#", "##.#.##", "#..#..#", "#######"];
-        preview.replaceChildren();
-        layout.forEach(function (row) {
-          row.split("").forEach(function (char) {
-            var cell = document.createElement("span");
-            cell.className = "maze-map-cell" + (char === "#" ? " is-wall" : (char === "H" ? " is-heart" : " is-route"));
-            preview.appendChild(cell);
-          });
-        });
       }
 
       function updateMazeHud() {

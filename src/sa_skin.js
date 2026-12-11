@@ -155,7 +155,7 @@
           b.type = "button";
           b.className = it.color ? "skin-sw ready-sw" : "ready-chip";
           if (it.color) { b.style.background = it.color; b.setAttribute("aria-label", title + " " + (it.t || it.color)); }
-          else b.innerHTML = (it.e ? "<i>" + it.e + "</i>" : "") + "<span>" + it.t + "</span>";
+          else b.innerHTML = "<span>" + it.t + "</span>";
           var on = String(it.v) === String(cur);
           b.setAttribute("aria-pressed", String(on));
           if (on && it.color) b.classList.add("is-on");
@@ -209,7 +209,8 @@
         g1.appendChild(grid);
         box.appendChild(g1);
         var dice = document.createElement("button");
-        dice.type = "button"; dice.className = "btn ready-dice"; dice.textContent = "Rastgele karakter";
+        dice.type = "button"; dice.className = "btn ready-dice";
+        dice.innerHTML = '<svg class="ui-ic" aria-hidden="true"><use href="#ui-sparkles"></use></svg><span>Rastgele karakter</span>';
         dice.addEventListener("click", function () {
           var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
           var sex = Math.random() < .5 ? "f" : "m";
@@ -219,18 +220,18 @@
           applyRecipe({ sex: sex, skin: Math.floor(Math.random() * GEN_SKINS.length), hair: pick(hairs), hairC: pick(GEN_HAIRC), eye: Math.floor(Math.random() * GEN_EYES.length), outfit: pick(outs), colA: pick(GEN_COLORS), colB: pick(GEN_COLORS), acc: Math.random() < .45 ? "none" : pick(GEN_ACCS).id });
         });
         box.appendChild(dice);
-        box.appendChild(readyChips("Kıyafet", GEN_OUTFITS.map(function (o) { return { v: o.id, t: o.t, e: o.e }; }), cur.outfit, function (v) { setRecipe("outfit", v); }, "wrap"));
+        box.appendChild(readyChips("Kıyafet", GEN_OUTFITS.map(function (o) { return { v: o.id, t: o.t }; }), cur.outfit, function (v) { setRecipe("outfit", v); }, "wrap"));
         box.appendChild(readyChips("Kıyafet ana rengi", GEN_COLORS.map(function (c) { return { v: c, color: c }; }), cur.colA, function (v) { setRecipe("colA", v); }));
         box.appendChild(readyChips("İkinci renk (pantolon, etek, detay)", GEN_COLORS.map(function (c) { return { v: c, color: c }; }), cur.colB, function (v) { setRecipe("colB", v); }));
         box.appendChild(readyChips("Saç modeli", GEN_HAIRS.map(function (h) { return { v: h.id, t: h.t }; }), cur.hair, function (v) { setRecipe("hair", v); }, "wrap"));
         box.appendChild(readyChips("Saç rengi", GEN_HAIRC.map(function (c) { return { v: c, color: c }; }), cur.hairC, function (v) { setRecipe("hairC", v); }));
         box.appendChild(readyChips("Ten rengi", GEN_SKINS.map(function (c, i) { return { v: i, color: c }; }), cur.skin, function (v) { setRecipe("skin", Number(v)); }));
         box.appendChild(readyChips("Göz rengi", GEN_EYES.map(function (c, i) { return { v: i, color: c }; }), cur.eye, function (v) { setRecipe("eye", Number(v)); }));
-        box.appendChild(readyChips("Aksesuar", GEN_ACCS.map(function (a) { return { v: a.id, t: a.t, e: a.e }; }), cur.acc, function (v) { setRecipe("acc", v); }, "wrap"));
-        box.appendChild(readyChips("Yüz", [{ v: "f", t: "Kirpikli", e: "👩" }, { v: "m", t: "Sade", e: "👨" }], cur.sex, function (v) { setRecipe("sex", v); }, "wrap"));
+        box.appendChild(readyChips("Aksesuar", GEN_ACCS.map(function (a) { return { v: a.id, t: a.t }; }), cur.acc, function (v) { setRecipe("acc", v); }, "wrap"));
+        box.appendChild(readyChips("Yüz", [{ v: "f", t: "Kirpikli" }, { v: "m", t: "Sade" }], cur.sex, function (v) { setRecipe("sex", v); }, "wrap"));
         if (!r) {
           var note = document.createElement("p"); note.className = "skin-tip";
-          note.textContent = "Şu an " + NM(skinEd.ch) + " özgün çizimiyle. Bir seçenek seçince hazır karakter sistemine geçer; ✏️ Çiz ile sonra rötuş yapabilirsin.";
+          note.textContent = "Şu an " + NM(skinEd.ch) + " özgün çizimiyle. Bir seçenek seçince hazır karaktere geçer; Çiz sekmesinden rötuş yapabilirsin.";
           box.appendChild(note);
         }
       }

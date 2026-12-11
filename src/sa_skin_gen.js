@@ -20,20 +20,20 @@
         { id: "wavy", t: "Dalgalı" }, { id: "twintails", t: "İkiz kuyruk" }, { id: "sidepony", t: "Yan kuyruk" }, { id: "pixie", t: "Kısa kesim" }
       ];
       var GEN_OUTFITS = [
-        { id: "tee", t: "Günlük", e: "👕" }, { id: "hoodie", t: "Kapüşonlu", e: "🧥" }, { id: "jacket", t: "Ceket", e: "🧑‍🎤" }, { id: "sweater", t: "Kazak", e: "🧶" },
-        { id: "school", t: "Okul", e: "🎒" }, { id: "sport", t: "Spor", e: "⚽" }, { id: "winter", t: "Kışlık", e: "🧣" }, { id: "suit", t: "Takım", e: "🤵" },
-        { id: "overalls", t: "Tulum", e: "👖" }, { id: "dress", t: "Elbise", e: "👗" }, { id: "gown", t: "Balo", e: "👑" }, { id: "leather", t: "Deri", e: "🖤" },
-        { id: "robe", t: "Büyücü cüppesi", e: "🧙" }, { id: "armor", t: "Zırh", e: "🛡️" }, { id: "labcoat", t: "Önlük", e: "🥼" }, { id: "chef", t: "Aşçı", e: "👨‍🍳" },
-        { id: "astro", t: "Astronot", e: "🚀" }, { id: "fire", t: "İtfaiyeci", e: "🚒" }, { id: "trench", t: "Trençkot", e: "🕵️" }, { id: "kimono", t: "Kimono", e: "🎎" },
-        { id: "tutu", t: "Bale", e: "🩰" }, { id: "apron", t: "Ressam", e: "🎨" }
+        { id: "tee", t: "Günlük" }, { id: "hoodie", t: "Kapüşonlu" }, { id: "jacket", t: "Ceket" }, { id: "sweater", t: "Kazak" },
+        { id: "school", t: "Okul" }, { id: "sport", t: "Spor" }, { id: "winter", t: "Kışlık" }, { id: "suit", t: "Takım" },
+        { id: "overalls", t: "Tulum" }, { id: "dress", t: "Elbise" }, { id: "gown", t: "Balo" }, { id: "leather", t: "Deri" },
+        { id: "robe", t: "Büyücü cüppesi" }, { id: "armor", t: "Zırh" }, { id: "labcoat", t: "Önlük" }, { id: "chef", t: "Aşçı" },
+        { id: "astro", t: "Astronot" }, { id: "fire", t: "İtfaiyeci" }, { id: "trench", t: "Trençkot" }, { id: "kimono", t: "Kimono" },
+        { id: "tutu", t: "Bale" }, { id: "apron", t: "Ressam" }
       ];
       var GEN_ACCS = [
-        { id: "none", t: "Yok", e: "∅" }, { id: "glasses", t: "Gözlük", e: "👓" }, { id: "cap", t: "Şapka", e: "🧢" }, { id: "bow", t: "Fiyonk", e: "🎀" },
-        { id: "crown", t: "Taç", e: "👑" }, { id: "phones", t: "Kulaklık", e: "🎧" }, { id: "flower", t: "Çiçek", e: "🌸" }, { id: "band", t: "Saç bandı", e: "➰" },
-        { id: "witch", t: "Cadı şapkası", e: "🧹" }, { id: "wizard", t: "Büyücü şapkası", e: "🪄" }, { id: "chefhat", t: "Aşçı şapkası", e: "🍳" }, { id: "helmet", t: "Miğfer", e: "⚔️" },
-        { id: "astrohelm", t: "Uzay kaskı", e: "👩‍🚀" }, { id: "firehelm", t: "İtfaiye kaskı", e: "⛑️" }, { id: "beret", t: "Bere", e: "🎨" }, { id: "beanie", t: "Ponponlu bere", e: "🧶" },
-        { id: "catears", t: "Kedi kulağı", e: "🐱" }, { id: "halo", t: "Hale", e: "😇" }, { id: "eyepatch", t: "Göz bandı", e: "🏴‍☠️" }, { id: "partyhat", t: "Parti şapkası", e: "🥳" },
-        { id: "goggles", t: "Kayak gözlüğü", e: "🥽" }, { id: "wings", t: "Kanatlar", e: "🪽" }, { id: "detective", t: "Fötr şapka", e: "🎩" }
+        { id: "none", t: "Yok" }, { id: "glasses", t: "Gözlük" }, { id: "cap", t: "Şapka" }, { id: "bow", t: "Fiyonk" },
+        { id: "crown", t: "Taç" }, { id: "phones", t: "Kulaklık" }, { id: "flower", t: "Çiçek" }, { id: "band", t: "Saç bandı" },
+        { id: "witch", t: "Cadı şapkası" }, { id: "wizard", t: "Büyücü şapkası" }, { id: "chefhat", t: "Aşçı şapkası" }, { id: "helmet", t: "Miğfer" },
+        { id: "astrohelm", t: "Uzay kaskı" }, { id: "firehelm", t: "İtfaiye kaskı" }, { id: "beret", t: "Bere" }, { id: "beanie", t: "Ponponlu bere" },
+        { id: "catears", t: "Kedi kulağı" }, { id: "halo", t: "Hale" }, { id: "eyepatch", t: "Göz bandı" }, { id: "partyhat", t: "Parti şapkası" },
+        { id: "goggles", t: "Kayak gözlüğü" }, { id: "wings", t: "Kanatlar" }, { id: "detective", t: "Fötr şapka" }
       ];
       var GEN_CATS = [{ id: "all", t: "Tümü" }, { id: "gunluk", t: "Günlük" }, { id: "fantastik", t: "Fantastik" }, { id: "meslek", t: "Meslekler" }, { id: "spor", t: "Spor ve Sahne" }, { id: "ozel", t: "Özel Gün" }];
       var GEN_PRESETS = [
@@ -87,13 +87,6 @@
         }
         return { h: (h + 360) % 360, s: Math.min(1, s), l: l };
       }
-      function hslHx(h, s, l) {
-        h = ((h % 360) + 360) % 360; s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
-        var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, rgb;
-        if (h < 60) rgb = [c, x, 0]; else if (h < 120) rgb = [x, c, 0]; else if (h < 180) rgb = [0, c, x]; else if (h < 240) rgb = [0, x, c]; else if (h < 300) rgb = [x, 0, c]; else rgb = [c, 0, x];
-        return "#" + rgb.map(function (v) { return ("0" + Math.round((v + m) * 255).toString(16)).slice(-2); }).join("");
-      }
-      function hueToward(h, target, amt) { var d = ((target - h + 540) % 360) - 180; return h + (d > 0 ? 1 : -1) * Math.min(Math.abs(d), amt); }
       function genShade(c, t) {
         t = t == null ? .22 : t;
         // serin mor-laciverte doğru karıştır (rengin kendisi korunur, gölge hafif maviye kayar)

@@ -11,9 +11,11 @@
         var rim = eye ? hdShade(eye, .55) : "#ffffff";
         var eyeC = eye || "#5a3a8a";
         var P = a.pers || { bob: 1, calm: 0 };
-        var walk = a.moving ? Math.sin(a.phase) : 0;       // = cos(pi*mesafe): basışta bacaklar en açık
-        var bv = a.moving && live ? hdBob(a.tv || 0) : 0;   // gövde yaylanması (asimetrik)
-        var bvH = a.moving && live ? hdBob((a.tv || 0) - .09) : 0;  // baş gövdeyi biraz geriden izler
+        var wAmt = a.walkAmt != null ? a.walkAmt : (a.moving ? 1 : 0);
+        var walk = Math.sin(a.phase) * wAmt;               // yumuşak zarflı yürüme adımı
+        var stepping = a.moving || wAmt > .06;
+        var bv = stepping && live ? hdBob(a.tv || 0) * wAmt : 0;   // gövde yaylanması
+        var bvH = stepping && live ? hdBob((a.tv || 0) - .09) * wAmt : 0;  // baş gövdeyi biraz geriden izler
         var br = live && !a.moving ? Math.sin(now / 640 + (P.calm ? 1.7 : 0)) : 0;
         var breathe = Math.tanh(br * 2.2) / Math.tanh(2.2); // nefeste uçlarda bekler, eşit salınım değil
         var cheer = a.cheer > 0, jump = cheer ? Math.abs(Math.sin(a.cheer * 7.5)) * s * .2 : 0;
@@ -29,7 +31,7 @@
         x.translate(0, -bob);
         var sqx = 1 + a.sq * .16 + breathe * .006, sqy = 1 - a.sq * .2 + breathe * .012;
         x.scale(sqx * (1 - .16 * (a.turnK || 0)), sqy * (1 + .06 * (a.turnK || 0)));
-        if (live && a.moving && !back) x.rotate((side ? a.face * .09 : 0) + walk * .02);
+        if (live && stepping && !back) x.rotate((side ? a.face * .09 * wAmt : 0) + walk * .02);
         // parça: dolgu + sağ-alt yarım ay gölge + dış çizgi
         function part(path, fill, dark, gx, gy, gr) {
           path(); x.fillStyle = fill; x.fill();
@@ -70,7 +72,7 @@
           x.restore();
         }
         // ---- bacaklar ----
-        var legA = (live ? .55 : .3) * walk, sp = a.moving ? Math.sin(Math.PI * (a.dist || 0)) : 0, lift = live ? Math.max(0, sp) * s * .04 : 0, lift2 = live ? Math.max(0, -sp) * s * .04 : 0;  // ayak geçişte kalkar, basışta iki ayak yerde
+        var legA = (live ? .55 : .3) * walk, sp = stepping ? Math.sin(Math.PI * (a.dist || 0)) * wAmt : 0, lift = live ? Math.max(0, sp) * s * .042 : 0, lift2 = live ? Math.max(0, -sp) * s * .042 : 0;
         function leg(sx, ang, up) {
           x.save(); x.translate(sx, -s * .27); x.rotate(ang);
           part(rr(-s * .055, 0, s * .11, s * .2 - up, s * .045), pants, hdShade(pants, -.25), s * .07, s * .15, s * .1);
@@ -79,7 +81,7 @@
           x.restore();
         }
         if (side) { leg(s * .01, -legA * 1.3, lift2); leg(-s * .01, legA * 1.3, lift); }
-        else { leg(-s * .085, legA * .28, lift2 - (live ? walk * s * .022 : 0)); leg(s * .085, -legA * .28, lift + (live ? walk * s * .022 : 0)); }  // önden: öne atılan ayak aşağıda (uzun), arkadaki yukarıda
+        else { leg(-s * .085, legA * .28, lift2 + Math.max(0, live ? -walk * s * .028 : 0)); leg(s * .085, -legA * .28, lift + Math.max(0, live ? walk * s * .028 : 0)); }
         // ---- kollar (arkadaki kol gövdeden önce) ----
         var armSw = cheer ? 0 : (live ? walk * .7 : 0);
         function arm(sx, ang, front) {
@@ -248,14 +250,15 @@
         x.strokeStyle = O; x.lineWidth = lw;
         if (st === "topuz") part(function () { x.beginPath(); x.arc(hx + s * .02, hy - s * .38, s * .1, 0, 7); }, look.hair, hairD, hx + s * .09, hy - s * .32, s * .09);
       }
-      // --- Önceki karakter (v1): oyuncu "Önceki" stilini seçerse ---
+      // --- Klasik Chibi (v1): sade dış çizgili chibi karakter ---
       function hdDrawChibiV1(x, look, a, s, now) {
         var O = "#1b1230", lw = Math.max(1.4, s * .034), live = a.live;
-        var walk = a.moving ? Math.sin(a.phase) : 0, walk2 = a.moving ? Math.abs(Math.sin(a.phase)) : 0;
+        var wAmt = a.walkAmt != null ? a.walkAmt : (a.moving ? 1 : 0);
+        var walk = Math.sin(a.phase) * wAmt, walk2 = Math.abs(walk);
         var breathe = live && !a.moving ? Math.sin(now / 520) * .012 : 0;
         var cheerJ = a.cheer > 0 ? Math.abs(Math.sin(a.cheer * 9)) * s * .22 : 0;
         var bob = (live ? walk2 * s * .05 : 0) + cheerJ;
-        var lean = live && a.moving && a.dirY === 0 ? a.face * .07 : 0;
+        var lean = live && a.dirY === 0 ? a.face * .07 * wAmt : 0;
         var back = a.dirY < 0, side = a.dirY === 0 && (a.moving || a.hold);
         var pants = hdShade(look.cloth, -.5), sw = a.hairO * s;
         x.save(); x.lineJoin = "round"; x.lineCap = "round"; x.strokeStyle = O; x.lineWidth = lw;
@@ -265,16 +268,19 @@
         function R(px, py, w, h, r, f) { hdRR(x, px, py, w, h, r); x.fillStyle = f; x.fill(); x.stroke(); }
         if (look.hairStyle === "uzun") { x.beginPath(); x.moveTo(-s * .3, -s * .95); x.quadraticCurveTo(-s * .4 - sw * .6, -s * .55, -s * .27 - sw, -s * .4); x.lineTo(s * .27 - sw, -s * .4); x.quadraticCurveTo(s * .4 - sw * .6, -s * .55, s * .3, -s * .95); x.closePath(); x.fillStyle = look.hair; x.fill(); x.stroke(); }
         if (look.hairStyle === "at") { x.save(); x.translate(0, -s * .95); x.rotate(-sw * 3 + (live ? Math.sin(now / 300) * .05 : 0)); x.beginPath(); x.ellipse(s * .02 - sw, s * .12, s * .1, s * .24, 0, 0, 7); x.fillStyle = look.hair; x.fill(); x.stroke(); x.restore(); }
-        var legA = live ? walk * .55 : walk * .3;
-        function leg(sx, ang) { x.save(); x.translate(sx, -s * .24); x.rotate(ang); R(-s * .07, 0, s * .14, s * .24, s * .05, pants); x.fillStyle = O; hdRR(x, -s * .08, s * .18, s * .16, s * .07, s * .03); x.fill(); x.restore(); }
-        leg(-s * .1, legA); leg(s * .1, -legA);
+        var legA = live ? walk * .58 : walk * .3;
+        function leg(sx, ang, liftPx) { x.save(); x.translate(sx, -s * .24 - (liftPx || 0)); x.rotate(ang); R(-s * .07, 0, s * .14, s * .24, s * .05, pants); x.fillStyle = O; hdRR(x, -s * .08, s * .18, s * .16, s * .07, s * .03); x.fill(); x.restore(); }
+        if (side) { leg(-s * .01, legA * 1.15); leg(s * .01, -legA * 1.15); }
+        else { leg(-s * .1, legA * .25, live ? Math.max(0, -walk) * s * .035 : 0); leg(s * .1, -legA * .25, live ? Math.max(0, walk) * s * .035 : 0); }
         function arm(sx, ang) { x.save(); x.translate(sx, -s * .48); x.rotate(ang); R(-s * .06, 0, s * .12, s * .23, s * .06, look.cloth); x.beginPath(); x.arc(0, s * .23, s * .055, 0, 7); x.fillStyle = look.skin; x.fill(); x.stroke(); x.restore(); }
-        var armA = a.cheer > 0 ? -2.6 : (live ? -walk * .6 : 0);
-        arm(-s * .22, a.cheer > 0 ? 2.6 : -armA);
+        var armA = a.cheer > 0 ? -2.6 : (live ? -walk * .65 : 0);
+        if (side) arm(-s * .02, -armA); else arm(-s * .22, a.cheer > 0 ? 2.6 : -armA);
+        x.save(); if (side) x.scale(.84, 1);
         R(-s * .2, -s * .53, s * .4, s * .33, s * .1, look.cloth);
-        if (!back) { x.fillStyle = hdShade(look.cloth, .35); x.fillRect(-s * .045, -s * .5, s * .09, s * .27); }
+        if (!back && !side) { x.fillStyle = hdShade(look.cloth, .35); x.fillRect(-s * .045, -s * .5, s * .09, s * .27); }
         x.fillStyle = hdShade(look.cloth, -.22); x.fillRect(-s * .19, -s * .27, s * .38, s * .04);
-        arm(s * .22, armA);
+        x.restore();
+        if (side) arm(s * .02, armA); else arm(s * .22, armA);
         var lag = live ? (a.moving && a.dirY === 0 ? -a.face * s * .015 : 0) + Math.sin(now / 700) * s * .004 : 0;
         x.save(); x.translate(lag, 0);
         x.beginPath(); x.arc(0, -s * .78, s * .27, 0, 7); x.fillStyle = look.skin; x.fill(); x.stroke();

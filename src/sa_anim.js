@@ -42,7 +42,7 @@
       function animFramesFor(grid, v) {
         var leg = animLegRows(grid);
         if (!leg) return null;
-        if (v === "side") return [animFrame(grid, leg, { bob: 1, stride: 1 }), animFrame(grid, leg, { bob: 0 }), animFrame(grid, leg, { bob: 1, stride: 1 })];
+        if (v === "side") return [animFrame(grid, leg, { bob: -1, stride: 1 }), animFrame(grid, leg, { bob: 0 }), animFrame(grid, leg, { bob: -1, stride: -1 })];
         return [animFrame(grid, leg, { bob: -1, lift: -1 }), animFrame(grid, leg, { bob: 0 }), animFrame(grid, leg, { bob: -1, lift: 1 })];
       }
       function animSymbol(baseEl, id) {
