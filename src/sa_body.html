@@ -215,13 +215,13 @@
 
   <div id="ovContinue" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="contTitle">
     <div class="panel cont-panel">
-      <div class="cont-gem" aria-hidden="true">💎</div>
+      <div class="cont-gem" aria-hidden="true"><svg class="ui-ic is-gem" aria-hidden="true"><use href="#ui-gem"></use></svg></div>
       <h2 id="contTitle">Hamle hakkın bitti!</h2>
       <p id="contSub" class="sub"></p>
       <p id="contWallet" class="cont-wallet"></p>
-      <p id="contNote" class="cont-note" hidden>Yeterli elmasın yok. Elmasları labirentlerdeki 💎 ve 📦 sandıklardan toplarsın.</p>
+      <p id="contNote" class="cont-note" hidden>Yeterli elmasın yok. Elmasları labirentlerden ve sandıklardan toplarsın.</p>
       <div class="panel-actions">
-        <button id="contBuy" class="btn btn-gold btn-big" type="button">💎 5 · +15 hamle</button>
+        <button id="contBuy" class="btn btn-gold btn-big" type="button"><svg class="ui-ic is-gem" aria-hidden="true"><use href="#ui-gem"></use></svg><span>5 · +15 hamle</span></button>
         <button id="contGiveUp" class="btn" type="button">Pes et</button>
       </div>
     </div>
@@ -241,7 +241,7 @@
       <h2 id="boardTitle"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trophy"></use></svg><span>Skor Tablosu</span></h2>
       <div class="board-tabs" role="group" aria-label="Sıralama türü">
         <button type="button" class="seg-btn" data-btab="daily"><svg class="ui-ic" aria-hidden="true"><use href="#ui-calendar"></use></svg><span>Günlük</span></button>
-        <button type="button" class="seg-btn" data-btab="stars">★ Yıldızlar</button>
+        <button type="button" class="seg-btn" data-btab="stars"><svg class="ui-ic" aria-hidden="true"><use href="#ui-star"></use></svg><span>Yıldızlar</span></button>
       </div>
       <div class="board-tabs small" role="group" aria-label="Zorluk">
         <button type="button" class="seg-btn" data-bmode="easy">Kolay</button>
@@ -267,8 +267,8 @@
       </div>
       <div class="setting-row skin-row"><span>Karakter<small>Tek kişilik bölümlerde oynayacağın kahraman</small></span><span class="skin-pick"><button class="skin-card" type="button" data-skin="bulut"><svg viewBox="0 0 52 72"><use href="#pixel-avatar-bulut"></use></svg><b>Bulut</b></button><button class="skin-card" type="button" data-skin="gunes"><svg viewBox="0 0 52 72"><use href="#pixel-avatar-gunes"></use></svg><b>Güneş</b></button></span></div>
       <div class="setting-block"><div class="setting-block-head"><span>Kontroller</span><small>Mobilde nasıl yürümek istersin?</small></div><div class="ctl-cards" role="group" aria-label="Kontroller">
-        <button type="button" class="ctl-card seg-btn" data-ctl="edge"><svg viewBox="0 0 120 96" aria-hidden="true"><rect x="22" y="14" width="76" height="68" rx="8" fill="#1d2252" stroke="#f4d692" stroke-width="3"/><path d="M34 30h22v10H44v12H34zM66 54h20v12H66zM56 30h20v8H56z" fill="#3a4387"/><circle cx="48" cy="58" r="5" fill="#ff8fbf"/><path d="M60 4l9 9H51z" fill="#ffd34d"/><path d="M60 92l9-9H51z" fill="#ffd34d"/><path d="M12 48l9-9v18z" fill="#ffd34d"/><path d="M108 48l-9-9v18z" fill="#ffd34d"/></svg><b>Kenar okları</b><small>Tahta büyük, oklar kenarda · dokun ya da kaydır</small></button>
-        <button type="button" class="ctl-card seg-btn" data-ctl="pad"><svg viewBox="0 0 120 96" aria-hidden="true"><rect x="32" y="6" width="56" height="50" rx="7" fill="#1d2252" stroke="#f4d692" stroke-width="3"/><path d="M42 18h16v8H48v10h-6zM64 34h14v10H64z" fill="#3a4387"/><circle cx="52" cy="40" r="4" fill="#ff8fbf"/><rect x="52" y="60" width="16" height="12" rx="3" fill="#3d5a50" stroke="#f4d692"/><rect x="36" y="72" width="16" height="12" rx="3" fill="#3d5a50" stroke="#f4d692"/><rect x="68" y="72" width="16" height="12" rx="3" fill="#3d5a50" stroke="#f4d692"/><rect x="52" y="80" width="16" height="12" rx="3" fill="#3d5a50" stroke="#f4d692"/></svg><b>Klasik tuşlar</b><small>Altta büyük yön tuşları · tahta biraz küçülür</small></button>
+        <button type="button" class="ctl-card seg-btn" data-ctl="edge"><svg viewBox="0 0 120 96" aria-hidden="true"><rect x="22" y="14" width="76" height="68" rx="8" fill="#141824" stroke="#e2b659" stroke-width="2.5"/><path d="M34 30h22v10H44v12H34zM66 54h20v12H66zM56 30h20v8H56z" fill="#2b344c"/><circle cx="48" cy="58" r="5" fill="#7dd3fc"/><path d="M60 4l9 9H51z" fill="#e2b659"/><path d="M60 92l9-9H51z" fill="#e2b659"/><path d="M12 48l9-9v18z" fill="#e2b659"/><path d="M108 48l-9-9v18z" fill="#e2b659"/></svg><b>Kenar okları</b><small>Tahta büyük, oklar kenarda · dokun ya da kaydır</small></button>
+        <button type="button" class="ctl-card seg-btn" data-ctl="pad"><svg viewBox="0 0 120 96" aria-hidden="true"><rect x="32" y="6" width="56" height="50" rx="7" fill="#141824" stroke="#e2b659" stroke-width="2.5"/><path d="M42 18h16v8H48v10h-6zM64 34h14v10H64z" fill="#2b344c"/><circle cx="52" cy="40" r="4" fill="#7dd3fc"/><rect x="52" y="60" width="16" height="12" rx="3" fill="#242c40" stroke="#e2b659" stroke-width="1.5"/><rect x="36" y="72" width="16" height="12" rx="3" fill="#242c40" stroke="#e2b659" stroke-width="1.5"/><rect x="68" y="72" width="16" height="12" rx="3" fill="#242c40" stroke="#e2b659" stroke-width="1.5"/><rect x="52" y="80" width="16" height="12" rx="3" fill="#242c40" stroke="#e2b659" stroke-width="1.5"/></svg><b>Klasik tuşlar</b><small>Altta büyük yön tuşları · tahta biraz küçülür</small></button>
       </div></div>
       <div class="setting-row"><span>Ses efektleri<small>Adımlar, alevler, su ve anahtar sesleri</small></span><button id="tglSound" class="toggle" type="button" aria-label="Ses efektleri"></button></div>
       <div class="setting-row"><span>Müzik<small>Her dünyanın kendi özgün müziği</small></span><button id="tglMusic" class="toggle" type="button" aria-label="Müzik"></button></div>
@@ -277,7 +277,6 @@
       <div class="setting-row"><span>Renk körlüğü simgeleri<small>Renkli plaka, kapı ve dedektörlerde şekil: ● ▲ ■</small></span><button id="tglCb" class="toggle" type="button" aria-label="Renk körlüğü simgeleri"></button></div>
       <div class="setting-row"><span>Hikâyeyi yeniden izle<small>Gördüğün sahneler</small></span><button id="btnStoryList" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-book"></use></svg><span>İzle</span></button></div>
       <div class="setting-row"><span>Titreşim<small>Yanınca ve kazanınca telefon titrer</small></span><button id="tglVibe" class="toggle" type="button" aria-label="Titreşim"></button></div>
-      <div class="setting-row" hidden><span>Özel melodi<small id="blueInfo">Şu an: kısa melodi ✓ · İstersen kendi şarkını ekle</small></span><label class="btn file-btn">Şarkı ekle<input id="blueFile" type="file" accept="audio/*" multiple hidden></label></div>
       <div class="setting-row"><span>İlerlemeyi sıfırla<small>Bölümler, yıldızlar, koleksiyon ve sürpriz kilidi sıfırlanır; oyun ilk günkü gibi olur</small></span><button id="btnReset" class="btn danger" type="button">Sıfırla</button></div>
       <div class="panel-actions"><button id="settingsClose" class="btn btn-gold" type="button">Tamam</button></div>
     </div>
@@ -371,6 +370,4 @@
         <button id="colClose" class="btn btn-gold" type="button">Kapat</button>
       </div>
     </div>
-  </div>
-
   </div>

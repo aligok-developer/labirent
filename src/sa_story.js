@@ -178,11 +178,11 @@
         if ($("ovStory")) return;
         var st = document.createElement("style");
         st.textContent = "#ovStory{z-index:60}" +
-          "#ovStory .story-box{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;background:#141634;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.5)}" +
-          "#ovStory canvas{width:100%;aspect-ratio:16/9;max-height:56vh;object-fit:contain;border-radius:12px;display:block;background:#0b0c20;cursor:pointer}" +
+          "#ovStory .story-box{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#161b29,#10141f);border:1px solid rgba(212,162,78,.28);border-radius:18px;padding:12px;box-shadow:0 20px 52px rgba(0,0,0,.6)}" +
+          "#ovStory canvas{width:100%;aspect-ratio:16/9;max-height:56vh;object-fit:contain;border-radius:12px;display:block;background:#0d1019;cursor:pointer}" +
           "#ovStory .story-cap{margin:0;min-height:2.6em;font-size:clamp(14px,3.8vw,18px);line-height:1.35;text-align:center}" +
           "#ovStory .story-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.75;gap:8px}" +
-          "#ovStory .story-dots{display:flex;gap:5px}#ovStory .story-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}#ovStory .story-dots i.on{background:#ffd36a}" +
+          "#ovStory .story-dots{display:flex;gap:5px}#ovStory .story-dots i{width:7px;height:7px;border-radius:50%;background:rgba(226,212,178,.22)}#ovStory .story-dots i.on{background:#d4a24e}" +
           "#ovStory .story-act{display:flex;gap:8px;justify-content:space-between}#ovStory .story-act .btn{min-height:44px}" +
           "#ovStory .story-list{display:flex;flex-wrap:wrap;gap:6px;max-height:50vh;overflow:auto}" +
           "@media (orientation:landscape) and (max-height:560px){#ovStory canvas{max-height:58vh}#ovStory .story-box{width:min(560px,100%);padding:8px;gap:6px}#ovStory .story-cap{min-height:0;font-size:14px}}";
@@ -268,7 +268,7 @@
           L.appendChild(b);
         });
         if (!any) { var p = document.createElement("p"); p.textContent = "Henüz izlenmiş sahne yok. Macera'ya başlayınca açılır."; L.appendChild(p); }
-        $("storyTitle").textContent = "📖 Hikâye sahneleri"; $("storyDots").replaceChildren();
+        $("storyTitle").textContent = "Hikâye sahneleri"; $("storyDots").replaceChildren();
         L.hidden = false; $("storyCanvas").hidden = true; $("storyCap").hidden = true; $("storyNext").hidden = true;
         $("storySkip").textContent = "Kapat";
         STORYP.done = null;
