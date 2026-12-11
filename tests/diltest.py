@@ -48,6 +48,11 @@ OVERFLOW_CHECK = """()=>{
 
 PROPER_TR = set()  # genel sürümde özel yer adı yok
 TR_CHARS = set("çğıöşüÇĞİÖŞÜâîû")
+# Türkçe harf içermeyen sık Türkçe sözcükler (ör. "≤ 31 hamle", "Solo listesi" bu yüzden kaçmıştı)
+TR_WORDS = {"hamle", "hamleler", "listesi", "oyun", "oyunu", "oyuna", "ve", "ile", "bir", "sonra", "devam", "kapat", "tamam",
+            "geri", "kalp", "kalbe", "yeni", "hazir", "yok", "var", "tur", "oda", "odaya", "katil", "sen", "ben", "kez", "kere",
+            "en", "son", "sana", "seni", "bana", "ama", "daha", "kadar", "yine", "hep", "gibi", "bu", "da", "de", "mi"}
+WORD_RE = re.compile(r"[A-Za-z']+")
 
 
 def tarayici_sec():
@@ -225,7 +230,7 @@ async def main():
             continue
         if any(p in m for p in PROPER_TR) and ("Level " in m or m in PROPER_TR):
             continue
-        if set(m) & TR_CHARS:
+        if set(m) & TR_CHARS or any(w.lower() in TR_WORDS and w.lower() not in ("en",) for w in WORD_RE.findall(m)):
             tr_kalan.append((d, tip, m))
 
     print(f"DIL_RAPOR esiz={len({m for (_, _, m) in sonuc})} cevrilmemis={len(tr_kalan)} tasma={len(overflows)} hata={len(errs)}")

@@ -40,7 +40,7 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium firefox webkit
       - name: Relay sağlık
-        run: curl -s --max-time 90 https://labirent-eu.onrender.com/healthz; echo
+        run: curl -s --max-time 90 https://labirent-relay.betteraligok.workers.dev/healthz; echo
       - name: Canlı test
         env:
           KL_SHOTS: canli_shots

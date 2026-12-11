@@ -1261,6 +1261,11 @@
         var fr = $("mazeFrame");
         if (fr && fr.classList.contains("is-teach")) { fr.classList.remove("is-teach"); store.edgeTip += 1; saveStore(); }
       }
+      // Klavye ya da oyun koluyla ilk hamlede de anlatım kartı kapanır (dokunmatik dizüstünde klavyeyle oynayan tahtayı görsün)
+      document.addEventListener("keydown", function (e) {
+        if ($("edgeCoach").hidden || screenGame.hidden) return;
+        if (/^(Arrow(Up|Down|Left|Right)|[wasdWASD])$/.test(e.key)) { $("edgeCoach").hidden = true; if (store.edgeTip === 0) { store.edgeTip = 1; saveStore(); } }
+      }, true);
       $("edgeCoach").addEventListener("pointerdown", function (e) {
         e.preventDefault(); e.stopPropagation();
         $("edgeCoach").hidden = true;

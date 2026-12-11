@@ -5,7 +5,8 @@ from playwright.async_api import async_playwright
 Gerçek relay + iki tarayıcı profili, hikâye bölümü:
 1) Misafir durdurur → ev sahibinde de duraklatma menüsü açılır, oyun durur (süre ilerlemez), ev sahibinin ve misafirin hamlesi işlenmez.
 2) Ev sahibi "Devam" der → iki tarafta menü kapanır, iki taraf da yürür.
-3) Ev sahibi durdurur → misafirde menü açılır; misafir devam der → ikisi sürer."""
+3) Ev sahibi durdurur → misafirde menü açılır; misafir devam der → ikisi sürer.
+4) Misafir durdurup sayfayı yeniler: döndüğünde durdurma iki tarafta sürer, misafirin "Devam"ı ikisini de bırakır."""
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _free():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
@@ -91,6 +92,24 @@ async def main():
             await g.evaluate("()=>{document.getElementById('ovPause').hidden=false;document.getElementById('pauseResume').click()}")
             await h.wait_for_function("()=>document.getElementById('ovPause').hidden && !__kl.game.paused", timeout=5000)
             check('guest_resume_releases_host', True)
+            # 4) Misafir durdurur, sonra sayfayı yeniler ve odaya döner: ev sahibi hâlâ durmuş, yeni gelen misafir de bunu görür;
+            #    misafir devam deyince ikisi sürer (yeni gelenin sıra numarası 1'den başlar, eskisiyle karışmamalı)
+            await g.evaluate("()=>document.getElementById('btnPause').click()")
+            await h.wait_for_function("()=>!document.getElementById('ovPause').hidden && __kl.game.paused", timeout=5000)
+            await g.reload(); await g.wait_for_timeout(1500)
+            await g.evaluate(HIDE)
+            await g.evaluate("()=>document.getElementById('pickDuo').click()"); await g.wait_for_timeout(600)
+            btn = await g.evaluate("()=>{const b=document.getElementById('coopInviteJoin')||document.getElementById('coopRejoin'); if(b){b.click();return b.id+'|'+b.textContent.trim()} return null}")
+            res['rejoin_button'] = btn
+            await g.wait_for_function("()=>window.__kl&&__kl.game&&__kl.game.online&&__kl.game.online.role==='guest'", timeout=15000)
+            await g.wait_for_function("()=>!document.getElementById('ovPause').hidden && __kl.game.paused", timeout=8000)
+            check('rejoined_guest_sees_pause', True)
+            check('host_still_paused_after_guest_rejoin', await h.evaluate("()=>__kl.game.paused"))
+            await g.evaluate("()=>document.getElementById('pauseResume').click()")
+            await h.wait_for_function("()=>document.getElementById('ovPause').hidden && !__kl.game.paused", timeout=6000)
+            check('rejoined_guest_resume_releases_host', True)
+            gm2 = await try_moves(g)
+            check('rejoined_guest_moves', gm2 >= 1)
             await b.close()
             res['errors'] = errs
             check('no_page_errors', not errs)

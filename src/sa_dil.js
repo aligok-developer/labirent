@@ -97,7 +97,7 @@
     [/^Yeni dünya: (.+?)( →)?$/, function (m) { return "New world: " + dilCev(m[1]) + (m[2] || ""); }],
 
     // Hedefler & Yıldızlar
-    [/^★ Buluş · ★ (.+) · ★ ≤ (.+)$/, function (m) { return "★ Meet · ★ " + dilCev(m[1]) + " · ★ ≤ " + m[2]; }],
+    [/^★ (Buluş|Kalbe ulaş) +· +★ (.+?) +· +★ ≤ (.+)$/, function (m) { return "★ " + (m[1] === "Buluş" ? "Meet" : "Reach the heart") + " · ★ " + dilCev(m[2]) + " · ★ ≤ " + dilCev(m[3]); }],
     [/^([★☆✕]) Tüm elmaslar \((\d+)\/(\d+)\)$/, function (m) { return m[1] + " All gems (" + m[2] + "/" + m[3] + ")"; }],
     [/^([★☆✕]) (.+)$/, function (m) { var r = dilCev(m[2]); return r !== m[2] ? m[1] + " " + r : null; }],
     [/^Süre ★≤(.+)$/, function (m) { return "Time ★≤" + m[1]; }],
@@ -231,6 +231,7 @@
     [/^Online: sen (.+) · arkadaşın (.+)\. Kalpte buluşun!$/, function (m) { return "Online: you " + m[1] + " · partner " + m[2] + ". Meet at the heart!"; }],
     [/^(?:🌐\s*)?Online: yalnız kendi karakterini \((.+)\) yönetirsin\. Geri al kapalı; yeniden başlatmayı ev sahibi yapar\.$/, function (m) { return "Online: you only control your character (" + m[1] + "). Undo is off; host restarts."; }],
     [/^(?:🌐\s*)?Online: yalnız kendi karakterini \((.+)\) yönetirsin\. (.+)$/, function (m) { return "Online: you only control your character (" + m[1] + "). " + dilCev(m[2]); }],
+    [/^≤ (\d+) hamle \((\d+)\)$/, function (m) { return "≤ " + m[1] + " moves (" + m[2] + ")"; }],
     [/^Oyun ikiniz için de durdu · (.+)$/, function (m) { return "The game is paused for both of you · " + dilCev(m[1]); }],
     [/^(.+) oyunu durdurdu · ikiniz için de durdu$/, function (m) { return m[1] + " paused the game · it is paused for both of you"; }],
     [/^(.+) odasına bağlanılıyor…$/, function (m) { return "Connecting to room " + m[1] + "…"; }],
