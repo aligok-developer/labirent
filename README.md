@@ -27,8 +27,12 @@ Kurallar: .md belgeler yalnız `plan/` içinde; klasör ve dosya adları küçü
 ## Derleme
 
 ```bash
-python3 tools/build.py dist      # dist/index.html (yayın) + dist/_kl_test.html (test kancalı)
+npm ci                           # bir kez: derleme araçları (esbuild, PixiJS; sürümler package.json'da sabit)
+python3 tools/build.py dist      # dist/index.html (yayın, küçültülmüş) + dist/_kl_test.html (test kancalı)
+npm run pixi                     # yalnız PixiJS sürümü değişirse: src/vendor/pixi.min.js'i yeniden üretir
 ```
+
+Hata ayıklarken küçültmesiz derleme: `KL_KUCULTME=0 python3 tools/build.py dist`.
 
 ## Test
 

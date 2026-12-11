@@ -91,10 +91,38 @@ assert hook in full
 test_hook = hook.replace('objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, gameplayStandards:', 'objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, pets: { kittens: mazeKittenTick, dog: mazeDogTick }, finish: function (ok, why) { finishMazeLevel(ok, why); }, enemies: { tick: mazeWorldExtraTick, nextStep: mazeShadowNextStep, tuning: getMazeTuning }, verifyPhysics: function (grid, start, goal, objects, duo, mode) { return verifyMazePhysics(grid, start, goal, objects, Boolean(duo), getMazeTuning(mode || "easy"), null); }, inspectPlan: function (grid, start, goal, level, mode) { return planMazeStage(grid, start, goal, level || 3, mode || "easy"); }, gameplayStandards:')
 assert test_hook != hook
 test_full = full.replace(hook, test_hook)
+# Küçültme (L15): uygulama betiği ve stiller esbuild ile küçültülür (sürüm package.json'da sabit, CI ile aynı çıktı).
+# PixiJS zaten küçük. KL_KUCULTME=0 ile kapatılabilir (hata ayıklama).
+import subprocess, shutil
+def _esbuild():
+    yol = os.path.join(ROOT, 'node_modules', '.bin', 'esbuild.cmd' if os.name == 'nt' else 'esbuild')
+    if not os.path.exists(yol):
+        sys.exit("esbuild yok: depo kökünde 'npm ci' çalıştır")
+    return yol
+def kucult(kod, loader):
+    r = subprocess.run([_esbuild(), '--loader=' + loader, '--minify', '--charset=utf8', '--legal-comments=inline', '--log-level=error'],
+                       input=kod.encode('utf-8'), capture_output=True)
+    if r.returncode: sys.exit('esbuild hatası (' + loader + '):\n' + r.stderr.decode('utf-8', 'replace'))
+    return r.stdout.decode('utf-8').strip()
+def kucult_html(html):
+    if os.environ.get('KL_KUCULTME') == '0': return html
+    def js(m):
+        kod = m.group(1)
+        if kod is pixi or kod.startswith(pixi[:200]): return m.group(0)
+        out = kucult(kod, 'js'); assert '</script' not in out
+        return '<script>' + out + '</script>'
+    def css(m):
+        out = kucult(m.group(2), 'css'); assert '</style' not in out
+        return m.group(1) + out + '</style>'
+    html = re.sub(r'<script>(.*?)</script>', js, html, flags=re.S)
+    i = html.index('</head>')
+    return re.sub(r'(<style id="[^"]+">)(.*?)</style>', css, html[:i], flags=re.S) + html[i:]
 test_path=os.path.join(OUT,'_kl_test.html')
 if os.path.basename(os.path.normpath(OUT)).lower() == 'docs':
     if os.path.exists(test_path): os.remove(test_path)
 else:
-    open(test_path,'w',encoding='utf-8').write(test_full)
-open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(full.replace(hook,''))
-print("built", len(full))
+    open(test_path,'w',encoding='utf-8').write(kucult_html(test_full))
+son = kucult_html(full.replace(hook,''))
+assert 'window.__kl={' not in son.replace(' ','')
+open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(son)
+print("built", len(full), "->", len(son))

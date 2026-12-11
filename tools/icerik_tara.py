@@ -40,14 +40,28 @@ def main():
         paths += sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, g)))
     paths = [p.replace(os.sep, "/") for p in dict.fromkeys(paths) if p.replace(os.sep, "/") not in SKIP]
     hits = 0
+    # Küçültülmüş derlemelerde (dist/docs) "icerik-izin" notları silinir: kaynakta izinli satırlarda geçen
+    # eşleşmeler kadarına izin verilir, fazlası bulgu sayılır.
+    izinli = {}
+    for g in ["src/*.js", "src/*.html", "src/*.css"]:
+        for p in glob.glob(os.path.join(ROOT, g)):
+            with open(p, encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    if "icerik-izin" in line:
+                        for m in PATTERN.finditer(line):
+                            izinli[m.group(0)] = izinli.get(m.group(0), 0) + 1
     for rel in paths:
         if rel.endswith("src/vendor") or "/vendor/" in rel:
             continue
+        kalan = dict(izinli) if rel in ("dist/index.html", "docs/index.html") else {}
         with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as fh:
             for n, line in enumerate(fh, 1):
                 if "icerik-izin" in line:
                     continue
                 for m in PATTERN.finditer(line):
+                    if kalan.get(m.group(0), 0) > 0:
+                        kalan[m.group(0)] -= 1
+                        continue
                     s = max(0, m.start() - 40)
                     print("%s:%d: …%s…" % (rel, n, line[s:m.end() + 40].strip()))
                     hits += 1
