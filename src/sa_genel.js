@@ -5,17 +5,18 @@
       (function () {
         var st = document.createElement("style");
         st.textContent = "#ovNames .nm-row{display:flex;flex-direction:column;gap:6px;margin:12px 0;text-align:left;font-weight:700}" +
-          "#ovNames .nm-row input{font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(10,12,30,.6);color:#fff;outline:none}" +
-          "#ovNames .nm-row.is-water input{border-color:#4fb6ff}#ovNames .nm-row.is-fire input{border-color:#ff9a3c}" +
-          "#ovNames .nm-row input:focus{box-shadow:0 0 0 3px rgba(255,211,77,.45)}";
+          "#ovNames .nm-row>span{display:inline-flex;align-items:center;gap:6px}" +
+          "#ovNames .nm-row input{font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(226,212,178,.22);background:#10131d;color:#f1efe9;outline:none}" +
+          "#ovNames .nm-row.is-water input{border-color:rgba(56,189,248,.65)}#ovNames .nm-row.is-fire input{border-color:rgba(239,108,53,.65)}" +
+          "#ovNames .nm-row input:focus{box-shadow:0 0 0 3px rgba(234,179,72,.35)}";
         document.head.appendChild(st);
         var ov = document.createElement("div");
         ov.id = "ovNames"; ov.className = "overlay"; ov.hidden = true;
         ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "ovNamesTitle");
         ov.innerHTML = '<div class="panel"><h2 id="ovNamesTitle">Kahramanlarına isim ver</h2>' +
           '<p class="sub">İki kahraman birlikte kalbe ulaşacak. Onlara ad verin (gerçek adınızı yazmanız gerekmez); sonra giriş ekranından da değiştirebilirsiniz.</p>' +
-          '<label class="nm-row is-water"><span>💧 Mavi kahraman</span><input id="nmFirstA" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Bulut"></label>' +
-          '<label class="nm-row is-fire"><span>🔥 Turuncu kahraman</span><input id="nmFirstB" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Güneş"></label>' +
+          '<label class="nm-row is-water"><span><svg class="ui-ic is-water" aria-hidden="true"><use href="#ui-drop"></use></svg><span>Mavi kahraman</span></span><input id="nmFirstA" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Bulut"></label>' +
+          '<label class="nm-row is-fire"><span><svg class="ui-ic is-fire" aria-hidden="true"><use href="#ui-flame"></use></svg><span>Turuncu kahraman</span></span><input id="nmFirstB" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Güneş"></label>' +
           '<div class="panel-actions"><button id="nmFirstOk" class="btn btn-gold" type="button">Başla</button></div></div>';
         document.body.appendChild(ov);
         overlays.push("ovNames");

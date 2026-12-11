@@ -88,7 +88,7 @@
         var block = document.querySelector("#ovSettings .ctl-cards");
         if (block && !$("erHand")) {
           var row = document.createElement("div"); row.className = "er-chips"; row.id = "erHand"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Yön tuşlarının yeri");
-          row.innerHTML = '<span style="align-self:center;font-size:12px;opacity:.75">Yön tuşları:</span><button type="button" data-el="sol">✋ Sol el</button><button type="button" data-el="orta">Orta</button><button type="button" data-el="sag">Sağ el 🤚</button>';
+          row.innerHTML = '<span style="align-self:center;font-size:12px;opacity:.75">Yön tuşları:</span><button type="button" data-el="sol">Sol el</button><button type="button" data-el="orta">Orta</button><button type="button" data-el="sag">Sağ el</button>';
           block.parentNode.insertBefore(row, block.nextSibling);
           Array.prototype.forEach.call(row.querySelectorAll("button"), function (b) { b.addEventListener("click", function () { store.hand = b.dataset.el; saveStore(); erApplyHand(); haptic(10); }); });
         }

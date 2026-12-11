@@ -16,3 +16,4 @@ Her yapay zekâ ajanı (Claude, Codex, Gemini, Copilot, Cursor…) işe **bu dos
 5. **Kanıt olmadan "bitti" yok:** Oyun kodu değiştiyse `bash tools/test_all.sh` tamamen ✅. Bitmiş fazı `[x]` yap, günlüğe satır ekle, "Uygulama notları" yaz (sonraki ajan kodu yeniden keşfetmesin).
 6. **Gizlilik ve lisans:** Projede gerçek kişi adı, kişisel içerik ya da telifli müzik/görsel olmaz. Kahraman adlarını oyuncu yazar (`NM()`); yeni kütüphane/varlık lisansı `plan/KUTUPHANELER.md`'ye yazılır.
 7. Kullanıcıyla **Türkçe**, kısa konuş; token ve süre dikkatli harcanır.
+8. **Git commit standardı:** Tüm commit mesajları `<Kapsam>: <Büyük harfle başlayan net Türkçe özet>` biçiminde olmalıdır (ör. `L7: Rastgele labirent fizik doğrulaması ve kalite standartları`, `Plan: Tasarım sistemi ve faz kilidi güncellendi`). Sondaki nokta kullanılmaz; İngilizce, küçük harfli özet veya ASCII Türkçe karakter (`s/c/g/o/u/i`) ile commit atılmaz.

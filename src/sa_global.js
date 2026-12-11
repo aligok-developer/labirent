@@ -110,14 +110,14 @@
       // ===================== Bölüm editörü =====================
       var ED_N = 15;
       var ED_TOOLS = [
-        { g: "Zemin", items: [{ id: "wall", t: "Duvar", e: "🧱" }, { id: "erase", t: "Sil", e: "🧽" }, { id: "start", t: "Başlangıç", e: "🚩" }, { id: "goal", t: "Kalp", e: "💗" }] },
+        { g: "Zemin", items: [{ id: "wall", t: "Duvar" }, { id: "erase", t: "Sil" }, { id: "start", t: "Başlangıç" }, { id: "goal", t: "Kalp" }] },
         { g: "Anahtar ve kapı", items: [{ id: "key:red", t: "Kırmızı anahtar" }, { id: "gate:red", t: "Kırmızı kapı" }, { id: "key:blue", t: "Mavi anahtar" }, { id: "gate:blue", t: "Mavi kapı" }, { id: "key:yellow", t: "Sarı anahtar" }, { id: "gate:yellow", t: "Sarı kapı" }, { id: "lever", t: "Şalter" }, { id: "ldoor", t: "Şalter kapısı" }] },
         { g: "Engeller", items: [{ id: "fire", t: "Alev" }, { id: "water", t: "Su" }, { id: "lava", t: "Lav" }, { id: "poison", t: "Zehir" }, { id: "ice", t: "Buz" }, { id: "crumble", t: "Çatlak zemin" }, { id: "belt:r", t: "Bant →" }, { id: "belt:l", t: "Bant ←" }, { id: "belt:u", t: "Bant ↑" }, { id: "belt:d", t: "Bant ↓" }] },
         { g: "Işık ve portal", items: [{ id: "emitter:r", t: "Işık →" }, { id: "emitter:l", t: "Işık ←" }, { id: "emitter:u", t: "Işık ↑" }, { id: "emitter:d", t: "Işık ↓" }, { id: "mirror", t: "Ayna (tekrar dokun: döndür)" }, { id: "detector", t: "Dedektör" }, { id: "lgate", t: "Işık kapısı" }, { id: "portal", t: "Portal girişi" }, { id: "portalout", t: "Portal çıkışı" }] },
         { g: "Ödüller", items: [{ id: "shard", t: "Elmas" }, { id: "chest", t: "Sandık" }, { id: "gkey", t: "Altın anahtar" }, { id: "boots", t: "Hız ayakkabısı" }, { id: "guitar", t: "Gitar" }] }
       ];
       var ED_THEMES = ["temple", "crystal", "duo", "rock", "ankara", "ice", "forest", "portal", "chaos", "heart"];
-      var ED_THEME_NAMES = { temple: "🔥 Tapınak", crystal: "🔮 Kristal", duo: "👫 İkimiz", rock: "🎸 Rock", ankara: "🐈 Şehir", ice: "❄️ Buz", forest: "🌲 Orman", portal: "🌀 Portal", chaos: "⚡ Kaos", heart: "🎂 Kalp" };
+      var ED_THEME_NAMES = { temple: "Tapınak", crystal: "Kristal", duo: "İkimiz", rock: "Rock", ankara: "Şehir", ice: "Buz", forest: "Orman", portal: "Portal", chaos: "Kaos", heart: "Kalp" };
       var DIRV = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] };
       var ed = null, edTool = "wall", lastCustom = null, edPainting = null;
       var ED_KEY = SAVE_KEY + ".editor";
@@ -146,15 +146,24 @@
         if (p[0] === "portal") return { type: "portal" };
         return { type: p[0] };
       }
-      var ED_EMOJI = { water: "💧", ice: "🧊", portal: "🌀", portalout: "⭕", fire: "🔥" };
+      var ED_CUSTOM_SVG = {
+        erase: '<svg viewBox="0 0 32 32"><rect x="6" y="13" width="18" height="10" rx="2.5" transform="rotate(-28 15 18)" fill="#d6c29f" stroke="#f5ebd4" stroke-width="1.5"/><path d="M9 24h14" stroke="#9aa4b8" stroke-width="2" stroke-linecap="round"/></svg>',
+        start: '<svg viewBox="0 0 32 32"><path d="M9 5v22" stroke="#f3ecdc" stroke-width="2.4" stroke-linecap="round"/><path d="M9 6l15 4.5-15 5z" fill="#e85872" stroke="#ffd2da" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+        goal: '<svg viewBox="0 0 32 32"><path d="M16 27S5 19.5 5 11.5C5 7.8 7.9 5 11.4 5c2.2 0 3.7 1.1 4.6 2.6C16.9 6.1 18.4 5 20.6 5 24.1 5 27 7.8 27 11.5 27 19.5 16 27 16 27z" fill="#ec5685" stroke="#ffd0e0" stroke-width="1.5"/></svg>',
+        water: '<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="6" fill="#2376ba" stroke="#7dd3fc" stroke-width="1.5"/><path d="M7 13c2.5-2 5.5-2 8 0s5.5 2 8 0M8 20c2-1.6 4.5-1.6 6.5 0s4.5 1.6 6.5 0" fill="none" stroke="#c8ecff" stroke-width="2" stroke-linecap="round"/></svg>',
+        ice: '<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5" fill="#9bd7f2" stroke="#ebfbff" stroke-width="1.5"/><path d="M8 23L22 9M14 25l10-10M7 14l7-7" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".82"/></svg>',
+        portal: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#2c1d4c" stroke="#c084fc" stroke-width="2"/><circle cx="16" cy="16" r="6.5" fill="none" stroke="#e9d5ff" stroke-width="1.8" stroke-dasharray="6 3"/><circle cx="16" cy="16" r="2.5" fill="#f5d0fe"/></svg>',
+        portalout: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5" fill="none" stroke="#a78bfa" stroke-width="2.2"/><circle cx="16" cy="16" r="5" fill="none" stroke="#ddd6fe" stroke-width="1.6"/></svg>'
+      };
       function edObjHtml(o) {
+        if (o && ED_CUSTOM_SVG[o.type]) return ED_CUSTOM_SVG[o.type];
         var h = "";
         try { h = mazeObjSvg(o.type, o) || MAZE_OBJ_SVG[o.type] || ""; } catch (error) { h = ""; }
-        return h || ('<span class="ed-emo">' + (ED_EMOJI[o.type] || "•") + "</span>");
+        return h || '<span class="ed-emo">•</span>';
       }
       function edToolIcon(id) {
         if (id === "wall") return '<i class="ed-wallico"></i>';
-        if (id === "erase" || id === "start" || id === "goal") return "";
+        if (ED_CUSTOM_SVG[id]) return ED_CUSTOM_SVG[id];
         return edObjHtml(edObjFromTool(id));
       }
       function openEditor() {
