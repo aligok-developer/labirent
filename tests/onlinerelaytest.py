@@ -11,7 +11,7 @@ def _free():
 RP, WP = _free(), _free()
 D = tempfile.mkdtemp(prefix="klrelay_")
 _html = open(os.path.join(ROOT, "dist", "_kl_test.html"), encoding="utf-8").read()
-_html = _html.replace("wss://labirent-eu.onrender.com", "ws://127.0.0.1:%d" % RP).replace("https://labirent-eu.onrender.com/healthz", "http://127.0.0.1:%d/healthz" % RP).replace("wss://labirent.onrender.com", "ws://127.0.0.1:%d" % RP).replace("https://labirent.onrender.com/healthz", "http://127.0.0.1:%d/healthz" % RP)
+_html = _html.replace("wss://labirent-relay.betteraligok.workers.dev", "ws://127.0.0.1:%d" % RP).replace("https://labirent-relay.betteraligok.workers.dev/healthz", "http://127.0.0.1:%d/healthz" % RP).replace("wss://labirent-eu.onrender.com", "ws://127.0.0.1:%d" % RP).replace("https://labirent-eu.onrender.com/healthz", "http://127.0.0.1:%d/healthz" % RP).replace("wss://labirent.onrender.com", "ws://127.0.0.1:%d" % RP).replace("https://labirent.onrender.com/healthz", "http://127.0.0.1:%d/healthz" % RP)
 open(os.path.join(D, "index.html"), "w", encoding="utf-8").write(_html)
 INIT = """
 window.__klNoRtc=true; // bu test relay yolunu ölçer; doğrudan bağlantı: tests/onlinep2ptest.py
