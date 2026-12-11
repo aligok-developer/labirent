@@ -218,8 +218,9 @@
         var first = heroes[0].marker.getBoundingClientRect(), cell = Math.max(8, first.width);
         var pad = Math.ceil(cell * 1.4); HD.padNow = pad;
         var cssW = Math.ceil(gr.width + pad * 2), cssH = Math.ceil(gr.height + pad * 2);
-        layer.style.left = (-pad - mazeGrid.clientLeft) + "px"; layer.style.top = (-pad - mazeGrid.clientTop) + "px";
-        layer.style.width = cssW + "px"; layer.style.height = cssH + "px";
+        // L15: önce bütün ölçümler (kahraman konumları dahil), sonra yazma. Katman stili her karede yazılınca
+        // hemen ardından gelen kahraman ölçümü tarayıcıyı her karede düzeni yeniden hesaplamaya zorluyordu.
+        var layerCss = [(-pad - mazeGrid.clientLeft) + "px", (-pad - mazeGrid.clientTop) + "px", cssW + "px", cssH + "px"];
         var W = Math.round(cssW * dpr), H = Math.round(cssH * dpr);
         var list = heroes.map(function (h) {
           var r = h.marker.getBoundingClientRect();
@@ -230,6 +231,11 @@
           return { h: h, a: a, cx: cx, cy: cy, cell: r.width || cell, look: hdHeroLook(h.type), light: HD_DEF[h.type].light, current: current };
         });
         list.sort(function (p, q) { return p.cy - q.cy; });
+        var lk = layerCss.join(",");
+        if (HD.layerCss !== lk || layer.style.width !== layerCss[2]) {
+          HD.layerCss = lk;
+          layer.style.left = layerCss[0]; layer.style.top = layerCss[1]; layer.style.width = layerCss[2]; layer.style.height = layerCss[3];
+        }
         HD.dust = HD.dust.filter(function (d) { d.t += dt; return d.t < d.life; });
         hdAmbient(dt, cssW, cssH, pad, now);
         try { hdLightmap(list, cssW, cssH, pad, now); hdNear(list, pad); } catch (error) {}
