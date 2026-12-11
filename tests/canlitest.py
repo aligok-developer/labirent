@@ -15,7 +15,7 @@ import argparse, asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
 
 SITE = os.environ.get("KL_SITE", "https://aligok-developer.github.io/labirent/")
-HEALTH = os.environ.get("KL_HEALTH", "https://labirent-eu.onrender.com/healthz")
+HEALTH = os.environ.get("KL_HEALTH", "https://labirent-relay.betteraligok.workers.dev/healthz")
 SHOTS = os.environ.get("KL_SHOTS", "canli_shots")
 SNAP = "()=>[...document.querySelectorAll('#mazeGrid .maze-actor')].map(a=>a.style.getPropertyValue('--ax')+','+a.style.getPropertyValue('--ay')).join('|')"
 CHIP = "()=>{const c=document.getElementById('netChip');return c&&!c.hidden?c.innerText.replace(/\\s+/g,' '):''}"

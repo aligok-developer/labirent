@@ -12108,10 +12108,9 @@ window.KLZZFX = (function () {
         return s;
       }
       var roomApiPromise = null;
-      // Relay: Render Frankfurt (Türkiye'den ~50 ms; uyumasın diye kendi kendine istek atar). Eski Oregon servisi
-      // (labirent.onrender.com) eski paketler için açık kalır ama uyur.
-      var SIGNAL_URL = "wss://labirent-eu.onrender.com";
-      var SIGNAL_WAKE_URL = "https://labirent-eu.onrender.com/healthz", signalWakePromise = null, signalWakeAt = 0;
+      // Relay: Cloudflare Workers + Durable Objects (sıfır uyku, Türkiye kenar sunucusu ~40 ms).
+      var SIGNAL_URL = "wss://labirent-relay.betteraligok.workers.dev";
+      var SIGNAL_WAKE_URL = "https://labirent-relay.betteraligok.workers.dev/healthz", signalWakePromise = null, signalWakeAt = 0;
       // Arka planda sessiz ısıtma: bağlantıyı ASLA bloklamaz (WebSocket doğrudan açılır).
       function wakeSignalServer() {
         if (signalWakePromise && Date.now() - signalWakeAt < 60 * 1000) return signalWakePromise;

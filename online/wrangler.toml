@@ -2,6 +2,9 @@ name = "labirent-relay"
 main = "cf_worker.js"
 compatibility_date = "2026-12-01"
 
+[observability]
+enabled = true
+
 [durable_objects]
 bindings = [
   { name = "MAZE_ROOM", class_name = "MazeRoom" }
