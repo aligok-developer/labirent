@@ -93,6 +93,9 @@
           x.restore();
         }
         var armL = cheer ? 2.5 + Math.sin(a.cheer * 15) * .2 : -armSw + .12, armR = cheer ? -2.5 - Math.sin(a.cheer * 15) * .2 : armSw - .12;
+        // L18.2 sahne pozları: yönetmen kol açısını verebilir (yalnız hikâye sahnelerinde dolu; oyunda boş)
+        if (a.kolL != null) armL = a.kolL;
+        if (a.kolR != null) armR = a.kolR;
         if (side) arm(-s * .02, a.face > 0 ? -armSw * .9 : armSw * .9, false);
         else arm(-s * .19, armL, true);
         // ---- etek / cüppe eteği ----
@@ -134,25 +137,29 @@
         var head = function () { x.beginPath(); x.ellipse(hx, hy, s * .275, s * .255, 0, 0, 7); };
         part(head, look.skin, skinD, hx + s * .3, hy + s * .22, s * .24);
         var fx = side ? a.face * s * .06 : lookX * s * .04;
+        // L18.2 yüz ifadesi (yalnız hikâye sahnelerinde dolu): sevinc, mutlu, uzgun, saskin, kizgin, kararli, utangac; a.agiz 0–1 konuşma
+        var ifd = a.ifade || "", happyE = cheer || ifd === "sevinc", agiz = a.agiz || 0;
+        var bt = ifd === "kizgin" ? .022 : ifd === "kararli" ? .01 : ifd === "uzgun" ? -.018 : ifd === "utangac" ? -.008 : 0;
+        var bUp = ifd === "saskin" ? s * .032 : ifd === "uzgun" ? s * .008 : 0;
         if (!back) {
           // kulaklar
           if (!side) { x.fillStyle = look.skin; [-1, 1].forEach(function (k) { x.beginPath(); x.ellipse(k * s * .27, hy + s * .03, s * .04, s * .055, 0, 0, 7); x.fill(); x.stroke(); }); part(head, look.skin, skinD, hx + s * .3, hy + s * .22, s * .24); }
           // yanaklar
-          x.fillStyle = "rgba(255,120,150,.45)";
-          [-1, 1].forEach(function (k) { if (side && k !== a.face) return; x.beginPath(); x.ellipse(fx + k * s * .165, hy + s * .085, s * .05, s * .028, 0, 0, 7); x.fill(); });
+          x.fillStyle = ifd === "utangac" ? "rgba(255,90,130,.75)" : "rgba(255,120,150,.45)";
+          [-1, 1].forEach(function (k) { if (side && k !== a.face) return; x.beginPath(); x.ellipse(fx + k * s * .165, hy + s * .085, s * .05 * (ifd === "utangac" ? 1.3 : 1), s * .028, 0, 0, 7); x.fill(); });
           // gözler
           var ey = hy + s * .02, ex = s * .105;
           [-1, 1].forEach(function (k) {
             if (side && k !== a.face) return;
             var cx = fx + k * ex * (side ? .7 : 1);
-            if (a.blink > 0 || (cheer && !wince)) {
+            if (a.blink > 0 || (happyE && !wince)) {
               x.strokeStyle = O; x.lineWidth = lw * 1.1; x.beginPath();
-              if (cheer) { x.moveTo(cx - s * .045, ey + s * .01); x.quadraticCurveTo(cx, ey - s * .05, cx + s * .045, ey + s * .01); }
+              if (happyE) { x.moveTo(cx - s * .045, ey + s * .01); x.quadraticCurveTo(cx, ey - s * .05, cx + s * .045, ey + s * .01); }
               else { x.moveTo(cx - s * .045, ey); x.quadraticCurveTo(cx, ey + s * .025, cx + s * .045, ey); }
               x.stroke(); return;
             }
             if (wince) { x.strokeStyle = O; x.lineWidth = lw * 1.1; x.beginPath(); x.moveTo(cx - s * .04 * k, ey - s * .03); x.lineTo(cx + s * .035 * k, ey); x.lineTo(cx - s * .04 * k, ey + s * .03); x.stroke(); return; }
-            var ek = soft ? 1.16 : 1;
+            var ek = (soft ? 1.16 : 1) * (ifd === "saskin" ? 1.22 : 1);
             x.fillStyle = O; x.beginPath(); x.ellipse(cx, ey, s * .052 * ek, s * .07 * ek, 0, 0, 7); x.fill();
             var gi = x.createLinearGradient(0, ey - s * .06, 0, ey + s * .06); gi.addColorStop(0, hdShade(eyeC, -.35)); gi.addColorStop(1, hdShade(eyeC, .25));
             x.fillStyle = gi; x.beginPath(); x.ellipse(cx + lookX * s * .012, ey + s * .008 * ek, s * .038 * ek, s * .054 * ek, 0, 0, 7); x.fill();
@@ -163,11 +170,17 @@
           });
           // kaşlar
           x.strokeStyle = hairD; x.lineWidth = lw * .95;
-          [-1, 1].forEach(function (k) { if (side && k !== a.face) return; var cx = fx + k * ex * (side ? .7 : 1), by = hy - s * .085 - (cheer ? s * .02 : 0); x.beginPath(); x.moveTo(cx - s * .04, by + (wince ? k * s * .012 : 0)); x.quadraticCurveTo(cx, by - s * .018, cx + s * .04, by - (wince ? k * s * .012 : 0)); x.stroke(); });
+          [-1, 1].forEach(function (k) { if (side && k !== a.face) return; var cx = fx + k * ex * (side ? .7 : 1), by = hy - s * .085 - (cheer ? s * .02 : 0) - bUp, ib = (k < 0 ? -bt : bt) * s; x.beginPath(); x.moveTo(cx - s * .04, by + (wince ? k * s * .012 : 0) + ib); x.quadraticCurveTo(cx, by - s * .018, cx + s * .04, by - (wince ? k * s * .012 : 0) - ib); x.stroke(); });
           // ağız
           x.strokeStyle = O; x.lineWidth = lw * .9;
           var mx = fx + (side ? a.face * s * .03 : 0), my = hy + s * .115;
-          if (cheer) { x.fillStyle = "#b8324f"; x.beginPath(); x.moveTo(mx - s * .05, my - s * .01); x.quadraticCurveTo(mx, my + s * .075, mx + s * .05, my - s * .01); x.closePath(); x.fill(); x.stroke(); x.fillStyle = "#ff8fa8"; x.beginPath(); x.ellipse(mx, my + s * .03, s * .022, s * .012, 0, 0, 7); x.fill(); }
+          if (agiz > .05 && !cheer) { x.fillStyle = "#b8324f"; x.beginPath(); x.ellipse(mx, my + s * .008, s * (ifd === "saskin" ? .022 : .03), s * (.006 + .03 * agiz), 0, 0, 7); x.fill(); x.stroke(); }
+          else if (ifd === "saskin") { x.fillStyle = "#b8324f"; x.beginPath(); x.ellipse(mx, my + s * .01, s * .02, s * .028, 0, 0, 7); x.fill(); x.stroke(); }
+          else if (ifd === "uzgun") { x.beginPath(); x.moveTo(mx - s * .032, my + s * .018); x.quadraticCurveTo(mx, my - s * .016, mx + s * .032, my + s * .018); x.stroke(); }
+          else if (ifd === "kizgin") { x.beginPath(); x.moveTo(mx - s * .03, my + s * .012); x.lineTo(mx + s * .03, my + s * .006); x.stroke(); }
+          else if (ifd === "kararli") { x.beginPath(); x.moveTo(mx - s * .03, my); x.quadraticCurveTo(mx + s * .005, my + s * .016, mx + s * .036, my - s * .012); x.stroke(); }
+          else if (ifd === "mutlu" || ifd === "utangac") { x.beginPath(); x.moveTo(mx - s * .042, my - s * .008); x.quadraticCurveTo(mx, my + s * .042, mx + s * .042, my - s * .008); x.stroke(); }
+          else if (cheer || ifd === "sevinc") { x.fillStyle = "#b8324f"; x.beginPath(); x.moveTo(mx - s * .05, my - s * .01); x.quadraticCurveTo(mx, my + s * .075, mx + s * .05, my - s * .01); x.closePath(); x.fill(); x.stroke(); x.fillStyle = "#ff8fa8"; x.beginPath(); x.ellipse(mx, my + s * .03, s * .022, s * .012, 0, 0, 7); x.fill(); }
           else if (wince) { x.beginPath(); x.moveTo(mx - s * .03, my + s * .01); x.lineTo(mx - s * .01, my - s * .005); x.lineTo(mx + s * .01, my + s * .01); x.lineTo(mx + s * .03, my - s * .005); x.stroke(); }
           else if (a.moving) { x.fillStyle = "#b8324f"; x.beginPath(); x.ellipse(mx, my + s * .005, s * .018, s * .014, 0, 0, 7); x.fill(); x.stroke(); }
           else { x.beginPath(); x.moveTo(mx - s * .03, my - s * .005); x.quadraticCurveTo(mx, my + s * .025, mx + s * .03, my - s * .005); x.stroke(); }

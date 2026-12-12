@@ -1,6 +1,7 @@
-# Hikâye kitabı — "Unutkan Gölge" (Faz L18.1, sürüm 2)
+# Hikâye kitabı — "Unutkan Gölge" (Faz L18.1, sürüm 3)
 
-> Durum: **taslak v2, kullanıcı onayı bekliyor** (12 Aralık 2026, Claude). v1'e kullanıcının iki düzeltmesi işlendi: (1) hikâye Sezon 1'in 1. bölümünden başlar; (2) **tek bir hikâye** vardır: tek başına (karakter değiştirerek) ya da arkadaşla oynansın, 1. bölümden 200. bölüme aynı hikâye akar. Kullanıcı ayrıca dört ana önerinin (karakterler, köprü, animasyon, dünyalar) "daha da iyi" hâle getirilmesini istedi: hepsi bu sürümde derinleştirildi.
+> **v3 (13 Aralık 2026):** kullanıcı her bölüme özgü, çizgi roman okur gibi bir hikâye akışı istedi. Anlatım **Storyteller** (bölüm bölüm çizgi roman sayfaları) ve **Gorogoa** (yazısız, yalnız resim ve panel geçişleriyle anlatım) örnek alınarak, bölüm ilerleyişi **PocketGamer.biz** bulmaca ilkeleriyle (hızlı görünür ilerleme, cezasız hata, sonraki bölüme zahmetsiz başlama) kurulur: bkz. **Bölüm 10**. Bölüm 0–9 geçerli kalır (hikâye, karakterler, dünyalar, sahne dili); 10, her bölümün kendi sayfasını ekler.
+> Önceki durum: **taslak v2, kullanıcı onaylandı** (12 Aralık 2026, Claude). v1'e kullanıcının iki düzeltmesi işlendi: (1) hikâye Sezon 1'in 1. bölümünden başlar; (2) **tek bir hikâye** vardır: tek başına (karakter değiştirerek) ya da arkadaşla oynansın, 1. bölümden 200. bölüme aynı hikâye akar. Kullanıcı ayrıca dört ana önerinin (karakterler, köprü, animasyon, dünyalar) "daha da iyi" hâle getirilmesini istedi: hepsi bu sürümde derinleştirildi.
 > Bu belge hikâyenin, karakterlerin ve **sahne/animasyon dilinin** tek kaynağıdır. Kod: `src/sa_story.js` (metinler), `src/sa_sinema.js` (sahne motoru), `src/sa_tepki.js` (balonlar).
 
 ## 0. Kurallar
@@ -167,3 +168,39 @@ Her sahne bir **zaman çizelgesi** olarak yazılır: `t` anında kim ne yapar (`
 3. **L18.3** bölüm içi replikler.
 4. **L18.4** Gölge'nin bölümlerde görünmesi + doruk bölümler.
 5. **L18.5** (isteğe bağlı) ortak küçük seçimler.
+
+## 10. Bölüm sayfaları (v3): her bölüm bir çizgi roman sayfası
+
+Kullanıcı kararı (13 Aralık): hikâye **ilk kaynak (Storyteller)** ve **üçüncü kaynak (Gorogoa)** gibi anlatılır; bölüm ilerleyişi **PocketGamer.biz** ilkeleriyle sürer. Özgünlük kuralı (0.1) bu oyunlar için de geçerli: yalnız anlatım tekniği örnek alınır; sahne, karakter, çizim, bulmaca kopyalanmaz.
+
+### 10a. Örnek alınan teknik → bizdeki karşılığı
+| Kaynak | Teknik | Labirent'te |
+|---|---|---|
+| Storyteller | Hikâye bölümlere (chapter) ayrılmış, her bölüm birkaç sayfa, her sayfa birkaç panel; sayfa bitince "tamam" hissi. | **Hikâye Kitabı:** 20 dünya = 20 bölüm, her oyun bölümü = 1 sayfa (200 sayfa). Sayfa 3 panel. Kitap ekranında sayfalar dolar. |
+| Storyteller | Oyuncu panele parça koyarak hikâyeyi tamamlar. | Dünya başına 1 kez (5. sayfa, Gölge bölümü) **panel seçimi**: 2–3 resim karosundan birini panele sürükle; yanlışı yok, her seçim tatlı bir sonuç verir (cezasız). |
+| Gorogoa | Söz yok; hikâye resim, hareket ve **panelden panele geçiş** ile anlatılır; bir panelin ayrıntısına yakınlaşınca o ayrıntı yeni sahne olur. | Sayfalar **yazısız**: balonlarda yalnız resim simgesi (harita, yıldız, kalp, soru, ünlem, nota, Gölge'nin anı ışığı). Okuma bilmeyen çocuk da anlar, 200 sayfada çeviri yükü yok. **İmza geçiş:** son panelde kamera mavinin haritasına (ya da anı ışığına) yakınlaşır, haritanın çizgileri labirentin duvarına dönüşür → bölüm başlar. Hikâyeden oyuna yükleme ekranı hissi olmadan geçilir. |
+| PocketGamer.biz | Hızlı ve görünür ilerleme. | Sayfa ikiye bölünür: **2 panel bölümden önce, 3. panel (sonuç) bölüm bitince ödül olarak açılır.** Anı geri döner, anı albümüne eklenir, kitapta sayfa dolar, "Bölüm 3 · 4/10" ilerlemesi görünür. |
+| PocketGamer.biz | Hata cezasız, yeniden deneme hemen. | Bölüm tekrarında, yanlışta, geri almada hikâye **tekrar gösterilmez**; hiçbir panel kaybı/ceza anlatmaz. |
+| PocketGamer.biz | Sonraki bölüme başlamak zahmetsiz. | Bölüm öncesi paneller **en çok 6–8 sn**, kendiliğinden akar, dokununca hızlanır, ⏭ ile atlanır; bir kez görülen sayfa bir daha kendiliğinden açılmaz (kitaptan yeniden izlenir). Ödül panelinin üstünde doğrudan **Sonraki ▶**. Konuşmalı büyük sahneler (44 sahne, Bölüm 9) yalnız dünya başı ve sonunda (10 bölümde bir). Hikâye ayarı kapalıysa hiçbiri çıkmaz. |
+
+### 10b. Her bölümün kancası: Gölge'nin aldığı küçük anı
+- Her bölümde Gölge iki kahramandan **bir küçük anı** kapar (ör. turuncunun kahkahası, haritadaki bir yol, beşlik sesi, bir şarkının nakaratı, ilk kar tanesi). Anı, o bölümün labirent kalbinde bekler.
+- **Panel 1:** kahramanlar o anıyı yaşıyor (dünyanın dekorunda, 1–2 sn'lik hareket). **Panel 2:** Gölge'nin gölgesi süzülür, anı ışığı kopar ve labirente kaçar; kahramanlar birbirine bakar (ünlem/soru balonu) → haritaya yakınlaşma → bölüm.
+- **Panel 3 (ödül):** anı ışığı geri gelir, kahramanlar onu yeniden yaşar; çoğu sayfada Gölge'nin o anıya **tepkisi** (taklit eder, gülümser, utanıp kaçar). 200 anı **Anı Albümü**nde birikir (çocuklar biriktirmeyi sever; tek başına da arkadaşla da aynı albüm).
+- Anılar dünyanın duygusuna bağlıdır (Bölüm 5 tablosu): 6. dünyada anılar soğuk ve kırık (kavga), 7. dünyada barışma anıları. Böylece 10 sayfa, dünyanın büyük sahnesine doğru yükselir.
+
+### 10c. Dünya içindeki 10 sayfanın kalıbı
+1 giriş (büyük sahne sonrası ilk sayfa, kuralı gösteren hareket) · 2–4 yükseliş (kural + atışma + anı) · **5 Gölge sayfası** (Bölüm 5'teki Gölge anı; panel seçimi burada) · 6–8 zorlaşma · 9 gerilim (doruğa bakış) · 10 doruk (sonra büyük dünya-sonu sahnesi). Her sayfanın verisi kısa: `{dunya, sayfa, ani:{ikon, ad TR/EN}, p1, p2, p3}`; her panel = sahne yönetmeninin (`sa_sahne.js`) birkaç saniyelik küçük betiği (dekor, kamera çerçevesi, oyuncu pozları, simge balonu, Gölge hareketi). Dekor ve eşyalar dünya başına ortak.
+
+### 10d. Gölge'nin oyunculuğu (kullanıcı: "gölgenin hareketleri, animasyonları, replikleri gelişmeli")
+- **Hareket dili:** uzar/kısalır, eriyip yere yayılır, kapı aralığından süzülür, 3–4 küçük gölgeye bölünüp yeniden birleşir, ışıktan kaçarken kenarları titrer; mutlu olunca hafifçe zıplar, kenarlarından küçük mor kıvılcım çıkar.
+- **Yüz:** iki parlak göz + kaş gibi duman kıvrımı; meraklı (gözler büyür, başını yana eğer), yaramaz (göz kırpar), mahcup (gözler aşağı, küçülür), yalnız (gözler kısılır, rengi solar), sevinç (gözler yay olur).
+- **Taklit şakası (her dünyada en az 2 sayfa):** kahramanların hareketini yarım saniye geç ve beceriksizce taklit eder (beşliği kendi kendine yapar, haritayı ters tutar, turuncu gibi zıplayıp düşer).
+- **Replik:** sayfalarda yazı yok, Gölge balonu yalnız simge (yarım silik yıldız, soru, kırık kalp…). Büyük sahnelerde fısıltı ve **yankı**: son kelimeyi tekrarlar ("…birlikte… birlikte…"); IV. perdede yankı kaybolur, tam cümle kurar (yay: unutkan → hatırlayan).
+- **Görsel yay** Bölüm 3'teki gibi (mor/titrek → koyu → gri → pembe → yıldız); her sayfa Gölge'yi o dünyanın renginde çizer.
+
+### 10e. Uygulama
+- **L18.2b prototip (hazır, 13 Aralık; canlıda `?prototip=sayfa1`, `sayfa2`, `kitap`):** 1. ve 2. bölüm sayfaları (anı kancası, yazısız simge balonlar, haritaya yakınlaşıp labirente geçiş, bölüm sonu ödül paneli, Hikâye Kitabı ekranında 2 sayfa, Gölge'nin yeni hareketleri) → kullanıcı onayı.
+- Onaydan sonra: 1. dünyanın 10 sayfası → kullanıcı görür → kalan 190 sayfa dünya dünya (her dünya bir teslim, TR+EN anı adları) + 44 büyük sahne.
+- Ölçüt: bölüm öncesi süre ≤ 8 sn; kare süresi p95 < 4 ms; telefon dikeyde paneller okunur; çocuk okumadan sayfayı anlatabilmeli (kullanıcı testi).
+
