@@ -2033,6 +2033,11 @@
             var dpos = dtr[Math.min(behind, dtr.length - 1)] || heroPos(g.dog.hero);
             board.dog.style.setProperty("--wx", dpos.x);
             board.dog.style.setProperty("--wy", dpos.y);
+            // L17.6: kahraman çizimi kareden uzun; köpek tam arkasında (özellikle üst karede) gövdenin altında kalıyordu.
+            // Yürüyüş yönüne dik olarak kare içinde yana kayar: dikey yürüyüşte sağa, yatayda biraz öne (aşağı).
+            var dhp = heroPos(g.dog.hero), ddx = dhp.x - dpos.x, ddy = dhp.y - dpos.y;
+            board.dog.style.setProperty("--pox", ddx && !ddy ? 0 : .34);
+            board.dog.style.setProperty("--poy", ddx && !ddy ? .16 : 0);
             board.dog.classList.remove("is-hidden");
           } else board.dog.classList.add("is-hidden");
         }

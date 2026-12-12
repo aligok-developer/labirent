@@ -82,6 +82,10 @@
     // Hikâye başlığı: "⚙️ Çark Atölyesi · Başlangıç"
     [/^([^\sA-Za-z0-9ÇĞİÖŞÜçğıöşü]+) (.+) · (Başlangıç|Son)$/, function (m) { return m[1] + " " + dilCev(m[2]) + " · " + (m[3] === "Başlangıç" ? "Beginning" : "End"); }],
 
+    // Anı kartları (L17.4): "🏰 Kalbin Sarayı · Anı 20/20", "Kalbin Sarayı · 3/10"
+    [/^([^\sA-Za-z0-9ÇĞİÖŞÜçğıöşü]+) (.+) · Anı (\d+)\/20$/, function (m) { return m[1] + " " + dilCev(m[2]) + " · Memory " + m[3] + "/20"; }],
+    [/^(.+) · (\d+)\/10$/, function (m) { var r = dilCev(m[1]); return r === m[1] ? null : r + " · " + m[2] + "/10"; }],
+
     // Bölüm kartları / HUD / sonuç
     [/^Bölüm (\d+), (.+), (\d+) yıldız$/, function (m) { return "Level " + m[1] + ", " + dilCev(m[2]) + ", " + m[3] + " stars"; }],
     [/^Bölüm (\d+)\/(\d+) · ★ (\d+)\/(\d+)$/, function (m) { return "Level " + m[1] + "/" + m[2] + " · ★ " + m[3] + "/" + m[4]; }],
