@@ -34,6 +34,16 @@ def surum(html):
     return m and m.group(1)
 
 
+async def yokla(pg, ifade, beklenen, sure=15):
+    for _ in range(int(sure / .25)):
+        try:
+            if await pg.evaluate(ifade) == beklenen: return True
+        except Exception:
+            pass  # sayfa yenileniyor
+        await pg.wait_for_timeout(250)
+    return False
+
+
 async def main():
     res = {}
     html = open(os.path.join(DIST, "index.html"), encoding="utf-8").read()
@@ -75,9 +85,11 @@ async def main():
         v3 = "fedcba654321"
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(html.replace(v1, v3))
         await pg.evaluate("(v)=>window.klSurumDenetle(v)", v3)
-        await pg.wait_for_timeout(2500)
-        res["el_sikisma_yeniledi"] = await pg.evaluate("()=>document.querySelector('meta[name=kl-surum]').content") == v3
+        # sayfa kendini yeniler: sabit bekleme yerine yenileme bitene kadar yokla (yavaş makinede 2,5 sn yetmiyordu,
+        # yenilenen sayfayı okumak "Execution context was destroyed" hatası veriyordu)
+        res["el_sikisma_yeniledi"] = await yokla(pg, "()=>document.querySelector('meta[name=kl-surum]').content", v3)
         # aynı sürüm bildirilirse hiçbir şey olmaz
+        await pg.wait_for_load_state("load")
         await pg.evaluate("(v)=>window.klSurumDenetle(v)", v3); await pg.wait_for_timeout(500)
         res["ayni_surumde_sessiz"] = await pg.evaluate("()=>document.querySelector('meta[name=kl-surum]').content") == v3
         # yerelde ?sw=1 olmadan kayıt yok (testler ve paketler etkilenmez)
