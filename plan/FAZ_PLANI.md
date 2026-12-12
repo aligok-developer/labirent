@@ -17,8 +17,8 @@
 0. **`[~] Faz L17 — Kalan işler listesi (kullanıcı onayı 12 Aralık 2026, bu sırayla):** L17.1 kullanıcı denemesi (durak/harita/yürüme, online durak) · **L17.2 sinematik hikâye (= L16-5)** · L17.3 karakterleri canlandırma (boşta küçük hareketler, iki kahramanın birbirine tepkisi, online ifade çarkı) · L17.4 anı kartları (`C2`) · L17.5 gerçek cihazda kare hızı ölçümü · L17.6 köpeği kahramanın yanına alma · L17.7 D1–D3 mağaza paketleri ve gerçek `.exe` (kullanıcı kararıyla bekliyor) · L17.8 ileride: parlama/bulanıklık, kalite kademeleri (Ertelenen teknik işler). Ayrıntı: Bölüm 4, L17.
 1. **`[ ] Faz D1–D3` — kullanıcı kararıyla bekletiliyor (11 Aralık: "iOS ve Android, öncesi kusursuz olana kadar beklesin").** Önce `L14` (kusursuzluk turu) sürer. — Android Studio cihaz doğrulaması, `@capacitor/assets` uygulama simgesi ve imzalı AAB / mağaza paketi + Linux/macOS `webkittest.py` & gerçek Windows `.exe` testi (kullanıcı / yerel cihaz ortamında).
 2. **`[~] Faz L15 — Hız ve gecikme` (kullanıcı kararı 11 Aralık: "bundan sonrası tamamen hız; oyuncu fark etmese bile en iyisini yapıyoruz").** Ayrıntı ve sıra: Bölüm 4, L15. (Hazır galeri önizlemesi L14'te bitti.)
-3. **`[~] Faz L16 — Akış ve atmosfer` (kullanıcı isteği 12 Aralık 03:08, sırayla):** (1+3) **Bölüm haritası tek ve kesintisiz** — yapıldı: dünya sınırlarında sert çizgi yok, son bölümün adı kesilmiyor, Sezon 1 ve Macera tek yol (100 → 101); (2) **kedi/köpek sakin** — yapıldı (kovalamaca/havlama yok; oturma, uyuma, yalanma, sokulma; görünmeyen takipçi hayvanlar düzeldi); (4) **bölüm içi mini oyun durakları** (It Takes Two gibi) — yerelde yapıldı (her dünyanın 4. ve 8. bölümü, dünyaya uygun oyun, +2 💎); online durak sırada; (5) **sinematik hikâye** (karakterler hareket eden, izlenen sahneler) — en büyük iş, en son. Ayrıntı: Bölüm 4, L16.
-3. **Yayın tamamen otomatik:** main'e her gönderimde GitHub Pages kendisi, Cloudflare Pages (`labirent.pages.dev`) ve aktarıcı (`labirent-relay`) `.github/workflows/cloudflare_yayin.yml` ile yayınlanır ve canlıda doğrulanır (`/ice` ≤ 4 adres, Pages içeriği `docs/index.html` ile aynı). Depo sırrı `CLOUDFLARE_API_TOKEN` (Pages: Edit + Workers Scripts: Edit) 11 Aralık'ta eklendi. Elle yayın betiği kullanıcı kararıyla kaldırıldı.
+3. **`[x] Faz L16 — Akış ve atmosfer` (12 Aralık):** tek ve kesintisiz harita, sakin kedi/köpek, bölüm içi mini oyun durakları (yerel + online), sinematik hikâye (L17.2) — hepsi yayında. Ayrıntı: Bölüm 4, L16.
+4. **Yayın tamamen otomatik:** main'e her gönderimde GitHub Pages kendisi, Cloudflare Pages (`labirent.pages.dev`) ve aktarıcı (`labirent-relay`) `.github/workflows/cloudflare_yayin.yml` ile yayınlanır ve canlıda doğrulanır (`/ice` ≤ 4 adres, Pages içeriği `docs/index.html` ile aynı). Depo sırrı `CLOUDFLARE_API_TOKEN` (Pages: Edit + Workers Scripts: Edit) 11 Aralık'ta eklendi. Elle yayın betiği kullanıcı kararıyla kaldırıldı.
 
 **Aktif çalışma (kilit):** `_boş_`
 > Bir ajan işe başlarken buraya `ajan adı · faz · tarih saat` yazar, bitirince `_boş_` yapar. Doluysa ve 24 saatten yeni ise ya da kesinti/yarım kalma varsa yeni ajan `plan/BASLA.md` Bölüm 3'e göre devir tablosunu ve `git status`'u okuyup kaldığı adımdan devam eder.
@@ -420,7 +420,7 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 ## 6. Bilinen açıklar
 - Windows .exe gerçek bir Windows'ta henüz doğrulanmadı.
 - Firefox: canlıda `canli_test.yml` ile doğrulandı (11 Aralık); yerel test_all hâlâ yalnız Chromium.
-- Video kayıtları bulut ortamında GPU olmadığı için takılgan görünüyor; gerçek akıcılık cihazda ölçülmeli.
+- Akıcılık: kullanıcının bilgisayarında gerçek GPU ile ölçüldü (12 Aralık, L17.5): kare başı JS 3–5 ms; açık kalan küçük takılmalar L17.5b. Telefonda ölçüm henüz yapılmadı (`?olcum=1`).
 
 ## 7. İlerleme günlüğü
 | Tarih | Ajan | Faz | Not |
