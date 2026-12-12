@@ -1,165 +1,169 @@
-# Hikâye kitabı — "Unutkan Gölge" (Faz L18.1)
+# Hikâye kitabı — "Unutkan Gölge" (Faz L18.1, sürüm 2)
 
-> Durum: **taslak, kullanıcı onayı bekliyor** (12 Aralık 2026, Claude). Onaylanınca L18.2 (konuşmalı sahne prototipi) bu belgeye göre yapılır.
+> Durum: **taslak v2, kullanıcı onayı bekliyor** (12 Aralık 2026, Claude). v1'e kullanıcının iki düzeltmesi işlendi: (1) hikâye Sezon 1'in 1. bölümünden başlar; (2) **tek bir hikâye** vardır: tek başına (karakter değiştirerek) ya da arkadaşla oynansın, 1. bölümden 200. bölüme aynı hikâye akar. Kullanıcı ayrıca dört ana önerinin (karakterler, köprü, animasyon, dünyalar) "daha da iyi" hâle getirilmesini istedi: hepsi bu sürümde derinleştirildi.
 > Bu belge hikâyenin, karakterlerin ve **sahne/animasyon dilinin** tek kaynağıdır. Kod: `src/sa_story.js` (metinler), `src/sa_sinema.js` (sahne motoru), `src/sa_tepki.js` (balonlar).
 
 ## 0. Kurallar
-1. **Özgünlük:** It Takes Two'nun (ya da başka bir oyunun) hikâyesi, karakterleri, sahneleri, replikleri ve görselleri kopyalanmaz. Yalnız şu anlatım teknikleri örnek alınır: hikâye oynanışın içinde akar · iki kahraman sürekli konuşur ve birlikte değişir · her dünyanın oyun kuralı o dünyanın duygusunu taşır · dünya sonunda doruk an vardır.
-2. **Gizlilik:** gerçek kişi adı, kişisel içerik yok. Kahraman adlarını oyuncu yazar (`{A}` mavi, `{L}` turuncu); kişilik **türe** bağlıdır (mavi = Bulut türü, turuncu = Güneş türü), ada değil.
-3. **Hedef kitle:** her yaş. Korku yok, kötü karakter yok: Gölge "kötü" değil, yalnız ve korkmuş.
-4. **Kısa ve oynanışa saygılı:** sahne başına en çok 4–6 replik. "Atla" her zaman çalışır. Hikâye ayarı kapalıysa hiçbir hikâye öğesi (sahne, bölüm içi replik, Gölge görünmesi) çıkmaz.
-5. **Başlangıç (kullanıcı kararı, 12 Aralık):** hikâye **her modda Sezon 1'in 1. bölümünden** başlar: tek kişilik Sezon 1'de 1. bölüm açılmadan önce açılış sahnesi (`s1a`), online/Birlikte kampanyasında bugünkü `coopIntro` (Faz K2: "İlk sahne 1. bölümde açılır"). Hikâyesiz başlayan mod kalmaz.
-6. **İki dil:** her metin TR + EN (`levels/dil_en.json`); EN düz ve sıcak, birebir değil anlamca çeviri.
+1. **Özgünlük:** It Takes Two'nun (ya da başka bir oyunun) hikâyesi, karakterleri, sahneleri, replikleri ve görselleri kopyalanmaz. Yalnız anlatım teknikleri örnek alınır: hikâye oynanışın içinde akar · iki kahraman sürekli konuşur ve birlikte değişir · ilişkinin gerçek bir sınavı olur (kopuş ve barışma) · her dünyanın kuralı o dünyanın duygusunu taşır · dünya sonunda doruk an vardır.
+2. **Tek hikâye, her oyun biçimi:** hikâye bölüm numarasına bağlıdır, oyun biçimine değil. Tek başına (iki kahraman arasında geçiş yaparak), aynı cihazda ya da online arkadaşla oynansın, aynı sahneler aynı sırayla gelir. Metinler "iki kahraman" üzerinden yazılır; kimin hangi kahramanı yönettiği hikâyeyi değiştirmez.
+3. **Baştan sona:** ilk sahne 1. bölüm açılmadan önce, final 200. bölümden sonra. Hikâyesiz başlayan mod kalmaz.
+4. **Gizlilik:** gerçek kişi adı, kişisel içerik yok. Kahraman adlarını oyuncu yazar (`{A}` mavi, `{L}` turuncu); kişilik **türe** bağlıdır (mavi = Bulut türü, turuncu = Güneş türü), ada değil.
+5. **Herkes için:** korku yok, kötü karakter yok. Gölge kötü değil; yalnız ve korkmuş.
+6. **Oynanışa saygı:** sahne başına 4–8 replik, "Atla" her zaman çalışır; hikâye ayarı kapalıysa hiçbir hikâye öğesi çıkmaz; bölüm içi replikler bulmacanın çözümünü söylemez.
+7. **İki dil:** her metin TR + EN (`levels/dil_en.json`), anlamca çeviri.
 
-## 1. Karakterler
+## 1. Tek hikâyenin yapısı: 4 perde, 20 dünya, 200 bölüm
+
+| Perde | Bölümler | Ana soru | Kahramanlar | Gölge |
+|---|---|---|---|---|
+| **I. Yola çıkış** | 1–50 (dünya 1–5) | "Birlikte yürümek nedir?" | Şenlik gecesi anılar dağılır; ikisi yola çıkar. Farklılıkları önce sorun, sonra güç olur. İlk beşlik. | Anıları dağıtan mor duman; izler, kaçar, merak eder. |
+| **II. Kopuş ve barışma** | 51–100 (dünya 6–10) | "Güven kırılınca ne olur?" | 6. dünyada ilk büyük kavga: turuncu dinlemeden dalar, mavi buzda mahsur kalır; birbirlerine kırılırlar. 7. dünyada karanlıkta birbirlerini ararlar → özür ve barışma. Daha güçlü bir ikili olurlar. | Kavgayı görür, korkar ("Ben de hep yalnız kalırım…"); barışmayı görünce ilk kez yardım eder. 100. bölümde ona bir anı parçası verilir. |
+| **III. Gölge'nin sırrı** | 101–150 (dünya 11–15) | "Gölge kim?" | Kendilerinden emin bir ikili; ama ipuçları onları rahatsız eder: Gölge'nin sakladığı anılardan bazıları **kendi unuttukları anlardır.** | Verilen parça solar, panikler, bütün anıları toplayıp kaçar (köprü). 15. dünyada **sır açılır** (Bölüm 2). |
+| **IV. Kendi anın** | 151–200 (dünya 16–20) | "Bir anı nasıl senin olur?" | Gölge'yi kovalamayı bırakıp onu aralarına almaya karar verirler. | Korku → güven → üçlü. Final: kendi anısını kazanır, yıldız olur. |
+
+**Neden daha iyi (v1'e göre):** v1'de iki ayrı anlatım vardı (tek kişilik / Birlikte) ve 100. bölümde hikâye "bitip yeniden başlıyordu". v2'de tek bir yay var. Ortada gerçek bir ilişki sınavı (II. perde) ve bir sır (III. perde) var. Böylece 200 bölüm boyunca merak ve duygu yükseliyor.
+
+## 2. Gölge'nin sırrı (III. perdenin doruğu, 150. bölüm)
+- Gölge, iki arkadaşın **birlikte yaşayıp da paylaşmayı unuttukları anlardan** doğmuştur: birbirini beklemedikleri, teşekkür etmeyi unuttukları, "sonra konuşuruz" deyip konuşmadıkları küçük anlar. Bu anlar bir yere gitmemiş, birikip küçük, mor, yalnız bir varlığa dönüşmüş.
+- Bu yüzden Gölge'nin kendi anısı yoktur ve bu yüzden en çok **bu iki kahramanın** anılarına çekilir.
+- İpuçları erken başlar: 2. dünyada Gölge'nin gözleri mavi-turuncu parlar · 6. dünyadaki kavgadan sonra Gölge biraz büyür · 7. dünyadaki barışmadan sonra küçülür ve rengi açılır · 12. dünyada aynada kahramanların yansımasının arasında belirir · 15. dünyada Saat Kulesi'nde unutulmuş anlar (1. dünyadan sahneler) saatlerde geri oynar.
+- **Açılış (150):** kahramanlar saatlerde kendi unuttukları anları görür. Mavi: "Bu… bizim anımız." Turuncu: "Onu biz yalnız bıraktık." Kızmazlar; utanır, sonra karar verirler: "Onu yakalamayacağız. Onu bulacağız."
+- **Final (200):** anıları geri almak yerine Gölge'yle **yeni bir anı** yaşarlar: üçlük (ilk beşliğin üç kişilik hâli). Gölge'nin ilk kendi anısı bu olur ve yıldıza dönüşür; Kalp Haritası'nda artık onların yanında parlar. (Mevcut final metniyle uyumlu, anlamı derinleşir.)
+
+## 3. Karakterler
 
 ### Mavi kahraman (Bulut türü, `{A}`)
-- **Oyundaki doğası:** hafif; suda yüzer, rüzgâr onu sürükler, tohumları sular, buzu suya çevirir.
-- **Kişilik:** sakin, planlı, temkinli. Önce bakar, sonra adım atar. Haritayı o okur. Esprisi kuru ve tatlı.
-- **Zaafı:** fazla düşünür, bazen hiç başlayamaz. "Ya yanlış olursa?" der.
-- **Yayı (arc):** plan yapmanın yanında **güvenip atlamayı** öğrenir. Sonlara doğru ilk adımı atan o olur.
-- **Hareket dili:** yumuşak, süzülen; düşünürken çenesine dokunur, başını yana eğer; sevinci küçük bir zıplama + dönüş.
+- **Oyundaki doğası:** hafif; suda yüzer, rüzgâr onu sürükler, tohumları sular, buzu suya çevirir; ıslakken ateşten geçer.
+- **Kişilik:** sakin, planlı, temkinli; haritayı o okur; esprisi kuru ve tatlı.
+- **İstediği:** her şeyin yolunda gitmesi. **Korkusu:** yanlış yapıp arkadaşını hayal kırıklığına uğratmak.
+- **Zaafı:** fazla düşünür, bazen hiç başlayamaz ("Ya yanlış olursa?").
+- **Yayı:** plan yapmanın yanında güvenip atlamayı öğrenir. II. perdede kavgada ilk sesini yükselten o olur ("Hiç dinlemiyorsun!"); IV. perdede ilk adımı atan o olur.
+- **Simge eşyası:** küçük, katlanır bir harita; her dünyanın sonunda haritaya bir anı yıldızı çizer (sahneler arası süreklilik).
+- **Tekrarlayan şakası:** "Bir saniye, kafamda çiziyorum." Turuncu: "Çizdin mi?" "…Hâlâ çiziyorum."
+- **Hareket dili:** yumuşak, süzülen; düşünürken başını yana eğer, çenesine dokunur; sevinci küçük zıplama + dönüş; üzgünken bulut kenarları sarkar.
 
 ### Turuncu kahraman (Güneş türü, `{L}`)
-- **Oyundaki doğası:** ağır ve güçlü; ateşten etkilenmez, buzu eritir, demir sandığı iter, dikeni yakar, mıknatısı kullanır; suya giremez.
-- **Kişilik:** cesur, aceleci, sıcak kalpli, çabuk heyecanlanır. "Hadi!" diye koşar.
+- **Oyundaki doğası:** ağır ve güçlü; ateşten etkilenmez, buzu eritir, demir sandık iter, dikeni yakar, mıknatısı kullanır; suya giremez.
+- **Kişilik:** cesur, aceleci, sıcak kalpli, çabuk heyecanlanır ("Hadi!").
+- **İstediği:** hemen bir şey yapmak, kimseyi bekletmemek. **Korkusu:** işe yaramamak, geride kalmak.
 - **Zaafı:** dinlemeden dalar, sonra geri dönmek zorunda kalır.
-- **Yayı:** durup **dinlemeyi ve beklemeyi** öğrenir. Sonlara doğru "Sen söyle, ben beklerim" der.
-- **Hareket dili:** sıçrayan, enerjik; heyecanlanınca yerinde zıplar, kollarını açar; hayal kırıklığında omuzları düşer, ayağıyla yere vurur.
+- **Yayı:** durup dinlemeyi ve beklemeyi öğrenir. II. perdede kavgaya o yol açar ve ilk özür dileyen de o olur; IV. perdede "Sen söyle, ben beklerim" der.
+- **Simge eşyası:** avucunda taşıdığı küçük bir ışık (fener gibi); karanlık dünyalarda ikisinin yolunu o aydınlatır. Kavgada ışığı söner, barışmada yeniden yanar.
+- **Tekrarlayan şakası:** sabırsızlıkla sayar: "Üç… iki… bir… tamam, dört… beş…"
+- **Hareket dili:** sıçrayan, enerjik; heyecanlanınca yerinde zıplar, kollarını açar; kızınca ışınları dikleşir; üzgünken omuzları düşer, ayağıyla yere vurur.
 
 ### İkisi birlikte
-- Birbirini tamamlayan ikili: biri planlar, öbürü dener. Başta küçük atışmalar ("Bekle!" / "Bekleyemem!"), sonra birbirinin cümlesini tamamlarlar.
-- **Ortak işaretleri:** beşlik (🙌). Hikâye boyunca beşlik "güven" anlamına gelir; ilk beşlik 1. dünyanın sonunda, finalde ikisi Gölge'yle "üçlük" yapar.
+- Biri planlar, öbürü dener. Başta küçük atışmalar ("Bekle!" / "Bekleyemem!"), II. perdede gerçek kavga, sonra birbirinin cümlesini tamamlayan ikili.
+- **İlişki basamakları:** ilk beşlik (dünya 3) · ilk "teşekkür ederim" (dünya 4) · ilk kavga (dünya 6) · ilk özür ve sarılma (dünya 7) · birbirine ilk "sana güveniyorum" (dünya 9) · Gölge'ye ilk el uzatma (dünya 17) · üçlük (final).
+- **Ortak işaretleri:** beşlik (🙌) = güven. Kavgadan sonra beşlik tutmaz (eller kaçar; komik ve hüzünlü an), barışmada geri gelir.
 
 ### Unutkan Gölge
-- **Ne:** unutulan anların biriktiği yerden doğmuş küçük, mor bir varlık. Kendi anısı yok; o yüzden ne olduğunu bilmiyor.
-- **Neden anıları alıyor:** başkalarının anılarına sahip olunca "biri olabileceğini" sanıyor. Kötülük değil, yalnızlık.
-- **Yayı:** korku → merak → yardım → arkadaşlık → kendi anısını kazanıp yıldız olur (mevcut final korunur).
-- **Hareket dili:** titreyen kenarlar, birden küçülüp büyüme, köşelerden bakma, kaçarken iz bırakan mor duman; iyileştikçe kenarları yumuşar, rengi mordan griye, griden pembeye döner (mevcut metinlerle uyumlu).
-- **Sesi:** başta fısıltı ve yarım cümleler, sonra tam ve aydınlık cümleler.
+- **Ne:** paylaşılmayı unutulmuş anlardan doğmuş küçük, mor bir varlık (sır: Bölüm 2). Kendi anısı yok.
+- **Neden anıları alıyor:** başkalarının anılarına sahip olunca "biri olabileceğini" sanıyor.
+- **Yayı:** korku → merak → yardım → panik (köprü) → güven → arkadaşlık → yıldız.
+- **Görsel yayı:** mor ve titrek kenarlı → kavgadan sonra büyür ve koyulaşır → barışmadan sonra küçülür, griye çalar → sır açılınca kenarları yumuşar → pembeleşir → yıldız ışığı.
+- **Sesi:** başta fısıltı ve yarım cümleler ("…neden… birlikte…"), sonra tam ve aydınlık cümleler.
 
-## 2. Büyük yay ve iki yarı
+## 4. Oyun biçimleri ve dünyalar: tek hikâye nasıl her yerde aynı akar
+- Bölüm 101–200 her biçimde aynı dünyalar → sahneler doğrudan bağlanır.
+- Bölüm 1–100'de tek kişilik Sezon 1 (`MAZE_WORLDS`) ile online/Birlikte (`COOP_WORLDS`) dünya **sırası** farklıdır. Beş dünyanın teması aynı yerde (1 tapınak, 4 rock, 5 şehir, 9 kaos, 10 kalp), beşi farklı (2, 3, 6, 7, 8).
+- **Çözüm:** hikâye **dünya sırasına** (1–10) bağlıdır, temaya değil. Her dünyanın olayı, duygusu ve Gölge anı her biçimde aynıdır; yalnız **dekor ve en çok bir cümle** o biçimin dünyasına uyar (ör. 6. dünya Sezon 1'de "Buz Krallığı", Birlikte'de "Gölge Ormanı": kavga her ikisinde de olur, mavinin mahsur kaldığı yer buz ya da sis olur). Farklı temalı 5 dünya için sahne başına küçük bir dekor değişkesi yazılır.
+- Tek kişilik Sezon 1'in 1–2. dünyasında yalnız mavi oynanır, turuncu her bölümün sonunda kalpte bekler. Hikâyede bu "turuncu önden gidip yolu kolaçan eder, mavi yetişir" diye anlatılır; Birlikte'de ikisi zaten yan yanadır. Hiçbir replik "yalnızsın" ya da "birliktesiniz" diye biçime özel bir şey söylemez.
+- (Alternatif, daha büyük iş: Sezon 1 ile Birlikte'nin dünya sırasını eşitlemek. Önerilmiyor: bölüm ilerlemesi ve kayıtlar etkilenir.)
 
-| Yarı | Bölümler | Ana soru | Gölge | Kahramanlar |
-|---|---|---|---|---|
-| **1. yarı — Sezon 1, tek kişilik** (`s1`–`s10`, YENİ) | 1–100 (Sezon 1) | "Kaybettiğini nasıl bulursun?" | Anıları dağıtır, iki arkadaşı ayırır; 2. dünyada gölgeleri (korkuları) peşlerine takılır; yavaş yavaş yaklaşır. | Mavi yalnız yola çıkar, 3. dünyada turuncuyla yeniden buluşur; sonra birlikte. |
-| **1. yarı — Birlikte, iki kişilik** (`c1`–`c10`) | 1–100 (Birlikte kampanyası) | "Birlikte yürümek nedir?" | Anıları saklar, kahramanları izler, yavaş yavaş yaklaşır; sonunda ona bir anı parçası verilir. | Atışan ikili → birbirini bekleyen ikili. |
-| **2. yarı — Macera** (`g11`–`g20`) | 101–200 | "Bir anı nasıl senin olur?" | Verilen parçanın **solduğunu** görüp panikler, bütün anıları toplayıp kaçar. Sonunda anlar: anı almakla değil, **birlikte yaşamakla** olur. | Güvenen ikili → Gölge'yi de aralarına alan üçlü. |
+## 5. 20 dünya: duygu, kural, Gölge anı, doruk an
 
-**İki anlatım, tek yay:** 1. yarı iki şekilde oynanabilir: tek kişilik Sezon 1 (`s`) ya da online/Birlikte (`c`). Dünyalar farklı ama Gölge'nin yayı aynı sırayla ilerler (dünya 1: görünür ve kaçar … dünya 10: anı parçasını alır); ikisi de Macera'daki köprü sahnesine bağlanır. Sahnelerin olay ayrıntıları dünyaya göre değişir, duygu basamakları ortaktır.
+Dekor kolonu: **S** = tek kişilik Sezon 1 dünyası, **B** = Birlikte dünyası (aynıysa tek yazılır).
 
-**Köprü (bugünkü tutarsızlığın çözümü):** şu an `c10b`'de Gölge iyiye dönüyor, `g11a`'da ise sebepsiz yere anıları yeniden çalıyor. Öneri: `g11a` başına kısa bir sahne: Gölge'nin elindeki anı parçası solmaya başlar → "Kaybedersem yine hiçbir şey olurum!" → panikle bütün anıları toplar ve kaçar. Böylece 2. yarı öncekinin devamı olur ve final ("Gölge bir yıldıza dönüştü") anlam kazanır: ona ilk kez **kendi** anısı, yani kahramanlarla birlikte yaşadığı macera kalır.
-
-> Not: tek kişilik Sezon 1'in bugün hikâye sahnesi yok (yalnız online kampanya 1. bölümde açılıyor). Bu taslakla Sezon 1'e 21 sahne eklenir (`s1a` açılış + 10 dünya × giriş/son); Bölüm 4'e bakın.
-
-## 3. Sahne ve animasyon dili (kullanıcı şartı: hareketlilik çok iyi aktarılmalı)
-
-### 3a. Oyunculuk ilkeleri (her karakter hareketinde)
-1. **Hazırlık:** her büyük hareketten önce ters yönde küçük bir hazırlık (zıplamadan önce çömelme, koşmadan önce geri yaslanma). 0,1–0,2 sn.
-2. **Ezilip uzama:** iniş-kalkışta gövde ezilir/uzar; hacim korunur (genişlik × yükseklik ≈ sabit).
-3. **Devam eden hareket:** durunca saç/bulut kenarı/ışınlar bir an daha sallanır; Gölge'nin duman kuyruğu gecikir.
-4. **Zamanlama ve yavaşlama:** hareketler doğrusal değil; başta hızlanır, sonda yavaşlar (ease-in/out). Komik anlarda kısa durak (0,3 sn "donma") sonra hızlı tepki.
-5. **Abartı ölçülü:** duygu her zaman gövdeyle de görünür (yalnız yüz değil): sevinç = yukarı açılan kollar, üzüntü = düşen omuzlar ve yavaş adım.
-6. **Bakış önce gelir:** karakter bir şeye dönmeden önce gözleri döner, sonra baş, sonra gövde.
-7. **Asla donuk kalma:** konuşmayan karakter de nefes alır, göz kırpar, konuşana bakar, arada küçük tepki verir (baş sallama, şaşırma).
-
-### 3b. Poz ve hareket kitaplığı (L18.2'de stilden bağımsız uygulanır)
-`bekle` (nefes + göz kırpma) · `konuş` (hafif zıplama + el hareketi) · `düşün` (baş eğme, çeneye dokunma) · `şaşır` (geri sıçrama + büyüyen gözler) · `sevin` (çömel → zıpla → dön) · `üzül` (omuz düşer, yavaş nefes) · `göster` (kol uzatma, parmak yönü) · `fısılda` (öne eğilme, küçük adım) · `koş-gir/çık` · `sarıl` · `beşlik` · `omuz silk` · `etrafa bak` · `parmak ucunda yürü` · `irkil`.
-Gölge'ye özel: `köşeden bak` · `küçül-kaç` · `titre` · `şekil değiştir` · `yavaşça yaklaş` · `renk değiştir` · `parılda`.
-> Not (L17.3 kararı): 7 karakter stilinin çizimleri ayrı; kol pozları her çizime ayrı eklenmez. Pozlar **gövde dönüşümleriyle** (eğme, ezme, zıplama, dönme, yön) + stilden bağımsız katmanlarla (balon, efekt, el/kol işareti, duygu simgesi) verilir.
-
-### 3c. Kamera dili
-- **Açılış planı:** her dünya girişi geniş planla başlar (dünyanın süsleri, ışık), sonra karakterlere yaklaşır.
-- **İkili plan:** iki kahraman yan yana; konuşmalar çoğunlukla burada.
-- **Yakın plan:** önemli replikte kamera konuşana yaklaşır (%15–25), konuşma bitince geri açılır.
-- **Takip:** koşan karakteri kamera hafif gecikmeyle izler.
-- **Sarsıntı:** yalnız büyük anlarda (kapı çökmesi, fırtına), kısa ve hafif. `prefers-reduced-motion` açıksa sarsıntı, hızlı yaklaşma ve parlama kapalı; kesme geçişi kullanılır.
-- **Geçişler:** sahneler arası yumuşak kararma ya da süpürme; aynı mekânda kesme yok, kamera hareketi var.
-
-### 3d. Efekt dili
-- **Anı kalbi:** iner, parlar, ışın yayar, iki kahramanın arasında süzülüp göğe çıkar (her dünya sonunda aynı "imza" hareket, dünya rengine göre).
-- **Gölge izi:** mor duman, kaçarken uzayan kuyruk; iyileştikçe kıvılcıma dönüşür.
-- **Dünya atmosferi:** her dünyanın kendi parçacığı (alev kıvılcımı, kar, yaprak, sis, yıldız); konuşma sırasında da hareket eder.
-- **Konuşma balonu:** "pop" diye açılır (ezilip uzama), konuşana yapışık kuyruk, yazı daktilo gibi akar, kapanırken küçülür.
-
-### 3e. Ses ve ritim (`SES_PLANI.md` ile uyumlu)
-- Konuşmada seslendirme yok; her karakterin kısa "konuşma tıkırtısı" (mavi yumuşak, turuncu parlak, Gölge fısıltı).
-- Sahne müziği dünya temasından sade bir ara ezgi; doruk anlarda yükselir.
-
-## 4. Dünyalar: duygu teması, oyun kuralı, doruk an
-
-### 1. yarı — Sezon 1, tek kişilik (1–100) — YENİ
-Oyun zaten bu hikâyeyi taşıyor: oyuncu Bulut'la yürür, her bölümün sonunda Güneş kalpte bekler ve sarılırlar; 3. dünyanın ilk bölümü "İlk Buluşma". Hikâye bu iskeletin üstüne kurulur.
-
-**`s1a` — Açılış sahnesi (1. bölümden önce, hikâyenin ilk karesi):** Kalp Haritası'nda bir akşam; iki arkadaş fenerlerin altında yan yana. Gökte anı ışıkları süzülüyor. Mor bir duman geçer (Gölge), ışıklar dağılır, rüzgâr ikisini ayırır: turuncu labirentin derinine, mavi girişe savrulur. Mavi tek başına kalır, uzaktan turuncunun ışığını görür. Mavi (yumruğunu sıkar): "Bekle beni. Geliyorum." → 1. bölüm başlar. (Animasyon: geniş plan → ikili plan → savrulma, kamera takibi, mor duman, ışık parçacıkları; en hareketli sahne.)
-
-| # | Dünya | Duygu teması | Oyun kuralının taşıdığı anlam | Gölge (5. bölüm) | Doruk an (10. bölüm sonu) |
+| # | Dekor | Duygu | Kuralın taşıdığı anlam | Gölge (5. bölüm) | Doruk an (10. bölüm sonu) |
 |---|---|---|---|---|---|
-| s1 | 🔥 Kayıp Tapınak | **Yalnız ilk adım (cesaret)** | Sis yürüdükçe açılır, ateşten ıslak geçilir: korkulan yol yürüyünce açılır. | Tapınak sütununun arkasından bakar, mavinin yalnızlığını izler. | "Kalbin Kalesi": turuncunun sesi duyulur ama kapı kapanır; ilk anı döner. |
-| s2 | 🔮 Kristal Mağara | **Korkulara ışık tutmak** | Gölgeler kovalar, ışık onları dondurur (oyundaki "Gölge Avcısı"). Bunlar Gölge'nin korkuları. | Gölgelerin arasında kendisi de korkar; mavi ışığı ona da tutar. | Kristalin içinde turuncunun yansıması: "Çok yakınım!" |
-| s3 | 👫 İkimiz Bir Arada | **Yeniden buluşmak** | İlk kez iki kahraman: ancak birlikte bitiyor. | Buluşmayı uzaktan görür, şaşırır ("Birbirlerini aramışlar…"). | **Buluşma sahnesi** (1. yarının en duygusal anı): koşu, sarılma, ilk beşlik. |
-| s4 | 🎸 Rock Sahnesi | **Kendini ifade etmek** | Sahne, ışık ve kapılar: herkesin bir rolü var. | Işıklar yanınca sahnede yakalanır, donakalır. | Gölge'nin içinden küçük bir ezgi yükselir. |
-| s5 | 🐈 Şehir Sokakları | **Başkasına göz kulak olmak** | Kayıp kediler, kalabalık sokaklar: kimse geride kalmaz. | Kedilerle oynarken görünür, kaçmayı unutur. | Kediler Gölge'ye sokulur; ilk kez güvende hisseder. |
-| s6 | ❄️ Buz Krallığı | **Kontrolü bırakmak** | Buzda durulamaz; kayarken birbirine güvenmek gerekir. | Buzda kayıp düşer, gizlice güler. | Mavi, plan yapmadan ilk kez kayar. |
-| s7 | 🌲 Gölge Ormanı | **Korkuyla yüzleşmek** | Fener kısık; birbirinin ışığını izlemek gerekir. | Karanlıkta kahramanlar ondan, o onlardan korkar; ikisi de kaçar (komik an). | Gölge karanlıkta tek olmadığını anlar. |
-| s8 | 🌀 Portal Kulesi | **Ayrı düşünce bile bağlı kalmak** | Portallar ikiliyi ayırır; yine buluşurlar. | Yanlış portaldan çıkıp kahramanların arasına düşer. | "Ayrı kapılar, aynı yer." Gölge ilk kez yaklaşır. |
-| s9 | ⚡ Kaos Labirenti | **Birlikte zorluğa dayanmak** | Her şey bir arada. | Kaçmaz: tehlikeyi önceden gösterir (ilk yardım). | Gölge "Ben de geleyim mi?" diye sorar. |
-| s10 | 🎉 Festival Kalbi | **Affetmek ve kabul** | Son sınav; festival yeniden yanar. | Son anının başında bekler. | Kahramanlar ona bir anı parçası verir; festival fenerleri yanar → Macera köprüsü. |
+| 1 | 🔥 Kayıp Tapınak / 🤝 El Ele | **İlk adım** | Yol yürüdükçe açılır; biri bekler, öbürü geçer. | Sütun arkasından bakar, kaçar. | İlk anı döner; mavi haritaya ilk yıldızı çizer. |
+| 2 | S 🔮 Kristal Mağara · B 🔥 Alev ile Damla | **Farklılık güçtür** | S: ışık gölgeleri dondurur · B: biri alevden geçer, öbürü söndürür. | Gözleri bir an mavi-turuncu parlar (ilk ipucu). | Turuncu: "Sen olmasan geçemezdim" (ilk kez). |
+| 3 | S 👫 İkimiz Bir Arada · B ❄️ Buz ve Alev | **Birbirine güvenmek** | Ancak birlikte bitiyor / buzda birbirine güvenerek kaymak. | Buluşmalarını uzaktan izler, şaşırır. | **İlk beşlik.** |
+| 4 | 🎸 Rock Sahnesi / Festivali | **Kendini ifade etmek** | Sahne, ışık, kapılar: herkesin rolü var. | Işıklar yanınca sahnede yakalanır, donakalır. | İlk "teşekkür ederim"; Gölge'nin içinden bir ezgi yükselir. |
+| 5 | 🐈 Şehir Sokakları / Buluşması | **Göz kulak olmak** | Kayıp kediler, zamanlı turnikeler: kimse geride kalmaz. | Kedilerle oynarken görünür, kaçmayı unutur. | Kediler Gölge'ye sokulur. **I. perde sonu.** |
+| 6 | S ❄️ Buz Krallığı · B 🌲 Gölge Ormanı | **Acele ve kırgınlık** | Buzda/karanlıkta acele eden hata yapar. | Kavgayı görür, büyür ve koyulaşır. | **İlk kavga:** turuncu dinlemeden dalar, mavi mahsur kalır; "Hiç dinlemiyorsun!" Beşlik tutmaz. Ayrı yürürler. |
+| 7 | S 🌲 Gölge Ormanı · B 🌀 Portal Çılgınlığı | **Özür ve barışma** | Karanlıkta/portallarda birbirini bulmak. | Kahramanları birbirine doğru yönlendirir (ilk yardım). | **Barışma:** turuncunun ışığı yeniden yanar, özür, sarılma, beşlik geri gelir. Gölge küçülür, grileşir. |
+| 8 | S 🌀 Portal Kulesi · B 🔮 Kristal Kalpler | **Işığını paylaşmak** | Ayrı yollar, aynı yer / kristaller feneri büyütür. | Kahramanların ışığında rengi bir an pembeleşir. | "Ayrı kapılar, aynı yer." Gölge ilk kez yaklaşır. |
+| 9 | ⚡ Kaos Labirenti / Fırtına | **Birlikte dayanmak** | Her şey bir arada. | Kaçmaz: tehlikeyi önceden gösterir. | Birbirine ilk "sana güveniyorum"; Gölge "Ben de geleyim mi?" |
+| 10 | 🎉 Festival Kalbi / 🏆 Büyük Final | **Kabul** | Son sınav; şenlik yeniden yanar. | Son anının başında bekler. | Kahramanlar ona bir anı parçası verir; fenerler yanar. **II. perde sonu.** |
+| 11 | ⚙️ Çark Atölyesi | **Panik ve sabır** | Sandık it, takılınca geri al: acele bozar, sabır onarır. | Solan parçasını dişlilerle tamir etmeye çalışır. | "Geri al da bir haktır." Gölge biraz sakinleşir. |
+| 12 | 🪞 Ayna Sarayı | **Kendini görmek** | Işığı aynayla yönlendirmek. | Yansıması yok; kahramanların yansımasının arasında belirir (ipucu). | "Neden bizim yansımamızda?" Soru akılda kalır. |
+| 13 | 🧪 Buzul Laboratuvarı | **Donmuş duygular** | Buzda kaymak, buz köprüsü kurmak. | İlk kez üşür, titrer. | Mavi buzu çözer, turuncu ısıtır; Gölge ısınmayı öğrenir. |
+| 14 | 🌀 Portal Fabrikası | **Güven** | Herkesin kendi portalı; ışık öbürünün odasına geçer. | Portallarda kaybolur; kahramanlar onu da bulur. | "Kaybolsan da seni buluruz." |
+| 15 | 🕰️ Saat Kulesi | **Unutmak ve hatırlamak** | Şalter duvarları değiştirir; her hamlenin bir bedeli var. | Saatleri durdurmaya çalışır. | **Sır açılır** (Bölüm 2): saatlerde kendi unuttukları anlar. "Onu yakalamayacağız, bulacağız." **III. perde sonu.** |
+| 16 | 🧲 Mıknatıs Madeni | **Ait olmak** | Turuncu demiri kendine çeker. | Saklanır ama anılar ona çekilir. | "Ben de bir şeye çekilmek isterdim." |
+| 17 | 🌬️ Rüzgâr Vadisi | **Destek olmak** | Rüzgâr maviyi sürükler, turuncu siper olur. | Rüzgârda savrulur. | Turuncu elini uzatır, Gölge tutar (ilk temas). |
+| 18 | 🌱 Sihirli Bahçe | **Yaratmak** | Biri dikeni yakar, öbürü tohumu sular. | Dokunduğu yerde çiçek açar, şaşırır. | "Sen de güzel şeyler yapabiliyorsun." |
+| 19 | 🛰️ Yıldız İstasyonu | **Umut** | Tek yönlü bantlar: ileri bakmak. | Yıldızlara bakar: "Her yıldız bir anı mı?" | Gölge kendi yıldızını diler. |
+| 20 | 🏰 Kalbin Sarayı | **Kendi anın** | Birlikte öğrenilen her kural bir arada. | Sarayın ortasında yalnız oturur. | Anılar geri verilir; asıl hediye birlikte yaşanan an: **üçlük** → final, Gölge yıldız olur. **IV. perde sonu.** |
 
-### 1. yarı — Birlikte, iki kişilik (online, 1–100)
-| # | Dünya | Duygu teması | Oyun kuralının taşıdığı anlam | Gölge (5. bölüm) | Doruk an (10. bölüm sonu) |
-|---|---|---|---|---|---|
-| c1 | 🤝 El Ele | **Sıra beklemek** | Biri plakada beklerken öbürü geçer: beklemek de yardımdır. | Kapının üstünden bakar, kaçar. | İlk beşlik. Gölge uzaktan görür. |
-| c2 | 🔥 Alev ile Damla | **Farklılık güçtür** | Turuncu alevden geçer, mavi söndürür; ikisi ayrı ayrı yapamaz. | Alevin arkasında titrer, ısınmaya çalışır. | Turuncu "Sen olmasan geçemezdim" der (ilk kez). |
-| c3 | ❄️ Buz ve Alev | **Kontrolü bırakmak** | Buzda durulamaz; kayarken birbirine güvenmek gerekir. | Buz pistinde kayıp düşer, gizlice güler. | Mavi, plan yapmadan ilk kez kayar. |
-| c4 | 🎸 Rock Festivali | **Kendini ifade etmek** | Kulis anahtarları, sahne kapıları: herkesin bir rolü var. | Işıklar yanınca sahnede yakalanır, donakalır. | Gölge'nin içinden küçük bir ezgi yükselir. |
-| c5 | 🐈 Şehir Buluşması | **Başkasına göz kulak olmak** | Zamanlı turnikeler, kayıp kediler: kimse geride kalmaz. | Kedilerle oynarken görünür, kaçmayı unutur. | Kediler Gölge'ye sokulur; ilk kez güvende hisseder. |
-| c6 | 🌲 Gölge Ormanı | **Korkuyla yüzleşmek** | Karanlık yoğun; birbirinin ışığını takip etmek gerekir. | Karanlıkta kahramanlar ondan korkar, o onlardan; ikisi de kaçar (komik an). | Gölge karanlıkta tek olmadığını anlar. |
-| c7 | 🌀 Portal Çılgınlığı | **Ayrı düşünce bile bağlı kalmak** | Portallar ikiliyi ayırır; yine buluşurlar. | Yanlış portaldan çıkıp kahramanların arasına düşer. | "Ayrı kapılar, aynı yer" fikri doğar. |
-| c8 | 🔮 Kristal Kalpler | **Işığını paylaşmak** | Zifiri karanlıkta kristaller feneri büyütür. | Kristal ışığında rengi bir an pembeleşir. | Gölge ilk kez kahramanlara yaklaşır. |
-| c9 | ⚡ Fırtına | **Birlikte zorluğa dayanmak** | Her şey bir arada, sürekli değişen yollar. | Kaçmaz: tehlikeyi önceden gösterir (ilk yardım). | Gölge "Ben de geleyim mi?" diye sorar. |
-| c10 | 🏆 Büyük Final | **Affetmek ve kabul** | En zor labirentler, en büyük buluşma. | Son anının başında bekler. | Kahramanlar ona bir anı parçası verir. (mevcut `c10b`) |
+## 6. Sahne ve animasyon dili (kullanıcı şartı: hareketlilik çok iyi aktarılmalı)
 
-### 2. yarı — Macera (101–200)
-| # | Dünya | Duygu teması | Oyun kuralının taşıdığı anlam | Gölge (105. vb.) | Doruk an |
-|---|---|---|---|---|---|
-| g11 | ⚙️ Çark Atölyesi | **Panik ve sabır** | Sandık it, çukuru doldur, takılınca geri al: acele bozar, sabır onarır. | Dişlilerin arasında solan parçasını tamir etmeye çalışır. | "Geri al"ın da bir hak olduğunu öğrenirler; Gölge biraz sakinleşir. |
-| g12 | 🪞 Ayna Sarayı | **Kendini görmek** | Işığı aynayla yönlendirmek; yansıma doğruyu gösterir. | Aynalarda yansıması yok: üzülür. | Kahramanların yansımasında Gölge de görünür: "Bizimle." |
-| g13 | 🧪 Buzul Laboratuvarı | **Donmuş duygular** | Buzda kayıp engele çarpmak; buz köprüsü kurmak. | İlk kez üşür, titrer. | Mavi buzu çözer, turuncu ısıtır; Gölge ısınmayı öğrenir. |
-| g14 | 🌀 Portal Fabrikası | **Güven** | Herkesin kendi portalı; ışık diğerinin odasına geçer. | Portallarda kaybolur; kahramanlar onu da bulur. | "Kaybolsan da seni buluruz." |
-| g15 | 🕰️ Saat Kulesi | **Zaman ve unutma korkusu** | Şalter duvarları değiştirir; her hamlenin bir bedeli var. | Saatleri durdurmaya çalışır ("Zaman anıları siler!"). | "Biz unutmazsak anılar kaybolmaz." Saatler yeniden çalışır. |
-| g16 | 🧲 Mıknatıs Madeni | **Ait olmak** | Turuncu demiri kendine çeker; her şey bir şeye çekilir. | Saklanır ama anılar ona doğru çekilir. | "Ben de bir şeye çekilmek isterdim." |
-| g17 | 🌬️ Rüzgâr Vadisi | **Destek olmak** | Rüzgâr hafif maviyi sürükler, ağır turuncu siper olur. | Rüzgârda savrulur; turuncu siper olur. | Turuncu elini uzatır, Gölge tutar (ilk temas). |
-| g18 | 🌱 Sihirli Bahçe | **Yaratmak** | Turuncu dikeni yakar, mavi tohumu sular; birlikte büyütürler. | Dokunduğu yerde çiçek açar, şaşırır. | "Sen de güzel şeyler yapabiliyorsun." |
-| g19 | 🛰️ Yıldız İstasyonu | **Dilek ve umut** | Tek yönlü bantlar: geri dönüş yok, ileri bakmak gerek. | Yıldızlara bakar: "Her yıldız bir anı mı?" | Gölge el sallar; bir dilek tutar. |
-| g20 | 🏰 Kalbin Sarayı | **Kendi anını yaşamak** | Bütün kuralların toplamı: birlikte öğrenilen her şey. | Sarayın ortasında yalnız oturur. | Kahramanlar bütün anıları geri verir; asıl hediye birlikte yaşadıkları maceradır. → Final: üçlük, Gölge yıldız olur. |
+### 6a. Oyunculuk ilkeleri (her karakter hareketinde)
+1. **Hazırlık:** her büyük hareketten önce ters yönde küçük hazırlık (zıplamadan önce çömelme). 0,1–0,2 sn.
+2. **Ezilip uzama:** iniş-kalkışta gövde ezilir/uzar; hacim korunur.
+3. **Devam eden hareket:** durunca bulut kenarı/ışınlar bir an daha sallanır; Gölge'nin duman kuyruğu gecikir.
+4. **Zamanlama:** hızlanıp yavaşlayan hareket; komik anda 0,3 sn "donma", sonra hızlı tepki.
+5. **Duygu gövdede:** sevinç = yukarı açılan kollar, üzüntü = düşen omuzlar ve yavaş adım; yalnız yüz değil.
+6. **Bakış önce gelir:** önce gözler, sonra baş, sonra gövde döner.
+7. **Asla donuk kalma:** konuşmayan karakter nefes alır, göz kırpar, konuşana bakar, küçük tepkiler verir.
+8. **Yüz ifadeleri:** göz ve ağız biçimleri (mutlu, üzgün, şaşkın, kızgın, utangaç, kararlı) + yanak kızarması + göz parıltısı; ifade değişimi 0,15 sn geçişle (ani değil).
 
-## 5. Sahne kalıpları (L18.2'de 41 sahneye uygulanır)
+### 6b. Poz ve hareket kitaplığı
+`bekle` (nefes + göz kırpma) · `konuş` (hafif zıplama + el) · `düşün` · `şaşır` · `sevin` (çömel → zıpla → dön) · `üzül` · `kız` (ışın/kenar dikleşir, ayak vurma) · `utan` (bakışı kaçırma, küçülme) · `göster` · `fısılda` · `koş-gir/çık` · `sarıl` · `beşlik` · `beşlik-kaçır` (kavga sonrası) · `omuz silk` · `etrafa bak` · `parmak ucunda` · `irkil` · `kayıp düş` · `el uzat`.
+Gölge'ye özel: `köşeden bak` · `küçül-kaç` · `titre` · `büyü-koyulaş` · `şekil değiştir` · `yavaşça yaklaş` · `renk değiştir` · `parılda` · `yıldıza dönüş`.
+> Not (L17.3 kararı): 7 karakter stilinin çizimleri ayrı; kol pozları her çizime ayrı eklenmez. Pozlar **gövde dönüşümleri** (eğme, ezme, zıplama, dönme, yön) + **stilden bağımsız katmanlar** (kol/el işaretleri, yüz ifadesi katmanı, balon, efekt, duygu simgesi) ile verilir. L18.2 prototipi bu yaklaşımın yeterince canlı görünüp görünmediğini sınar; yetmezse karakter başına hafif "oyunculuk kolları" katmanı önerilir.
 
-**Dünya girişi (`a`):** geniş plan (dünya) → kahramanlar koşarak girer → kısa karşılıklı replik (dünyanın kuralı + duygu teması) → Gölge'nin izi/kaçışı → kamera çıkışa döner.
-**Dünya sonu (`b`):** anı kalbi iner (imza hareket) → ikili tepki (sevinç / beşlik) → Gölge'nin dönüşen hâli → bir sonraki dünyaya bakış.
+### 6c. Kamera dili
+- **Açılış planı:** her dünya girişi geniş planla başlar (dünyanın süsleri, ışık, parçacıklar), sonra karakterlere yaklaşır.
+- **İkili plan:** konuşmaların çoğu.
+- **Yakın plan:** önemli replikte kamera konuşana yaklaşır (%15–25), sonra açılır.
+- **Takip ve kaydırma:** koşanı hafif gecikmeyle izler; sahne içinde yatay kaydırma ile yeni mekân açılır.
+- **Derinlik:** 3–4 katmanlı arka plan farklı hızlarda kayar (paralaks); önde bulanık süs katmanı.
+- **Sarsıntı:** yalnız büyük anlarda, kısa ve hafif.
+- **Geçişler:** yumuşak kararma, süpürme ya da dünyanın simgesiyle açılan daire; aynı mekânda kesme yerine kamera hareketi.
+- **Erişilebilirlik:** `prefers-reduced-motion` açıksa sarsıntı, hızlı yaklaşma ve parlama kapalı; kesme geçişi kullanılır.
 
-**Örnek (yalnız ton için, son metin L18.2'de):**
-- `c2a` — Alev ile Damla:
-  - `{L}` (zıplayarak): "Alevler mi? Hadi, ben geçerim!"
-  - `{A}` (kolundan tutar): "Bekle. Sen geçersin ama ben… buhar olurum."
-  - `{L}` (durur, düşünür): "O zaman ben yolu açarım, sen söndürürsün?"
-  - `{A}` (gülümser): "İşte plan bu."
-  - Gölge alevin arkasından bakar, ısınmaya çalışır, kıvılcım sıçrayınca kaçar.
-- `g11a` başı (köprü sahnesi):
-  - Gölge'nin elindeki ışık parçası titrer, söner gibi olur.
-  - Gölge (fısıltı): "Hayır… hayır, kaybolma…"
-  - Kamera haritaya açılır: bütün anı ışıkları Gölge'ye doğru akar, Gölge kaçar.
-  - `{A}`: "Yine mi?" · `{L}`: "Bu sefer kızgın değil. Korkmuş."
+### 6d. Işık ve efekt dili
+- **Anı kalbi (imza hareket):** iner, parlar, ışın yayar, iki kahramanın arasında süzülür, mavi haritaya yıldız olarak düşer.
+- **Duygu ışığı:** sahnenin ışık rengi duyguya göre değişir (kavga = soğuk ve loş, barışma = sıcak gün doğumu, sır = mor alacakaranlık).
+- **Gölge izi:** mor duman, kaçarken uzayan kuyruk; iyileştikçe kıvılcıma, sonunda yıldız tozuna dönüşür.
+- **Dünya atmosferi:** her dünyanın kendi parçacığı (kıvılcım, kar, yaprak, sis, yıldız); konuşma sırasında da hareket eder.
+- **Konuşma balonu:** "pop" diye açılır, konuşana yapışık kuyruk, yazı daktilo gibi akar; duyguya göre biçim (fısıltı = kesik çizgi, bağırma = sivri kenar, Gölge = titrek mor).
 
-## 6. Bölüm içi replikler (L18.3)
-- **Tetikler:** ilk anahtar · bir kahraman uzun süre bekletildi · ikili uzun süre ayrı kaldı · takılma (geri al kullanıldı) · son elmas · çıkışa yaklaşma · ilk kez yeni nesne (portal, ayna, buz…).
-- **Kurallar:** en az 25 sn arayla; aynı replik bir oturumda tekrarlanmaz; bulmacanın çözümünü **söylemez**, yalnız his ve kişilik taşır; online'da iki tarafta aynı (gönderilen olay, rastgele değil).
-- **Örnek ton:** `{L}`: "Bekliyorum… bekliyorum… tamam, bekliyorum!" · `{A}`: "Bir saniye, kafamda çiziyorum." · Gölge (uzaktan, yalnız 5. bölümlerde): "…onlar hep birlikte."
+### 6e. Sahne betiği (hepsini tutarlı ve hızlı üretmek için)
+Her sahne bir **zaman çizelgesi** olarak yazılır: `t` anında kim ne yapar (`poz`, `yürü`, `ifade`, `söyle`), kamera ne yapar (`yaklaş`, `kaydır`, `sars`), ışık/efekt ne olur. Böylece 60'tan fazla sahne aynı kalitede, aynı motorla oynar; çeviri yalnız `söyle` satırlarını etkiler. (L18.2 prototipi bu betik biçimini de sınar.)
 
-## 7. Uygulama sırası (FAZ_PLANI L18 ile aynı)
-1. **L18.1** bu belge → kullanıcı onayı. (Sezon 1 tek kişilik 21 yeni sahne de bu kapsamda; tetik: Sezon 1 dünyasının ilk bölümü ilk kez açılırken giriş, 10. bölümü ilk kez bitince son sahne — Macera ile aynı kural.)
-2. **L18.2 prototip:** tek sahne (`s1a` açılış sahnesi: en hareketli sahne olduğu için animasyon ölçütünü en iyi o sınar) konuşma balonu + kamera + poz kitaplığından 5–6 hareket → kullanıcı görür, "devam" derse 41 mevcut sahne + 21 Sezon 1 sahnesi + köprü sahnesi (TR+EN).
+### 6f. Ses ve ritim (`SES_PLANI.md` ile uyumlu)
+- Seslendirme yok; her karakterin kısa "konuşma tıkırtısı" (mavi yumuşak, turuncu parlak, Gölge fısıltı); duyguya göre perde değişir.
+- Sahne müziği dünya temasından sade bir ara ezgi; doruk anlarda yükselir, kavgada susar.
+
+### 6g. Kalite ölçütü (prototip ve her sahne için)
+- Telefonda akıcı (hedef 60, en az 30 kare/sn), takılma yok; ilk kare hızlı.
+- Her sahnede en az: bir kamera hareketi, iki farklı poz, bir yüz ifadesi değişimi, dünyaya özgü parçacık.
+- Konuşmayan karakter hiçbir anda donuk değil.
+- 7 karakter stilinin hepsinde ve 3 arena stilinde doğru görünüm.
+
+## 7. Sahne kalıpları ve örnek
+**Dünya girişi:** geniş plan → kahramanlar girer (dünyanın ilk kuralını gösteren bir hareketle) → karşılıklı replik (kural + duygu) → Gölge'nin izi → kamera çıkışa döner.
+**Dünya sonu:** anı kalbi (imza hareket) → ilişki basamağı (beşlik, teşekkür, kavga, barışma…) → Gölge'nin değişen hâli → sonraki dünyaya bakış.
+
+**Açılış sahnesi (1. bölümden önce, hikâyenin ilk karesi):** Kalp Haritası'nda şenlik akşamı; iki arkadaş fenerlerin altında. Gökte anı ışıkları. Turuncu: "Bu gece bütün anılar parlıyor!" Mavi haritasını açar: "Hepsini işaretledim." Mor bir duman süzülür, ışıklar söner ve labirentlere dağılır. Turuncu (hemen koşar): "Hadi, toplayalım!" Mavi: "Bekle, önce…" Turuncu çoktan koşmuştur; mavi iç çeker, gülümser, peşinden gider. Uzakta mor duman köşeden bakar. (Geniş plan → ikili plan → karanlığa dönüş, parçacık patlaması, kamera takibi.) → 1. bölüm.
+
+**Örnek: 6. dünya sonu (kavga):** Anı kalbi iner; turuncu sevinçle koşar, ışığı çarpıp kalbi düşürür, kalp çatlar. Mavi (sesi titrer): "Bekle dedim. Hep bekle diyorum!" Turuncu: "Ben sadece yardım etmek istedim!" Sessizlik; ışık soğur. Beşlik için uzanan eller kaçar. İkisi sırt sırta, ayrı yönlere döner. Gölge köşede büyür, koyulaşır: "…hep böyle mi biter?"
+
+## 8. Bölüm içi replikler (L18.3)
+- **Tetikler:** ilk anahtar · bir kahraman uzun süre bekletildi · ikili uzun süre ayrı kaldı · geri al kullanıldı · son elmas · çıkışa yaklaşma · ilk kez yeni nesne.
+- **Perdeye göre ton:** I. perde neşeli atışma · II. perde 6. dünyada kısa ve soğuk ("…Tamam.") · 7. dünyadan sonra sıcak ve şakacı · IV. perdede Gölge de katılır.
+- **Kurallar:** en az 25 sn arayla; aynı replik bir oturumda tekrarlanmaz; çözüm söylenmez; online'da iki tarafta aynı (olay gönderilir, rastgele seçim değil).
+- **Örnek ton:** `{L}`: "Bekliyorum… bekliyorum… tamam, bekliyorum!" · `{A}`: "Bir saniye, kafamda çiziyorum." · Gölge (5. bölümlerde, uzaktan): "…onlar hep birlikte."
+
+## 9. Sahne sayısı ve uygulama sırası
+- **Sahneler:** açılış + 20 dünya × (giriş + son) + köprü (101 başı) + sır (150) + final = **44 sahne**; bölüm 1–100'deki 5 farklı temalı dünya için dekor değişkeleri. Bugünkü 41 sahne yeniden yazılır (silinmez, yerine geçer).
+- **Tetik:** her oyun biçiminde aynı: dünyanın ilk bölümü ilk kez açılırken giriş, 10. bölümü ilk kez bitince son sahne; 1. bölümden önce açılış, 200'den sonra final. "Görüldü" kaydı biçimden bağımsız (aynı oyuncu tek başına izlediği sahneyi online'da yeniden izlemek zorunda kalmaz; "Hikâye" listesinden istediğini yeniden izler).
+1. **L18.1** bu belge → kullanıcı onayı.
+2. **L18.2 prototip:** açılış sahnesi (en hareketli sahne, animasyon ölçütünü en iyi o sınar) + sahne betiği + yüz ifadeleri + poz kitaplığından 6–8 hareket → kullanıcı görür, "devam" derse 44 sahne (TR+EN).
 3. **L18.3** bölüm içi replikler.
 4. **L18.4** Gölge'nin bölümlerde görünmesi + doruk bölümler.
 5. **L18.5** (isteğe bağlı) ortak küçük seçimler.
