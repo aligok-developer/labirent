@@ -256,6 +256,7 @@
     /* İç boşluk elemanın kendi boyuna göre (padding:% kapsayıcının, yani tahtanın genişliğine göre hesaplanıyor ve çizimi 0 yapıyordu: hayvanlar görünmüyordu) */
     #mazeGrid .maze-cat-follower svg { display:block; width:72%; height:72%; margin:14%; animation:maze-bob .8s ease-in-out infinite; }
     #mazeGrid .maze-cat-follower.is-hidden { opacity:0; }
+    #mazeGrid .maze-dog-follower { translate:calc(var(--pox,0) * 100%) calc(var(--poy,0) * 100%); transition:left .22s ease-out,top .22s ease-out,translate .22s ease-out,opacity .3s; }
     #mazeGrid .maze-dog-follower { transition:left .3s ease-out,top .3s ease-out,opacity .3s; }
     #mazeGrid .maze-dog-follower svg { width:80%; height:80%; margin:10%; }
     #mazeGrid .maze-dog-follower svg { animation:maze-dog-wag .45s ease-in-out infinite alternate; }
