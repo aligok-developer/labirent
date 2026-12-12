@@ -1,7 +1,7 @@
 
       // ---------- Hikâye: "Unutkan Gölge" (Faz C) ----------
       // Bütün hikâye metinleri burada (çeviriye hazır). {A} = mavi kahraman, {L} = turuncu kahraman (oyuncunun verdiği adlar).
-      // Sahneler kodla çizilir: arka plan + dünya simgesi + kahramanlar (sa_hero) + Gölge (aşağıda).
+      // Sahneler kodla çizilir (sa_sinema.js): katmanlı arka plan + dünya simgesi + yürüyen kahramanlar (sa_hd) + Gölge (aşağıda).
       var STORY = {
         coopIntro: [["harita", "Kalp Haritası'nın ilk kapısı açıldı. {A} ile {L} aynı labirentte buluştu; bu macera 1. bölümden başlayıp 200. bölüme kadar birlikte sürecek."], ["kacis", "Her dünya yeni bir anıyı saklıyor. Kapıları, gölgeleri ve yolları birlikte aşın; hikâye yol boyunca yeniden şekillenecek."]],
         c1b: [["ani", "İlk anı geri döndü. Gölge, iki kahramanın birbirini beklediğini görünce şaşırdı."], ["bakis", "‘Birlikte yürümek böyle bir şey mi?’ diye fısıldadı ve Alev ile Damla dünyasına kaçtı."]],
@@ -103,74 +103,7 @@
           x.shadowColor = col; x.shadowBlur = 12; x.fillStyle = col; x.fillRect(-5, -5, 10, 10); x.restore();
         }
       }
-      var storyHeroA = {};
-      function storyHero(x, type, cx, cy, s, t, opt) {
-        opt = opt || {};
-        var a = storyHeroA[type] || (storyHeroA[type] = { key: type, moving: false, still: 1, phase: 0, face: 1, dirY: 1, sq: 0, hairO: 0, hairV: 0, blink: 0, blinkT: 2, cheer: 0, live: true, dist: 0, tv: 0, turnK: 0, hop: 0, pers: HD_DEF[type].pers });
-        a.dirY = opt.side ? 0 : 1; a.face = 1; a.cheer = opt.cheer ? (t % 1.2) : 0;
-        a.blinkT -= .016; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2 + Math.random() * 2; } a.blink = Math.max(0, a.blink - .016);
-        x.save();
-        x.fillStyle = "rgba(10,8,24,.3)"; x.beginPath(); x.ellipse(cx, cy + 2, s * .28, s * .07, 0, 0, 7); x.fill();
-        x.translate(cx, cy);
-        if (opt.flip) x.scale(-1, 1);
-        try { hdDrawHero(x, hdHeroLook(type), a, s, performance.now(), hdEye(HD_DEF[type].light)); } catch (e) {}
-        x.restore();
-      }
-      function storyDraw(c, key, idx, t) {
-        var x = c.getContext("2d"), W = c.width, H = c.height, k = W / 640;
-        var wi = key === "final" ? 9 : Number(key.slice(1, 3)) - 11, bg = STORY_BG[wi], scene = STORY[key][idx][0];
-        var mood = key === "final" ? 1 : Math.min(1, (wi + (key.slice(-1) === "b" ? .5 : 0)) / 9.5);
-        x.setTransform(1, 0, 0, 1, 0, 0);
-        var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]);
-        x.fillStyle = g; x.fillRect(0, 0, W, H);
-        // uzak yıldızlar / toz
-        for (var i = 0; i < 26; i += 1) { var sx = (i * 97 % 640) * k, sy = (i * 53 % 200) * k; x.fillStyle = "rgba(255,255,255," + (.15 + .15 * Math.sin(t * 2 + i)) + ")"; x.fillRect(sx, sy, 2 * k, 2 * k); }
-        // dünya simgesi
-        if (key !== "final") { x.save(); x.globalAlpha = .22; x.font = Math.round(150 * k) + "px system-ui,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(ADV_WORLDS[wi].icon, W * .5, H * .36); x.restore(); }
-        // zemin
-        x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.ellipse(W / 2, H * .86, W * .46, H * .12, 0, 0, 7); x.fill();
-        var hs = 150 * k, gy = H * .86;
-        if (scene === "harita") {
-          x.save(); x.fillStyle = "rgba(255,240,220,.85)"; x.translate(W * .5, H * .62); x.rotate(-.04); x.fillRect(-120 * k, -55 * k, 240 * k, 110 * k);
-          x.strokeStyle = "rgba(120,80,60,.6)"; x.lineWidth = 2 * k; x.strokeRect(-120 * k, -55 * k, 240 * k, 110 * k);
-          x.fillStyle = "#ff6fa0"; x.font = Math.round(34 * k) + "px system-ui"; x.textAlign = "center"; x.fillText("♥", 0, 12 * k); x.restore();
-          storyGems(x, W, H, t, 8, W * .72, H * .4, 70 * k);
-          storyGolge(x, W * .3, H * .5, 46 * k, t, mood, "sit");
-        } else if (scene === "kacis") {
-          storyHero(x, "bulut", W * .2, gy, hs, t, { side: true });
-          storyHero(x, "gunes", W * .33, gy, hs, t, { side: true });
-          var fx = W * (.74 + .04 * Math.sin(t * 1.5));
-          storyGems(x, W, H, t, 6, fx, H * .55, 34 * k);
-          storyGolge(x, fx, H * .66, 56 * k, t, mood, "flee");
-        } else if (scene === "bakis") {
-          storyHero(x, "bulut", W * .28, gy, hs, t);
-          storyHero(x, "gunes", W * .42, gy, hs, t);
-          x.save(); x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(W * .66, H * .3, 70 * k, H * .56); x.restore();
-          storyGolge(x, W * .74, H * .62, 50 * k, t, mood, "peek");
-        } else if (scene === "iz") {
-          storyHero(x, "bulut", W * .25, gy, hs, t, { side: true });
-          storyHero(x, "gunes", W * .38, gy, hs, t, { side: true });
-          for (var j = 0; j < 5; j += 1) { x.fillStyle = "rgba(20,12,40," + (.5 - j * .08) + ")"; x.beginPath(); x.ellipse(W * (.52 + j * .08), gy - (j % 2) * 10 * k, 9 * k, 5 * k, 0, 0, 7); x.fill(); }
-          storyGolge(x, W * .92, H * .66, 30 * k, t, mood, "flee");
-        } else if (scene === "ani" || scene === "veris") {
-          storyHero(x, "bulut", W * .3, gy, hs, t, { cheer: scene === "ani" });
-          storyHero(x, "gunes", W * .44, gy, hs, t, { cheer: scene === "ani" });
-          var hx = W * (scene === "veris" ? .56 : .37), hy = H * .32 + Math.sin(t * 2) * 6 * k;
-          x.save(); x.shadowColor = "#ff8fb8"; x.shadowBlur = 24 * k; x.fillStyle = "#ff8fb8"; x.font = Math.round(46 * k) + "px system-ui"; x.textAlign = "center"; x.fillText("♥", hx, hy); x.restore();
-          storyGolge(x, W * .74, H * .72, 54 * k, t, mood, "sit");
-        } else if (scene === "yildiz") {
-          storyHero(x, "bulut", W * .3, gy, hs, t, { cheer: true });
-          storyHero(x, "gunes", W * .44, gy, hs, t, { cheer: true });
-          var u = Math.min(1, (t % 6) / 2.2);
-          if (u < 1) { x.save(); x.globalAlpha = 1 - u; storyGolge(x, W * .72, H * (.66 - u * .3), 40 * k, t, 1, "sit"); x.restore(); }
-          x.save(); x.globalAlpha = u; storyStar(x, W * .72, H * (.66 - u * .42), 22 * k, t); x.restore();
-        } else {
-          storyStar(x, W * .5, H * .22, 18 * k, t);
-          storyGems(x, W, H, t, 12, W * .5, H * .4, 120 * k);
-          storyHero(x, "bulut", W * .42, gy, hs, t, { cheer: true });
-          storyHero(x, "gunes", W * .58, gy, hs, t, { cheer: true });
-        }
-      }
+      // Sahne çizimi (storyDraw): src/sa_sinema.js (zaman çizelgeli sinematik sahneler, L16-5 / L17.2)
 
       // ---------- Sahne oynatıcısı ----------
       var STORYP = { keys: [], i: 0, p: 0, done: null, raf: 0, t0: 0 };
