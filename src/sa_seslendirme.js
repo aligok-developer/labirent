@@ -1,12 +1,12 @@
       // ---------- L18.2c Seslendirme (TR + EN) ----------
-      // HIKAYE_PLANI Bölüm 12. Çalma sırası: (1) ses dosyası ses/<dil>/<kimlik>.ogg (SESL_DOSYA listesinde varsa)
+      // HIKAYE_PLANI Bölüm 12. Çalma sırası: (1) ses dosyası ses/<dil>/<kimlik>.mp3 (SESL_DOSYA listesinde varsa)
       // → (2) cihazın konuşma sentezi (Web Speech API) YALNIZ geliştirici açarsa (?cihazsesi=1 ya da store.cihazSesi) →
       // (3) hiçbiri yoksa null (çağıran tıkırtı çalar). Kullanıcı kararı (13 Aralık 2026): cihaz sentezi "berbat",
       // varsayılan kapalı; gerçek seslendirme kaliteli ses dosyalarıyla gelecek (kaynak kararı FAZ_PLANI L18.2c).
       // Konuşma sırasında müzik kısılır. Ayar: store.seslendirme (false = kapalı). Balon (altyazı) her zaman çağıranda.
       var SESL = { cal: null, sesler: [], hazir: false, kisik: false };
-      // önceden üretilmiş / kaydedilmiş ses dosyaları (dil → kimlik listesi); kaynak kararı kullanıcıda, şimdilik boş
-      var SESL_DOSYA = { tr: {}, en: {} };
+      // önceden üretilmiş (ElevenLabs, tools/ses_uret.py) ya da sanatçının kaydettiği ses dosyaları (dil → kimlik listesi)
+      var SESL_DOSYA = %%SESL_DOSYA%%; // build.py doldurur: ses/<dil>/*.mp3
       // karakter ses profilleri (perde, hız, düzey); dosya yolunda da konuşanı ayırt etmek için kullanılır
       var SESL_PROFIL = {
         gunes: { pitch: 1.35, rate: 1.1, vol: 1 },
@@ -46,7 +46,7 @@
         var bitir = function () { if (h.bitti) return; h.bitti = true; if (SESL.cal === h) { SESL.cal = null; seslKis(false); } };
         if (kimlik && SESL_DOSYA[dil][kimlik]) {
           try {
-            var au = new Audio("ses/" + dil + "/" + kimlik + ".ogg");
+            var au = new Audio("ses/" + dil + "/" + kimlik + ".mp3");
             au.volume = (SESL_PROFIL[kim] || {}).vol || 1;
             au.addEventListener("ended", bitir); au.addEventListener("error", bitir);
             au.play().catch(bitir);
