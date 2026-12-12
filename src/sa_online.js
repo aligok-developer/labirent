@@ -1257,7 +1257,7 @@
         // Arkadaşın hamlesi işlenir işlenmez sonucu gönder (110 ms'lik turu bekleme)
         if (did) hostPushSnapshot(false);
       }
-      var SNAP_SKIP = { netHold: 1, petStill: 1, adv: 1, banner: 1, miniWaitT: 1, board: 1, grid: 1, explored: 1, visited: 1, readyChip: 1, bannerTimeout: 1, kittens: 1, trail: 1, ctx: 1, player: 1, prevCell: 1, heroType: 1, activeHero: 1, wet: 1, facing: 1, paused: 1, transitioning: 1, complete: 1, online: 1, noContinue: 1, kind: 1, level: 1, mode: 1, size: 1, start: 1, goal: 1, dateKey: 1, bannerKicker: 1, goalPartner: 1, duo: 1, theme: 1, seed: 1, chestWarnAt: 1 };
+      var SNAP_SKIP = { netHold: 1, petStill: 1, durakDurdu: 1, adv: 1, banner: 1, miniWaitT: 1, board: 1, grid: 1, explored: 1, visited: 1, readyChip: 1, bannerTimeout: 1, kittens: 1, trail: 1, ctx: 1, player: 1, prevCell: 1, heroType: 1, activeHero: 1, wet: 1, facing: 1, paused: 1, transitioning: 1, complete: 1, online: 1, noContinue: 1, kind: 1, level: 1, mode: 1, size: 1, start: 1, goal: 1, dateKey: 1, bannerKicker: 1, goalPartner: 1, duo: 1, theme: 1, seed: 1, chestWarnAt: 1 };
       var IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
       function snapEnc(v, depth) {
         if (depth > 6) return null;

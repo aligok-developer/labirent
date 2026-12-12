@@ -915,4 +915,42 @@
       #ovSkin .skin-canvas-wrap { max-width:260px; margin:auto; }
       #ovSkin .skin-tools { grid-template-columns:repeat(3,1fr); }
     }
+    /* ===== L16 (4): Mini oyun durakları ===== */
+    #mazeGrid .maze-durak { z-index:4; display:grid; place-items:center; transition:opacity .4s; }
+    #mazeGrid .maze-durak.is-hidden { opacity:0; }
+    #mazeGrid .maze-durak > i { width:90%; aspect-ratio:1; border-radius:24%; display:grid; place-items:center; background:radial-gradient(circle at 35% 30%,#3a4466,#1d2236); border:2px solid #eab348; color:#f6d48a; animation:durak-nabiz 1.8s ease-out infinite; }
+    #mazeGrid .maze-durak .ui-ic { width:62%; height:62%; filter:drop-shadow(0 0 4px rgba(246,212,138,.7)); }
+    #mazeGrid .maze-durak::before { content:""; position:absolute; inset:-14%; border-radius:50%; background:radial-gradient(circle,rgba(255,196,80,.6),rgba(234,179,72,.18) 45%,transparent 70%); animation:durak-hale 2.4s ease-in-out infinite; pointer-events:none; }
+    #mazeGrid .maze-durak.is-done::before { display:none; }
+    #mazeGrid .maze-durak:not(.is-done)::after { content:""; position:absolute; right:0; top:0; width:30%; aspect-ratio:1; border-radius:50%; background:#eab348 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 9v6M4 12h6M15 11h.01M18 13h.01' stroke='%232a1a02' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/80% no-repeat; box-shadow:0 1px 3px rgba(0,0,0,.5); }
+    @keyframes durak-hale { 50% { transform:scale(1.15); opacity:.6; } }
+    .durak-chip-ic { flex:none; width:30px; height:30px; display:grid; place-items:center; border-radius:9px; border:1.5px solid #eab348; color:#f6d48a; }
+    .durak-chip-ic .ui-ic { width:18px; height:18px; }
+    #mazeGrid .maze-durak.is-done > i { border-color:#5b8a5e; color:#cfe8cf; animation:none; opacity:.8; }
+    #mazeGrid .maze-durak.is-done::after { content:"✓"; position:absolute; right:4%; top:4%; width:36%; aspect-ratio:1; border-radius:50%; background:#3d8b4e; color:#fff; font:800 clamp(8px,1.4vw,12px)/1 system-ui,sans-serif; display:grid; place-items:center; }
+    @keyframes durak-nabiz { 0% { box-shadow:0 0 0 0 rgba(234,179,72,.55); } 80%,100% { box-shadow:0 0 0 12px rgba(234,179,72,0); } }
+    .durak-chip { position:absolute; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 16px 8px 10px; border-radius:16px; border:1px solid rgba(234,179,72,.6); background:#1b2034; color:#f1efe9; font:inherit; text-align:left; box-shadow:0 10px 26px rgba(0,0,0,.5); cursor:pointer; animation:durak-gel .25s ease-out; }
+    .durak-chip span { display:grid; line-height:1.15; white-space:nowrap; }
+    @media (hover:none) and (pointer:coarse) { .durak-chip { bottom:calc(92px + env(safe-area-inset-bottom,0px)); } }
+    .durak-chip b { font-weight:800; }
+    .durak-chip small { color:#b9b5c6; font-size:12px; }
+    .durak-chip kbd, .durak-kart kbd { display:inline-grid; place-items:center; min-width:26px; height:26px; padding:0 6px; border:1px solid rgba(226,212,178,.3); border-bottom-width:3px; border-radius:7px; background:#141826; font:800 13px system-ui,sans-serif; color:#f1efe9; }
+    .durak-chip:focus-visible, .durak-kart button:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }
+    @keyframes durak-gel { from { opacity:0; transform:translate(-50%,10px); } }
+    .durak-kart { position:absolute; left:50%; top:14%; transform:translateX(-50%); z-index:40; width:min(380px,90vw); padding:16px; border-radius:20px; border:1px solid rgba(234,179,72,.5); background:linear-gradient(180deg,#1b2034,#121626); color:#f1efe9; box-shadow:0 20px 50px rgba(0,0,0,.6); overflow:hidden; animation:durak-kart-gel .45s cubic-bezier(.2,1.3,.4,1); }
+    @keyframes durak-kart-gel { from { opacity:0; transform:translate(-50%,-30px); } }
+    .durak-ust { display:flex; gap:12px; align-items:center; }
+    .durak-ust > i { flex:none; width:52px; height:52px; border-radius:14px; display:grid; place-items:center; background:radial-gradient(circle at 35% 30%,#3a4466,#1d2236); border:2px solid #eab348; color:#f6d48a; }
+    .durak-ust .ui-ic { width:30px; height:30px; }
+    .durak-ust small { display:block; color:#eab348; font-weight:800; font-size:11px; letter-spacing:.08em; }
+    .durak-ust b { font-size:20px; font-weight:800; }
+    .durak-kart p { margin:10px 0 14px; color:#c9c5d6; font-size:14px; line-height:1.45; }
+    .durak-dugmeler { display:flex; flex-wrap:wrap; gap:8px; }
+    .durak-dugmeler .btn { flex:1 1 auto; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+    .durak-dugmeler .durak-gec { flex:0 1 auto; }
+    .durak-sure { position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.06); }
+    .durak-sure i { display:block; height:100%; background:#eab348; transform-origin:left; }
+    .durak-kart.is-sayac .durak-sure i { animation:durak-sure var(--durak-sure,10s) linear forwards; }
+    @keyframes durak-sure { to { transform:scaleX(0); } }
+    @media (prefers-reduced-motion:reduce) { #mazeGrid .maze-durak::before, #mazeGrid .maze-durak > i, .durak-chip, .durak-kart { animation:none; } .durak-kart.is-sayac .durak-sure i { animation:none; } }
   </style>
