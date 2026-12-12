@@ -85,7 +85,7 @@ TEST_JS = r"""async () => {
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox"])
+        b = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--mute-audio"])
         pg = await b.new_page()
         await pg.goto(URL, wait_until="domcontentloaded", timeout=30000)
         res = await pg.evaluate(TEST_JS)

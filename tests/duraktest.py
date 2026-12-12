@@ -24,7 +24,7 @@ async def main():
     print(("OK  " if kosul else "HATA") + " " + ad + (" " + json.dumps(bilgi, ensure_ascii=False) if bilgi != "" else ""))
     ok = ok and bool(kosul)
   async with async_playwright() as p:
-    b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+    b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox", "--mute-audio"])
     pg = await (await b.new_context(viewport={"width": 1280, "height": 860}, locale="tr-TR")).new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     await pg.goto(os.environ.get("KL_URL", "http://127.0.0.1:8766/_kl_test.html")); await pg.wait_for_timeout(400)

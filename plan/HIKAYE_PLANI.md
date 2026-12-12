@@ -1,5 +1,6 @@
-# Hikâye kitabı — "Unutkan Gölge" (Faz L18.1, sürüm 3)
+# Hikâye kitabı — "Unutkan Gölge" (Faz L18.1, sürüm 4)
 
+> **v4 (13 Aralık 2026, aynı gün):** kullanıcı sayfa biçimini beğendi ama şunları istedi: (1) **Türkçe ve İngilizce seslendirme şart**, karakterler konuşmalı (It Takes Two'daki gibi); (2) hikâye **daha karmaşık** olmalı, basite indirgenmemeli; (3) It Takes Two'daki konuşan rehber gibi **kahramanlarla konuşup onlara amaç veren** bir karakter; (4) karakterler **daha hareketli**. → Bölüm 11 (rehber Mürekkep, üç iplik, dünya görevleri, hareket kuralları) ve Bölüm 12 (seslendirme). Bölüm 10'daki "yazısız" ilkesi kalktı: sayfalar **konuşmalı** (balon = altyazı + ses); simge balonları yalnız sözsüz tepkiler için kalır. Gölge'nin sırrı (Bölüm 2) Mürekkep'le birleşti (11a).
 > **v3 (13 Aralık 2026):** kullanıcı her bölüme özgü, çizgi roman okur gibi bir hikâye akışı istedi. Anlatım **Storyteller** (bölüm bölüm çizgi roman sayfaları) ve **Gorogoa** (yazısız, yalnız resim ve panel geçişleriyle anlatım) örnek alınarak, bölüm ilerleyişi **PocketGamer.biz** bulmaca ilkeleriyle (hızlı görünür ilerleme, cezasız hata, sonraki bölüme zahmetsiz başlama) kurulur: bkz. **Bölüm 10**. Bölüm 0–9 geçerli kalır (hikâye, karakterler, dünyalar, sahne dili); 10, her bölümün kendi sayfasını ekler.
 > Önceki durum: **taslak v2, kullanıcı onaylandı** (12 Aralık 2026, Claude). v1'e kullanıcının iki düzeltmesi işlendi: (1) hikâye Sezon 1'in 1. bölümünden başlar; (2) **tek bir hikâye** vardır: tek başına (karakter değiştirerek) ya da arkadaşla oynansın, 1. bölümden 200. bölüme aynı hikâye akar. Kullanıcı ayrıca dört ana önerinin (karakterler, köprü, animasyon, dünyalar) "daha da iyi" hâle getirilmesini istedi: hepsi bu sürümde derinleştirildi.
 > Bu belge hikâyenin, karakterlerin ve **sahne/animasyon dilinin** tek kaynağıdır. Kod: `src/sa_story.js` (metinler), `src/sa_sinema.js` (sahne motoru), `src/sa_tepki.js` (balonlar).
@@ -202,5 +203,71 @@ Kullanıcı kararı (13 Aralık): hikâye **ilk kaynak (Storyteller)** ve **üç
 ### 10e. Uygulama
 - **L18.2b prototip (hazır, 13 Aralık; canlıda `?prototip=sayfa1`, `sayfa2`, `kitap`):** 1. ve 2. bölüm sayfaları (anı kancası, yazısız simge balonlar, haritaya yakınlaşıp labirente geçiş, bölüm sonu ödül paneli, Hikâye Kitabı ekranında 2 sayfa, Gölge'nin yeni hareketleri) → kullanıcı onayı.
 - Onaydan sonra: 1. dünyanın 10 sayfası → kullanıcı görür → kalan 190 sayfa dünya dünya (her dünya bir teslim, TR+EN anı adları) + 44 büyük sahne.
-- Ölçüt: bölüm öncesi süre ≤ 8 sn; kare süresi p95 < 4 ms; telefon dikeyde paneller okunur; çocuk okumadan sayfayı anlatabilmeli (kullanıcı testi).
+- Ölçüt: bölüm öncesi süre ≤ 8 sn (L18.2c güncellemesi: konuşmalı sayfalarda dünyanın ilk görev sayfası ≤ 19 sn, diğerleri ≤ 16 sn; her an Atla ve dokunuşla satır atlama); kare süresi p95 < 4 ms; telefon dikeyde paneller okunur; çocuk okumadan sayfayı anlatabilmeli (kullanıcı testi).
+
+## 11. v4: rehber karakter, daha karmaşık hikâye, daha hareketli karakterler
+
+### 11a. Rehber: **Mürekkep** (özgün karakter)
+- **Ne:** Hikâye Kitabı'nın hokkasında yaşayan, kitabın sayfalarını çizen küçük bir **mürekkep damlası**. Başında kalem ucundan bir şapka, kuyruğu küçük bir **silgi**. Konuşurken etrafa minik mürekkep damlaları sıçrar; heyecanlanınca harfleri havaya saçılır.
+- **Özgünlük notu:** It Takes Two'daki rehber, ilişki öğütleri veren konuşan bir kitaptır. Mürekkep kitap değil, kitabın içindeki **çizerdir**; derdi ilişkiyi düzeltmek değil, sayfayı **kusursuz** bitirmektir. O oyundan yalnız teknik alınır: kahramanlarla konuşan, her dünyada onlara amaç veren, kendi yayı olan bir rehber. Görünüş, kişilik, replik ve sahneler bize aittir.
+- **Kişilik:** titiz, telaşlı, liste sever, "temiz son" ister; çok hızlı konuşur, her şeyi yeniden çizmek ister. Komik yanı: kahramanlar sayfayı "bozunca" silgisiyle düzeltmeye çalışır, olmaz; kendi çizdiği oklar ters döner.
+- **İstediği:** kitabı şenlikten önce kusursuz ve eksiksiz bitirmek. **Korkusu:** dağınıklık ve boş sayfa. **Zaafı:** "kitaba yakışmaz" bulduğu beceriksiz, küçük anları **siler**.
+- **Sırrı (Gölge'nin sırrıyla birleşir, Bölüm 2'yi tamamlar):** iki kahramanın paylaşmayı unuttuğu küçük anlar (beklemedikleri, teşekkür etmedikleri, "sonra konuşuruz" dedikleri anlar) kitapta beceriksiz göründüğü için Mürekkep onları yıllarca silmiştir. **Silinen mürekkep yok olmamış, birikip Gölge olmuştur.** 150. bölümde sır açılınca sorumluluk üçünündür: kahramanlar o anları yaşayıp unutmuş, Mürekkep silmiştir.
+- **Yayı:** kusursuzluk → kabul. I. perdede Gölge'ye "bir leke, sileriz" der. II. perdede kavga sayfasını silmek ister, kahramanlar sonunda izin vermez ("O sayfa da bizim"). III. perde sonunda itiraf eder. IV. perdede silgisini bırakır; finalde **kitabın son sayfasını boş bırakır ve kahramanlara verir** (iki oyuncu son sayfayı birlikte çizer → L18.5).
+- **Hareket dili (çizgi roman dilinin oyunu):** damla gibi zıplar, **panel çerçevesinden taşar** ve kenara tutunarak sarkar, panelden panele atlar; kızınca kaynar ve fokurdar; utanınca yayılıp incelir; kalemiyle havada çizdiği şey sahnede gerçek olur (ok, köprü, soru işareti).
+- **Sesi:** hızlı, tiz-orta, telaşlı; cümle sonunda kendini düzeltir ("…yani, şey, doğru söylemek gerekirse…"). Balonu mürekkep lekeli.
+- **Oyunla bağı:** her dünyanın ilk sayfasında görev listesi açar (11b); 5. bölümlerde Gölge izine dair yorum yapar; bölüm içinde seyrek ipucu verir ama çözümü söylemez (L18.3); 10. bölümde görevi "tamam" diye işaretler; hikâye kitabı ekranının sunucusudur.
+
+### 11b. Dünya görevleri: her dünyanın bir amacı, bir ikili sınavı ve bir dönemeci var
+| # | Mürekkep'in görevi (amaç) | İkilinin sınavı | Dönemeç (gizem ipliği) |
+|---|---|---|---|
+| 1 | "Şenliğin 10 anısını bulun, 1. bölüm kapansın!" | İlk kez birlikte yol bulmak: biri harita, biri ışık. | Gölge'yi ilk kez görürler; Mürekkep "Bir leke, sileriz" der. Kahramanlar emin değil. |
+| 2 | Anıları renklerine göre sıralamak (Mürekkep'in listesi). | Birbirinin yeteneğine güvenmek. | Gölge'nin gözleri mavi-turuncu parlar; Mürekkep görmezden gelir (ilk şüphe). |
+| 3 | Köprü sayfasını tamamlamak. | **İlk beşlik.** Mürekkep "Beşlik planda yoktu!" der, sonra onu büyük çizer. | Mürekkep ilk kez plansız bir şeyi sever. |
+| 4 | Sahnenin kayıp nakaratlarını toplamak. | İlk "teşekkür ederim". | Gölge'nin içinden ezgi; Mürekkep kendi kendine "Bu ezgiyi… ben mi silmiştim?" diye mırıldanır (yalnız oyuncu duyar: dramatik ironi). |
+| 5 | Kayıp kedileri evlerine götürmek. | Kimseyi geride bırakmamak. | Kediler Gölge'ye sokulur; Mürekkep Gölge'yi silmeye çalışır, **silgi işlemez**. **I. perde sonu.** |
+| 6 | Mürekkep acele ettirir: "Şenlik yaklaşıyor, hızlanın!" | Acele → **ilk kavga**. | Mürekkep kavga sayfasını silmek ister; kırgın ikili "Sil!" der; sayfa silinir, **Gölge büyür** (oyuncu silinen mürekkebin Gölge'ye aktığını görür). |
+| 7 | Görev yok: kitap karardı, Mürekkep ne yapacağını bilmez. | Karanlıkta birbirini bulmak, özür, barışma. | Barışınca silinen kavga sayfası geri çizilir: "O sayfa da bizim." Gölge küçülür. |
+| 8 | Işığı paylaştırmak. | Ayrı yollar, aynı yer. | Mürekkep liste yerine ilk kez sorar: "Siz ne istersiniz?" |
+| 9 | Fırtınada dağılan sayfaları toplamak. | Birbirine "sana güveniyorum". | Gölge sayfa toplamaya yardım eder; Mürekkep teşekkür etmekte zorlanır. |
+| 10 | 1. cildi (100 sayfa) kapatmak. | Kabul. | Gölge'ye bir anı parçası verilir; kitabın kenarında Mürekkep'in çizdiği minik bir Gölge görülür. Kitabın arkasında kilitli 2. cilt; Mürekkep'in silgisi titrer. **II. perde sonu.** |
+| 11 | Kitabın baskı çarkını onarmak. | Sabır (geri al). | Mürekkep: "Geri almak, silmekten farklı mı?" |
+| 12 | Aynalardaki eksik yansımaları çizmek. | Kendini görmek. | Gölge'nin yansıması yok; aynada Mürekkep'in silgisi görünür (ipucu). |
+| 13 | Donmuş sayfaları çözmek. | Kavgayı açıkça konuşmak (olgunlaşma). | Bir sayfada silgi izi; Mürekkep titrer. |
+| 14 | Kaybolan Gölge'yi bulmak. | Güven. | Mavi, Mürekkep'in sakladığı "silinecekler" listesini bulur (iki planlı karakterin çatışması). |
+| 15 | Saatleri durdurmak. | Unutmak/hatırlamak. | **Sır:** saatlerde silinmiş anlar oynar; Mürekkep itiraf eder: "Onları ben sildim. Kusursuz olsun istedim." Kahramanlar: "Biz de onu yalnız bıraktık." **III. perde sonu.** |
+| 16 | Görevi ilk kez kahramanlar koyar: Gölge'ye ait olacağı bir yer bulmak. | Ait olmak. | Mürekkep silgisini ilk kez bırakır. |
+| 17 | Rüzgârda kitabı tutmak. | Destek olmak. | Mürekkep savrulur; **Gölge onu yakalar** (ilk kez Gölge kurtarır). |
+| 18 | Plansız, "dağınık" bir bahçe yaratmak. | Birlikte yaratmak. | Mürekkep dağınıklığın güzel olabileceğini öğrenir; Gölge'nin dokunduğu yerde çiçek açar. |
+| 19 | Gölge için yıldız haritası çizmek. | Umut. | Mürekkep son sayfayı boş bırakmaya karar verir. |
+| 20 | Kalbin Sarayı: anıları geri vermek. | Kendi anın. | Anılar geri verilir ama asıl hediye yeni anıdır: **üçlük**; Gölge yıldız olur, Mavi'nin haritasındaki 1. dünyadan beri boş köşeye yerleşir. Mürekkep son sayfayı oyunculara bırakır. **Final.** |
+
+### 11c. Hikâyeyi karmaşıklaştıran katmanlar
+- **Üç iplik:** A = anılar ve görev (dış amaç), B = ikili ilişki (iç yolculuk), C = gizem (Gölge + Mürekkep'in sırrı). Her sayfa en az bir ipliği, her dünya üçünü de ilerletir.
+- **Dramatik ironi:** oyuncu, kahramanlardan önce görür. Bazı sayfaların köşesindeki minik panelde Mürekkep bir şeyi siler ve damla Gölge'ye doğru akar; kahramanlar görmez.
+- **Uzun bağlar (ekme → hasat):** kediler (5 → 16'da geri gelir) · rock nakaratları (4'te toplanır → 19'da tam şarkı, Gölge de söyler) · Mavi'nin haritasındaki boş köşe (1 → 20) · Turuncu'nun ışığı (6'da söner → 7'de yanar → 20'de Gölge'ye bir parça verir) · Mürekkep'in listesi (her dünyada değişir, 16'da kahramanlar yazar).
+- **Karakter yayları birbirine çarpar:** Mavi ↔ Mürekkep (iki planlı: önce dost, 14'te çatışma, 18'de birlikte plansızlık) · Turuncu ↔ Gölge (ikisi de "geride kalmaktan" korkar; 17'de el uzatan Turuncu).
+- **Mizah her sayfada:** tekrar eden şakalar (Mavi'nin "kafamda çiziyorum", Turuncu'nun "üç… iki… bir… dört…", Mürekkep'in ters dönen okları, Gölge'nin gecikmeli taklitleri). Hüzünlü sayfadan sonra mutlaka hafif bir sayfa.
+
+### 11d. Hareket kuralları (kullanıcı: "karakterler daha hareketli")
+- Her panelde en az bir **yer değiştirme** (yürü, koş, zıpla, sürün, uç) ya da **panel içi kamera hareketi** (kaydırma, yakınlaşma); duran panel yok.
+- Konuşan karakter konuşurken hareket eder (el kol, ağırlık aktarma, bakış); dinleyen tepki verir (baş sallama, kaş, irkilme).
+- Kovalamaca ve koşu panellerinde hız çizgileri ve toz; düşme ve çarpmada ezilip uzama.
+- Mürekkep panel çerçevesinden taşar; Gölge panelden panele "sızar" (çerçevenin altından geçer).
+- Poz kitaplığına eklenecekler: `yuru`, `kos`, `zipla`, `isaret`, `elsalla`, `kafakasi`, `omuzsilk`, `sarilma`, `dusun`, `gul`.
+
+## 12. Seslendirme (Türkçe + İngilizce zorunlu; kullanıcı şartı 13 Aralık)
+- **Replik kimliği:** her replik `s<sayfa>_<panel>_<sıra>` (sayfalar) ya da `<sahne>_<sıra>` (büyük sahneler) kimliğini, TR + EN metnini, konuşanı ve tonunu (fısıltı, bağırma, gülerek, telaşlı) taşır. Metinler `dil_en.json`'da, kimlikler betikte.
+- **Çalma sırası:** (1) varsa ses dosyası `ses/<dil>/<kimlik>.ogg` (önceden üretilmiş ya da kaydedilmiş) → (2) yoksa balon ve konuşma tıkırtısı. Cihazın konuşma sentezi (Web Speech API) yalnız geliştirici denemesi için `?cihazsesi=1` ile açılır: **kullanıcı 13 Aralık 2026'da dinledi ve "Seslendirme berbat" dedi**, varsayılan kapalı. **Balon (altyazı) her zaman görünür.**
+- **Karakter ses profilleri:** Turuncu: hızlı, yüksek perde, enerjik · Mavi: sakin, orta perde, yumuşak · Gölge: fısıltı, alçak, yankılı (IV. perdede netleşir) · Mürekkep: çok hızlı, tiz, telaşlı.
+- **Senkron:** ağız hareketi sesin sürdüğü sürece; balon yazımı sesin uzunluğuna göre; panel sesi bitmeden sonraki panele geçmez (dokunuş sesi keser ve geçer); konuşma sırasında müzik kısılır.
+- **Ayarlar:** "Seslendirme" açık/kapalı + ses düzeyi; seslendirme dili oyun diliyle aynı.
+- **Ses kaynağı seçenekleri (karar kullanıcıda, altyapı hepsine hazır):**
+  | Seçenek | Kalite | Lisans / maliyet | Durum |
+  |---|---|---|---|
+  | a) Cihaz sentezi (Web Speech) | Cihaza göre değişir, robotik olabilir; bazı Android tarayıcılarında yok, iOS en iyi sesleri vermez | Ücretsiz, dosya yok | **Reddedildi (13 Aralık, kullanıcı: "berbat")**; yalnız `?cihazsesi=1` geliştirici denemesi |
+  | b) Açık kaynak yapay zekâ ile önceden üretilmiş dosyalar | İyi | Ticari kullanıma uygun Türkçe model az: Piper `tr_TR-dfki` CC BY-NC-SA (ticari değil, kullanılamaz), Coqui XTTS-v2 ve F5-TTS-Turkish ticari değil; adaylar Pocket TTS Turkish (CC BY 4.0, atıf), EMA Lightning / FreyaTTS-small (Apache-2.0 bildiriliyor, doğrulanmalı); İngilizce Kokoro (Apache-2.0) | Lisans doğrulanıp `KUTUPHANELER.md`'ye yazılmadan kullanılmaz |
+  | c) Ücretli bulut seslendirme | Çok iyi | Ticari lisans ücretli plana bağlı; hesap ve ücret kullanıcıda | Kullanıcı kararı |
+  | d) Gerçek seslendirme sanatçıları | En iyi (It Takes Two'daki gibi) | Ücret, sözleşme, kayıt; gerçek kişi sesi için yazılı izin şart (gizlilik kuralı) | Kullanıcı kararı |
+- **Boyut:** yaklaşık 200 sayfa × 6 replik + 44 sahne × 8 ≈ 1.550 replik × 2 dil; Opus ile replik başına 10–20 KB → 30–60 MB. Tek HTML'ye gömülmez: dünya başına paket, isteğe bağlı indirme, service worker önbelleği; mobil paketlerde ilk dünya gömülü.
 

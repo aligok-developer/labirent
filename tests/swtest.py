@@ -57,7 +57,7 @@ async def main():
     url = "http://127.0.0.1:%d/?sw=1" % port
     errs = []
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+        b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox", "--mute-audio"])
         ctx = await b.new_context(viewport={"width": 1280, "height": 800}, locale="tr-TR")
         pg = await ctx.new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))

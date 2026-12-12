@@ -7,7 +7,7 @@ BROWSER = os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome")
 
 async def main():
     async with async_playwright() as p:
-        browser = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+        browser = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--mute-audio", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         context = await browser.new_context(viewport={"width": 900, "height": 700})
         await context.add_init_script(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "mockroom.js"))
         host, guest = await context.new_page(), await context.new_page()

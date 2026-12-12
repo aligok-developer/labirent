@@ -1,7 +1,7 @@
 """Bölüm sayfaları (L18.2b prototipi, çizgi roman): adres eki yoksa açılmaz; ?prototip=sayfa1 sayfayı açar, panel
 kareleri boş değil; dokunuş paneli ileri atlar ama kapatmaz; bölüm öncesi akış labirente geçip "Bölümü bitir" düğmesini
 gösterir; ödül fazı anı kartını ve "Kitap / Sonraki" düğmelerini çıkarır, sayfa görüldü olur; "Sonraki" 2. sayfayı açar;
-kitap ekranı görülen sayfayı yeniden oynatır; Atla ve Esc çalışır; bölüm öncesi hikâye kısa (labirente kadar ≤ 8,1 sn); bütün metinler
+kitap ekranı görülen sayfayı yeniden oynatır; Atla ve Esc çalışır; bölüm öncesi hikâye (dünyanın ilk görev sayfası labirente kadar ≤ 19 sn; L18.2c konuşmalı); konuşma satırı aktif panelde başlar, seslendirme düğmesi aç/kapa yapar; bütün metinler
 İngilizce sözlükte; telefon + hareket azaltmada hatasız; kare süresi düşük."""
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -13,7 +13,7 @@ async def acik(pg): return await pg.evaluate("()=>{const o=document.getElementBy
 async def dugmeler(pg): return await pg.evaluate("()=>[...document.querySelectorAll('#sayfaAlt button')].map(b=>b.textContent)")
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+        br = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--mute-audio", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         fails, errs, res = [], [], {}
         # 1) adres eki yoksa açılmaz
         ctx = await br.new_context(viewport={"width": 1280, "height": 720}, locale="tr-TR")
@@ -28,18 +28,28 @@ async def main():
         if not await acik(pg): fails.append("acilmadi")
         d = await pg.evaluate("()=>__kl.sayfa.durum()")
         res["oncesi_sn"] = round(d["T"]["lab"], 2)
-        if d["T"]["lab"] > 8.1: fails.append("oncesi-uzun %s" % d["T"]["lab"])
+        if d["T"]["lab"] > 19: fails.append("oncesi-uzun %s" % d["T"]["lab"])
+        # konuşma: P1'in ilk satırı (Güneş) başlar
+        await pg.evaluate("t=>__kl.sayfa.git(t)", d["T"]["p1"] + 1.5); await pg.wait_for_timeout(300)
+        k = await pg.evaluate("()=>__kl.sayfa.durum().konusma"); res["konusma"] = k
+        if k != "s1_1_1": fails.append("konusma %s" % k)
+        # seslendirme düğmesi
+        s1 = await pg.evaluate("()=>{document.getElementById('sayfaSes').click(); return [__kl.sesl.acik(), document.getElementById('sayfaSes').getAttribute('aria-pressed')]}")
+        s2 = await pg.evaluate("()=>{document.getElementById('sayfaSes').click(); return [__kl.sesl.acik(), document.getElementById('sayfaSes').getAttribute('aria-pressed')]}")
+        res["ses_dugme"] = [s1, s2]
+        if not (s1 == [False, "false"] and s2[1] == "true"): fails.append("ses-dugme %s %s" % (s1, s2))
         renk = []
         for t in (1.2, 4.6, 5.2, 7.2, 9.6):
             await pg.evaluate("t=>__kl.sayfa.git(t)", t); await pg.wait_for_timeout(220)
             renk.append(await pg.evaluate(BOS))
         res["renk"] = renk
         if min(renk) < 40: fails.append("bos-kare %s" % renk)
-        # dokunuş: panel sınırına atlar, kapatmaz
+        # dokunuş: konuşma varsa satırı tamamlayıp sonuna, yoksa panel sınırına atlar; kapatmaz
         await pg.evaluate("()=>__kl.sayfa.git(1)"); await pg.wait_for_timeout(100)
+        t0 = await pg.evaluate("()=>__kl.sayfa.durum().t")
         await pg.click("#sayfaCanvas", position={"x": 640, "y": 360}); await pg.wait_for_timeout(150)
         d = await pg.evaluate("()=>__kl.sayfa.durum()")
-        if not (d["on"] and d["t"] >= d["T"]["g1"] - .05): fails.append("dokunus %s" % d["t"])
+        if not (d["on"] and d["t"] >= t0 + 1): fails.append("dokunus %s -> %s" % (t0, d["t"]))
         # Atla: labirente gider, "Bölümü bitir" çıkar
         await pg.click("#sayfaAtla"); await pg.wait_for_timeout(400)
         b = await dugmeler(pg); res["on_son"] = b
@@ -78,7 +88,7 @@ async def main():
         if await acik(pg): fails.append("esc")
         # İngilizce
         eksik = await pg.evaluate("""()=>{ __kl.dil.sec('en'); const out=[], c=s=>{ if(window.DIL.cev(s)===s) out.push(s); };
-          Object.values(__kl.sayfa.betik).forEach(B=>c(B.ani.ad)); ["1. Bölüm · İlk Adım","Hikâye Kitabı","Anı Albümü","Anı","Hikâye sayfası","Bölümü bitir (prototip) ✓","Kitap 📖","Sonraki ▶","Kapat","Atla ⏭"].forEach(c);
+          Object.values(__kl.sayfa.betik).forEach(B=>{ c(B.ani.ad); B.p.forEach(P=>(P.soz||[]).forEach(s=>c(s.tr))); }); ["Seslendirme açık","Seslendirme kapalı"].forEach(c); ["1. Bölüm · İlk Adım","Hikâye Kitabı","Anı Albümü","Anı","Hikâye sayfası","Bölümü bitir (prototip) ✓","Kitap 📖","Sonraki ▶","Kapat","Atla ⏭"].forEach(c);
           __kl.dil.sec('tr'); return out; }""")
         if eksik: fails.append("ceviri %s" % eksik)
         await ctx.close()

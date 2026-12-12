@@ -18,7 +18,7 @@ SWEEP = r"""() => {
 
 async def main():
     async with async_playwright() as p:
-        browser = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox"])
+        browser = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--mute-audio"])
         page = await browser.new_page()
         page.set_default_timeout(180000)
         await page.goto(URL, wait_until="domcontentloaded", timeout=30000)

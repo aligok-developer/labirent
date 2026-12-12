@@ -25,7 +25,7 @@ async def main():
     try:
         time.sleep(1)
         async with async_playwright() as p:
-            b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+            b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox", "--mute-audio"])
             h = await (await b.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR")).new_page()
             g = await (await b.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR")).new_page()
             errs = []
