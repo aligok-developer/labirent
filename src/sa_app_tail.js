@@ -101,6 +101,8 @@
         holder.replaceChildren();
         $("worldTitle").textContent = "";
         var sections = [];
+        // L16: Sezon 1'in ardından Macera aynı haritada aşağı doğru sürer (100 → 101); ayrı sekme yok
+        var devam = !coopMap && typeof advUnlocked === "function" && advUnlocked();
         WORLDS.forEach(function (w) {
           var got = 0;
           for (var q = (w.id - 1) * 10 + 1; q <= w.id * 10; q += 1) got += Number(p.stars[q]) || 0;
@@ -113,7 +115,7 @@
           chip.addEventListener("click", function () { var sec = $("world-sec-" + w.id); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); });
           chips.appendChild(chip);
           var sec = document.createElement("section");
-          sec.className = "world-band wb" + w.id + " wt-" + w.theme + (locked ? " is-locked" : "") + (w.id === 1 ? " is-first" : "") + (w.id === WORLDS.length ? " is-last" : "");
+          sec.className = "world-band wb" + w.id + " wt-" + w.theme + (locked ? " is-locked" : "") + (w.id === 1 ? " is-first" : "") + (w.id === WORLDS.length && !devam ? " is-last" : "");
           sec.id = "world-sec-" + w.id;
           var map = document.createElement("div");
           sec.appendChild(map);
@@ -125,9 +127,11 @@
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
           sec.appendChild(head);
           holder.appendChild(sec);
-          sections.push({ map: map, w: w, last: w.id === WORLDS.length });
+          sections.push({ map: map, w: w, last: w.id === WORLDS.length && !devam });
         });
         sections.forEach(function (it) { drawWorldMap(it.map, it.w, p, coopMap, bestMap, nextL, it.last); });
+        if (devam && typeof advAppendBands === "function") advAppendBands(holder, chips);
+        if (!coopMap && store.season === "adv" && typeof advNextLevel === "function") curWorld = Math.ceil(advNextLevel() / 10);
         if (!renderLevelsInner.scrolled && curWorld > 1) {
           renderLevelsInner.scrolled = true;
           window.setTimeout(function () { var sec = $("world-sec-" + curWorld); if (sec) sec.scrollIntoView({ block: "start" }); }, 30);
@@ -142,7 +146,7 @@
         var width = map.clientWidth || $("levelGrid").clientWidth || Math.min(980, window.innerWidth - 28);
         var narrow = width < 560;
         var step = narrow ? 104 : 96;
-        var padT = 132, padB = 44;
+        var padT = 132, padB = 92; // altta son bölümün adı ve yıldızları sığsın (44 px'te kesiliyordu)
         var shape = MAP_SHAPES[theme] || MAP_SHAPES.temple;
         var span = step * 9;
         var H = padT + span + padB;
@@ -190,7 +194,16 @@
         map.appendChild(deco);
         // ---- yol: önceki dünyadan gelir, sonrakine bağlanır
         var road = [{ x: width / 2, y: world === 1 ? padT - 30 : 0 }].concat(pts);
-        if (!isLast) road.push({ x: width / 2, y: H });
+        if (!isLast) {
+          // L16: son durak bandın altında değilse (kalp şekli: 100 tepede) çıkış yolu diğer durakların arkasından
+          // geçmesin: en yakın dış kenardan dolaşıp aşağıda sonraki dünyaya bağlanır.
+          var son = pts[9], enAlt = Math.max.apply(null, pts.map(function (q) { return q.y; }));
+          if (son.y < enAlt - step * .5) {
+            var solda = son.x < width / 2, kenar = solda ? Math.max(18, width * .06) : width - Math.max(18, width * .06);
+            road.push({ x: kenar, y: son.y + step * .55 }, { x: kenar, y: enAlt + step * .2 }, { x: (kenar + width / 2) / 2, y: H - step * .35 });
+          }
+          road.push({ x: width / 2, y: H });
+        }
         var current = Math.max(1, Math.min(10, nextL - offset));
         var doneCount = 0;
         for (var dc = 1; dc <= 10; dc += 1) if (Number(p.stars[offset + dc])) doneCount = dc;
