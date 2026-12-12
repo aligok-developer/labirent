@@ -20,6 +20,8 @@
 
 Kullanıcı ElevenLabs yerine **Cartesia** hesabı açıp anahtarını verdi (anahtar depo dışında `~/.labirent/cartesia_anahtar.txt`, ortam değişkeni `CARTESIA_API_KEY`). Cartesia Sonic 3.6: Türkçe (`tr`) ve İngilizce var; **ücretsiz plan yalnız deneme/kişisel kullanım**, ticari lisans en ucuz **Pro planda (~5 $/ay, 100.000 karakter)** — ElevenLabs Starter'dan ucuz ve daha çok karakter. Hazır Türkçe sesler (Leyla, Elif, Taylan, Kerem) yetişkin; çocuk sesi yok, model her sesi Türkçe konuşturabiliyor. Duygu etiketleri yalnız İngilizcede; Türkçede duygu metinden çıkarılır, fısıltı = kısık + yavaş, gülme = `[laughter]`. Araç: `python tools/ses_uret.py deneme <klasör> <id,…> <ses_kimliği:ad,…> tr` aday karşılaştırması; seçilen kimlikler `ses/sesler.json` içine. **Yayına konacak dosyalar ancak Pro plan alındıktan sonra üretilir** (ücretsiz plan çıktısı ticari kullanılamaz).
 
+**Kullanıcı geri bildirimi (13 Aralık 2026):** Cartesia adayları (Leyla, Elif, Taylan, Kerem, Corey, Kira, Eden, Madison) "hepsi çok AI vari". Sebep: hazır sesler yetişkin ve müşteri hizmetleri için tasarlanmış, çocuk oyunculuğu yok. Sıradaki seçenekler: Gemini TTS (stil talimatıyla yönlendirme) denemesi ve/veya gerçek insan kaydı (izinli tanıdıklar ya da serbest sanatçı; oyun içi kayıt aracı).
+
 ## 1b. Maliyet (araştırma, 13 Aralık 2026) — mümkün olan en ucuz yasal yol
 
 Kullanıcı sordu: "Ücretli hesap açsak para vermeden seslerin tamamını elde edebilir miyiz, ya da ücretsiz hesapla sürekli deneme hesapları açarak çözebilir miyiz? Mümkün olduğunca ucuza halletmeliyiz."
