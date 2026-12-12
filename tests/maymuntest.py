@@ -16,7 +16,7 @@ PICK = """(r)=>{const els=[...document.querySelectorAll('button,[role=button],a[
  if(!els.length)return null;const e=els[Math.floor(r*els.length)];const b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,(e.id||e.className||e.tagName)+'|'+(e.textContent||'').trim().slice(0,30)]}"""
 
 async def run(p, name, ctxopts, lang, rnd, errs):
-    b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+    b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox", "--mute-audio"])
     ctx = await b.new_context(locale=lang, **ctxopts)
     pg = await ctx.new_page()
     last = []

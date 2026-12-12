@@ -76,7 +76,7 @@ async def main():
         if not cond: fails.append(name)
     try:
         async with async_playwright() as p:
-            b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+            b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox", "--mute-audio"])
             errs = []
             # --- A) doğrudan yol
             hc = await b.new_context(viewport={"width": 900, "height": 800}, locale="tr-TR")

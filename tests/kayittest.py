@@ -17,7 +17,7 @@ async def main():
         res[name] = cond
         if not cond: fails.append(name)
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+        b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox", "--mute-audio"])
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR")
         pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))

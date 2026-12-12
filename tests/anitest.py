@@ -29,7 +29,7 @@ AKIS = """async ()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const r=
  document.getElementById('aniKapat').click(); return r; }"""
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+        br = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--mute-audio", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         pg = await br.new_page(viewport={"width": 390, "height": 844}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(600)

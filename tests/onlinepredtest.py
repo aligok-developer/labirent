@@ -30,7 +30,7 @@ async def main():
         out[n] = c
         if not c: fails.append(n)
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+        b = await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox", "--mute-audio"])
         hc = await b.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR")
         gc = await b.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR")
         h = await hc.new_page(); g = await gc.new_page(); errs = []

@@ -10,7 +10,7 @@ BOS = """()=>{ const c=document.getElementById('sahneCanvas'); if(!c||!c.width) 
 async def acik(pg): return await pg.evaluate("()=>{const o=document.getElementById('ovSahne'); return !!o && !o.hidden}")
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+        br = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--mute-audio", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         fails, errs, res = [], [], {}
         # 1) adres eki yoksa sahne açılmaz
         pg = await br.new_page(viewport={"width": 1280, "height": 720})

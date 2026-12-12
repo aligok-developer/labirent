@@ -393,6 +393,8 @@
         sahneZemin(x, t, B, soguk);
         var konusan = null;
         (B.soz || []).forEach(function (s) { if (t >= s.t && t < s.t + s.d) konusan = s.kim; });
+        // seslendirme (L18.2c): satır başlarken bir kez seslendirilir; kimlik a0_<sıra> → ses/<dil>/a0_<sıra>.ogg
+        if (SAHNE.on && SAHNE.sesl && typeof seslKonus === "function") (B.soz || []).forEach(function (s, i) { if (t >= s.t && t < s.t + .6 && !SAHNE.sesl[i]) { SAHNE.sesl[i] = 1; seslKonus("a0_" + (i + 1), sCev(s.tr), s.kim, s.fisilti ? "fisilti" : s.ton); } });
         var pos = { golge: sahneGolge(x, B, t, dt) };
         pos.bulut = sahneKahraman(x, "bulut", B, t, dt, konusan === "bulut");
         pos.gunes = sahneKahraman(x, "gunes", B, t, dt, konusan === "gunes");
@@ -457,7 +459,7 @@
       function sahneOynat(key, done) {
         if (!SAHNE_BETIK[key]) return;
         sahneKur();
-        SAHNE.key = key; SAHNE.done = done || null; SAHNE.a = {}; SAHNE.fx = []; SAHNE.orb = sahneOrbKur(); SAHNE.typed = {}; SAHNE.force = {}; SAHNE.olay = {};
+        SAHNE.key = key; SAHNE.done = done || null; SAHNE.a = {}; SAHNE.fx = []; SAHNE.orb = sahneOrbKur(); SAHNE.typed = {}; SAHNE.force = {}; SAHNE.olay = {}; SAHNE.sesl = {}; if (typeof seslSus === "function") seslSus();
         SAHNE.bitti = false; SAHNE.sars = 0; SAHNE.flas = 0; SAHNE.last = 0; SAHNE.t0 = performance.now(); SAHNE.on = true;
         $("ovSahne").hidden = false; $("sahneSon").hidden = true;
         $("sahneSr").textContent = (SAHNE_BETIK[key].soz || []).map(function (s) { return sCev(s.tr); }).join(" ");
@@ -478,7 +480,7 @@
         SAHNE.raf = window.requestAnimationFrame(sahneDongu);
       }
       function sahneKapat() {
-        SAHNE.on = false; if ($("ovSahne")) $("ovSahne").hidden = true;
+        SAHNE.on = false; if (typeof seslSus === "function") seslSus(); if ($("ovSahne")) $("ovSahne").hidden = true;
         var d = SAHNE.done; SAHNE.done = null; if (d) d();
       }
       (function sahneInit() {

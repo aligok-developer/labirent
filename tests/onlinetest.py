@@ -8,7 +8,7 @@ KEY={'U':'ArrowUp','R':'ArrowRight','D':'ArrowDown','L':'ArrowLeft'}
 L=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'levels','levels.json'), encoding='utf-8'))
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"),args=["--no-sandbox"])
+    b=await p.chromium.launch(executable_path=os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome"),args=["--no-sandbox", "--mute-audio"])
     ctx=await b.new_context(viewport={"width":390,"height":844})
     await ctx.add_init_script(path=os.path.join(os.path.dirname(os.path.abspath(__file__)),"mockroom.js"))
     h=await ctx.new_page(); gp=await ctx.new_page(); errs=[]

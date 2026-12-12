@@ -6,7 +6,7 @@ BROWSER = os.environ.get("KL_BROWSER_PATH", "/usr/bin/google-chrome")
 
 async def main():
     async with async_playwright() as p:
-        browser = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox"])
+        browser = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--mute-audio"])
         page = await browser.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))

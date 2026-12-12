@@ -47,3 +47,10 @@
 2. Ses listesindeki efektleri tasarla, ses ayarlarını ekle.
 3. Ana temayı ve "İki Ses" katman sistemini yaz, sonra dünya varyasyonlarını.
 4. Test: masaüstü ve mobilde gecikme ölçümü, ses kapalıyken hiçbir hata olmaması.
+
+## 8. Seslendirme (karakter konuşmaları, TR + EN) — 13 Aralık 2026
+- Kullanıcı şartı: karakterler Türkçe ve İngilizce **seslendirilmiş** konuşur (L18.2c). Ayrıntılı tasarım: `HIKAYE_PLANI.md` Bölüm 12.
+- Kod: `src/sa_seslendirme.js` (replik kimliği → ses dosyası, yoksa cihaz sentezi, yoksa tıkırtı; karakter ses profilleri; konuşma sırasında müzik kısma; ağız hareketi).
+- Ses dosyası yolu: `ses/<dil>/<kimlik>.ogg` (henüz dosya yok; kaynak kararı kullanıcıda: cihaz sentezi / açık kaynak yapay zekâ / ücretli bulut / gerçek sanatçı).
+- Lisans: her ses dosyası kaynağı ve lisansı `KUTUPHANELER.md`'ye ve bu bölüme yazılır; ticari kullanıma kapalı modellerle (ör. Piper `tr_TR-dfki`, Coqui XTTS-v2, F5-TTS-Turkish) üretilmiş ses kullanılmaz.
+
