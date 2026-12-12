@@ -8,7 +8,8 @@
 2. **Gizlilik:** gerçek kişi adı, kişisel içerik yok. Kahraman adlarını oyuncu yazar (`{A}` mavi, `{L}` turuncu); kişilik **türe** bağlıdır (mavi = Bulut türü, turuncu = Güneş türü), ada değil.
 3. **Hedef kitle:** her yaş. Korku yok, kötü karakter yok: Gölge "kötü" değil, yalnız ve korkmuş.
 4. **Kısa ve oynanışa saygılı:** sahne başına en çok 4–6 replik. "Atla" her zaman çalışır. Hikâye ayarı kapalıysa hiçbir hikâye öğesi (sahne, bölüm içi replik, Gölge görünmesi) çıkmaz.
-5. **İki dil:** her metin TR + EN (`levels/dil_en.json`); EN düz ve sıcak, birebir değil anlamca çeviri.
+5. **Başlangıç (kullanıcı kararı, 12 Aralık):** hikâye **her modda Sezon 1'in 1. bölümünden** başlar: tek kişilik Sezon 1'de 1. bölüm açılmadan önce açılış sahnesi (`s1a`), online/Birlikte kampanyasında bugünkü `coopIntro` (Faz K2: "İlk sahne 1. bölümde açılır"). Hikâyesiz başlayan mod kalmaz.
+6. **İki dil:** her metin TR + EN (`levels/dil_en.json`); EN düz ve sıcak, birebir değil anlamca çeviri.
 
 ## 1. Karakterler
 
@@ -41,12 +42,15 @@
 
 | Yarı | Bölümler | Ana soru | Gölge | Kahramanlar |
 |---|---|---|---|---|
-| **1. yarı — Birlikte** (`c1`–`c10`) | 1–100 (Birlikte kampanyası) | "Birlikte yürümek nedir?" | Anıları saklar, kahramanları izler, yavaş yavaş yaklaşır; sonunda ona bir anı parçası verilir. | Atışan ikili → birbirini bekleyen ikili. |
+| **1. yarı — Sezon 1, tek kişilik** (`s1`–`s10`, YENİ) | 1–100 (Sezon 1) | "Kaybettiğini nasıl bulursun?" | Anıları dağıtır, iki arkadaşı ayırır; 2. dünyada gölgeleri (korkuları) peşlerine takılır; yavaş yavaş yaklaşır. | Mavi yalnız yola çıkar, 3. dünyada turuncuyla yeniden buluşur; sonra birlikte. |
+| **1. yarı — Birlikte, iki kişilik** (`c1`–`c10`) | 1–100 (Birlikte kampanyası) | "Birlikte yürümek nedir?" | Anıları saklar, kahramanları izler, yavaş yavaş yaklaşır; sonunda ona bir anı parçası verilir. | Atışan ikili → birbirini bekleyen ikili. |
 | **2. yarı — Macera** (`g11`–`g20`) | 101–200 | "Bir anı nasıl senin olur?" | Verilen parçanın **solduğunu** görüp panikler, bütün anıları toplayıp kaçar. Sonunda anlar: anı almakla değil, **birlikte yaşamakla** olur. | Güvenen ikili → Gölge'yi de aralarına alan üçlü. |
+
+**İki anlatım, tek yay:** 1. yarı iki şekilde oynanabilir: tek kişilik Sezon 1 (`s`) ya da online/Birlikte (`c`). Dünyalar farklı ama Gölge'nin yayı aynı sırayla ilerler (dünya 1: görünür ve kaçar … dünya 10: anı parçasını alır); ikisi de Macera'daki köprü sahnesine bağlanır. Sahnelerin olay ayrıntıları dünyaya göre değişir, duygu basamakları ortaktır.
 
 **Köprü (bugünkü tutarsızlığın çözümü):** şu an `c10b`'de Gölge iyiye dönüyor, `g11a`'da ise sebepsiz yere anıları yeniden çalıyor. Öneri: `g11a` başına kısa bir sahne: Gölge'nin elindeki anı parçası solmaya başlar → "Kaybedersem yine hiçbir şey olurum!" → panikle bütün anıları toplar ve kaçar. Böylece 2. yarı öncekinin devamı olur ve final ("Gölge bir yıldıza dönüştü") anlam kazanır: ona ilk kez **kendi** anısı, yani kahramanlarla birlikte yaşadığı macera kalır.
 
-> Tek kişilik Sezon 1'in (1–100, `MAZE_WORLDS`) bugün hikâyesi yok. Bu taslakta da açılmıyor; istenirse sonra "Gölge'nin ilk izleri" olarak eklenebilir.
+> Not: tek kişilik Sezon 1'in bugün hikâye sahnesi yok (yalnız online kampanya 1. bölümde açılıyor). Bu taslakla Sezon 1'e 21 sahne eklenir (`s1a` açılış + 10 dünya × giriş/son); Bölüm 4'e bakın.
 
 ## 3. Sahne ve animasyon dili (kullanıcı şartı: hareketlilik çok iyi aktarılmalı)
 
@@ -84,7 +88,25 @@ Gölge'ye özel: `köşeden bak` · `küçül-kaç` · `titre` · `şekil deği�
 
 ## 4. Dünyalar: duygu teması, oyun kuralı, doruk an
 
-### 1. yarı — Birlikte (1–100)
+### 1. yarı — Sezon 1, tek kişilik (1–100) — YENİ
+Oyun zaten bu hikâyeyi taşıyor: oyuncu Bulut'la yürür, her bölümün sonunda Güneş kalpte bekler ve sarılırlar; 3. dünyanın ilk bölümü "İlk Buluşma". Hikâye bu iskeletin üstüne kurulur.
+
+**`s1a` — Açılış sahnesi (1. bölümden önce, hikâyenin ilk karesi):** Kalp Haritası'nda bir akşam; iki arkadaş fenerlerin altında yan yana. Gökte anı ışıkları süzülüyor. Mor bir duman geçer (Gölge), ışıklar dağılır, rüzgâr ikisini ayırır: turuncu labirentin derinine, mavi girişe savrulur. Mavi tek başına kalır, uzaktan turuncunun ışığını görür. Mavi (yumruğunu sıkar): "Bekle beni. Geliyorum." → 1. bölüm başlar. (Animasyon: geniş plan → ikili plan → savrulma, kamera takibi, mor duman, ışık parçacıkları; en hareketli sahne.)
+
+| # | Dünya | Duygu teması | Oyun kuralının taşıdığı anlam | Gölge (5. bölüm) | Doruk an (10. bölüm sonu) |
+|---|---|---|---|---|---|
+| s1 | 🔥 Kayıp Tapınak | **Yalnız ilk adım (cesaret)** | Sis yürüdükçe açılır, ateşten ıslak geçilir: korkulan yol yürüyünce açılır. | Tapınak sütununun arkasından bakar, mavinin yalnızlığını izler. | "Kalbin Kalesi": turuncunun sesi duyulur ama kapı kapanır; ilk anı döner. |
+| s2 | 🔮 Kristal Mağara | **Korkulara ışık tutmak** | Gölgeler kovalar, ışık onları dondurur (oyundaki "Gölge Avcısı"). Bunlar Gölge'nin korkuları. | Gölgelerin arasında kendisi de korkar; mavi ışığı ona da tutar. | Kristalin içinde turuncunun yansıması: "Çok yakınım!" |
+| s3 | 👫 İkimiz Bir Arada | **Yeniden buluşmak** | İlk kez iki kahraman: ancak birlikte bitiyor. | Buluşmayı uzaktan görür, şaşırır ("Birbirlerini aramışlar…"). | **Buluşma sahnesi** (1. yarının en duygusal anı): koşu, sarılma, ilk beşlik. |
+| s4 | 🎸 Rock Sahnesi | **Kendini ifade etmek** | Sahne, ışık ve kapılar: herkesin bir rolü var. | Işıklar yanınca sahnede yakalanır, donakalır. | Gölge'nin içinden küçük bir ezgi yükselir. |
+| s5 | 🐈 Şehir Sokakları | **Başkasına göz kulak olmak** | Kayıp kediler, kalabalık sokaklar: kimse geride kalmaz. | Kedilerle oynarken görünür, kaçmayı unutur. | Kediler Gölge'ye sokulur; ilk kez güvende hisseder. |
+| s6 | ❄️ Buz Krallığı | **Kontrolü bırakmak** | Buzda durulamaz; kayarken birbirine güvenmek gerekir. | Buzda kayıp düşer, gizlice güler. | Mavi, plan yapmadan ilk kez kayar. |
+| s7 | 🌲 Gölge Ormanı | **Korkuyla yüzleşmek** | Fener kısık; birbirinin ışığını izlemek gerekir. | Karanlıkta kahramanlar ondan, o onlardan korkar; ikisi de kaçar (komik an). | Gölge karanlıkta tek olmadığını anlar. |
+| s8 | 🌀 Portal Kulesi | **Ayrı düşünce bile bağlı kalmak** | Portallar ikiliyi ayırır; yine buluşurlar. | Yanlış portaldan çıkıp kahramanların arasına düşer. | "Ayrı kapılar, aynı yer." Gölge ilk kez yaklaşır. |
+| s9 | ⚡ Kaos Labirenti | **Birlikte zorluğa dayanmak** | Her şey bir arada. | Kaçmaz: tehlikeyi önceden gösterir (ilk yardım). | Gölge "Ben de geleyim mi?" diye sorar. |
+| s10 | 🎉 Festival Kalbi | **Affetmek ve kabul** | Son sınav; festival yeniden yanar. | Son anının başında bekler. | Kahramanlar ona bir anı parçası verir; festival fenerleri yanar → Macera köprüsü. |
+
+### 1. yarı — Birlikte, iki kişilik (online, 1–100)
 | # | Dünya | Duygu teması | Oyun kuralının taşıdığı anlam | Gölge (5. bölüm) | Doruk an (10. bölüm sonu) |
 |---|---|---|---|---|---|
 | c1 | 🤝 El Ele | **Sıra beklemek** | Biri plakada beklerken öbürü geçer: beklemek de yardımdır. | Kapının üstünden bakar, kaçar. | İlk beşlik. Gölge uzaktan görür. |
@@ -136,8 +158,8 @@ Gölge'ye özel: `köşeden bak` · `küçül-kaç` · `titre` · `şekil deği�
 - **Örnek ton:** `{L}`: "Bekliyorum… bekliyorum… tamam, bekliyorum!" · `{A}`: "Bir saniye, kafamda çiziyorum." · Gölge (uzaktan, yalnız 5. bölümlerde): "…onlar hep birlikte."
 
 ## 7. Uygulama sırası (FAZ_PLANI L18 ile aynı)
-1. **L18.1** bu belge → kullanıcı onayı.
-2. **L18.2 prototip:** tek sahne (`c2a`) konuşma balonu + kamera + poz kitaplığından 5–6 hareket → kullanıcı görür, "devam" derse 41 sahne + köprü sahnesi (TR+EN).
+1. **L18.1** bu belge → kullanıcı onayı. (Sezon 1 tek kişilik 21 yeni sahne de bu kapsamda; tetik: Sezon 1 dünyasının ilk bölümü ilk kez açılırken giriş, 10. bölümü ilk kez bitince son sahne — Macera ile aynı kural.)
+2. **L18.2 prototip:** tek sahne (`s1a` açılış sahnesi: en hareketli sahne olduğu için animasyon ölçütünü en iyi o sınar) konuşma balonu + kamera + poz kitaplığından 5–6 hareket → kullanıcı görür, "devam" derse 41 mevcut sahne + 21 Sezon 1 sahnesi + köprü sahnesi (TR+EN).
 3. **L18.3** bölüm içi replikler.
 4. **L18.4** Gölge'nin bölümlerde görünmesi + doruk bölümler.
 5. **L18.5** (isteğe bağlı) ortak küçük seçimler.
