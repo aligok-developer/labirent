@@ -5,7 +5,7 @@ Her yapay zekâ ajanı (Claude, Codex, Gemini, Copilot, Cursor…) işe **bu dos
 ## 1. Okuma sırası (gerisini okuma)
 1. Bu dosya.
 2. `FAZ_PLANI.md` → Bölüm 0 (sıradaki faz + **kilit**), 2 (klasörler, ad standardı, kurallar), 3 (derleme/test/teslim), 3b (tasarruf), sonra yalnız sıradaki fazın bölümü.
-3. İşe göre gerekirse: `PLATFORMLAR.md` (paketleme), `SEZON2_PLAN.md` (bölüm/mekanik), `SES_PLANI.md` (ses), `KUTUPHANELER.md` (yeni kütüphane, lisans), `GORSEL_ARASTIRMA.md` (görsel), `YOL_HARITASI.md` (büyük resim, geçmiş).
+3. İşe göre gerekirse: `PLATFORMLAR.md` (paketleme), `SEZON2_PLAN.md` (bölüm/mekanik), `SES_PLANI.md` (ses), `HIKAYE_PLANI.md` (hikâye, sahne ve animasyon kuralları), `KUTUPHANELER.md` (yeni kütüphane, lisans), `GORSEL_ARASTIRMA.md` (görsel), `YOL_HARITASI.md` (büyük resim, geçmiş).
 4. Kodda bir şey ararken dosyaları baştan okuma: `grep -n` kullan.
 
 ## 2. Çok-ajan kuralları (sapma olmasın)
