@@ -183,6 +183,16 @@ async def main():
             await pg.evaluate("()=>{__kl.start(1)}"); await bekle(pg, 500); await tara(pg, "oyun_s1", sonuc, overflows)
             await pg.evaluate("()=>{__kl.ui.finish(true)}"); await bekle(pg, 450); await tara(pg, "sonuc_s1", sonuc, overflows)
             await pg.evaluate("()=>{__kl.mini('gems','bot')}"); await bekle(pg, 500); await tara(pg, "mini_oyun", sonuc, overflows)
+            # L16 mini oyun durağı: balon, kart, durak mini oyunu, "Bölüme dön"
+            await pg.evaluate("""async()=>{document.querySelectorAll('.overlay').forEach(o=>o.hidden=true); __kl.store.durak={}; __kl.start(4); await new Promise(r=>setTimeout(r,300));
+              const g=__kl.game, st=g.station; if(!st) return; const D=[[0,-1],[1,0],[0,1],[-1,0]];
+              const k=D.map(d=>({x:st.x+d[0],y:st.y+d[1],d})).filter(c=>g.grid[c.y]&&g.grid[c.y][c.x]===0&&!g.objects[c.x+','+c.y])[0];
+              g.player.x=k.x; g.player.y=k.y; g.explored[st.y][st.x]=true; g.started=true; __kl.move(-k.d[0],-k.d[1]);}"""); await bekle(pg, 500)
+            await tara(pg, "durak_balon", sonuc, overflows)
+            await pg.evaluate("()=>{const c=document.getElementById('durakChip'); if(c) c.click()}"); await bekle(pg, 400); await tara(pg, "durak_kart", sonuc, overflows)
+            await pg.keyboard.press("Enter"); await bekle(pg, 500); await tara(pg, "durak_mini", sonuc, overflows)
+            await pg.evaluate("()=>{__kl.ui.finish(true)}"); await bekle(pg, 500); await tara(pg, "durak_sonuc", sonuc, overflows)
+            await tik(pg, "#resNext"); await bekle(pg, 400)
             await pg.evaluate("()=>{__kl.start(100); __kl.ui.finish(true)}"); await bekle(pg, 450); await tara(pg, "final_100", sonuc, overflows)
 
             # Macera 100 bölüm adları/girişleri + 21 hikâye metni sözlük denetimi
