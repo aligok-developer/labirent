@@ -223,6 +223,11 @@
         var first = heroes[0].marker.getBoundingClientRect(), cell = Math.max(8, first.width);
         var pad = Math.ceil(cell * 1.4); HD.padNow = pad;
         var cssW = Math.ceil(gr.width + pad * 2), cssH = Math.ceil(gr.height + pad * 2);
+        // L17.5b: ızgara genişliği küsuratlı olunca boyut 982↔983 gidip geliyordu; her değişimde PixiJS tuvali ve
+        // ışık haritası yeniden boyutlanıp 30–460 ms takılma yapıyordu. Büyüme hemen, 8 px'e kadar küçülme yok sayılır.
+        if (HD.szW && cssW <= HD.szW && cssW > HD.szW - 8) cssW = HD.szW;
+        if (HD.szH && cssH <= HD.szH && cssH > HD.szH - 8) cssH = HD.szH;
+        HD.szW = cssW; HD.szH = cssH;
         // L15: önce bütün ölçümler (kahraman konumları dahil), sonra yazma. Katman stili her karede yazılınca
         // hemen ardından gelen kahraman ölçümü tarayıcıyı her karede düzeni yeniden hesaplamaya zorluyordu.
         var layerCss = [(-pad - mazeGrid.clientLeft) + "px", (-pad - mazeGrid.clientTop) + "px", cssW + "px", cssH + "px"];
