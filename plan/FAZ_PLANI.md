@@ -26,10 +26,10 @@
 | Alan | Durum |
 |---|---|
 | **Tek kaynak & Repo** | `11-labirent/proje` (`https://github.com/aligok-developer/labirent`, dal: `main`) · Kök `11-labirent/` altında geçici klasör bırakılmaz |
-| **Son tamamlanan faz** | `L13` (online ortak duraklatma) ve `L12` (10 mini oyunun hepsi + Final Turnuvası online); öncesi `L11` (Karakter Atölyesi & Stil adlandırması, çift kanallı `kl-rt` WebRTC P2P, SVG/CSS/depo temizliği; tüm yerel/online/çözücü testleri yeşil) · `v46` |
+| **Son tamamlanan faz** | `L16` (1–4): tek ve kesintisiz bölüm haritası, sakin kedi/köpek, bölüm içi mini oyun durakları (yerel + online) · öncesi `L15` (hız: küçültme, hafif PixiJS, service worker, hazır online bağlantı) ve `L14` (kusursuzluk turu) |
 | **Aktif bulut uçları** | Relay+TURN: `wss://labirent-relay.betteraligok.workers.dev` (`/healthz`, `/ice`) · CF Pages: `https://labirent.pages.dev/` · GH Pages: `https://aligok-developer.github.io/labirent/` |
 | **Kritik kod kuralları** | `STIL_LIST` ID'leri (`v3,v2,v1,piksel,gercekci,blok,oyuncak`) & `#ovLook` API'si (`#lkMode`, `#lkAcc` `'kurdele'`) `tests/hdtest.py` tarafından test edilir; tüm UI dizgeleri `levels/dil_en.json` içinde olmalı (`diltest.py`); odak gezinme seçicileri `<use href>` eşleşmesin diye `a[href], area[href]` kullanır (`sa_erisim.js`) |
-| **Sonraki tam adım** | Faz `D1–D3` (Android Studio cihaz doğrulaması, `@capacitor/assets`, imzalı AAB / gerçek Windows `.exe` / Linux `webkittest.py`) veya Backlog (Hazır galeri önizlemesi) |
+| **Sonraki tam adım** | `L16 (5)` sinematik hikâye (önce prototip) · sonra gerçek cihazda kare hızı ölçümü (L14/L15) · `C2` anı kartları · D1–D3 kullanıcı kararıyla bekliyor |
 
 ---
 
@@ -378,7 +378,7 @@ Kullanıcı isteği (Claude). Denetim: `claude/online-denetim.md` (proje belgele
 - **12 Aralık gece — kullanıcı bulguları:** (a) **Sola yürürken yüz sağa bakıyordu** (v1/v2/v3 stilleri): çizim yüzü zaten `a.face`'e göre sola çeviriyor, `hdDrawHeroBuf` resmi bir de aynalıyordu (çift çevirme). Artık karakter her zaman sağa bakar çizilip sola bakışta resim aynalanıyor (7 stilde tek kural). (b) Duvara çarpınca ileri-geri hareketin geri kısmı yön sayılıp kahraman ters dönüyordu: çarpma sürerken yön `--bx/--by`'den alınıyor. Yeni test `tests/yontest.py` (7 stil × 2 kahraman, sola bakış = sağa bakışın aynası; eski kodla v1/v2/v3 HATA verdiği doğrulandı; test kancası `__kl.heroBuf`). (c) **iPhone'da labirent.pages.dev açılmıyor:** pages.dev alanı Türkiye'de 25 Kasım 2025'ten beri erişime kapalı (TFF kararı, alanın tamamı). Kod iPhone 8 Plus / iOS 16 Safari ile uyumlu (Safari 15 üstü özellik yok). **Paylaşılacak adres GitHub Pages:** https://aligok-developer.github.io/labirent/ . Cloudflare Pages yayını zararsız ama Türkiye'den kullanılamaz; uzun vadede kendi alan adı önerilir. Aktarıcı (workers.dev) için engel bilgisi yok, kullanıcının bilgisayarından çalışıyor; telefondan doğrulanacak.
 - **Sıradaki adım (kullanıcıyla):** (7) gerçek cihazda ölçüm: kullanıcının bilgisayarında görünür pencerede kare hızı, telefonda açılış süresi. Bulut ortamında GPU olmadığı için bunlar burada ölçülemiyor.
 
-### [ ] Faz L16 — Akış ve atmosfer — 12 Aralık 2026 (Claude)
+### [~] Faz L16 — Akış ve atmosfer — 12 Aralık 2026 (Claude)
 - **Kullanıcının istekleri (12 Aralık 03:08):** mini oyunlara It Takes Two gibi bölüm içinden isteyenin katılması (simge + yaklaşıp E); kedi/köpek davranışları sakin, rahatlatıcı (kovalamaca yok); hikâyenin sinematik animasyon olması (karakterler dümdüz durup yazı geçmesin); bölüm haritasının aşağı doğru tek yol olarak sürmesi (100 → 101); **en önemlisi** bölüm bitişi/sonraki bölüm geçişlerindeki ani ekran değişimleri — Candy Crush'taki gibi uyumlu görsel akış.
 - **Bulgular:** `showScreen` ekranları `hidden` ile anında değiştiriyor, `openOverlay` anında açıyor; sonuç penceresi tahtanın üstüne birden geliyor, sonraki bölüm geçişsiz beliriyor. Köpek kedileri kovalıyor (`maze_v3.js` `dog.chase`). Sezon 1 / Macera `#seasonTabs` ile ayrı. Hikâye `sa_story.js` `storyShow`: kod çizimi sabit sahne + metin.
 - **Sıra:** (1) geçişler → (2) evcil hayvanlar → (3) tek harita → (4) mini oyun durakları → (5) sinematik hikâye. Görsel işler önce prototip (kullanıcı kuralı).
