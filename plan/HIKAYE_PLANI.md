@@ -256,7 +256,7 @@ Kullanıcı kararı (13 Aralık): hikâye **ilk kaynak (Storyteller)** ve **üç
 - Mürekkep panel çerçevesinden taşar; Gölge panelden panele "sızar" (çerçevenin altından geçer).
 - Poz kitaplığına eklenecekler: `yuru`, `kos`, `zipla`, `isaret`, `elsalla`, `kafakasi`, `omuzsilk`, `sarilma`, `dusun`, `gul`.
 
-## 12. Seslendirme (Türkçe + İngilizce zorunlu; kullanıcı şartı 13 Aralık)
+## 12. Seslendirme (Türkçe + İngilizce zorunlu; kullanıcı şartı 13 Aralık) — İPTAL, yerine Bölüm 13
 - **Replik kimliği:** her replik `s<sayfa>_<panel>_<sıra>` (sayfalar) ya da `<sahne>_<sıra>` (büyük sahneler) kimliğini, TR + EN metnini, konuşanı ve tonunu (fısıltı, bağırma, gülerek, telaşlı) taşır. Metinler `dil_en.json`'da, kimlikler betikte.
 - **Çalma sırası:** (1) varsa ses dosyası `ses/<dil>/<kimlik>.ogg` (önceden üretilmiş ya da kaydedilmiş) → (2) yoksa balon ve konuşma tıkırtısı. Cihazın konuşma sentezi (Web Speech API) yalnız geliştirici denemesi için `?cihazsesi=1` ile açılır: **kullanıcı 13 Aralık 2026'da dinledi ve "Seslendirme berbat" dedi**, varsayılan kapalı. **Balon (altyazı) her zaman görünür.**
 - **Karakter ses profilleri:** Turuncu: hızlı, yüksek perde, enerjik · Mavi: sakin, orta perde, yumuşak · Gölge: fısıltı, alçak, yankılı (IV. perdede netleşir) · Mürekkep: çok hızlı, tiz, telaşlı.
@@ -273,3 +273,59 @@ Kullanıcı kararı (13 Aralık): hikâye **ilk kaynak (Storyteller)** ve **üç
 
 **Karar (13 Aralık 2026, kullanıcı: "En iyi sese ihtiyacımız var, en iyisi hangisiyse onunla devam et"):** şimdi **c) ElevenLabs** (eleven_v3), son hâlde **d) gerçek sanatçılar**; dosya adları ortak (`ses/<dil>/<kimlik>.mp3`, MP3 her tarayıcıda çalar). Ayrıntı: `plan/SESLENDIRME_BETIGI.md`. **Karakter sesleri (kullanıcı, 13 Aralık 2026):** kısa saçlı Turuncu (açılışta solda) **erkek çocuk**, uzun mavi saçlı Mavi (açılışta sağda) **kız çocuk**; ses insan gibi olmalı, çeviri/robot sesi gibi değil. En ucuz yasal yol: ücretsiz hesap ticari kullanılamaz (çoklu hesap yok); kısa süreli ücretli plan, toplu üretim, iptal.
 
+
+## 13. Altyazı, hikâye müziği, canlı karakterler, atölye uyumu (L18.2d · 13 Aralık 2026)
+
+> Kullanıcı: "Ses olayından vazgeçtim, bunun yerine altyazı geçsin; arkada o olaya, yazıya uygun melodide müzikleri çok iyi ayarlayalım; altyazıları araştır, Nintendo vs. nasıl yapıyorsa öyle yapalım … Karakter Atölyesi'nde kişi farklı bir karakter tasarlarsa mecburen öyle hikâyede yer almalı … aşırı süper ultra mega arcade oyun hissi … yapay zekâ ürünü gibi hissettiren şeyler olmamalı … kaynaklı belirt."
+
+**Karar:** seslendirme tamamen kaldırıldı (Bölüm 12 iptal; `src/sa_seslendirme.js`, `tools/ses_uret.py`, `ses/` silindi, geçmişte `dc9d9f7`). Yerine Nintendo tarzı yazılarak beliren altyazı + konuşma sesi (blip) + olaya bağlı müzik geldi. Kod: `src/sa_diyalog.js` (altyazı motoru), `src/sa_sayfa.js` (sayfalar), `src/sa_music.js` (temalar), `src/sa_sahne.js` (açılış).
+
+### 13.1 Altyazı kuralları (kaynaklı)
+| Kural | Uygulama | Kaynak |
+|---|---|---|
+| Konuşan her zaman belli | Balonun üstünde karakterin **kendi renginde** ad etiketi; ad oyuncunun verdiği ad (`NM`), renk atölyedeki saç/kıyafet renginden (`dyRenk`) | Xbox Accessibility Guidelines **XAG 104** (konuşanı belirt) — learn.microsoft.com/gaming/accessibility/guidelines |
+| Yazı büyütülebilir | `Aa` düğmesi %100 → %150 → %200 (`store.yaziBoy`) | XAG 104 (altyazıyı %200'e kadar büyütme) |
+| Harf harf yazma, ayarlanır hız | Yavaş 58 / Orta 40 / Hızlı 24 ms/harf (`store.yaziHiz`, `✎` düğmesi) | abratabia.com diyalog arayüzü notları (30–50 ms/harf); EarthBound "Text Speed" seçeneği (yavaş/orta/hızlı) |
+| Dokun = önce tamamla, sonra ilerle | Yazarken dokunuş satırı tamamlar; tamamsa sonraki satıra geçer | abratabia.com (tamamla-sonra-ilerle) |
+| Okuma süresi kadar bekle | Satır bitince en az max(0,9 sn, harf ÷ okuma hızı) panel durur; ▼ işareti zıplar | abratabia.com; okuma hızı 9/12/16 harf/sn |
+| Noktalamada duraklama | `, ; :` kısa, `. ! ? …` uzun durak (`dyParca`) | heyheythere "Dialogue Blips" devlog |
+| Kutu ekranın küçük bölümü | Balon genişliği ≤ 14 em, karakterin başının üstünde; uzun stiller için yükseklik stile göre (`boyK`) | abratabia.com (kutu ≤ ekranın %30–35'i) |
+| Ekran okuyucu | Gizli `#sayfaSr` canlı bölgesine "Ad: metin" | XAG 104 / WCAG |
+
+### 13.2 Konuşma sesi (blip) — "konuşuyor gibi ama yapay ses değil"
+- Her karakterin kendi dalga biçimi ve perde aralığı (`DY_SES`): Güneş parlak üçgen, Bulut yumuşak sinüs, Mürekkep hızlı kare, Gölge alçak ve yavaş, Yankı fısıltı.
+- Yalnız **ünlülerde** ses; boşluk ve noktalama sessiz. **Aynı kelime her seferinde aynı perde** (kelime + hece karması, FNV) → konuşma "dil gibi" tutarlı duyulur, rastgele bip gibi değil. Kaynak: heyheythere "Dialogue Blips" (aynı kelime aynı perde, boşlukları atla, noktalamada dur).
+- Atla/sarma ile geçilen satır sessiz.
+
+### 13.3 Metin efektleri (işaretleme)
+`*vurgu*` karakter renginde ve hafif zıplar · `~dalga~` dalgalanır · `^titre^` titrer; yeni beliren harf küçük bir sıçrama yapar. Fısıltı/Yankı: kesik çizgili balon, ince yazı.
+
+### 13.4 Hikâye müziği (olaya bağlı)
+- Yöntem: **yatay yeniden sıralama** (panel/olay değişince tema geçer) + **dikey katman** (karakterin ilk sözünde kısa motifi müziğin üstünde çalar). Kaynak: GDC 2021 "Sackboy: A Big Adventure" müzik konuşması (yatay + dikey karma), gamedeveloper.com özeti.
+- Temalar (`MUS_THEMES`, ZzFXM ile kodla üretilir, telifsiz): `hk_senlik` şenlik (104 bpm, miksolidyen, flüt) · `hk_gorev` görev/kararlılık (116, majör) · `hk_gizem` gizem (74, minör, çan) · `hk_yanki` yankı/mağara (84, lidyen) · `hk_zafer` zafer (122, majör, çip).
+- Panel başına `muzik`, panel içinde olay (`tur:"muzik"`) ile anlık geçiş: ör. sayfa 1'de Gölge belirince `hk_gizem`, görev verilince `hk_gorev`.
+- Motifler (`SAYFA_MOTIF`): Mürekkep yükselen kıvrak 4 nota, Gölge inen yumuşak 3 nota, Güneş/Bulut iki notalık imza.
+- Sayfa açıkken oyun müziği bekler; kapanınca yumuşak söner.
+
+### 13.5 Canlı karakterler
+- Dinleyen konuşana döner ve yeni sözde başını sallar (`nod`); konuşan konuşma pozunda, ağız hareketli.
+- Arcade "juice" ilkeleri (sonraki sayfalarda da kural): hazırlık → hareket → ezilme/uzama, büyük olayda 60–120 ms durma (hit-stop), sarsıntı karesi (trauma²). Kaynaklar: Jonasson & Purho "Juice it or lose it" (GDC Europe 2012); gamedeveloper.com "Squeezing more juice out of your game design"; dev.to Godot kamera sarsıntısı (trauma²).
+- Çizgi roman ses yazıları (Bangers yazı tipi): ŞAK! (çak), ŞAP! (sıçrama), PIRIL! (parıltı), HAP! (yutma), hi hi (kıkırdama); İngilizceleri sözlükte.
+
+### 13.6 Karakter Atölyesi uyumu (zorunlu)
+- Sayfalar ve açılış kahramanları `hdDrawHero(hdHeroLook(type))` ile çizer: önce atölye **tarifi**, yoksa **çizilmiş ızgara**, yoksa panel renkleri; stil `store.look.char` (7 stil: v3, v2, v1, piksel, gercekci, blok, oyuncak).
+- Balon ad rengi atölye renginden, ad oyuncunun verdiği addan.
+- Uzun stillerde (Uzun Figür, Oyuncak, Küp) balon başın üstüne çıkar (`boyK`).
+- Test: `tests/sayfatest.py` bölüm 4 — 7 stil × değiştirilmiş saç/kıyafet/saç modeli; her biri hatasız ve dolu kare.
+
+### 13.7 Yazı tipleri (gömülü, çevrimdışı, OFL)
+- **Baloo 2** (EkType, SIL OFL 1.1) 800 + 600 → balon, başlık, düğmeler. **Bangers** (Vernon Adams, SIL OFL 1.1) → ses yazıları. Kaynak: github.com/google/fonts.
+- Latin + Türkçe harfler + noktalama alt kümesi, woff2, `tools/build.py` base64 gömer (`KL Baloo`, `KL Bangers`); lisans metinleri `src/vendor/fontlar/*_ofl.txt`, lisans yorumu çıktıda korunur.
+- Denenip elenen: Chewy (indirme bozuk), Fredoka ve Lilita One (Türkçe harf eksik).
+
+### 13.8 "Yapay zekâ ürünü gibi durmasın" ilkeleri
+1. Sistem yazı tipi yok; karakterli, elle çizilmiş hisli yazı tipi.
+2. Kusursuz geometri yok: balon kenarı tohumlu **titrek el çizgisi** (`dyKenar`), ad etiketi hafif eğik, yarım ton (halftone) baskı gölgesi.
+3. Sentetik insan sesi yok; oyunlara özgü blip dili.
+4. Her karakterin kendi rengi, sesi, motifi, hareket dili; ezber kalıp değil.
+5. Müzik kodla bestelenir ve olaya göre değişir; hazır stok müzik yok.

@@ -68,3 +68,14 @@ Kaynak: ssdnodes.com "open-source Turkish TTS models compared", Hugging Face mod
 2. Nesneleri (sandık, ayna, portal, şalter…) yeni stile uygun yeniden çiz.
 3. Karakter için Rive'a geçiş: bir çizerle Rive editöründe kemikli karakter + durum makinesi; oyun tarafı hazır (renkler veriyle bağlanır).
 4. SpriteCook indirme izni verilirse dünya karoları için konsept üretip karşılaştır.
+
+## 7. Yazı tipleri ve altyazı (L18.2d · 13 Aralık 2026)
+| Öğe | Ne için | Lisans | Kaynak |
+|---|---|---|---|
+| **Baloo 2** (EkType) 800/600 | Konuşma balonu, başlıklar, sayfa düğmeleri | SIL OFL 1.1 | github.com/google/fonts (ofl/baloo2) |
+| **Bangers** (Vernon Adams) | Çizgi roman ses yazıları (ŞAK!, PIRIL!) | SIL OFL 1.1 | github.com/google/fonts (ofl/bangers) |
+| Elenen: Chewy, Fredoka, Lilita One | — | OFL | Türkçe harf eksik ya da dosya bozuk |
+
+- Alt küme (Latin + Türkçe + noktalama) woff2, `src/vendor/fontlar/`; `tools/build.py` base64 gömer (çevrimdışı çalışır); lisans metinleri `*_ofl.txt`.
+- Altyazı motoru kendi kodumuz (`src/sa_diyalog.js`, ek kütüphane yok); kuralların kaynakları `HIKAYE_PLANI.md` Bölüm 13.1–13.5.
+- Seslendirme seçenekleri (ElevenLabs, Cartesia, cihaz sentezi) **iptal**: kullanıcı "hepsi çok yapay zekâ gibi" deyip altyazıyı seçti.
