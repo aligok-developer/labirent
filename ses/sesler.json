@@ -1,13 +1,57 @@
 {
-  "_not": "Karakter sesleri (L18.2c). saglayici: ElevenLabs. tr/en: ElevenLabs ses kimliği (voice_id). yon: yönetmen notu (sanatçı seçimi için de geçerli). arama: 'tools/ses_uret.py aday <kim>' için kitaplık süzgeci. kaynak: başka karakterin sesini kullan.",
+  "_not": "Karakter sesleri (L18.2c). saglayici: ElevenLabs. tr/en: ElevenLabs ses kimliği (voice_id). yon: yönetmen notu (sanatçı seçimi için de geçerli). arama: 'tools/ses_uret.py aday <kim>' için kitaplık süzgeci. kaynak: başka karakterin sesini kullan. Kullanıcı kararı 13 Aralık 2026: kısa saçlı Turuncu erkek, uzun mavi saçlı Mavi kız; ses insan gibi olmalı, çeviri/robot sesi gibi değil.",
   "saglayici": "elevenlabs",
   "model": "eleven_v3",
-  "ayar": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true },
+  "ayar": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.35,
+    "use_speaker_boost": true
+  },
   "karakter": {
-    "gunes": { "tr": "", "en": "", "yon": "Turuncu. Enerjik, coşkulu, hızlı konuşan, gülen bir çocuk sesi; cümle sonları yukarı çıkar. Heyecanlanınca nefes nefese.", "arama": { "age": "young" } },
-    "bulut": { "tr": "", "en": "", "yon": "Mavi. Sakin, düşünceli, sıcak bir çocuk sesi; tane tane konuşur, arada küçük bir gülümseme duyulur. Plan yapan, güven veren.", "arama": { "age": "young" } },
-    "golge": { "tr": "", "en": "", "yon": "Gölge. Çok yumuşak, utangaç, yalnız, merakla fısıldayan küçük bir ses; korkutucu DEĞİL. Hep son kelimeyi yankılar.", "arama": { "age": "young" }, "ayar": { "stability": 0.6 } },
-    "murekkep": { "tr": "", "en": "", "yon": "Mürekkep (rehber). Titiz, telaşlı, hızlı, biraz kendini beğenmiş ama sevimli bir çizgi film sesi; panikleyince sesi incelir. Masalcı gibi görev verir.", "arama": { "use_cases": "characters_animation" }, "ayar": { "style": 0.55 } },
-    "yanki": { "kaynak": "gunes", "yon": "Yankı: seslenen karakterin sesi, oyunda kısık çalınır." }
+    "gunes": {
+      "tr": "",
+      "en": "",
+      "yon": "Turuncu: ERKEK çocuk (kısa, dikenli saçlı; açılışta solda). Enerjik, coşkulu, hızlı konuşan, gülen bir çocuk sesi; cümle sonları yukarı çıkar. Heyecanlanınca nefes nefese.",
+      "arama": {
+        "age": "young",
+        "gender": "male"
+      }
+    },
+    "bulut": {
+      "tr": "",
+      "en": "",
+      "yon": "Mavi: KIZ çocuk (uzun mavi saçlı; açılışta sağda). Sakin, düşünceli, sıcak bir çocuk sesi; tane tane konuşur, arada küçük bir gülümseme duyulur. Plan yapan, güven veren.",
+      "arama": {
+        "age": "young",
+        "gender": "female"
+      }
+    },
+    "golge": {
+      "tr": "",
+      "en": "",
+      "yon": "Gölge. Çok yumuşak, utangaç, yalnız, merakla fısıldayan küçük bir ses; korkutucu DEĞİL. Hep son kelimeyi yankılar.",
+      "arama": {
+        "age": "young"
+      },
+      "ayar": {
+        "stability": 0.6
+      }
+    },
+    "murekkep": {
+      "tr": "",
+      "en": "",
+      "yon": "Mürekkep (rehber). Titiz, telaşlı, hızlı, biraz kendini beğenmiş ama sevimli bir çizgi film sesi; panikleyince sesi incelir. Masalcı gibi görev verir.",
+      "arama": {
+        "use_cases": "characters_animation"
+      },
+      "ayar": {
+        "style": 0.55
+      }
+    },
+    "yanki": {
+      "kaynak": "gunes",
+      "yon": "Yankı: seslenen karakterin sesi, oyunda kısık çalınır."
+    }
   }
 }

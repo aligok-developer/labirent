@@ -16,14 +16,24 @@
 5. Hepsi: `python tools/ses_uret.py uret` → `python tools/build.py` ve `python tools/build.py docs` → test → yayın.
 6. Replik eklenince: `python tools/ses_uret.py liste` (eksik çeviri ve dosya) ve `python tools/ses_uret.py betik` (bu tabloyu yeniler).
 
+## 1b. Maliyet (araştırma, 13 Aralık 2026) — mümkün olan en ucuz yasal yol
+
+Kullanıcı sordu: "Ücretli hesap açsak para vermeden seslerin tamamını elde edebilir miyiz, ya da ücretsiz hesapla sürekli deneme hesapları açarak çözebilir miyiz? Mümkün olduğunca ucuza halletmeliyiz."
+
+- **Ücretsiz hesap(lar) olmaz.** ElevenLabs koşullarına göre ücretsiz kullanım yalnız ticari olmayan amaçlar içindir; ücretsiz planda üretilen ses (ücretli dönemden önce ya da sonra) ticari kullanılamaz ve atıf ister. Kaç hesap açılırsa açılsın çıktı satılan/yayımlanan oyunda kullanılamaz; limitleri aşmak için çoklu hesap da kuralları dolanmak olur. **Bu yol kullanılmaz.**
+- **Ücretli plan, kısa süre:** en küçük ücretli plan (Starter) ayda yaklaşık 6 $ (ilk ay kampanyalı olabilir), 30.000 karakter, ticari lisans. Ücretli dönemde üretilen ses, abonelik bitince de ticari kullanılmaya devam eder (ikincil kaynaklar ElevenLabs yardım merkezini böyle aktarıyor; satın almadan önce resmî sayfadan doğrulanacak). İptal dönem sonunda geçerli olur, kullanılmayan kredi yanar, iade yok.
+- **Hesap:** şimdiki 33 replik TR+EN = **1.734 karakter** (etiketler ve yeniden çekimlerle ≈ 5.000). 200 sayfa + 44 sahne tamamlanınca tahmin ≈ 190.000 karakter (yeniden çekimle ≈ 300.000).
+- **Plan:** (1) şimdi **1 ay Starter** → 1–2. sayfa + açılış, sesleri seç ve dinlet; iptal. (2) Bütün betik yazılıp onaylanınca **tek ay** daha büyük bir plan (ya da birkaç ay Starter) → hepsini toplu üret → iptal. Sesler `ses/` içinde kalıcı; tekrar ödeme gerekmez.
+- **Tamamen ücretsiz ve ticari izinli seçenekler (yedek):** Google Cloud TTS (Chirp 3 HD için aylık 1 milyon karakter ücretsiz; Türkçe ses varlığı doğrulanmadı) ve Microsoft Azure sinir ağı sesleri (aylık 500.000 karakter ücretsiz). İkisi de kart ister, duygu/karakter oyunculuğu ElevenLabs'ten zayıf; ElevenLabs beğenilmezse ya da bütçe sıfırsa denenir.
+
 ## 2. Oyuncu seçimi (yönetmen notları)
 
-Kahramanların cinsiyeti hikâyede belirlenmedi. Sesler çocuk/genç ses olarak seçilir; kullanıcı isterse belirler.
+**Kullanıcı kararı (13 Aralık 2026):** kısa (dikenli) saçlı, açılışta solda duran **Turuncu erkek çocuk**; uzun mavi saçlı, açılışta sağda duran **Mavi kız çocuk**. Ses **insan gibi** olmalı: "yapay bir çeviri sesi gibi olmasın". Bu yüzden her satırın ayrı oyunculuk notu var (`ses/yonetmen.json`, v3 etiketleri: [excited], [whispers], [hesitant] …); cümle ortasındaki duraksamadan sonra ikinci not (ör. "Kusursuz… [hesitant] neredeyse").
 
 | Karakter | Ses | Yönetmen notu |
 |---|---|---|
-| Turuncu (Güneş) | Genç, parlak | Enerjik, coşkulu, hızlı; cümle sonları yukarı çıkar; heyecanlanınca nefes nefese. |
-| Mavi (Bulut) | Genç, sıcak | Sakin, düşünceli, tane tane; plan yapan, güven veren; arada gülümseme duyulur. |
+| Turuncu (Güneş) | Erkek çocuk, parlak | Enerjik, coşkulu, hızlı; cümle sonları yukarı çıkar; heyecanlanınca nefes nefese. |
+| Mavi (Bulut) | Kız çocuk, sıcak | Sakin, düşünceli, tane tane; plan yapan, güven veren; arada gülümseme duyulur. |
 | Gölge | Çok yumuşak | Utangaç, yalnız, merakla fısıldar; **korkutucu değil**. Hep son kelimeyi yankılar (dramatik ironi: kendi sesi yok, başkalarınınkini ödünç alır). |
 | Mürekkep (rehber) | Çizgi film karakteri | Titiz, telaşlı, hızlı, biraz kendini beğenmiş ama sevimli; panikleyince sesi incelir; görev verirken masalcı tonu. |
 | Yankı | Seslenenin sesi | Ayrı oyuncu yok; Turuncu'nun sesi, oyunda kısık çalınır. |
