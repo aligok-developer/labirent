@@ -268,7 +268,7 @@
         // simge eşyaları: Bulut'un haritası, Güneş'in avucundaki ışık
         if (type === "bulut" && P.harita > 0) sahneHarita(x, X, SAHNE_YER + dy - s * .42, P.harita, t);
         if (type === "gunes") sahneIsik(x, X + s * (moving ? -.2 : .3), SAHNE_YER + dy - s * (moving ? .55 : .62), t, SAHNE.gunesIsik);
-        return { x: X, y: SAHNE_YER + dy - s * 1.08 };
+        return { x: X, y: SAHNE_YER + dy - s * ({ gercekci: 1.34, oyuncak: 1.42, blok: 1.12 }[hdLook().char] || 1.08) };
       }
       function sahneHarita(x, cx, cy, u, t) {
         x.save(); x.translate(cx, cy); x.rotate(-.05); x.scale(1, Math.max(.05, u));
@@ -312,7 +312,7 @@
         if (n < full.length) SAHNE.yaziyor = true;
         var u = Math.min(sBack(lt / .26), 1 + (kap < .2 ? 0 : 0)), out = kap < .2 ? sEase(kap / .2) : 1, k = Math.max(.01, Math.min(u, 1.15) * out);
         var fs = Math.max(15, Math.min(30, Math.min(W, H * 1.6) * .028)), pad = fs * .7, maxW = Math.min(W * .62, fs * 17);
-        x.setTransform(1, 0, 0, 1, 0, 0); x.font = (s.fisilti ? "italic " : "") + "600 " + fs + "px system-ui,-apple-system,Segoe UI,sans-serif";
+        x.setTransform(1, 0, 0, 1, 0, 0); x.font = (s.fisilti ? "600 " : "800 ") + fs + "px " + DY_FONT;
         var lines = sahneSatir(x, full, maxW), bw = 0; lines.forEach(function (l) { bw = Math.max(bw, x.measureText(l).width); });
         bw += pad * 2; var bh = lines.length * fs * 1.3 + pad * 1.4;
         var ax = Math.max(bw / 2 + 10, Math.min(W - bw / 2 - 10, b.x)), ay = Math.max(bh + 16, b.y - fs * .8);
@@ -354,7 +354,7 @@
           if (t < bl[0] || t > bl[1]) return;
           var u = sEase((t - bl[0]) / .9) * sEase((bl[1] - t) / .9), big = bl[3] === "buyuk", fs = Math.min(W, H * 1.7) * (big ? .075 : .036);
           x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = u; x.textAlign = "center"; x.textBaseline = "middle";
-          x.font = (big ? "700 " : "600 ") + fs + "px Georgia,'Times New Roman',serif";
+          x.font = (big ? "800 " : "600 ") + fs + "px " + DY_FONT;
           x.shadowColor = "rgba(255,170,220,.85)"; x.shadowBlur = fs * .5; x.fillStyle = "#fff4e6";
           x.fillText(sCev(bl[2]), W / 2, H * (big ? .3 : .2) - (1 - u) * fs * .3);
           x.shadowBlur = 0; x.globalAlpha = 1;
@@ -393,8 +393,6 @@
         sahneZemin(x, t, B, soguk);
         var konusan = null;
         (B.soz || []).forEach(function (s) { if (t >= s.t && t < s.t + s.d) konusan = s.kim; });
-        // seslendirme (L18.2c): satır başlarken bir kez seslendirilir; kimlik a0_<sıra> → ses/<dil>/a0_<sıra>.ogg
-        if (SAHNE.on && SAHNE.sesl && typeof seslKonus === "function") (B.soz || []).forEach(function (s, i) { if (t >= s.t && t < s.t + .6 && !SAHNE.sesl[i]) { SAHNE.sesl[i] = 1; seslKonus("a0_" + (i + 1), sCev(s.tr), s.kim, s.fisilti ? "fisilti" : s.ton); } });
         var pos = { golge: sahneGolge(x, B, t, dt) };
         pos.bulut = sahneKahraman(x, "bulut", B, t, dt, konusan === "bulut");
         pos.gunes = sahneKahraman(x, "gunes", B, t, dt, konusan === "gunes");
@@ -459,7 +457,7 @@
       function sahneOynat(key, done) {
         if (!SAHNE_BETIK[key]) return;
         sahneKur();
-        SAHNE.key = key; SAHNE.done = done || null; SAHNE.a = {}; SAHNE.fx = []; SAHNE.orb = sahneOrbKur(); SAHNE.typed = {}; SAHNE.force = {}; SAHNE.olay = {}; SAHNE.sesl = {}; if (typeof seslSus === "function") seslSus();
+        SAHNE.key = key; SAHNE.done = done || null; SAHNE.a = {}; SAHNE.fx = []; SAHNE.orb = sahneOrbKur(); SAHNE.typed = {}; SAHNE.force = {}; SAHNE.olay = {};
         SAHNE.bitti = false; SAHNE.sars = 0; SAHNE.flas = 0; SAHNE.last = 0; SAHNE.t0 = performance.now(); SAHNE.on = true;
         $("ovSahne").hidden = false; $("sahneSon").hidden = true;
         $("sahneSr").textContent = (SAHNE_BETIK[key].soz || []).map(function (s) { return sCev(s.tr); }).join(" ");
@@ -480,7 +478,7 @@
         SAHNE.raf = window.requestAnimationFrame(sahneDongu);
       }
       function sahneKapat() {
-        SAHNE.on = false; if (typeof seslSus === "function") seslSus(); if ($("ovSahne")) $("ovSahne").hidden = true;
+        SAHNE.on = false; if ($("ovSahne")) $("ovSahne").hidden = true;
         var d = SAHNE.done; SAHNE.done = null; if (d) d();
       }
       (function sahneInit() {

@@ -42,7 +42,13 @@
         wind: { bpm: 98, root: 7, scale: "lydian", lead: "flute", drums: 1 },
         garden: { bpm: 94, root: 5, scale: "major", lead: "flute", drums: 1 },
         station: { bpm: 116, root: 10, scale: "mixo", lead: "chip", drums: 2 },
-        palace: { bpm: 90, root: 3, scale: "major", lead: "bell", drums: 1 }
+        palace: { bpm: 90, root: 3, scale: "major", lead: "bell", drums: 1 },
+        // L18.2d hikâye sayfaları: duygu temaları (panel panel geçer; HIKAYE_PLANI 13c)
+        hk_senlik: { bpm: 104, root: 2, scale: "mixo", lead: "flute", drums: 1 },
+        hk_gorev: { bpm: 116, root: 7, scale: "major", lead: "pluck", drums: 2 },
+        hk_gizem: { bpm: 74, root: 9, scale: "minor", lead: "bell", drums: 0 },
+        hk_yanki: { bpm: 84, root: 4, scale: "lydian", lead: "bell", drums: 0 },
+        hk_zafer: { bpm: 122, root: 0, scale: "major", lead: "chip", drums: 2 }
       };
       var MUS_PROG = {
         major: [[0, 4, 5, 3], [0, 5, 3, 4], [3, 4, 0, 5], [0, 3, 4, 4]],
@@ -174,6 +180,8 @@
       var musBaseTick = musicTick;
       musicTick = function () {
         if (!window.KLZZFX) return musBaseTick();
+        // hikâye sayfası açıkken müziği sayfa yönetir (sayfaMuzik)
+        if (typeof SAYFA !== "undefined" && SAYFA.on && $("ovSayfa") && !$("ovSayfa").hidden) return;
         if (!store.music || !audioCtx || screenGame.hidden || !mazeGame || mazeGame.complete || mazeGame.paused) { musStop(true); return; }
         var key = musKeyNow();
         musPlay(key);

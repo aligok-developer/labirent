@@ -1,4 +1,6 @@
-# Seslendirme betiği (L18.2c)
+# Seslendirme betiği (L18.2c) — İPTAL (L18.2d)
+
+> **İPTAL (13 Aralık 2026, kullanıcı: "Ses olayından vazgeçtim, bunun yerine altyazı geçsin").** Seslendirme kodu ve araçları kaldırıldı (`src/sa_seslendirme.js`, `tools/ses_uret.py`, `ses/`; son hâli `dc9d9f7`). Yerine altyazı + konuşma sesi + hikâye müziği: `HIKAYE_PLANI.md` Bölüm 13. Bu belge yalnız geçmiş kaydıdır; replik metinleri `src/sa_sayfa.js` içindedir.
 
 > Kullanıcı kararı (13 Aralık 2026): **"En iyi sese ihtiyacımız var, en iyisi hangisiyse onunla devam et."**
 > Cihaz sentezi reddedildi ("Seslendirme berbat"). Yol:
