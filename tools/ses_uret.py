@@ -75,11 +75,17 @@ def istek(yol, veri=None, ikili=False):
 def metin(r, dil, model):
     t = r[dil]
     if 'v3' in model:
-        # v3 ses etiketleri: fısıltı ve telaş yönetmen notu olarak
-        if r['ton'] == 'fisilti':
-            t = '[whispers] ' + t
-        elif r['ton'] == 'telas':
-            t = '[panicked] ' + t
+        # v3 ses etiketleri: önce ses/yonetmen.json satır notu, yoksa tona göre (fısıltı / telaş)
+        yp = os.path.join(SES, 'yonetmen.json')
+        Y = json.load(open(yp, encoding='utf-8')) if os.path.exists(yp) else {}
+        etiket = Y.get(r['id']) or {'fisilti': '[whispers]', 'telas': '[panicked]'}.get(r['ton'], '')
+        if etiket:
+            parca = etiket.split(' ... ')
+            if len(parca) == 1:
+                t = parca[0] + ' ' + t
+            else:  # "a ... b": b etiketi cümlenin ortasındaki duraksamadan (…) sonra
+                i = t.find('…', 1)
+                t = parca[0] + ' ' + (t[:i + 1] + ' ' + parca[1] + ' ' + t[i + 1:].lstrip() if i > 0 else t)
     return t
 
 
