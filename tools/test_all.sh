@@ -32,7 +32,7 @@ out=$(timeout 240 python3 "$ROOT/tests/swtest.py" 2>&1 | tail -3 | tr "\n" " ");
 out=$(timeout 120 python3 "$ROOT/tests/yontest.py" 2>&1 | grep YONTEST); echo "$out" | grep -q "YONTEST OK" && ok "Yürüme yönü (7 stil × 2 kahraman: sola bakış sağa bakışın aynası)" || bad "Yürüme yönü: $out"
 out=$(timeout 120 python3 "$ROOT/tests/hdtest.py" 2>&1 | grep HDSONUC); echo "$out" | grep -q "HDSONUC OK" && ok "Yeni görünüm (HD, PixiJS)" || bad "Yeni görünüm: $out"
 out=$(timeout 120 python3 "$ROOT/tests/kayittest.py" 2>&1 | grep KAYITSONUC); echo "$out" | grep -q "KAYITSONUC OK" && ok "Kayıt taşıma (eski sürümün ilerlemesi yeni anahtara, üzerine yazmaz)" || bad "Kayıt taşıma: $out"
-out=$(timeout 120 python3 "$ROOT/tests/animaltest.py" 2>&1 | grep ANIMALSONUC); echo "$out" | grep -q "ANIMALSONUC OK" && ok "Hayvanlar (stil, duvar üstü kedi, kovalamaca, kazı izi)" || bad "Hayvanlar: $out"
+out=$(timeout 120 python3 "$ROOT/tests/animaltest.py" 2>&1 | grep ANIMALSONUC); echo "$out" | grep -q "ANIMALSONUC OK" && ok "Hayvanlar (stil, duvar üstü kedi, sakin köpek: oturur/uyur, kedi uyur/sokulur, kazı izi)" || bad "Hayvanlar: $out"
 out=$(timeout 120 python3 "$ROOT/tests/shadowtest.py" 2>&1 | grep GOLGETEST); echo "$out" | grep -q "GOLGETEST OK" && ok "Gölge takibi ve kaçış penceresi" || bad "Gölge davranışı: $out"
 if command -v node >/dev/null; then
   (cd "$ROOT/online" && npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1) || bad "Online relay bağımlılıkları kurulamadı"
