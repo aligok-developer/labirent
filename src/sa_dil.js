@@ -75,6 +75,8 @@
     [/^İleri atıl · (\d+) (hak|left)$/, function (m) { return "Dash ahead · " + m[1] + " left"; }],
     [/^(?:🧭\s*)?Macera · (.+) · Bölüm (\d+) · (.+)$/, function (m) { return "Adventure · " + dilCev(m[1]) + " · Level " + m[2] + " · " + dilCev(m[3]); }],
 
+    // Tek haritada Macera'nın ilk dünyası: "MACERA · 11. DÜNYA" (L16)
+    [/^MACERA · (\d+)\. (.+)$/, function (m) { return "ADVENTURE · " + m[1] + ". " + dilCev(m[2]); }],
     // "1. DÜNYA", "11. Tapınak" gibi numaralı dünya etiketleri
     [/^(\d+)\. (.+)$/, function (m) { var r = dilCev(m[2]); return r === m[2] ? (m[2] === m[2].toUpperCase() ? m[1] + ". " + r : null) : m[1] + ". " + r; }],
     // Hikâye başlığı: "⚙️ Çark Atölyesi · Başlangıç"

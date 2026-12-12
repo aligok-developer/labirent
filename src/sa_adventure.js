@@ -988,6 +988,46 @@
         var lock = box.querySelector(".season-lock");
         if (lock) lock.hidden = advUnlocked();
       }
+      // L16: Macera dünyaları Sezon 1 haritasının altına eklenir (tek yol). Mini Oyunlar düğmesi haritanın başında.
+      function advAppendBands(holder, chips) {
+        var st = advStore();
+        var nextL = advNextLevel(), bestMap = st.best, built = ADV_WORLDS.filter(function (w) { return advBuilt((w.id - 1) * 10 + 1); });
+        var mg = document.createElement("button");
+        mg.type = "button"; mg.className = "adv-mini-btn";
+        mg.innerHTML = '<i><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg></i><span><b>Mini Oyunlar</b><small>İki kişilik kapışmalar · bilgisayara karşı da oynanır</small></span><em>›</em>';
+        mg.addEventListener("click", openMiniMenu);
+        holder.insertBefore(mg, holder.firstChild);
+        var sections = [];
+        built.forEach(function (w, wi) {
+          var got = 0;
+          for (var q = (w.id - 1) * 10 + 1; q <= w.id * 10; q += 1) got += Number(st.stars[q]) || 0;
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "world-chip w" + w.id;
+          chip.innerHTML = "<i>" + worldIconSvg(w.theme, false) + "</i><b></b><small>★ " + got + "/30</small>";
+          chip.querySelector("b").textContent = w.id + ". " + w.short;
+          chip.addEventListener("click", function () { var sec = $("world-sec-" + w.id); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); });
+          chips.appendChild(chip);
+          var sec = document.createElement("section");
+          sec.className = "world-band wb" + w.id + " wt-" + w.theme + (wi === built.length - 1 ? " is-last" : "");
+          sec.id = "world-sec-" + w.id;
+          var map = document.createElement("div");
+          sec.appendChild(map);
+          var head = document.createElement("header");
+          head.className = "world-band-head";
+          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, false) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small>';
+          head.querySelector(".wb-no").textContent = (wi === 0 ? "MACERA · " : "") + w.id + ". DÜNYA";
+          head.querySelector("h3").textContent = w.name;
+          head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
+          sec.appendChild(head);
+          holder.appendChild(sec);
+          sections.push({ map: map, w: w, last: wi === built.length - 1 });
+        });
+        sections.forEach(function (it) { drawWorldMap(it.map, it.w, st, false, bestMap, nextL, it.last); });
+        var sum = Object.keys(st.stars).reduce(function (s, k) { return s + (Number(st.stars[k]) || 0); }, 0);
+        var m = /★\s*(\d+)/.exec($("starTotal").textContent || "");
+        $("starTotal").textContent = "★ " + ((m ? Number(m[1]) : 0) + sum) + "/600";
+      }
       function renderAdvLevels() {
         var st = advStore();
         var sum = Object.keys(st.stars).reduce(function (s, k) { return s + (Number(st.stars[k]) || 0); }, 0);
@@ -1053,17 +1093,16 @@
         syncSeasonTabs();
         var foot = $("levelsFoot");
         if (foot) foot.innerHTML = levelsKind !== "coop" && store.season === "adv" ? "Macera: her şey aydınlık, hamle sınırı yok, bölümler el yapımı bulmacalar. İkiniz de kalbe ulaşmalısınız.<br>★ Kalpte buluş · ★ Tüm elmaslar · ★ Hedef süre · Takılınca ↶ Geri al (Z)" : footS1;
-        if (levelsKind !== "coop" && store.season === "adv") { renderAdvLevels(); return; }
+        if (levelsKind !== "coop" && store.season === "adv" && !advUnlocked()) { renderAdvLevels(); return; }
         baseRenderLevelsAdv();
       };
       Array.prototype.forEach.call(document.querySelectorAll("#seasonTabs [data-season]"), function (b) {
         b.addEventListener("click", function () {
           var s = b.dataset.season === "adv" ? "adv" : "s1";
-          if (store.season === s) return;
           store.season = s; saveStore();
-          renderLevelsInner.scrolled = false;
-          window.scrollTo(0, 0);
-          renderLevels();
+          // Tek harita: sekme o bölümün başına kaydırır (Macera kilitliyse kilit bilgisini gösterir)
+          if (s === "adv" && !advUnlocked()) { renderLevelsInner.scrolled = false; window.scrollTo(0, 0); renderLevels(); }
+          else { syncSeasonTabs(); var hedef = $(s === "adv" ? "world-sec-11" : "world-sec-1"); if (hedef) hedef.scrollIntoView({ behavior: "smooth", block: "start" }); }
           sound(s === "adv" ? 740 : 520, .06, "triangle");
         });
       });
