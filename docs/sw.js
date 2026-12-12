@@ -1,7 +1,7 @@
 // Labirent service worker (L15 hız). tools/build.py sürümü yazar; sürüm değişince tarayıcı bu dosyayı yeni sayar.
 // Yalnız sayfanın kendisi (tek HTML) önbelleğe alınır: açılışta önbellekten anında verilir, arka planda ağdan yenilenir.
 // Yeni sürüm yayınlanınca bu dosya da değişir: yeni önbellek kurulur, eskisi silinir, sonraki açılış yeni sürümle olur.
-const SURUM = "b4b79b42350b";
+const SURUM = "c072d826a2c9";
 const ONBELLEK = "labirent-" + SURUM;
 const SAYFA = "./";
 

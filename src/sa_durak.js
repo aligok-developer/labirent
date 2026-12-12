@@ -63,7 +63,8 @@
             var komsu = D.filter(function (d) { return bos(p[0] + d[0], p[1] + d[1]); }).length;
             // Dört yanı nesneyle çevrili köşe olmasın: en az bir boş komşu
             if (!D.some(function (d) { var nx = p[0] + d[0], ny = p[1] + d[1]; return bos(nx, ny) && !g.objects[K(nx, ny)] && !crates[K(nx, ny)]; })) return;
-            out.push({ x: p[0], y: p[1], puan: (komsu === 1 ? 100 : 0) + Math.min(uz[k], 30) });
+            // Başlangıca yakın (≈6 adım) ve tercihen çıkmaz sokak: oyuncu durağı erken görsün
+            out.push({ x: p[0], y: p[1], puan: (komsu === 1 ? 40 : 0) - Math.abs(uz[k] - 6) * 4 });
           });
           return out;
         };
@@ -71,7 +72,7 @@
         if (!adaylar.length) adaylar = tara(true);
         if (!adaylar.length) return null;
         adaylar.sort(function (a, b) { return b.puan - a.puan || a.y - b.y || a.x - b.x; });
-        var ust = adaylar.filter(function (a) { return a.puan >= adaylar[0].puan - 12; });
+        var ust = adaylar.filter(function (a) { return a.puan >= adaylar[0].puan - 8; });
         return ust[(Math.abs(g.seed | 0) + g.level) % ust.length];
       }
       function durakKur(g) {
@@ -79,6 +80,8 @@
         var yer = durakYerSec(g);
         if (!yer) { g.station = false; return; }
         g.station = { x: yer.x, y: yer.y, id: durakOyunu(Math.ceil(g.level / 10)), key: durakAnahtar(g) };
+        // Sisli bölümlerde de durak baştan görünür (kendi karesi açılır)
+        if (g.explored[yer.y]) g.explored[yer.y][yer.x] = true;
       }
       function durakCiz() {
         var g = mazeGame, st = g && g.station;
@@ -94,7 +97,6 @@
         }
         el.style.setProperty("--ax", st.x);
         el.style.setProperty("--ay", st.y);
-        el.classList.toggle("is-hidden", !(g.explored[st.y] && g.explored[st.y][st.x]));
         el.classList.toggle("is-done", Boolean(durakKayit()[st.key]));
       }
       // Yakındaki kahraman (duruyor ya da komşu karede): yoksa -1
