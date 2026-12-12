@@ -19,6 +19,15 @@ import json, os, re, sys, urllib.request, urllib.error, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SES = os.path.join(ROOT, 'ses')
 API = 'https://api.elevenlabs.io'
+CARTESIA = 'https://api.cartesia.ai'
+CARTESIA_SURUM = '2026-08-14'
+# ElevenLabs v3 etiketi → Cartesia duygu (Cartesia duygu etiketleri yalnız İngilizcede geçerli; Türkçede bağlamdan çıkarır)
+DUYGU = {'excited': 'excited', 'breathless': 'excited', 'thoughtful': 'contemplative', 'panicked': 'panicked', 'proudly': 'proud',
+         'mysteriously': 'mysterious', 'gasps': 'alarmed', 'whispers': 'curious', 'curious': 'curious', 'determined': 'determined',
+         'cheerfully': 'happy', 'satisfied': 'content', 'hesitant': 'hesitant', 'shyly': 'insecure', 'softly': 'calm',
+         'indignant': 'frustrated', 'nervous': 'anxious', 'shouting': 'enthusiastic', 'delighted': 'elated', 'playfully': 'happy',
+         'confused': 'confused', 'giggles': 'happy', 'dramatically': 'determined', 'hopeful': 'anticipation', 'amazed': 'amazed',
+         'fussy': 'agitated', 'awed': 'amazed', 'warmly': 'affectionate', 'surprised': 'surprised', 'teasing': 'happy', 'sadly': 'wistful'}
 
 
 def _js_str(s):
@@ -47,6 +56,49 @@ def replikler():
 def ayar():
     p = os.path.join(SES, 'sesler.json')
     return json.load(open(p, encoding='utf-8'))
+
+
+def cartesia_anahtar():
+    k = os.environ.get('CARTESIA_API_KEY', '').strip()
+    p = os.path.join(os.path.expanduser('~'), '.labirent', 'cartesia_anahtar.txt')
+    if not k and os.path.exists(p):
+        k = open(p, encoding='utf-8').read().strip()
+    if not k:
+        sys.exit('Cartesia anahtarı yok: CARTESIA_API_KEY ya da ~/.labirent/cartesia_anahtar.txt')
+    return k
+
+
+def cartesia(yol, veri=None):
+    req = urllib.request.Request(CARTESIA + yol, data=None if veri is None else json.dumps(veri).encode('utf-8'),
+                                 headers={'Authorization': 'Bearer ' + cartesia_anahtar(), 'Cartesia-Version': CARTESIA_SURUM, 'Content-Type': 'application/json'},
+                                 method='POST' if veri is not None else 'GET')
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        sys.exit('Cartesia hatası %s: %s' % (e.code, e.read().decode('utf-8', 'replace')[:400]))
+
+
+def etiketler(r):
+    yp = os.path.join(SES, 'yonetmen.json')
+    Y = json.load(open(yp, encoding='utf-8')) if os.path.exists(yp) else {}
+    e = Y.get(r['id']) or {'fisilti': '[whispers]', 'telas': '[panicked]'}.get(r['ton'], '')
+    return re.findall(r'\[(\w+)\]', e)
+
+
+def cartesia_ses(r, dil, vid, A, K):
+    """Cartesia Sonic: Türkçede duygu bağlamdan; İngilizcede ilk etiket duygu olarak. Fısıltı = kısık ve yavaş; gülme = [laughter]."""
+    et = etiketler(r); metin_ = r[dil]
+    if any(e in ('laughs', 'giggles') for e in et):
+        metin_ = metin_ + ' [laughter]'
+    gc = {'speed': K.get('hiz', 1.0), 'volume': 1.0}
+    if 'whispers' in et:
+        gc['speed'] = min(gc['speed'], .9); gc['volume'] = .7
+    if dil == 'en':
+        d = next((DUYGU[e] for e in et if e in DUYGU and e != 'whispers'), None)
+        if d: gc['emotion'] = d
+    return cartesia('/tts/bytes', {'model_id': A.get('model', 'sonic-3.6'), 'transcript': metin_, 'voice': {'id': vid}, 'language': dil,
+                                   'output_format': {'container': 'mp3', 'sample_rate': 44100, 'bit_rate': 128000}, 'generation_config': gc})
 
 
 def anahtar():
@@ -111,6 +163,11 @@ def uret(args):
             vid = K.get(dil) or K.get('tr')
             if not vid:
                 print('ses kimliği yok (ses/sesler.json):', r['kim'], dil); continue
+            if A.get('saglayici') == 'cartesia':
+                b = cartesia_ses(r, dil, vid, A, K)
+                os.makedirs(os.path.dirname(hedef), exist_ok=True)
+                open(hedef, 'wb').write(b); n += 1
+                print('yazıldı', dil, r['id'], len(b), 'bayt'); continue
             vs = dict(A.get('ayar', {})); vs.update(K.get('ayar', {}))
             b = istek('/v1/text-to-speech/%s?output_format=mp3_44100_128' % urllib.parse.quote(vid),
                       {'text': metin(r, dil, model), 'model_id': model, 'voice_settings': vs}, ikili=True)
@@ -153,6 +210,18 @@ def betik():
     print('betik güncellendi:', len(satir) - 2, 'replik')
 
 
+def deneme(args):
+    """Aday sesleri dinlemek için: deneme <çıkış klasörü> <id,id> <ses_kimliği:etiket,...> [dil]"""
+    out, ids, sesler = args[0], args[1].split(','), [s.split(':', 1) for s in args[2].split(',')]
+    dil = args[3] if len(args) > 3 else 'tr'
+    A = ayar(); R = {r['id']: r for r in replikler()}; os.makedirs(out, exist_ok=True)
+    for vid, ad in sesler:
+        for i in ids:
+            b = cartesia_ses(R[i], dil, vid, A, {})
+            open(os.path.join(out, '%s__%s__%s.mp3' % (ad, dil, i)), 'wb').write(b)
+            print('deneme', ad, dil, i, len(b))
+
+
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'liste'
-    {'liste': lambda: liste(), 'betik': lambda: betik(), 'uret': lambda: uret(sys.argv[2:]), 'aday': lambda: aday(sys.argv[2:])}[k]()
+    {'deneme': lambda: deneme(sys.argv[2:]), 'liste': lambda: liste(), 'betik': lambda: betik(), 'uret': lambda: uret(sys.argv[2:]), 'aday': lambda: aday(sys.argv[2:])}[k]()

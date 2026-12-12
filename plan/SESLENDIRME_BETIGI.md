@@ -16,6 +16,10 @@
 5. Hepsi: `python tools/ses_uret.py uret` → `python tools/build.py` ve `python tools/build.py docs` → test → yayın.
 6. Replik eklenince: `python tools/ses_uret.py liste` (eksik çeviri ve dosya) ve `python tools/ses_uret.py betik` (bu tabloyu yeniler).
 
+## 1a. Sağlayıcı değişti: Cartesia (13 Aralık 2026)
+
+Kullanıcı ElevenLabs yerine **Cartesia** hesabı açıp anahtarını verdi (anahtar depo dışında `~/.labirent/cartesia_anahtar.txt`, ortam değişkeni `CARTESIA_API_KEY`). Cartesia Sonic 3.6: Türkçe (`tr`) ve İngilizce var; **ücretsiz plan yalnız deneme/kişisel kullanım**, ticari lisans en ucuz **Pro planda (~5 $/ay, 100.000 karakter)** — ElevenLabs Starter'dan ucuz ve daha çok karakter. Hazır Türkçe sesler (Leyla, Elif, Taylan, Kerem) yetişkin; çocuk sesi yok, model her sesi Türkçe konuşturabiliyor. Duygu etiketleri yalnız İngilizcede; Türkçede duygu metinden çıkarılır, fısıltı = kısık + yavaş, gülme = `[laughter]`. Araç: `python tools/ses_uret.py deneme <klasör> <id,…> <ses_kimliği:ad,…> tr` aday karşılaştırması; seçilen kimlikler `ses/sesler.json` içine. **Yayına konacak dosyalar ancak Pro plan alındıktan sonra üretilir** (ücretsiz plan çıktısı ticari kullanılamaz).
+
 ## 1b. Maliyet (araştırma, 13 Aralık 2026) — mümkün olan en ucuz yasal yol
 
 Kullanıcı sordu: "Ücretli hesap açsak para vermeden seslerin tamamını elde edebilir miyiz, ya da ücretsiz hesapla sürekli deneme hesapları açarak çözebilir miyiz? Mümkün olduğunca ucuza halletmeliyiz."
