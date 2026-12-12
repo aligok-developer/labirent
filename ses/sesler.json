@@ -1,7 +1,7 @@
 {
-  "_not": "Karakter sesleri (L18.2c). saglayici: ElevenLabs. tr/en: ElevenLabs ses kimliği (voice_id). yon: yönetmen notu (sanatçı seçimi için de geçerli). arama: 'tools/ses_uret.py aday <kim>' için kitaplık süzgeci. kaynak: başka karakterin sesini kullan. Kullanıcı kararı 13 Aralık 2026: kısa saçlı Turuncu erkek, uzun mavi saçlı Mavi kız; ses insan gibi olmalı, çeviri/robot sesi gibi değil.",
-  "saglayici": "elevenlabs",
-  "model": "eleven_v3",
+  "_not": "Karakter sesleri (L18.2c). saglayici: ElevenLabs. tr/en: ElevenLabs ses kimliği (voice_id). yon: yönetmen notu (sanatçı seçimi için de geçerli). arama: 'tools/ses_uret.py aday <kim>' için kitaplık süzgeci. kaynak: başka karakterin sesini kullan. Kullanıcı kararı 13 Aralık 2026: kısa saçlı Turuncu erkek, uzun mavi saçlı Mavi kız; ses insan gibi olmalı, çeviri/robot sesi gibi değil. 13 Aralık 2026: kullanıcı Cartesia anahtarı verdi (ElevenLabs değil) → sağlayıcı Cartesia Sonic 3.6 (Türkçe var, ticari lisans Pro planda ~5 $/ay). Anahtar depo dışında ~/.labirent/cartesia_anahtar.txt.",
+  "saglayici": "cartesia",
+  "model": "sonic-3.6",
   "ayar": {
     "stability": 0.45,
     "similarity_boost": 0.8,
