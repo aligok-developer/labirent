@@ -18,8 +18,8 @@
     .maze-board-wrap { background:radial-gradient(ellipse at 50% 45%,rgba(234,179,72,.07),transparent 62%),linear-gradient(175deg,#121723,#0d1019); }
 
     /* Çerçeve */
-    #mazeGrid.maze-grid { border:8px solid #1d2230; outline:1px solid rgba(212,162,78,.45); background:#141824; box-shadow:0 22px 48px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05); }
-    #mazeGrid.maze-grid::before { inset:-8px; background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 16px),linear-gradient(180deg,#252c3f,#161a26); }
+    #mazeGrid.maze-grid { border:8px solid #2c2017; outline:1px solid rgba(212,162,78,.52); background:#141210; box-shadow:0 22px 48px rgba(0,0,0,.64),inset 0 0 0 1px rgba(235,204,142,.12); }
+    #mazeGrid.maze-grid::before { inset:-8px; background:radial-gradient(circle at 4px 4px,#c8963e 1.5px,transparent 2px),radial-gradient(circle at calc(100% - 4px) 4px,#c8963e 1.5px,transparent 2px),repeating-linear-gradient(90deg,rgba(235,204,142,.04) 0 1px,transparent 1px 16px),linear-gradient(180deg,#33251a,#1b140e); }
 
     /* Zemin: koyu tapınak karoları */
     #mazeGrid .maze-cell.is-floor { background:radial-gradient(circle at 30% 30%,rgba(140,160,255,.07) 0 6%,transparent 7%),linear-gradient(160deg,#1f2550,#191e43); box-shadow:inset 0 0 0 1px rgba(120,140,240,.08); }

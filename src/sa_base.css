@@ -33,14 +33,14 @@
 
     /* Başlık ekranı */
     #screenTitle { position:relative; display:grid; place-items:center; overflow:hidden; padding:24px; }
-    .title-bg { position:absolute; inset:0; background:linear-gradient(rgba(226,212,178,.05) 1px,transparent 1px) 0 0 / 56px 56px,linear-gradient(90deg,rgba(226,212,178,.05) 1px,transparent 1px) 0 0 / 56px 56px; opacity:.55; mask-image:radial-gradient(ellipse at 50% 44%,#000 18%,transparent 72%); -webkit-mask-image:radial-gradient(ellipse at 50% 44%,#000 18%,transparent 72%); }
+    .title-bg { position:absolute; inset:0; background:linear-gradient(rgba(218,176,102,.055) 1px,transparent 1px) 0 0 / 56px 56px,linear-gradient(90deg,rgba(218,176,102,.055) 1px,transparent 1px) 0 0 / 56px 56px; opacity:.62; mask-image:radial-gradient(ellipse at 50% 44%,#000 18%,transparent 74%); -webkit-mask-image:radial-gradient(ellipse at 50% 44%,#000 18%,transparent 74%); }
     .title-card { position:relative; z-index:1; display:grid; justify-items:center; gap:18px; width:min(560px,100%); text-align:center; }
     .title-logo { margin:0; font:900 clamp(46px,11vw,92px)/.92 system-ui,sans-serif; letter-spacing:-.02em; }
-    .title-logo .l1 { display:block; background:linear-gradient(180deg,#ffe07a,#ff8a2b 55%,#ff3d5a); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 0 #6a1a14) drop-shadow(0 0 24px rgba(255,110,40,.45)); }
+    .title-logo .l1 { display:block; background:linear-gradient(180deg,#f7e3b6,#d89d3e 56%,#995b1e); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 0 #241408) drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
     .title-logo .l2 { display:block; background:linear-gradient(180deg,#d8f7ff,#2bb6ff 55%,#3a5bff); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 0 #0c2a6a) drop-shadow(0 0 24px rgba(43,182,255,.45)); }
     .title-tag { margin:0; color:var(--el-muted); font:600 clamp(13px,3.4vw,16px)/1.4 system-ui,sans-serif; }
     .title-hero { position:relative; display:flex; align-items:flex-end; justify-content:center; gap:clamp(18px,6vw,46px); height:clamp(120px,26vw,170px); }
-    .title-hero svg.hero { width:clamp(82px,18vw,118px); height:auto; filter:drop-shadow(0 8px 10px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,220,160,.25)); animation:hero-bob 2.4s ease-in-out infinite; }
+    .title-hero svg.hero { width:clamp(82px,18vw,118px); height:auto; filter:drop-shadow(0 8px 10px rgba(0,0,0,.62)); animation:hero-bob 2.4s ease-in-out infinite; }
     .title-hero .el { width:clamp(44px,10vw,64px); height:clamp(44px,10vw,64px); animation:hero-bob 2s ease-in-out infinite; }
     .title-hero .el.water { animation-delay:-1s; }
     @keyframes hero-bob { 50% { transform:translateY(-8px); } }

@@ -501,9 +501,13 @@
       #screenTitle .title-hero .el { width:clamp(30px,8vh,44px); height:clamp(30px,8vh,44px); }
       #screenTitle .title-top { padding-top:6px; }
       #screenTitle .btn-big { min-height:46px; padding-top:8px; padding-bottom:8px; }
+      #screenTitle .btn-book { min-height:38px; padding:4px 14px; font-size:12.5px; }
       .nav-btn { min-height:48px; }
       .nav-btn i { font-size:18px; }
     }
+    .btn-book { min-height:44px; padding:6px 20px; border:2px solid #2b1d12; border-radius:4px; background:radial-gradient(circle at 7px 7px,#9a682a 1.8px,transparent 2px),radial-gradient(circle at calc(100% - 7px) 7px,#9a682a 1.8px,transparent 2px),linear-gradient(180deg,#ead8ad,#c9af75); color:#24170d; font:800 14px/1 system-ui,sans-serif; letter-spacing:.02em; box-shadow:0 3px 0 #140d08,inset 0 1px 0 rgba(255,248,228,.45); }
+    .btn-book:hover { filter:brightness(1.04); border-color:#5a3c1d; }
+    .btn-book:active { transform:translateY(2px); box-shadow:0 1px 0 #140d08; }
 
     /* Ayarlar: karakter seçimi de tam genişlik */
     .setting-row.skin-row { display:grid; justify-content:stretch; gap:10px; }
