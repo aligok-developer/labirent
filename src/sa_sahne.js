@@ -62,7 +62,7 @@
       var SAHNE_BETIK = {
         acilis: {
           sure: 37,
-          baslik: [[1.2, 5.2, "Unutkan Gölge", "buyuk"], [33.4, 36.6, "1. Bölüm", "kucuk"]],
+          baslik: [[1.2, 5.2, "İsimsiz Yıldız", "buyuk"], [33.4, 36.6, "1. Bölüm", "kucuk"]],
           kamera: {
             x: [[0, 800], [6, 800], [12, 800], [17, 860], [19.5, 1010, "o"], [22.2, 1060], [23, 960, "o"], [25, 820], [27.6, 900], [28.6, 820], [31, 820], [36, 980]],
             y: [[0, 230], [6.2, 590], [12, 610], [17, 600], [22, 560], [25, 610], [31, 610], [36, 520]],
@@ -96,13 +96,13 @@
             }
           },
           soz: [
-            { t: 5.45, kim: "gunes", tr: "Bak! Gökyüzü bu gece bizim anılarımızla yanıyor!", d: 2.5 },
+            { t: 5.45, kim: "gunes", tr: "Bak! Gökyüzü bu gece bizim anı yıldızlarımızla yanıyor!", d: 2.5 },
             { t: 8.4, kim: "bulut", tr: "Hepsini haritaya işledim. Bir tek şu köşe… hâlâ boş.", d: 2.4 },
-            { t: 11.05, kim: "gunes", tr: "İlk tökezleyip zıpladığım geceyi de mi çizdin?", d: 2.6 },
-            { t: 13.9, kim: "bulut", tr: "Onu iki yıldızla çizdim. Unutulmazdı.", d: 2.0 },
-            { t: 20.3, kim: "golge", tr: "…bir tek… benimkini kimse… çizmedi…", d: 2.1, fisilti: true },
-            { t: 25.2, kim: "gunes", tr: "Işıklar kaçıyor! Peşinden!", d: 1.5 },
-            { t: 27.25, kim: "bulut", tr: "Dur, harita daha— of, yine önden daldın!", d: 1.4 }
+            { t: 11.05, kim: "gunes", tr: "İlk tökezleyip zıpladığım gecenin yıldızı da orada mı?", d: 2.6 },
+            { t: 13.9, kim: "bulut", tr: "Onu en parlak yere çizdim. Unutulmazdı.", d: 2.0 },
+            { t: 20.3, kim: "golge", tr: "…benim yıldızım… söndü… kimse bakmadı…", d: 2.1, fisilti: true },
+            { t: 25.2, kim: "gunes", tr: "Yıldızları çalıyor! Peşinden!", d: 1.5 },
+            { t: 27.25, kim: "bulut", tr: "Dur, o hayalet örtüsünün altında— of, yine önden daldın!", d: 1.4 }
           ],
           olay: [{ t: 22.2, tur: "patlama" }, { t: 26.8, tur: "toz", kim: "gunes" }, { t: 31.05, tur: "toz", kim: "bulut" }]
         }
@@ -172,10 +172,9 @@
             x.fillStyle = g; x.fillRect(-110, -76, 220, 220);
           }
           x.strokeStyle = "rgba(20,12,30,.8)"; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 14); x.stroke();
-          x.fillStyle = on > 0 ? ["#ffb35c", "#ff8f8f", "#ffd36a", "#9fd4ff"][i % 4] : "#241a30";
-          x.beginPath(); x.ellipse(0, 34, 15, 21, 0, 0, 7); x.fill();
-          x.fillStyle = "rgba(20,12,30,.7)"; x.fillRect(-9, 12, 18, 4); x.fillRect(-7, 53, 14, 4);
-          if (on > 0) { x.fillStyle = "rgba(255,250,220," + (.7 * on) + ")"; x.beginPath(); x.ellipse(-4, 28, 4, 7, 0, 0, 7); x.fill(); }
+          x.fillStyle = on > 0 ? ["#ffd36a", "#ffe08a", "#9fd4ff", "#ffb35c"][i % 4] : "#241a30";
+          x.beginPath(); for (var k5 = 0; k5 < 10; k5 += 1) { var a5 = k5 * Math.PI / 5 - Math.PI / 2, r5 = k5 % 2 ? 9 : 21; if (k5) x.lineTo(Math.cos(a5) * r5, 34 + Math.sin(a5) * r5); else x.moveTo(Math.cos(a5) * r5, 34 + Math.sin(a5) * r5); } x.closePath(); x.fill();
+          if (on > 0) { x.fillStyle = "rgba(255,252,230," + (.8 * on) + ")"; x.beginPath(); x.arc(0, 34, 5, 0, 7); x.fill(); }
           x.restore();
         }
       }
@@ -199,9 +198,11 @@
             if (v < 1) { x.strokeStyle = "rgba(" + o.c + "," + (.35 * (1 - v)) + ")"; x.lineWidth = r; x.beginPath(); x.moveTo(px, py); x.lineTo(px - (o.hx - G.x) * .06, py + 26 * (1 - v)); x.stroke(); }
             else al = .4 + .4 * Math.sin(t * 3 + i);       // uzak labirentlerde parlayan dağılmış anılar
           } else { px = fx; py = fy; }
-          var g = x.createRadialGradient(px, py, 0, px, py, r * 3.2); g.addColorStop(0, "rgba(" + o.c + "," + al + ")"); g.addColorStop(.3, "rgba(" + o.c + "," + (al * .45) + ")"); g.addColorStop(1, "rgba(" + o.c + ",0)");
-          x.fillStyle = g; x.fillRect(px - r * 3.2, py - r * 3.2, r * 6.4, r * 6.4);
-          x.fillStyle = "rgba(255,255,245," + al + ")"; x.beginPath(); x.arc(px, py, r * .45, 0, 7); x.fill();
+          var g = x.createRadialGradient(px, py, 0, px, py, r * 3.4); g.addColorStop(0, "rgba(" + o.c + "," + al + ")"); g.addColorStop(.32, "rgba(" + o.c + "," + (al * .45) + ")"); g.addColorStop(1, "rgba(" + o.c + ",0)");
+          x.fillStyle = g; x.fillRect(px - r * 3.4, py - r * 3.4, r * 6.8, r * 6.8);
+          x.fillStyle = "rgba(255,252,230," + al + ")"; x.beginPath();
+          for (var s5 = 0; s5 < 10; s5 += 1) { var as = s5 * Math.PI / 5 - Math.PI / 2, rs = s5 % 2 ? r * .36 : r * .88; if (s5) x.lineTo(px + Math.cos(as) * rs, py + Math.sin(as) * rs); else x.moveTo(px + Math.cos(as) * rs, py + Math.sin(as) * rs); }
+          x.closePath(); x.fill();
         });
       }
       function sahneZemin(x, t, B, soguk) {
