@@ -104,6 +104,20 @@
           else if (tur === "yildiz") { p(784, 784, .08, "sine", .05, 0); p(988, 988, .08, "sine", .052, .055); p(1175, 1175, .09, "sine", .055, .11); p(1568, 1568, .18, "sine", .06, .165); }
           else if (tur === "sayfa") { p(240, 420, .09, "sine", .038, 0); p(420, 310, .1, "triangle", .03, .06); }
           else if (tur === "korku") { p(110, 52, .32, "sawtooth", .09, 0); p(680, 940, .11, "square", .045, .02); p(940, 410, .18, "sawtooth", .05, .11); }
+          else if (tur === "sayfaCevir") {
+            if (!c._kagitBuf) {
+              var len = Math.round(c.sampleRate * .24), buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0), prev = 0;
+              for (var ki = 0; ki < len; ki += 1) { var n0 = Math.random() * 2 - 1; prev = prev * .55 + n0 * .45; ch[ki] = prev; }
+              c._kagitBuf = buf;
+            }
+            var ns = c.createBufferSource(), flt = c.createBiquadFilter(), gn = c.createGain();
+            ns.buffer = c._kagitBuf;
+            flt.type = "bandpass"; flt.Q.setValueAtTime(1.5, t0);
+            flt.frequency.setValueAtTime(900, t0); flt.frequency.exponentialRampToValueAtTime(2500, t0 + .1); flt.frequency.exponentialRampToValueAtTime(950, t0 + .23);
+            gn.gain.setValueAtTime(.001, t0); gn.gain.linearRampToValueAtTime(.075, t0 + .04); gn.gain.exponentialRampToValueAtTime(.0005, t0 + .23);
+            ns.connect(flt); flt.connect(gn); gn.connect(bus); ns.start(t0); ns.stop(t0 + .24);
+            p(135, 68, .07, "sine", .042, .14);
+          }
         } catch (e) {}
       }
       // karakter rengi: atölye tasarımı varsayılandan farklıysa tasarımın en canlı rengi, yoksa karakterin kimlik rengi
