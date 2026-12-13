@@ -219,6 +219,25 @@
             [64,48,2],[68,52,2],[72,55,2],[76,52,2], [80,41,2],[84,45,2],[88,48,2],[92,45,2],
             [96,43,2],[100,47,2],[104,50,2],[108,55,2], [112,43,2],[116,47,2],[120,48,4]
           ]
+        },
+        // 6) Yıldız Atlası / Saatçi Atölyesi (D Dor, 76 BPM) — Machinarium müzik kutusu, sıcak körük pedi & cep saati tıkırtısı
+        hk_atlas: {
+          bpm: 76, leadWave: "celesta", arpVol: .036, padVol: .072, drums: 0, clockTick: 1,
+          lead: [
+            [0,74,4,.84],[4,77,4,.82],[8,76,4,.88],[12,69,4,.78],
+            [16,72,4,.84],[20,74,6,.9],[26,69,6,.75],
+            [32,67,4,.8],[36,69,4,.84],[40,71,4,.88],[44,74,2,.86],[46,72,2,.8],
+            [48,69,6,.84],[54,67,4,.78],[58,69,6,.82],
+            [64,74,4,.9],[68,77,4,.88],[72,79,4,.94],[76,81,4,.96],
+            [80,79,4,.88],[84,77,4,.84],[88,76,6,.86],
+            [96,74,4,.88],[100,72,4,.84],[104,71,4,.82],[108,69,4,.8],
+            [112,72,4,.84],[116,76,4,.86],[120,74,8,.9]
+          ],
+          chords: [[62,65,69],[57,60,64],[55,59,62],[62,65,69],[65,69,72],[60,64,67],[59,62,67],[62,65,69]],
+          bass: [
+            [0,50,12],[16,45,12],[32,43,12],[48,50,12],
+            [64,41,12],[80,48,12],[96,43,12],[112,50,12]
+          ]
         }
       };
       function musMidi(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -269,7 +288,7 @@
           addVoice(nt[0], nt[1], nt[2], .21 * (nt[3] || 1), sc.leadWave, -.14);
           // 5–8. ölçülerde Koji Kondo / Toby Fox tarzı sıcak karşı-melodi (3'lü/oktav armonisi)
           if (nt[0] >= 64) {
-            var harm = key === "hk_gizem" ? nt[1] - 12 : (nt[0] % 8 === 0 ? nt[1] - 4 : nt[1] - 3);
+            var harm = (key === "hk_gizem" || key === "hk_atlas") ? nt[1] - 12 : (nt[0] % 8 === 0 ? nt[1] - 4 : nt[1] - 3);
             addVoice(nt[0], harm, nt[2], .095 * (nt[3] || 1), sc.leadWave === "celesta" ? "celesta" : "pad", .24);
           }
         });
@@ -317,6 +336,19 @@
             if (sc.drums >= 3) { addKick(o + 10, .75); }
             for (var h = 0; h < 16; h += 2) addHat(o + h, h % 4 === 2 ? .95 : .55);
             if (bar2 === 7) { addSnare(o + 13, .75); addSnare(o + 14, .9); addSnare(o + 15, 1.05); }
+          }
+        }
+        // 3b) İnce cep saati / saatçi atölyesi tıkırtısı (Yıldız Atlası açıkken)
+        if (sc.clockTick) {
+          var clkRng = mulberry32(hashString("clk-" + key));
+          for (var cs = 0; cs < 128; cs += 4) {
+            var tock = (cs / 4) % 2, sClk = Math.floor(cs * stepSec * sr), nClk = Math.min(len - sClk, Math.floor(.024 * sr)), phC = 0;
+            var cf = tock ? 1820 : 2380;
+            for (var ic = 0; ic < nClk; ic += 1) {
+              var tc = ic / sr; phC += cf / sr;
+              var sigC = (Math.sin(phC * 6.283185) * .64 + (clkRng() * 2 - 1) * .36) * Math.exp(-tc * 205) * (tock ? .052 : .068);
+              L[sClk + ic] += sigC * (tock ? .9 : 1.1); R[sClk + ic] += sigC * (tock ? 1.1 : .9);
+            }
           }
         }
         // 4) Konser salonu / masalsı stereo yankı (döngü etrafında pürüzsüz sarılır, tık yok!)
