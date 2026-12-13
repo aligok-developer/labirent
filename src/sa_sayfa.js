@@ -939,7 +939,7 @@
 
       // ---- panel ----
       function sayfaPanelM(rect, P, S, ox, oy, t, tamEkran) {
-        var K = P.kamera, sc = Math.min(Math.max(rect[2] / 1000, rect[3] / 600), rect[3] / 380) * sayfaK(K.z, t || 0), kx = sayfaK(K.x, t || 0), ky = sayfaK(K.y, t || 0) + (tamEkran ? 72 : 0);
+        var K = P.kamera, sc = Math.min(Math.max(rect[2] / 1000, rect[3] / 600), rect[3] / 380) * sayfaK(K.z, t || 0), kx = sayfaK(K.x, t || 0), ky = sayfaK(K.y, t || 0) + (tamEkran === true ? 72 : 0);
         return { a: S * sc, e: ox + S * (rect[0] + rect[2] / 2 - kx * sc), f: oy + S * (rect[1] + rect[3] / 2 - ky * sc), sc: sc };
       }
       function sayfaPanel(x, B, pi, t, dt, rect, S, ox, oy, durum, canli, tamEkran) {
@@ -1028,11 +1028,15 @@
         }
         x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(c.cv, ox + rect[0] * S, oy + rect[1] * S, rect[2] * S, rect[3] * S);
       }
-      function sayfaCerceve(x, rect, S, ox, oy, aktif) {
+      function sayfaCerceve(x, rect, S, ox, oy, aktif, altin) {
         x.setTransform(1, 0, 0, 1, 0, 0);
-        x.strokeStyle = "#231a2e"; x.lineWidth = Math.max(2, 7 * S); x.lineJoin = "round";
+        if (altin && aktif) {
+          x.strokeStyle = "#ffd36a"; x.lineWidth = Math.max(3, 10 * S); x.lineJoin = "round";
+          x.strokeRect(ox + rect[0] * S, oy + rect[1] * S, rect[2] * S, rect[3] * S);
+        }
+        x.strokeStyle = "#231a2e"; x.lineWidth = Math.max(2, 6 * S); x.lineJoin = "round";
         x.strokeRect(ox + rect[0] * S, oy + rect[1] * S, rect[2] * S, rect[3] * S);
-        if (!aktif) { x.fillStyle = "rgba(244,234,215,.18)"; x.fillRect(ox + rect[0] * S, oy + rect[1] * S, rect[2] * S, rect[3] * S); }
+        if (!aktif) { x.fillStyle = "rgba(244,234,215,.26)"; x.fillRect(ox + rect[0] * S, oy + rect[1] * S, rect[2] * S, rect[3] * S); }
       }
 
       // ---- labirent (haritanın çizgileri labirent duvarına dönüşür) ----
@@ -1120,8 +1124,16 @@
         }
         var S = Math.min(W / view[2], H / view[3]), ox = W / 2 - (view[0] + view[2] / 2) * S, oy = H / 2 - (view[1] + view[3] / 2) * S;
         var mod = sayfaEtkinMod();
-        // Tam ekran sinematik sahne (Stil 1: Portreli, Stil 2: Yazısız Gorogoa, Stil 4: Hibrit); Stil 3 (Çizgi Roman) 3 panelli kâğıt sayfada akar
-        var tamSahne = mod !== "cizgi" && ((SAYFA.faz === "on" && t < T.z) || (SAYFA.faz === "son" && t >= T.g && t < T.cik) || (SAYFA.faz === "tekrar" && t < T.cik));
+        var birlesim = mod === "birlesim";
+        // 1+3 Birleşim: aktif çizgi roman panelini üst %74'te konumla ki alttaki canlı portreli kutu karakterleri hiç kapatmasın!
+        if (birlesim && aktif >= 0 && ((SAYFA.faz === "on" && t < T.z) || (SAYFA.faz === "son" && t >= T.g && t < T.cik) || (SAYFA.faz === "tekrar" && t < T.cik))) {
+          var ustH = H * .75;
+          S = Math.min(W / view[2], ustH / view[3]);
+          ox = W / 2 - (view[0] + view[2] / 2) * S;
+          oy = ustH / 2 - (view[1] + view[3] / 2) * S + (W < H ? H * .03 : H * .02);
+        }
+        // Tam ekran sinematik sahne (Stil 1: Portreli, Stil 2: Yazısız Gorogoa, Stil 4: Hibrit); Stil 3 (Çizgi Roman) ve 1+3 Birleşim 3 panelli kâğıt sayfada akar
+        var tamSahne = mod !== "cizgi" && !birlesim && ((SAYFA.faz === "on" && t < T.z) || (SAYFA.faz === "son" && t >= T.g && t < T.cik) || (SAYFA.faz === "tekrar" && t < T.cik));
         if (tamSahne && aktif >= 0) {
           var ltiA = Math.max(0, Math.min(B.p[aktif].sure, lt[aktif]));
           x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#0e0a1e"; x.fillRect(0, 0, W, H);
@@ -1167,9 +1179,13 @@
         for (var i = 0; i < 3; i += 1) {
           var st = durum[i]; if (i === 2 && SAYFA.faz === "on") st = "muhur";
           var lti = Math.max(0, Math.min(B.p[i].sure, lt[i]));
-          if (i === aktif || st) ms[i] = sayfaPanel(x, B, i, lti, i === aktif ? dt : 0, R[i], S, ox, oy, st, i === aktif);
+          if (i === aktif || st) ms[i] = sayfaPanel(x, B, i, lti, i === aktif ? dt : 0, R[i], S, ox, oy, st, i === aktif, birlesim ? "birlesim" : false);
           else sayfaSakli(x, B, SAYFA.no, i, lti, R[i], S, ox, oy);
-          sayfaCerceve(x, R[i], S, ox, oy, i === aktif || aktif < 0);
+          sayfaCerceve(x, R[i], S, ox, oy, i === aktif || aktif < 0, birlesim);
+        }
+        // 1+3 Birleşim: 3 panelli çizgi roman sayfasının altında canlı portreli Nintendo/Celeste diyalog kutusu!
+        if (birlesim && aktif >= 0 && ((SAYFA.faz === "on" && t < T.z) || (SAYFA.faz === "son" && t >= T.g && t < T.cik) || (SAYFA.faz === "tekrar" && t < T.cik))) {
+          sayfaArcadeKutu(x, W, H, B.p[aktif], Math.max(0, Math.min(B.p[aktif].sure, lt[aktif])));
         }
         // haritanın sayfa konumu (yakınlaşma hedefi): P2 sonunda mavinin haritası
         if (SAYFA.faz === "on" && SAYFA.haritaYer && aktif === 1 && t < T.z) {
@@ -1244,7 +1260,7 @@
         document.body.appendChild(ov);
         // Yalnız ?prototip=... modunda görünen 4 stil karşılaştırma çubuğu
         var sBar = $("sayfaSunumBar");
-        [["portre", "1 · Portreli"], ["yazisiz", "2 · Yazısız"], ["cizgi", "3 · Çizgi Roman"], ["hibrit", "4 · Hibrit"]].forEach(function (it) {
+        [["portre", "1 · Portreli"], ["yazisiz", "2 · Yazısız"], ["cizgi", "3 · Çizgi Roman"], ["hibrit", "4 · Hibrit"], ["birlesim", "5 · 1+3 Birleşim"]].forEach(function (it) {
           var b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.dataset.sunum = it[0]; b.textContent = sCev(it[1]);
           b.addEventListener("click", function () { SAYFA.sunum = it[0]; sayfaSunumGuncelle(); sayfaBasla(SAYFA.no || 1, SAYFA.faz || "on"); });
           sBar.appendChild(b);
@@ -1374,7 +1390,7 @@
       function sayfaKapat() { SAYFA.bekle = false; SAYFA.durak = 0; if (typeof musStop === "function") musStop(true); SAYFA.muzikPi = null; SAYFA.on = false; SAYFA.kitapOn = false; if ($("ovSayfa")) $("ovSayfa").hidden = true; }
       (function sayfaInit() {
         var q = /[?&]prototip=(sayfa[0-9]+|kitap)/.exec(location.search);
-        var qs = /[?&]sunum=(portre|yazisiz|cizgi|hibrit)/.exec(location.search);
+        var qs = /[?&]sunum=(portre|yazisiz|cizgi|hibrit|birlesim)/.exec(location.search);
         if (qs) SAYFA.sunum = qs[1];
         if (q) window.setTimeout(function () { if (q[1] === "kitap") { SAYFA.gor = { 1: 1, 2: 1 }; sayfaKitap(); } else sayfaBasla(+q[1].slice(5), "on"); }, 400);
         window.setTimeout(function () {
