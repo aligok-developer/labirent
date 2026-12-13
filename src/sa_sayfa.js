@@ -1675,44 +1675,133 @@
         if (!aktif) { x.fillStyle = "rgba(244,234,215,.32)"; x.fillRect(rx, ry, rw, rh); }
       }
 
-      // ---- labirent (haritanın çizgileri labirent duvarına dönüşür) ----
+      // ---- labirent (Machinarium taslak tahtasindan HD diorama labirentine donusum!) ----
+      var SAYFA_LAB_CACHE = { key: "", cv: null, walls: [], cols: 11, rows: 7 };
       function sayfaLabirent(x, W, H, u, t, no) {
-        var cols = 11, rows = 7, seed = no * 17, cell = [], walls = [];
-        for (var i = 0; i < cols * rows; i += 1) cell.push(0);
-        var st = [0], rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-        var vis = {}; vis[0] = 1; var path = [];
-        while (st.length) {
-          var c = st[st.length - 1], cx = c % cols, cy = Math.floor(c / cols), nb = [];
-          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nx = cx + d[0], ny = cy + d[1]; if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && !vis[ny * cols + nx]) nb.push(ny * cols + nx); });
-          if (!nb.length) { st.pop(); continue; }
-          var n = nb[Math.floor(rnd() * nb.length)]; vis[n] = 1; path.push([c, n]); st.push(n);
+        var cols = 11, rows = 7, noN = no || 1;
+        var cs = Math.min(W * .82 / cols, H * .64 / rows), bwM = cs * cols, bhM = cs * rows;
+        var ox = (W - bwM) / 2, oy = (H - bhM) / 2 + H * .03;
+        var lKey = noN + "|" + W + "|" + H + "|" + (store.lang || "tr");
+        if (SAYFA_LAB_CACHE.key !== lKey || !SAYFA_LAB_CACHE.cv) {
+          var seed = noN * 17, st = [0], rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+          var vis = {}; vis[0] = 1; var path = [], walls = [];
+          while (st.length) {
+            var c = st[st.length - 1], cx = c % cols, cy = Math.floor(c / cols), nb = [];
+            [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nx = cx + d[0], ny = cy + d[1]; if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && !vis[ny * cols + nx]) nb.push(ny * cols + nx); });
+            if (!nb.length) { st.pop(); continue; }
+            var n = nb[Math.floor(rnd() * nb.length)]; vis[n] = 1; path.push([c, n]); st.push(n);
+          }
+          var open = {}; path.forEach(function (p) { open[Math.min(p[0], p[1]) + "_" + Math.max(p[0], p[1])] = 1; });
+          for (var y = 0; y <= rows; y += 1) for (var X = 0; X < cols; X += 1) { if (y === 0 || y === rows || !open[((y - 1) * cols + X) + "_" + (y * cols + X)]) walls.push([X, y, X + 1, y]); }
+          for (var X2 = 0; X2 <= cols; X2 += 1) for (var y2 = 0; y2 < rows; y2 += 1) { if (X2 === 0 || X2 === cols || !open[(y2 * cols + X2 - 1) + "_" + (y2 * cols + X2)]) walls.push([X2, y2, X2, y2 + 1]); }
+          var cv = SAYFA_LAB_CACHE.cv || document.createElement("canvas");
+          cv.width = W; cv.height = H;
+          var lx = cv.getContext("2d");
+          var WD = typeof sayfaDunyaBul === "function" ? sayfaDunyaBul(noN) : SAYFA_DUNYA;
+          var pal = WD && WD.pal ? WD.pal : ["#0e0a08", "#2d241c", "#473728", "#614935", "232,164,66", "110,168,214", "#f2c14e"];
+          var crL = Math.min(W, H) * .12, padB = Math.max(14, cs * .38);
+          // 1) Machinarium atolye calisma masasi + kose carklari + pasli boru cercevesi
+          lx.setTransform(1, 0, 0, 1, 0, 0); lx.fillStyle = "#120d09"; lx.fillRect(0, 0, W, H);
+          [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (gc, gi2) { sayfaDisliCiz(lx, gc[0], gc[1], crL * (gi2 % 2 ? .95 : 1.15), 11, "#2a1f16", "#090604"); });
+          lx.strokeStyle = "rgba(130,90,48,.22)"; lx.lineWidth = Math.max(6, W * .009);
+          lx.beginPath(); lx.moveTo(0, H * .08); lx.lineTo(W, H * .08); lx.moveTo(0, H * .92); lx.lineTo(W, H * .92); lx.stroke();
+          // 2) Katmanli yasli harita/taslak altligi + bakir kose tokalari + maskeleme bandi
+          lx.fillStyle = "rgba(3,2,2,.78)"; stilRR(lx, ox - padB + 6, oy - padB - cs * .44 + 8, bwM + padB * 2, bhM + padB * 2 + cs * .44, 8); lx.fill();
+          var pg = lx.createLinearGradient(ox - padB, oy - padB - cs * .44, ox + bwM + padB, oy + bhM + padB);
+          pg.addColorStop(0, "#d8c28e"); pg.addColorStop(1, "#b4975e");
+          lx.fillStyle = pg; stilRR(lx, ox - padB, oy - padB - cs * .44, bwM + padB * 2, bhM + padB * 2 + cs * .44, 6); lx.fill();
+          lx.strokeStyle = "#22160d"; lx.lineWidth = 3; lx.stroke();
+          sayfaTaramaCiz(lx, ox - padB + 4, oy - padB - cs * .4, bwM + padB * 2 - 8, 22, 6, "rgba(64,42,20,.16)", .7);
+          sayfaBantCiz(lx, ox - padB + 20, oy - padB - cs * .44, 34, 11, -.4);
+          sayfaBantCiz(lx, ox + bwM + padB - 20, oy - padB - cs * .44, 34, 11, .4);
+          [[ox - padB + 9, oy - padB - cs * .44 + 9], [ox + bwM + padB - 9, oy - padB - cs * .44 + 9], [ox - padB + 9, oy + bhM + padB - 9], [ox + bwM + padB - 9, oy + bhM + padB - 9]].forEach(function (rv) {
+            lx.fillStyle = "#dfb364"; lx.strokeStyle = "#22160d"; lx.lineWidth = 1.2;
+            lx.beginPath(); lx.arc(rv[0], rv[1], Math.max(2.6, cs * .06), 0, 7); lx.fill(); lx.stroke();
+          });
+          // Ust baslik seridi (oyun dunyasi + bolum numarasi)
+          lx.fillStyle = "#24170d"; lx.font = "800 " + Math.round(Math.max(12, Math.min(20, cs * .32))) + "px " + DY_FONT;
+          lx.textAlign = "center"; lx.textBaseline = "middle";
+          lx.fillText((sCev(WD.ad) + "  ·  " + noN).toUpperCase(), ox + bwM / 2, oy - padB * .65 - cs * .22, bwM);
+          // 3) Tas zemin karolari + yosunlu/sepya mozaik derinligi + pusula/yildiz kaidesi
+          lx.fillStyle = "#1a130e"; lx.fillRect(ox - 4, oy - 4, bwM + 8, bhM + 8);
+          var flBase = hdShade(pal[2] || "#473728", .18);
+          for (var gy2 = 0; gy2 < rows; gy2 += 1) {
+            for (var gx2 = 0; gx2 < cols; gx2 += 1) {
+              var hs = sayfaHash(noN * 41 + gy2 * 13 + gx2);
+              var tx2 = ox + gx2 * cs, ty2 = oy + gy2 * cs;
+              lx.fillStyle = hdShade(flBase, hs * .14 - .07);
+              lx.fillRect(tx2 + 1, ty2 + 1, cs - 2, cs - 2);
+              lx.strokeStyle = "rgba(22,14,8,.34)"; lx.lineWidth = 1;
+              lx.strokeRect(tx2 + 1, ty2 + 1, cs - 2, cs - 2);
+              if (hs > .74) sayfaTaramaCiz(lx, tx2 + 3, ty2 + 3, cs * .45, cs * .45, 5, "rgba(24,16,8,.16)", .65);
+            }
+          }
+          // Baslangic zemin runleri & orta yildiz kaidesi
+          [[0, 0, "rgba(72,180,235,.26)"], [cols - 1, rows - 1, "rgba(240,116,56,.26)"]].forEach(function (sp3) {
+            lx.fillStyle = sp3[2]; lx.beginPath(); lx.arc(ox + (sp3[0] + .5) * cs, oy + (sp3[1] + .5) * cs, cs * .36, 0, 7); lx.fill();
+            lx.strokeStyle = "rgba(255,245,214,.35)"; lx.lineWidth = 1.5; lx.stroke();
+          });
+          var hcx = ox + ((cols >> 1) + .5) * cs, hcy = oy + ((rows >> 1) + .5) * cs;
+          lx.fillStyle = "rgba(234,179,72,.22)"; lx.beginPath(); lx.arc(hcx, hcy, cs * .42, 0, 7); lx.fill();
+          lx.strokeStyle = "rgba(234,179,72,.6)"; lx.lineWidth = 1.6; lx.stroke();
+          SAYFA_LAB_CACHE = { key: lKey, cv: cv, walls: walls, cols: cols, rows: rows };
         }
-        var open = {}; path.forEach(function (p) { open[Math.min(p[0], p[1]) + "_" + Math.max(p[0], p[1])] = 1; });
-        for (var y = 0; y <= rows; y += 1) for (var X = 0; X < cols; X += 1) { if (y === 0 || y === rows || !open[((y - 1) * cols + X) + "_" + (y * cols + X)]) walls.push([X, y, X + 1, y]); }
-        for (var X2 = 0; X2 <= cols; X2 += 1) for (var y2 = 0; y2 < rows; y2 += 1) { if (X2 === 0 || X2 === cols || !open[(y2 * cols + X2 - 1) + "_" + (y2 * cols + X2)]) walls.push([X2, y2, X2, y2 + 1]); }
-        var cs = Math.min(W * .86 / cols, H * .7 / rows), ox = (W - cs * cols) / 2, oy = (H - cs * rows) / 2 + H * .04;
         x.setTransform(1, 0, 0, 1, 0, 0);
-        var bg = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7); bg.addColorStop(0, "#2a2040"); bg.addColorStop(1, "#110c1e"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-        x.strokeStyle = "#c9a882"; x.lineWidth = Math.max(3, cs * .14); x.lineCap = "round";
-        var nShow = Math.floor(walls.length * sEase(u));
-        for (var w = 0; w < nShow; w += 1) { var q = walls[(w * 7) % walls.length]; x.beginPath(); x.moveTo(ox + q[0] * cs, oy + q[1] * cs); x.lineTo(ox + q[2] * cs, oy + q[3] * cs); x.stroke(); }
-        if (u > .7) {
-          var al = sEase((u - .7) / .3), hx = ox + (cols >> 1) * cs + cs / 2, hy = oy + (rows >> 1) * cs + cs / 2;
-          x.globalAlpha = al; x.translate(hx, hy); sayfaSimgeIc(x, "kalp", cs * .8, t, false); x.setTransform(1, 0, 0, 1, 0, 0);
-          x.fillStyle = "#4ab8ff"; x.beginPath(); x.arc(ox + cs / 2, oy + cs / 2, cs * .28, 0, 7); x.fill();
-          x.fillStyle = "#ff9a3c"; x.beginPath(); x.arc(ox + cs * (cols - .5), oy + cs * (rows - .5), cs * .28, 0, 7); x.fill();
-          // Stil 4 (Hibrit): labirent içinde oyun durmadan akan It Takes Two tarzı canlı üst konuşma önizlemesi
+        x.drawImage(SAYFA_LAB_CACHE.cv, 0, 0);
+        // 4) Kabartmali tas/bronz labirent duvarlari (temiz 3 gecisli ek yeri: golge -> tas govde -> isik vurgu)
+        var wallArr = SAYFA_LAB_CACHE.walls, nShow = Math.floor(wallArr.length * sEase(u)), lw = Math.max(4, cs * .17);
+        x.lineCap = "square";
+        var wPass = function (col, wid, oyw, ohl) {
+          x.strokeStyle = col; x.lineWidth = wid; x.beginPath();
+          for (var wi = 0; wi < nShow; wi += 1) {
+            var q = wallArr[(wi * 7) % wallArr.length];
+            x.moveTo(ox + q[0] * cs, oy + q[1] * cs + oyw);
+            x.lineTo(ox + q[2] * cs, oy + q[3] * cs + (ohl != null ? ohl : oyw));
+          }
+          x.stroke();
+        };
+        wPass("#160f09", lw + 3.5, 2, 2);
+        wPass("#8a6842", lw, 0, 0);
+        wPass("rgba(244,218,162,.42)", Math.max(1.2, lw * .26), -lw * .16, -lw * .16);
+        x.lineCap = "round";
+        // Duvar kose percinleri (ic kose vurgusu)
+        if (u > .45) {
+          x.fillStyle = "#c8963e";
+          for (var wk = 0; wk < nShow; wk += 2) {
+            var qk = wallArr[(wk * 7) % wallArr.length];
+            x.beginPath(); x.arc(ox + qk[0] * cs, oy + qk[1] * cs, Math.max(1.5, lw * .22), 0, 7); x.fill();
+          }
+        }
+        // 5) Gercek kahramanlar (hdDrawHero!), merkezde parlayan Kayip Altin Yildiz ve canli isik atmosferi
+        if (u > .35) {
+          var al = sEase((u - .35) / .5), hx = ox + ((cols >> 1) + .5) * cs, hy = oy + ((rows >> 1) + .5) * cs;
+          x.save(); x.globalAlpha = al;
+          var sg = x.createRadialGradient(hx, hy, 2, hx, hy, cs * 1.4);
+          sg.addColorStop(0, "rgba(255,218,110,.55)"); sg.addColorStop(1, "rgba(255,190,60,0)");
+          x.fillStyle = sg; x.beginPath(); x.arc(hx, hy, cs * 1.4, 0, 7); x.fill();
+          x.translate(hx, hy); sayfaSimgeIc(x, "yildiz", cs * .92, t, false); x.setTransform(1, 0, 0, 1, 0, 0);
+          var nefesL = sinemaReduced ? 0 : Math.sin(t * 3.4) * .02;
+          [[ox + cs * .5, oy + cs * .84, "bulut"], [ox + cs * (cols - .5), oy + cs * (rows - .16), "gunes"]].forEach(function (hd2) {
+            x.fillStyle = "rgba(12,8,5,.42)"; x.beginPath(); x.ellipse(hd2[0], hd2[1], cs * .26, cs * .08, 0, 0, 7); x.fill();
+            x.save(); x.translate(hd2[0], hd2[1]); x.scale(1 - nefesL, 1 + nefesL);
+            try {
+              hdDrawHero(x, hdHeroLook(hd2[2]), { key: hd2[2], moving: false, still: 1, phase: 0, face: 1, dirY: 1, sq: 0, hairO: 0, hairV: 0, blink: 0, cheer: 0, live: !sinemaReduced, lookX: hd2[2] === "bulut" ? .2 : -.2, pers: HD_DEF[hd2[2]].pers }, cs * .76, performance.now(), hdEye(HD_DEF[hd2[2]].light));
+            } catch (e) {
+              x.fillStyle = hd2[2] === "bulut" ? "#4ab8ff" : "#ff9a3c"; x.beginPath(); x.arc(0, -cs * .34, cs * .26, 0, 7); x.fill();
+            }
+            x.restore();
+          });
           if (sayfaSunum() === "hibrit") {
-            var bTxt = sCev(no === 1 ? "Sen ışığı tut, ben haritayı açıyorum!" : "Yankı izi burada— ikimiz birden!");
-            var bfs = Math.max(14, Math.min(20, cs * .32)), bx = ox + cs * .5, by = oy - bfs * 1.6;
+            var bTxt = sCev(noN === 1 ? "Sen ışığı tut, ben haritayı açıyorum!" : "Yankı izi burada— ikimiz birden!");
+            var bfs = Math.max(13, Math.min(18, cs * .28)), bx = ox + cs * .4, by = oy - bfs * 1.9;
             x.font = "800 " + bfs + "px " + DY_FONT;
-            var bw2 = x.measureText(bTxt).width + bfs * 1.4, bh2 = bfs * 1.9;
-            stilRR(x, bx, by, bw2, bh2, bh2 / 2); x.fillStyle = "rgba(18,13,34,.92)"; x.fill();
-            x.lineWidth = 2; x.strokeStyle = "#3aa8ff"; x.stroke();
-            x.fillStyle = "#fff8ec"; x.textAlign = "left"; x.textBaseline = "middle";
+            var bw2 = x.measureText(bTxt).width + bfs * 1.4, bh2 = bfs * 1.85;
+            stilRR(x, bx, by, bw2, bh2, 4); x.fillStyle = "#efe0be"; x.fill();
+            x.lineWidth = 2; x.strokeStyle = "#24170d"; x.stroke();
+            x.fillStyle = "#24170d"; x.textAlign = "left"; x.textBaseline = "middle";
             x.fillText(bTxt, bx + bfs * .7, by + bh2 / 2 + 1);
           }
-          x.globalAlpha = 1;
+          x.restore();
         }
         return { cs: cs };
       }
@@ -1743,7 +1832,7 @@
             var hp = SAYFA.haritaPage || [R[1][0] + R[1][2] * .4, R[1][1] + R[1][3] * .6, 60];
             var hedef = [hp[0] - hp[2] * 1.6, hp[1] - hp[2], hp[2] * 3.2, hp[2] * 2];
             view = sayfaKarisik(foc(1), hedef, sIn((t - T.z) / (T.lab - T.z)) * .97);
-            if (t > T.lab - .45) mazeU = (t - (T.lab - .45)) / 1.4;
+            if (t > T.z) mazeU = Math.min(1, (t - T.z) / Math.max(.4, T.son - T.z - .12));
           }
         } else if (SAYFA.faz === "son") {
           lt = [B.p[0].sure, B.p[1].sure, t - T.p3]; durum[2] = t < T.ac ? "muhur" : t < T.g ? "acil" : "";
@@ -1808,10 +1897,10 @@
           SAYFA.fx = SAYFA.fx.filter(function (p) { p.t += dt; return p.t < p.life; });
           return T;
         }
-        // kâğıt sayfa: yıldızlı koyu masa arka planı + 3B kalın kitap yaprağı gölgesi ve kenarı
+        // kâğıt sayfa: Machinarium koyu atolye masasi + 3B kalin kitap yapragi golgesi ve kenari
         x.setTransform(1, 0, 0, 1, 0, 0);
         var desk = x.createRadialGradient(W * .5, H * .4, W * .08, W * .5, H * .5, Math.max(W, H) * .72);
-        desk.addColorStop(0, "#24193c"); desk.addColorStop(1, "#0d0818");
+        desk.addColorStop(0, "#241b14"); desk.addColorStop(1, "#0f0b08");
         x.fillStyle = desk; x.fillRect(0, 0, W, H);
         // Kalın kitap yaprağı gölgesi ve katmanlı kâğıt kenarı
         x.fillStyle = "rgba(4,2,10,.55)"; x.fillRect(ox + 10 * S, oy + 12 * S, D.PW * S, D.PH * S);
