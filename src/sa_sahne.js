@@ -247,10 +247,10 @@
         a.live = !sinemaReduced;
         a.moving = moving; a.dirY = moving ? 0 : 1; a.face = 1; a.hold = false;
         if (moving) { a.dist += dt / (Math.abs(hiz) > 380 ? .09 : .16); a.walkAmt = Math.min(1, a.walkAmt + dt * 12); }
-        else { a.dist = 0; a.walkAmt = Math.max(0, a.walkAmt - dt * 8); }
+        else { a.walkAmt = Math.max(0, a.walkAmt - dt * 10); }
         a.tv = a.dist - Math.floor(a.dist); a.phase = Math.PI * a.dist + Math.PI / 2;
-        // bakış önce gelir: göz hedefe hızlı, gövde (yüz kayması) yavaş
-        a.lookX += (bk - a.lookX) * Math.min(1, dt * 9);
+        var flipL = moving && hiz < 0;
+        a.lookX += ((flipL ? .8 : bk) - a.lookX) * Math.min(1, dt * 10);
         if (a.live) { a.hairV += (-a.hairO * 60 - a.hairV * 7) * dt + (moving ? Math.sin(a.phase) * .004 : 0) + (SAHNE.ruz || 0) * .02 * dt * 60 * Math.sin(t * 7); a.hairO += a.hairV * dt; }
         a.blinkT -= dt; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 1.8 + Math.random() * 2.6; } a.blink = Math.max(0, a.blink - dt);
         a.ifade = sAdim(O.ifade, t).v || "";
@@ -371,14 +371,24 @@
         } catch (e) {}
       }
       function sahneBaslik(x, W, H, B, t) {
+        // Tüm bölüm adları ve başlıklar 1. Bölüm · Eski Tapınak 16-bit arcade plaka stilinde
         (B.baslik || []).forEach(function (bl) {
           if (t < bl[0] || t > bl[1]) return;
-          var u = sEase((t - bl[0]) / .9) * sEase((bl[1] - t) / .9), big = bl[3] === "buyuk", fs = Math.min(W, H * 1.7) * (big ? .075 : .036);
-          x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = u; x.textAlign = "center"; x.textBaseline = "middle";
-          x.font = (big ? "800 " : "600 ") + fs + "px " + DY_FONT;
-          x.shadowColor = "rgba(255,170,220,.85)"; x.shadowBlur = fs * .5; x.fillStyle = "#fff4e6";
-          x.fillText(sCev(bl[2]), W / 2, H * (big ? .3 : .2) - (1 - u) * fs * .3);
-          x.shadowBlur = 0; x.globalAlpha = 1;
+          var u = sEase((t - bl[0]) / .5) * sEase((bl[1] - t) / .5), big = bl[3] === "buyuk";
+          var fs = Math.round(Math.min(W, H * 1.7) * (big ? .054 : .03));
+          var txt = sCev(bl[2]).toUpperCase();
+          x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = u;
+          x.font = "800 " + fs + "px " + DY_FONT;
+          var tw = x.measureText(txt).width, padX = fs * .9, padY = fs * .42;
+          var bw = tw + padX * 2, bh = fs + padY * 2;
+          var bx = (W - bw) / 2, by = H * (big ? .24 : .16) - bh / 2 - (1 - u) * 14;
+          x.fillStyle = "#090612"; x.fillRect(bx + 5, by + 6, bw, bh);
+          x.fillStyle = "#1c1632"; x.fillRect(bx, by, bw, bh);
+          x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(bx + 3, by + 3, bw - 6, 3);
+          x.strokeStyle = "#ffd36a"; x.lineWidth = big ? 3.5 : 2.5; x.strokeRect(bx, by, bw, bh);
+          x.fillStyle = "#fff2d6"; x.textAlign = "center"; x.textBaseline = "middle";
+          x.fillText(txt, bx + bw / 2, by + bh / 2 + 2);
+          x.restore();
         });
       }
 

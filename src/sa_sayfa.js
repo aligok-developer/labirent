@@ -55,20 +55,20 @@
                 { t: 2.7, d: 1.3, kim: "bulut", id: "s1_1_2", tr: "Sakın dokunma! Bu kapı *fazla* soğuk… içeriden rüzgâr bile esmiyor." },
                 { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "^ÇEKİLİN!^ Arşivim dağıldı— *buraya hangi kapıdan daldınız?!*", ton: "telas" }]
             },
-            // P2: Gerçek Scooby-Doo kaos ve kaçış! Kül tavandan pike yapar -> Güneş sola kaçıp düşer, Bulut sağa atlayıp eğilir, Mürekkep arkasına saklanır -> Kül koru yutup TAM ARALARINDAN zikzakla sıyrılıp kapıya kaçar!
-            { muzik: "hk_gorev", sure: 9.6, kamera: { x: [[0, 500], [4.4, 570], [5.5, 450], [6.6, 510]], y: 330, z: [[0, 1.1], [4.4, 1.02], [5.7, 1.12], [7.6, 1.05]] },
+            // P2: Gerçek Scooby-Doo kaos ve kaçış! P1 bitişiyle birebir aynı konumlardan (315, 735, 500) başlar — ışınlanma yok!
+            { muzik: "hk_gorev", sure: 9.6, kamera: { x: [[0, 500], [4.4, 560], [5.5, 470], [6.6, 500]], y: 330, z: [[0, 1.08], [4.4, 1.02], [5.7, 1.1], [7.6, 1.04]] },
               oyuncular: {
-                bulut: { x: [[0, 340], [4.9, 340], [5.55, 780, "o"], [7.5, 780], [8.3, 595, "o"]], poz: [[0, "bekle"], [4.95, "sasir"], [5.55, "egil"], [7.55, "bekle"], [8.2, "harita"]], ifade: [[0, "mutlu"], [4.5, "saskin"], [7.7, "kararli"]], bak: [[0, .6], [4.4, 1], [5.6, -1], [7.8, -1]] },
-                gunes: { x: [[0, 660], [4.85, 660], [5.5, 330, "o"], [7.35, 330], [8.35, 430, "o"]], poz: [[0, "bekle"], [3.95, "hop"], [4.4, "sasir"], [5.45, "dus"], [7.35, "bekle"]], ifade: [[0, "mutlu"], [3.9, "sevinc"], [4.4, "saskin"], [7.6, "kararli"]], bak: [[0, -.6], [4.3, 1], [5.5, 1], [7.8, 1]] }
+                bulut: { x: [[0, 315], [4.9, 315], [5.5, 765, "o"], [7.5, 765], [8.3, 595, "o"]], poz: [[0, "bekle"], [4.5, "sasir"], [5.52, "egil"], [7.55, "bekle"], [8.2, "harita"]], ifade: [[0, "mutlu"], [4.4, "saskin"], [7.7, "kararli"]], bak: [[0, .6], [4.4, 1], [5.55, -1], [7.8, -1]] },
+                gunes: { x: [[0, 735], [4.85, 735], [5.42, 330, "o"], [7.35, 330], [8.35, 430, "o"]], poz: [[0, "bekle"], [3.95, "hop"], [4.4, "sasir"], [5.45, "dus"], [7.35, "bekle"]], ifade: [[0, "mutlu"], [3.9, "sevinc"], [4.4, "saskin"], [7.6, "kararli"]], bak: [[0, -.6], [4.3, 1], [5.45, 1], [7.8, 1]] }
               },
-              murekkep: { tas: 1, r: 36, x: [[0, 500], [1.6, 445, "o"], [3.2, 545, "o"], [4.8, 500], [5.45, 845, "o"], [7.7, 845], [8.4, 690, "o"]], y: [[0, 470], [.25, 440, "o"], [.5, 470, "i"], [2, 470], [2.25, 438, "o"], [2.5, 470, "i"], [4.85, 470], [5.15, 370, "o"], [5.5, 470, "i"]],
-                sy: [[0, 1], [.5, .8], [.62, 1], [2.5, .8], [2.62, 1], [5.5, .7], [5.7, 1]], sx: [[0, 1], [.5, 1.15], [.62, 1], [2.5, 1.15], [2.62, 1], [5.5, 1.25], [5.7, 1]],
+              murekkep: { tas: 1, r: 36, x: [[0, 500], [1.6, 445, "o"], [3.2, 545, "o"], [4.8, 500], [5.45, 835, "o"], [7.7, 835], [8.4, 690, "o"]], y: [[0, 470], [.25, 440, "o"], [.5, 470, "i"], [2, 470], [2.25, 438, "o"], [2.5, 470, "i"], [4.85, 470], [5.15, 370, "o"], [5.5, 470, "i"]],
+                sy: [[0, 1], [.5, .8], [.62, 1], [2.5, .8], [2.62, 1], [5.5, .75], [5.7, 1]], sx: [[0, 1], [.5, 1.15], [.62, 1], [2.5, 1.15], [2.62, 1], [5.5, 1.2], [5.7, 1]],
                 ifade: [[0, "mutlu"], [4.5, "telas"], [5.8, "kizgin"], [7.5, "saskin"]], bak: [[0, -.5], [2, .5], [4.4, 1], [5.6, -1]], poz: [[0, ""], [2.1, "yaz"], [3.3, ""], [5.8, "isaret"], [7.4, ""]] },
               cizim: [{ t: 2.15, d: 1.2, tur: "liste", x: 300, y: 205, s: 70 }],
-              golge: { x: [[0, 1020], [4.25, 990], [4.95, 765, "o"], [5.65, 735], [6.25, 595, "o"], [6.85, 375, "o"], [7.55, 500, "i"]], y: [[0, 140], [4.25, 140], [4.95, 455, "o"], [5.65, 440], [6.25, 340, "o"], [6.85, 475, "o"], [7.55, 485, "i"]], r: [[0, 56], [6.85, 58], [7.55, 28]],
-                a: [[0, 0], [4.2, 0], [4.32, .96], [7.45, .96], [7.62, 0]], sx: [[0, 1.6], [4.95, .82, "b"], [5.2, 1.06], [5.6, 1], [6.25, 1.22], [6.85, 1.3], [7.4, 2.1, "i"]], sy: [[0, .6], [4.95, 1.25, "b"], [5.2, .94], [5.6, 1], [6.25, .82], [6.85, .78], [7.4, .32, "i"]],
-                ifade: [[0, "merak"], [5.75, "yaramaz"], [6.6, "sevinc"]], bak: [[0, -1], [5.8, -1], [6.85, 1]], parla: [[0, 0], [5.65, 0], [5.78, 1], [7.2, .75]],
-                kol: [[0, 0], [5.15, 0], [5.35, 1], [5.8, 1], [6, 0]], kolA: [[0, 0], [5.35, 0], [5.6, .8, "o"], [5.8, .3]], egil: [[0, 0], [4.95, -.22], [5.8, -.16], [6.3, -.28], [6.85, .28], [7.3, 0]], arka: 7.05 },
+              golge: { x: [[0, 1010], [4.25, 980], [4.95, 765, "o"], [5.65, 735], [6.25, 580, "o"], [6.85, 410, "o"], [7.55, 500, "i"]], y: [[0, 150], [4.25, 150], [4.95, 445, "o"], [5.65, 435], [6.25, 345, "o"], [6.85, 445, "o"], [7.55, 475, "i"]], r: [[0, 54], [6.85, 54], [7.55, 26]],
+                a: [[0, 0], [4.2, 0], [4.32, .96], [7.45, .96], [7.62, 0]], sx: [[0, 1.15], [4.95, .88, "b"], [5.2, 1.04], [5.6, 1], [6.25, 1.14], [6.85, 1.16], [7.45, .85, "i"]], sy: [[0, .85], [4.95, 1.15, "b"], [5.2, .96], [5.6, 1], [6.25, .88], [6.85, .86], [7.45, 1.15, "i"]],
+                ifade: [[0, "merak"], [5.75, "yaramaz"], [6.6, "sevinc"]], bak: [[0, -1], [6.85, -1], [7.15, 1]], parla: [[0, 0], [5.65, 0], [5.78, 1], [7.2, .75]],
+                kol: [[0, 0], [5.15, 0], [5.35, 1], [5.8, 1], [6, 0]], kolA: [[0, 0], [5.35, 0], [5.6, .8, "o"], [5.8, .3]], egil: [[0, 0], [4.95, -.18], [5.8, -.14], [6.3, -.24], [6.85, .2], [7.35, 0]], arka: 7.42 },
               ani: { x: [[0, 735], [5.35, 735], [5.75, 745, "i"]], y: [[0, 232], [5.35, 232], [5.75, 420, "i"]], a: [[0, 1], [5.72, 1], [5.78, 0]] },
               olay: [{ t: 4.25, tur: "muzik", key: "hk_gizem" }, { t: 4.35, tur: "korku", x: 765, y: 400 }, { t: 5.75, tur: "yut", x: 745, y: 425 }, { t: 6.1, tur: "kikir", x: 595, y: 315 }, { t: 7.7, tur: "muzik", key: "hk_gorev" }],
               soz: [{ t: .3, d: 1.6, kim: "murekkep", id: "s1_2_1", tr: "Ben *Mürekkep*. Bu labirentin arşivini ben tutarım— izinsiz adım atılmaz!" },
@@ -348,21 +348,28 @@
       }
       function sayfaKahraman(x, pi, type, O, t, dt, konusan, canli) {
         var a = sayfaDurum(pi + type, type);
-        var px = sIz(O.x, t), hz = (sIz(O.x, t + .06) - px) / .06, moving = Math.abs(hz) > 25;
+        var px = sIz(O.x, t), hz = (sIz(O.x, t + .06) - px) / .06;
         var pz = sAdim(O.poz, t), P = (SAYFA_POZ[pz.v] || SAYFA_POZ.bekle)(pz.lt) || {};
+        // Konuşma beklerken, vuruş duraklamasında veya düşme/eğilme/savrulma pozunda olduğu yerde koşu bandı gibi yürümez!
+        var durdu = !!(SAYFA.bekle || SAYFA.durak > 0);
+        var ozelPoz = pz.v === "dus" || pz.v === "egil" || pz.v === "sasir" || pz.v === "irkil";
+        var moving = !durdu && !ozelPoz && Math.abs(hz) > 25;
         if (konusan && !moving && (!pz.v || pz.v === "bekle")) P = SAHNE_POZ.konus(t);
         var bk = sIz(O.bak, t), nod = 0;
         // dinleyen konuşana döner, yeni sözde başını hafifçe sallar (L18.2d canlı karakterler)
         var kk = SAYFA.konKim, kp = kk && kk !== type && SAYFA.sonPos && SAYFA.sonPos[pi] && SAYFA.sonPos[pi][kk];
-        if (kp && !moving) {
+        if (kp && !moving && !ozelPoz) {
           bk = bk * .35 + (kp.x > px ? 1 : -1) * .65;
           var ke = SAYFA.konusma ? (performance.now() - SAYFA.konusma.bas) / 1000 : 9;
           if (ke >= 0 && ke < .45 && !sinemaReduced) nod = Math.sin(ke / .45 * Math.PI) * SAYFA_BOY * .025;
         }
         a.live = !sinemaReduced; a.moving = moving; a.dirY = moving ? 0 : 1; a.hold = false;
-        if (moving) { a.dist += dt * Math.min(10, Math.abs(hz) / 70); a.walkAmt = Math.min(1, a.walkAmt + dt * 12); } else { a.dist = 0; a.walkAmt = Math.max(0, a.walkAmt - dt * 8); }
+        // a.dist sıfırlanmaz — dururken bacak/zıplama aniden 180° atlamaz, walkAmt yumuşakça sönümlenir
+        if (moving) { a.dist += dt * Math.min(9, Math.abs(hz) / 72); a.walkAmt = Math.min(1, a.walkAmt + dt * 12); } else { a.walkAmt = Math.max(0, a.walkAmt - dt * 10); }
         a.tv = a.dist - Math.floor(a.dist); a.phase = Math.PI * a.dist + Math.PI / 2;
-        a.lookX += (bk - a.lookX) * Math.min(1, dt * 9);
+        var flipL = moving && hz < 0;
+        var hedefBak = flipL ? .8 : bk;
+        a.lookX += (hedefBak - a.lookX) * Math.min(1, dt * 10);
         if (a.live) { a.hairV += (-a.hairO * 60 - a.hairV * 7) * dt; a.hairO += a.hairV * dt; }
         a.blinkT -= dt; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 1.8 + Math.random() * 2.6; } a.blink = Math.max(0, a.blink - dt);
         a.ifade = sAdim(O.ifade, t).v || "";
@@ -381,14 +388,14 @@
           a.stopSq = Math.max(0, (a.stopSq || 0) - dt * 4.5);
         }
         var sqE = a.stopSq > 0 && !sinemaReduced ? Math.sin(a.stopSq * Math.PI) : 0;
-        var hopY = moving && !sinemaReduced ? -Math.abs(Math.sin(a.phase)) * 9 : 0;
-        var nefes = !moving && !sinemaReduced ? Math.sin(t * 3.1 + (type === "gunes" ? 1.4 : 0)) * .018 : 0;
+        var hopY = a.walkAmt > .02 && !sinemaReduced ? -Math.abs(Math.sin(a.phase)) * 8 * a.walkAmt : 0;
+        var nefes = !moving && !ozelPoz && !sinemaReduced ? Math.sin(t * 3.1 + (type === "gunes" ? 1.4 : 0)) * .018 : 0;
         x.fillStyle = "rgba(10,4,18,.34)"; x.beginPath(); x.ellipse(px, SAYFA_YER + 3, s * .26 * (1 + (dy + hopY) / s * .8 + sqE * .12), s * .055, 0, 0, 7); x.fill();
         x.save(); x.translate(X, SAYFA_YER + dy + hopY);
-        var rot = (P.rot || 0) + (a.stopYon || 0) * .055 * sqE + (moving && !sinemaReduced ? Math.sin(a.phase) * .045 : 0);
+        var rot = (P.rot || 0) + (a.stopYon || 0) * .055 * sqE + (a.walkAmt > .02 && !sinemaReduced ? Math.sin(a.phase) * .04 * a.walkAmt : 0);
         if (rot) x.rotate(rot);
         x.scale((P.sx || 1) * (1 + .14 * sqE - nefes * .5), (P.sy || 1) * (1 - .12 * sqE + nefes));
-        if (moving && hz < 0) x.scale(-1, 1);
+        if (flipL) x.scale(-1, 1);
         try { hdDrawHero(x, hdHeroLook(type), a, s, performance.now(), hdEye(HD_DEF[type].light)); } catch (e) {}
         x.restore();
         if (type === "bulut" && P.harita > 0) { var hy = SAYFA_YER + dy - s * .42; sahneHarita(x, X, hy, P.harita * .62, t); SAYFA.haritaYer = { x: X, y: hy, u: P.harita }; }
@@ -1349,8 +1356,8 @@
           "#ovSayfa .btn{min-height:44px;background:#1e1934;color:#fff2d6;border:3px solid #090612;border-radius:4px;padding:6px 14px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 4px 0 #090612;transition:transform .08s,box-shadow .08s,background .12s}" +
           "#ovSayfa .btn:hover{background:#2d244c;color:#ffd36a}#ovSayfa .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 1px 0 #090612}" +
           "#ovSayfa .btn:focus-visible{outline:3px solid #ffd36a;outline-offset:2px}" +
-          "#ovSayfa .sayfa-kart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s;background:#2a1d44;color:#fff3e0;border:3px solid #ffd36a;border-radius:22px;padding:18px 34px;font:700 clamp(20px,5.5vw,30px) Georgia,serif;text-align:center;white-space:nowrap;box-shadow:0 10px 40px rgba(0,0,0,.5);pointer-events:none}" +
-          "#ovSayfa .sayfa-kart.on{transform:translate(-50%,-50%) scale(1);opacity:1}#ovSayfa .sayfa-kart small{display:block;font:600 16px system-ui,sans-serif;color:#ffd36a;margin-bottom:4px}";
+          "#ovSayfa .sayfa-kart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.75);opacity:0;transition:transform .32s cubic-bezier(.3,1.5,.5,1),opacity .25s;background:#1c1632;color:#fff2d6;border:3px solid #ffd36a;border-radius:4px;padding:18px 34px;font:800 clamp(20px,5vw,28px) \"KL Baloo\",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:center;white-space:nowrap;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 6px 0 #090612,0 14px 36px rgba(0,0,0,.6);pointer-events:none}" +
+          "#ovSayfa .sayfa-kart.on{transform:translate(-50%,-50%) scale(1);opacity:1}#ovSayfa .sayfa-kart small{display:block;font:800 13px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.1em;color:#ffd36a;margin-bottom:4px}";
         document.head.appendChild(st);
         var ov = document.createElement("div");
         ov.id = "ovSayfa"; ov.hidden = true; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Hikâye sayfası");
