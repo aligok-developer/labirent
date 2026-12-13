@@ -36,7 +36,7 @@
         { id: 7, name: "Gölge Ormanı", short: "Orman", icon: "🌲", theme: "forest" },
         { id: 8, name: "Portal Kulesi", short: "Kule", icon: "🌀", theme: "portal" },
         { id: 9, name: "Kaos Labirenti", short: "Kaos", icon: "⚡", theme: "chaos" },
-        { id: 10, name: "Festival Kalbi", short: "Kalp", icon: "🎉", theme: "heart" }
+        { id: 10, name: "Yıldız Şenliği", short: "Yıldız", icon: "⭐", theme: "heart" }
       ];
       function S(name, intro, f, extra) {
         var stage = { name: name, intro: intro, f: f };
@@ -58,7 +58,7 @@
         S("Ruhlar Güneş'i Sever", "Ateş ruhları Güneş'e dokunamaz ama Bulut'u yakar.", { wisps: 2, hgates: 1 }, D),
         S("Sıcak Soğuk", "Buz blokları, alevler ve fıskiyeler bir arada.", { fires: 1, iceblocks: 2, vents: 2 }, D),
         S("Çift Kapı", "İki pembe kapı: birbirinize kapı tutun.", { hgates: 2, fires: 1 }, D),
-        S("Kalpte Buluşma", "Dünyanın son sınavı. Birlikte kalbe!", { hgates: 1, fires: 2, iceblocks: 1, keys: 1, wisps: 1 }, D),
+        S("Yıldız Buluşması", "Dünyanın son sınavı. Birlikte yıldıza!", { hgates: 1, fires: 2, iceblocks: 1, keys: 1, wisps: 1 }, D),
         // Dünya 4 · Rock Sahnesi
         S("Ses Kontrolü", "Sahneye hoş geldin! Penayı bul, amfi kapısını aç.", { keys: 1, vents: 2 }),
         S("Distorsiyon", "Sahne fıskiyeleri alev püskürtüyor! Aralarından geç.", { vents: 3, fires: 1 }),
@@ -1594,11 +1594,11 @@
       var DOG_SVG = '<svg viewBox="0 0 32 24"><path d="M25 12c3-1 5-3 5.5-6" stroke="#e0a64e" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="17.5" cy="14" rx="8.5" ry="5" fill="#e0a64e" stroke="#5a3a14" stroke-width="1"/><path d="M12 18.4v3.4M15.4 18.8v3M20.4 18.6v3.2M23.6 18v3.2" stroke="#c07c2e" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.4" cy="10" r="5.2" fill="#e0a64e" stroke="#5a3a14" stroke-width="1"/><path d="M5 7.2c-2 .4-3 3-2 5.6 1.6 0 2.6-2 2.8-4.2Z" fill="#c07c2e" stroke="#5a3a14" stroke-width=".8"/><path d="M8 12.6c0-1 1-1.6 2.2-1.6h1.8c.8 0 1.2.8.6 1.6-.6.8-1.6 1.2-2.6 1.2S8 13.4 8 12.6Z" fill="#f6dba6"/><circle cx="12.6" cy="11.4" r=".9" fill="#1c140e"/><circle cx="8.8" cy="8.8" r=".9" fill="#2a1a0a"/><path d="M6 14.4c2 1.4 4.4 1.4 6 .2" stroke="#e8445a" stroke-width="1.4" fill="none"/></svg>';
       var DOG_NAME = "Karamel";
       var LAVA_SVG = '<svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="5" fill="#5a0e06"/><path d="M2 10c4-3 7 3 11 0s7-3 10 0 6 2 7 0v20H2Z" fill="#ff4a14"/><path d="M2 17c4-3 7 2 11-.6s7-2.6 10 0 6 1.6 7 0V30H2Z" fill="#ff8a2a"/><ellipse cx="9" cy="22" rx="3" ry="1.6" fill="#ffd34d"/><ellipse cx="22" cy="25" rx="3.6" ry="1.8" fill="#ffe08a"/><circle cx="15" cy="13" r="1.4" fill="#ffd34d"/><circle cx="25" cy="15" r="1" fill="#ffe08a"/></svg>';
-      var HEART_GATE_SVG = '<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="4" fill="#4a1238" stroke="#ff5f9e" stroke-width="2"/><path d="M8 3v26M13 3v26M19 3v26M24 3v26" stroke="#ffb3d1" stroke-width="1.6"/><path d="M16 22c-3.6-2.6-7-5-7-8.2 0-2 1.6-3.6 3.6-3.6 1.4 0 2.6.8 3.4 2 .8-1.2 2-2 3.4-2 2 0 3.6 1.6 3.6 3.6 0 3.2-3.4 5.6-7 8.2Z" fill="#ff4f8b" stroke="#fff" stroke-width="1.2"/><rect x="13.6" y="14.4" width="4.8" height="4" rx=".8" fill="#ffd34d" stroke="#7a5200" stroke-width=".7"/></svg>';
-      var HEART_KEY_SVG = '<svg viewBox="0 0 32 32"><path d="M11 17.4c-3-2.2-6-4.2-6-7 0-1.8 1.4-3.2 3.2-3.2 1.2 0 2.2.6 2.8 1.6.6-1 1.6-1.6 2.8-1.6 1.8 0 3.2 1.4 3.2 3.2 0 2.8-3 4.8-6 7Z" fill="#ff4f8b" stroke="#fff" stroke-width="1.4"/><path d="M13.4 15.6 26 28M21.4 23.4l2.8-2.8M24.2 26.2l2.6-2.6" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/></svg>';
+      var HEART_GATE_SVG = '<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="4" fill="#2c2248" stroke="#ffd34d" stroke-width="2"/><path d="M8 3v26M13 3v26M19 3v26M24 3v26" stroke="#ffe999" stroke-width="1.6"/><polygon points="16,7 18.6,12.5 24.6,13.2 20.1,17.3 21.3,23.2 16,20.2 10.7,23.2 11.9,17.3 7.4,13.2 13.4,12.5" fill="#ffd34d" stroke="#fff7d6" stroke-width="1.1"/></svg>';
+      var HEART_KEY_SVG = '<svg viewBox="0 0 32 32"><polygon points="11,4.5 13,8.8 17.6,9.4 14.2,12.5 15.1,17 11,14.8 6.9,17 7.8,12.5 4.4,9.4 9,8.8" fill="#ffd34d" stroke="#fff7d6" stroke-width="1.2"/><path d="M13.4 15.6 26 28M21.4 23.4l2.8-2.8M24.2 26.2l2.6-2.6" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/></svg>';
       var CAT_BODY = { findik: null, pamuk: null };
-      var KEY_COLOR_HEX = { red: "#ff4a5a", blue: "#3aa0ff", yellow: "#ffd34d", heart: "#ff5f9e", any: "#ffd34d", green: "#3ad07a", purple: "#b06aff" };
-      var KEY_COLOR_EMOJI = { red: "🟥", blue: "🟦", yellow: "🟨", heart: "💗", any: "🗝" };
+      var KEY_COLOR_HEX = { red: "#ff4a5a", blue: "#3aa0ff", yellow: "#ffd34d", heart: "#ffd34d", any: "#ffd34d", green: "#3ad07a", purple: "#b06aff" };
+      var KEY_COLOR_EMOJI = { red: "🟥", blue: "🟦", yellow: "🟨", heart: "⭐", any: "🗝" };
       function keyNeed(o) { return (o && o.c) || (o && o.heart ? "heart" : "any"); }
       // İkili bölümlerde anahtarı alan karakter taşır; ortağına yürüyüp aynı kareye girince anahtar ona geçer
       function curRing() {
@@ -1634,7 +1634,7 @@
         if (type === "ckey") return '<svg viewBox="0 0 32 32"><circle cx="11" cy="11" r="6" fill="none" stroke="#dfe6f5" stroke-width="3.2"/><circle cx="11" cy="11" r="6" fill="none" stroke="#6a7a96" stroke-width=".8"/><path d="M15.2 15.2 26 26M21 21l3-3M24 24l2.6-2.6" stroke="#dfe6f5" stroke-width="3.2" stroke-linecap="round"/><path d="M8.5 8.5l1.6 1.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="11" cy="11" r="2" fill="#7fd8ff"/></svg>';
         if (type === "crumble") return '<svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="3" fill="#8a6a4a" stroke="#3a2614" stroke-width="1.4"/><path d="M4 12l6 3 4-5 5 6 5-3 4 4M9 26l4-6 5 2 3-5 5 5M14 4l2 6" stroke="#2a1a0c" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="1.4" fill="#2a1a0c"/><circle cx="7" cy="21" r="1" fill="#2a1a0c"/></svg>';
         if (type === "hole") return '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="17" rx="13" ry="11" fill="#05040a"/><ellipse cx="16" cy="17" rx="13" ry="11" fill="none" stroke="#5a4030" stroke-width="2.4"/><path d="M6 12l3 2M24 10l2 3M8 25l3-2M25 24l-2-2" stroke="#8a6a4a" stroke-width="1.6" stroke-linecap="round"/></svg>';
-        if (type === "rheart") return '<svg viewBox="0 0 32 32"><path d="M16 28c-4-3.4-12-8.6-12-15.2C4 8.6 7.2 5.4 11.2 5.4c2.2 0 3.8 1.2 4.8 2.8 1-1.6 2.6-2.8 4.8-2.8 4 0 7.2 3.2 7.2 7.4C28 19.4 20 24.6 16 28Z" fill="#ff4f8b" stroke="#fff" stroke-width="1.6"/><path d="M9.5 11.5c.6-1.6 1.8-2.4 3.2-2.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+        if (type === "rheart") return '<svg viewBox="0 0 32 32"><polygon points="16,3 20,11.6 29.4,12.7 22.4,19.1 24.3,28.4 16,23.8 7.7,28.4 9.6,19.1 2.6,12.7 12,11.6" fill="#ffd34d" stroke="#fff7d6" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="15.5" r="3" fill="#fff9db"/></svg>';
         if ((type === "plate" || type === "hplate") && obj && obj.box) { var tp = MAZE_THEME_SVG[mazeTheme()]; return '<span class="pbox">' + ((tp && tp[type]) || MAZE_OBJ_SVG[type]) + BOX_SVG + '</span>'; }
         if (type === "shard" && obj && obj.color) return obj.color === "gunes" ? GEM_RED_SVG : GEM_BLUE_SVG;
         if (type === "cage") return '<span class="maze-cage">' + (CAT_BODY[(obj && obj.name) || "findik"] || CAT_BODY.findik) + '<svg class="bars" viewBox="0 0 32 32"><rect x="2" y="3" width="28" height="27" rx="3" fill="none" stroke="#c9c9d6" stroke-width="2"/><path d="M8 3v27M13.5 3v27M18.5 3v27M24 3v27" stroke="#d8d8e4" stroke-width="1.8"/><rect x="13" y="15" width="6" height="5" rx="1" fill="#ffd34d" stroke="#7a5200" stroke-width=".8"/></svg></span>';
@@ -2123,14 +2123,14 @@
 
       function celebrateMazeHeart(x, y, level) {
         if (!mazeGame || !mazeGame.board) return;
-        window.setTimeout(function () { if (mazeGame && mazeGame.board) showMazeFloatText("🎉 Yaşasın!", x, Math.max(0, y - 1.3), "hug"); }, 700);
+        window.setTimeout(function () { if (mazeGame && mazeGame.board) showMazeFloatText("🙌 Çak beşlik!", x, Math.max(0, y - 1.3), "hug"); }, 450);
         var point = getMazeCellCenter(x, y);
         var flash = document.createElement("span");
         flash.className = "maze-glow-flash";
         flash.style.setProperty("--px", point.x);
         flash.style.setProperty("--py", point.y);
-        spawnMazeNode(flash, 1000);
-        var colors = ["#ff6f86", "#ff9aa8", "#e5485a", "#ffc2cc", "#f7a072"];
+        spawnMazeNode(flash, 850);
+        var colors = ["#ffe066", "#ffd34d", "#72d8ff", "#fff5c0", "#ff9f43"];
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var count = reduced ? 0 : 22;
         for (var i = 0; i < count; i += 1) {
@@ -2162,16 +2162,16 @@
         var kicker = document.createElement("small");
         kicker.textContent = g.bannerKicker || ("BÖLÜM " + String(g.level).padStart(2, "0") + " · " + getMazeDifficulty(g.mode).name.toLocaleUpperCase("tr-TR"));
         var title = document.createElement("strong");
-        title.textContent = g.race ? "Kalp Avı" : stage.name;
+        title.textContent = g.race ? "Yıldız Avı" : stage.name;
         var text = document.createElement("span");
-        text.textContent = g.race ? "60 saniye! Haritadaki kalpleri topla; en çok toplayan ya da " + (g.race.target || 12) + " kalbe ilk ulaşan kazanır." : stage.intro;
+        text.textContent = g.race ? "60 saniye! Haritadaki yıldızları topla; en çok toplayan ya da " + (g.race.target || 12) + " yıldıza ilk ulaşan kazanır." : stage.intro;
         banner.appendChild(kicker);
         banner.appendChild(title);
         banner.appendChild(text);
         if (!g.race && g.par) {
           var goals = document.createElement("em");
           goals.className = "maze-banner-goals";
-          goals.textContent = "★ " + (g.duo || g.goalPartner ? "Buluş" : "Kalbe ulaş") + "  ·  ★ " + g.totalShards + " elmas  ·  ★ ≤ " + g.par + " hamle";
+          goals.textContent = "★ " + (g.duo || g.goalPartner ? "Buluş" : "Yıldıza ulaş") + "  ·  ★ " + g.totalShards + " elmas  ·  ★ ≤ " + g.par + " hamle";
           banner.appendChild(goals);
         }
         g.board.fx.appendChild(banner);
@@ -2694,7 +2694,7 @@
             if (friend.d === 1) {
               if (friend.x !== kt.x) kt.dir = friend.x > kt.x ? 1 : -1;
               kt.love = g.worldMs + 30000; kt.rest = { kind: "groom", until: g.worldMs + 4000 }; kt.clock = 0; moved = true;
-              showMazeFloatText("♥", kt.x, kt.y, "gold");
+              showMazeFloatText("⭐", kt.x, kt.y, "gold");
               if (typeof onKittenPet === "function") onKittenPet(kt.kind);
               return;
             }
@@ -3595,8 +3595,8 @@
           var allHome = g.heroes.every(function (h, i) { var hp = heroPos(i); return hp.x === g.goal.x && hp.y === g.goal.y; });
           if (!allHome) {
             reachedHeart = false;
-            showMazeFloatText("♥ Diğerini bekle", g.player.x, g.player.y, "gold");
-            announceMaze("Kalbe ulaştın. Diğer karakter de gelince bölüm biter.");
+            showMazeFloatText("⭐ Diğerini bekle", g.player.x, g.player.y, "gold");
+            announceMaze("Yıldıza ulaştın. Diğer karakter de gelince bölüm biter.");
             if (typeof onHeroWaiting === "function") onHeroWaiting();
           }
         }
@@ -3608,7 +3608,7 @@
           pauseMazeGame();
         }
         document.getElementById("mazeControlStatus").textContent = reachedHeart
-          ? (g.goalPartner ? "Buluştunuz! 🎉" : "İkiniz de kalpte buluştunuz! 🎉")
+          ? (g.goalPartner ? "Buluştunuz! 🙌" : "İkiniz de yıldızda buluştunuz! ⭐")
           : Math.max(0, g.moveLimit - g.moves) + " hamle kaldı.";
         renderMazeGrid();
         mazeGrid.classList.remove("is-stepping", "has-collected-heart");

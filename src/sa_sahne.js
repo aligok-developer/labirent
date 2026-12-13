@@ -320,12 +320,16 @@
         }
         if (n < full.length) SAHNE.yaziyor = true;
         var u = Math.min(W, H) / 720, por = W < H;
-        var bw = Math.min(W * (por ? .94 : .86), 1020), fs = Math.round(Math.max(18, (por ? 21 : 24) * u));
-        var bustSz = Math.round(Math.min(por ? 132 : 196, bw * .24)), pad = Math.round(Math.max(15, 20 * u));
-        var txtMaxW = bw - pad * 2 - (bustSz + pad);
+        var bw = Math.min(W * (por ? .94 : .86), 1020), fs = Math.round(Math.max(16, (por ? 20 : 23) * u));
+        var bustSz = Math.round(Math.min(por ? 124 : 184, bw * .22)), pad = Math.round(Math.max(15, 20 * u));
+        var txtMaxW = Math.max(130, bw - pad * 2.8 - (bustSz + pad * 1.15));
         x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
         x.font = (s.fisilti ? "600 " : "800 ") + fs + "px " + DY_FONT;
-        var lines = sahneSatir(x, full, txtMaxW), bh = Math.max(Math.round(118 * u) + pad * 1.4, lines.length * fs * 1.32 + pad * 2);
+        var lines = sahneSatir(x, full, txtMaxW), maxBh = Math.round(H * .33);
+        while (fs > 13 && (lines.length > 3 || lines.length * fs * 1.32 + pad * 2 > maxBh)) {
+          fs -= 1; x.font = (s.fisilti ? "600 " : "800 ") + fs + "px " + DY_FONT; lines = sahneSatir(x, full, txtMaxW);
+        }
+        var bh = Math.min(maxBh, Math.max(Math.round(112 * u) + pad * 1.4, lines.length * fs * 1.32 + pad * 2));
         var bx = (W - bw) / 2, by = H - bh - Math.max(14, 22 * u), rr = Math.round(5 * u);
         var out = kap < .2 ? sEase(kap / .2) : 1, pop = sinemaReduced ? 1 : (.88 + .12 * sBack(Math.min(1, lt / .18))) * out;
         x.translate(bx + bw / 2, by + bh / 2); x.scale(pop, pop); x.translate(-(bx + bw / 2), -(by + bh / 2));
