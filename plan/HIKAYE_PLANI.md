@@ -329,3 +329,11 @@ Kullanıcı kararı (13 Aralık): hikâye **ilk kaynak (Storyteller)** ve **üç
 3. Sentetik insan sesi yok; oyunlara özgü blip dili.
 4. Her karakterin kendi rengi, sesi, motifi, hareket dili; ezber kalıp değil.
 5. Müzik kodla bestelenir ve olaya göre değişir; hazır stok müzik yok.
+
+### 13.9 Görsel anlatım cilası (L18.2e)
+Seslendirme olmadan sahnenin bütün duygusu ve ritmi görsel dilden okunur:
+1. **Duygu simgeleri (manga/çizgi roman işaretleri):** Karakterin ifadesi değişince başının üstünde zıplayarak beliren elle çizilmiş simgeler (`dyDuyguCiz`) — `saskin` → `!`, `merak` → `?`, `telas` → ter damlası, `kizgin` → öfke damarı, `sevinc` → parıltı, `yaramaz` → nota, `uzgun`/`mahcup`/`utangac` → üç nokta.
+2. **Odak çizgileri + vuruş duraklaması (hit-stop) + sarsıntı:** Büyük olaylarda (`sicra`, `yut`, `parilti`, `cak`) 60–90 ms zaman duraklaması (`SAYFA.durak`), merkezden dışa ışınsal odak çizgileri (`dyOdakCiz`) ve `trauma²` kamera sarsıntısı. Hareket azaltmada duraklama ve sarsıntı kapalı.
+3. **İniş tozu ve ezilme:** Koşup duran, zıplayıp inen kahramanlarda ve düşen/zıplayan Mürekkep'te ayak altında toz bulutu + kısa fren/iniş ezilmesi.
+4. **Atmosfer:** Panel içine sıcak ışık huzmeleri, ışıkta süzülen deterministik toz zerreleri ve kenar gölgesi (vinyet) ile derinlik.
+5. **Dikenli bağırma balonu:** `ton: "telas"` konuşmalarında `dyKenar(..., diken)` ile patlama/bağırma kenarı ve buna uyumlu yarım ton gölge.
