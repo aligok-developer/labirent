@@ -19,6 +19,7 @@
       function durakAnahtar(g) { return (g.kind === "adv" ? "adv" : (g.kind === "coop" ? "coop" : "s1")) + ":" + g.level; }
       function durakKayit() { if (!store.durak || typeof store.durak !== "object") store.durak = {}; return store.durak; }
       function durakUygun(g) {
+        if (typeof MINI_AKTIF === "undefined" || !MINI_AKTIF) return false;
         if (!g || g.station === false) return false;
         if (g.kind !== "campaign" && g.kind !== "coop" && g.kind !== "adv") return false;
         var lv = Number(g.level) || 0, sira = (lv - 1) % 10 + 1;

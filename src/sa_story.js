@@ -58,31 +58,37 @@
       function storyOn() { return store.story !== false; }
       function storySeen() { if (!store.storySeen || typeof store.storySeen !== "object") store.storySeen = {}; return store.storySeen; }
 
-      // Unutkan Gölge: yuvarlak, yumuşak kenarlı, iki parlak göz. mood 0 (koyu) → 1 (pembe, yumuşak)
+      // Unutkan Gölge / Kül: sayfaGolgeCiz tasarımına bağlı (veya uyumlu yedek)
       function storyGolge(x, cx, cy, r, t, mood, mode) {
+        if (typeof sayfaGolgeCiz === "function") {
+          var ifd = mode === "flee" ? "yaramaz" : mood > .7 ? "sevinc" : mood < .15 ? "merak" : "mahcup";
+          sayfaGolgeCiz(x, cx, cy, r * .88, t, { ifade: ifd, bak: mode === "flee" ? 1 : -1, parla: Math.max(0, mood || 0), egil: mode === "flee" ? .24 : 0, sx: 1, sy: 1 });
+          return;
+        }
         mode = mode || "sit";
         var wob = Math.sin(t * 2.2) * r * .04, lift = mode === "flee" ? Math.sin(t * 6) * r * .06 : Math.sin(t * 1.6) * r * .05;
         x.save(); x.translate(cx, cy + lift);
         if (mode === "flee") x.rotate(-.12);
-        var c1 = storyMix([34, 22, 58], [226, 150, 196], mood), c2 = storyMix([12, 8, 24], [150, 90, 150], mood);
+        var c1 = storyMix([48, 36, 80], [226, 150, 196], mood), c2 = storyMix([16, 12, 34], [150, 90, 150], mood);
         var g = x.createRadialGradient(-r * .2, -r * .5, r * .1, 0, -r * .3, r * 1.25);
-        g.addColorStop(0, "rgba(" + c1 + ",.95)"); g.addColorStop(.75, "rgba(" + c2 + ",.85)"); g.addColorStop(1, "rgba(" + c2 + ",0)");
+        g.addColorStop(0, "rgba(" + c1 + ",.96)"); g.addColorStop(.75, "rgba(" + c2 + ",.92)"); g.addColorStop(1, "rgba(" + c2 + ",0)");
         x.fillStyle = g;
         x.beginPath();
-        x.moveTo(-r, 0);
-        x.bezierCurveTo(-r * 1.05, -r * 1.2, r * 1.05, -r * 1.2, r, 0);
-        for (var i = 0; i <= 6; i += 1) { var px = r - i * r / 3, py = (i % 2 ? r * .22 : r * .02) + Math.sin(t * 4 + i) * r * .05; x.lineTo(px, py); }
+        x.moveTo(0, -r * 1.18);
+        x.bezierCurveTo(r * .55, -r * .95, r * .95, -r * .45, r * .92, r * .25);
+        x.quadraticCurveTo(r * .45, r * .05, 0, r * .28);
+        x.quadraticCurveTo(-r * .45, r * .05, -r * .92, r * .25);
+        x.bezierCurveTo(-r * .95, -r * .45, -r * .55, -r * .95, 0, -r * 1.18);
         x.closePath(); x.fill();
-        // gözler
+        x.strokeStyle = "#0b0716"; x.lineWidth = Math.max(1.5, r * .055); x.stroke();
         var eyeC = mood > .6 ? "255,236,248" : "255,224,140", look = mode === "peek" ? r * .12 : 0, bl = (t % 4) < .12 ? .15 : 1;
         [-1, 1].forEach(function (s) {
-          var ex = s * r * .3 + look, ey = -r * .55 + wob;
-          var eg = x.createRadialGradient(ex, ey, 0, ex, ey, r * .3);
+          var ex = s * r * .26 + look, ey = -r * .42 + wob;
+          var eg = x.createRadialGradient(ex, ey, 0, ex, ey, r * .26);
           eg.addColorStop(0, "rgba(" + eyeC + ",.55)"); eg.addColorStop(1, "rgba(" + eyeC + ",0)");
-          x.fillStyle = eg; x.fillRect(ex - r * .3, ey - r * .3, r * .6, r * .6);
-          x.fillStyle = "rgb(" + eyeC + ")"; x.beginPath(); x.ellipse(ex, ey, r * .1, r * .14 * bl, 0, 0, 7); x.fill();
+          x.fillStyle = eg; x.fillRect(ex - r * .26, ey - r * .26, r * .52, r * .52);
+          x.fillStyle = "rgb(" + eyeC + ")"; x.beginPath(); x.ellipse(ex, ey, r * .09, r * .13 * bl, 0, 0, 7); x.fill();
         });
-        if (mood > .45) { x.strokeStyle = "rgba(255,236,248," + (mood - .4) + ")"; x.lineWidth = r * .05; x.beginPath(); x.arc(0, -r * .32, r * .16, .2 * Math.PI, .8 * Math.PI); x.stroke(); }
         x.restore();
       }
       function storyMix(a, b, k) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * k); }).join(","); }

@@ -181,25 +181,25 @@
       function sahneOrblar(x, t, B) {
         var G = B.girdap, burst = t >= G.son;
         if (t > G.bas && t < G.son + .4) {
-          var gu = t < G.son ? sEase((t - G.bas) / (G.son - G.bas)) : 1 - (t - G.son) / .4, gr = 60 + gu * 150;
-          var gg = x.createRadialGradient(G.x, G.y, 0, G.x, G.y, gr); gg.addColorStop(0, "rgba(255,220,250," + (.55 * gu) + ")"); gg.addColorStop(.4, "rgba(170,110,230," + (.35 * gu) + ")"); gg.addColorStop(1, "rgba(90,40,140,0)");
+          var gu = t < G.son ? sEase((t - G.bas) / (G.son - G.bas)) : 1 - (t - G.son) / .4, gr = 40 + gu * 70;
+          var gg = x.createRadialGradient(G.x, G.y, 0, G.x, G.y, gr); gg.addColorStop(0, "rgba(255,214,132," + (.2 * gu) + ")"); gg.addColorStop(.55, "rgba(150,115,215," + (.12 * gu) + ")"); gg.addColorStop(1, "rgba(40,25,80,0)");
           x.fillStyle = gg; x.fillRect(G.x - gr, G.y - gr, gr * 2, gr * 2);
         }
         SAHNE.orb.forEach(function (o, i) {
           var fx = o.bx + Math.sin(t * .6 + o.ph) * 24, fy = o.by - ((t * 14 + o.ph * 30) % 60) + Math.sin(t * 1.1 + o.ph) * 10, px, py, al = .85, r = o.r;
           if (t > G.bas && !burst) {
-            var u = sKis((t - G.bas) / (G.son - G.bas)), ang = o.ph + t * (2.5 + u * 6), rad = (1 - sOut(u)) * 280 + 95;
-            var sx = G.x + Math.cos(ang) * rad, sy = G.y + Math.sin(ang) * rad * .45, cv = sEase(u * 2.2);
-            px = fx + (sx - fx) * cv; py = fy + (sy - fy) * cv; r = o.r * (1 - u * .3);
-            if (cv > .05) { x.strokeStyle = "rgba(" + o.c + "," + (.3 * cv) + ")"; x.lineWidth = r * .8; x.beginPath(); x.arc(G.x, G.y, rad, ang - .5, ang, false); x.stroke(); }
+            var u = sKis((t - G.bas) / (G.son - G.bas)), ang = o.ph + t * (2.5 + u * 6), rad = (1 - sOut(u)) * 220 + 78;
+            var sx = G.x + Math.cos(ang) * rad, sy = G.y + Math.sin(ang) * rad * .44, cv = sEase(u * 2.2);
+            px = fx + (sx - fx) * cv; py = fy + (sy - fy) * cv; r = o.r * (1 - u * .35);
+            if (cv > .05) { x.strokeStyle = "rgba(" + o.c + "," + (.16 * cv) + ")"; x.lineWidth = Math.max(1, r * .36); x.beginPath(); x.moveTo(px, py); x.lineTo(px - Math.sin(ang) * 12, py + Math.cos(ang) * 6); x.stroke(); }
           } else if (burst) {
             var v = sOut((t - G.son) / 1.6);
             px = G.x + (o.hx - G.x) * v; py = G.y + (o.hy - G.y) * v - Math.sin(v * Math.PI) * 220; r = o.r * (1 - v * .7); al = .9;
-            if (v < 1) { x.strokeStyle = "rgba(" + o.c + "," + (.35 * (1 - v)) + ")"; x.lineWidth = r; x.beginPath(); x.moveTo(px, py); x.lineTo(px - (o.hx - G.x) * .06, py + 26 * (1 - v)); x.stroke(); }
+            if (v < 1) { x.strokeStyle = "rgba(" + o.c + "," + (.3 * (1 - v)) + ")"; x.lineWidth = r; x.beginPath(); x.moveTo(px, py); x.lineTo(px - (o.hx - G.x) * .06, py + 26 * (1 - v)); x.stroke(); }
             else al = .4 + .4 * Math.sin(t * 3 + i);       // uzak labirentlerde parlayan dağılmış anılar
           } else { px = fx; py = fy; }
-          var g = x.createRadialGradient(px, py, 0, px, py, r * 3.4); g.addColorStop(0, "rgba(" + o.c + "," + al + ")"); g.addColorStop(.32, "rgba(" + o.c + "," + (al * .45) + ")"); g.addColorStop(1, "rgba(" + o.c + ",0)");
-          x.fillStyle = g; x.fillRect(px - r * 3.4, py - r * 3.4, r * 6.8, r * 6.8);
+          var g = x.createRadialGradient(px, py, 0, px, py, r * 2.1); g.addColorStop(0, "rgba(" + o.c + "," + (al * .75) + ")"); g.addColorStop(.4, "rgba(" + o.c + "," + (al * .28) + ")"); g.addColorStop(1, "rgba(" + o.c + ",0)");
+          x.fillStyle = g; x.fillRect(px - r * 2.1, py - r * 2.1, r * 4.2, r * 4.2);
           x.fillStyle = "rgba(255,252,230," + al + ")"; x.beginPath();
           for (var s5 = 0; s5 < 10; s5 += 1) { var as = s5 * Math.PI / 5 - Math.PI / 2, rs = s5 % 2 ? r * .36 : r * .88; if (s5) x.lineTo(px + Math.cos(as) * rs, py + Math.sin(as) * rs); else x.moveTo(px + Math.cos(as) * rs, py + Math.sin(as) * rs); }
           x.closePath(); x.fill();
@@ -334,17 +334,26 @@
         var out = kap < .2 ? sEase(kap / .2) : 1, pop = sinemaReduced ? 1 : (.88 + .12 * sBack(Math.min(1, lt / .18))) * out;
         x.translate(bx + bw / 2, by + bh / 2); x.scale(pop, pop); x.translate(-(bx + bw / 2), -(by + bh / 2));
         if (s.fisilti && !sinemaReduced) x.translate(Math.sin(t * 26) * 1.2, 0);
-        x.fillStyle = "rgba(10,8,6,.55)"; stilRR(x, bx + 4, by + 6, bw, bh, rr + 2); x.fill();
+        x.fillStyle = "rgba(10,8,6,.58)"; stilRR(x, bx + 4, by + 6, bw, bh, rr + 2); x.fill();
         var bg = x.createLinearGradient(bx, by, bx, by + bh);
-        bg.addColorStop(0, s.kim === "golge" ? "#ebe4f4" : "#f5ebd3"); bg.addColorStop(1, s.kim === "golge" ? "#d5cae6" : "#e3d1ab");
-        if (typeof dyKenar === "function") dyKenar(x, bx, by, bw, bh, rr + 4, null, "sh" + s.t, 1.8, 0);
+        bg.addColorStop(0, s.kim === "golge" ? "#e4dbd2" : "#ead8ae");
+        bg.addColorStop(1, s.kim === "golge" ? "#c7b8ac" : "#cbb37e");
+        if (typeof dyKenar === "function") dyKenar(x, bx, by, bw, bh, rr + 4, null, "sh" + s.t, 2.0, 0);
         else stilRR(x, bx, by, bw, bh, rr + 2);
         x.fillStyle = bg; x.fill();
         x.lineWidth = Math.max(2.6, 3.2 * u); x.strokeStyle = "#2b1f15";
-        if (s.fisilti) x.setLineDash([9 * u, 6 * u]);
+        if (s.fisilti) x.setLineDash([8 * u, 6 * u]);
         x.stroke(); x.setLineDash([]);
-        stilRR(x, bx + 6, by + 6, bw - 12, bh - 12, rr);
-        x.lineWidth = 1.2; x.strokeStyle = "rgba(92,68,42,.35)"; x.stroke();
+        x.strokeStyle = "rgba(96,68,36,.16)"; x.lineWidth = 1;
+        for (var ry3 = by + 22 * u; ry3 < by + bh - 12 * u; ry3 += 18 * u) { x.beginPath(); x.moveTo(bx + 16, ry3); x.lineTo(bx + bw - 16, ry3); x.stroke(); }
+        if (typeof sayfaBantCiz === "function") {
+          sayfaBantCiz(x, bx + bw - 22 * u, by + 4 * u, 34 * u, 11 * u, .45);
+          sayfaBantCiz(x, bx + 22 * u, by + 4 * u, 34 * u, 11 * u, -.42);
+        }
+        [[bx + 8 * u, by + 8 * u], [bx + bw - 8 * u, by + 8 * u], [bx + 8 * u, by + bh - 8 * u], [bx + bw - 8 * u, by + bh - 8 * u]].forEach(function (rv3) {
+          x.fillStyle = "#b8843a"; x.beginPath(); x.arc(rv3[0], rv3[1], 2.3 * u, 0, 7); x.fill();
+          x.strokeStyle = "#24170d"; x.lineWidth = .9; x.stroke();
+        });
         var sagPortre = s.kim === "golge", tx0 = bx + pad;
         if (typeof sayfaPortreCiz === "function") {
           var slideU = sinemaReduced ? 1 : sBack(Math.min(1, lt / .21));
@@ -353,16 +362,19 @@
           sayfaPortreCiz(x, s.kim, bpx, bpy, bustSz, t, n < full.length, s.fisilti ? "merak" : "mutlu", t > 11.5 && t < 17 ? .85 : 0);
           if (!sagPortre) tx0 = bx + pad * 1.6 + bustSz;
         }
-        var ad = (typeof dyAd === "function" ? dyAd(s.kim) : s.kim).toUpperCase(), kimRenk = typeof dyRenk === "function" ? dyRenk(s.kim) : (SAHNE_RENK[s.kim] || "#ffd36a");
+        var ad = (typeof dyAd === "function" ? dyAd(s.kim) : s.kim).toUpperCase();
+        var plCol = s.kim === "gunes" ? "#915324" : s.kim === "bulut" ? "#345e7d" : s.kim === "golge" ? "#4e3f64" : "#5e4c3a";
         var afs = Math.round(fs * .68); x.font = "800 " + afs + "px " + DY_FONT;
-        var aw = x.measureText(ad).width + afs * 1.4, ah = afs * 1.5, axx = sagPortre ? (bx + bw - pad * 1.6 - bustSz - aw) : tx0, ayy = by - ah * .62;
-        x.fillStyle = "#090612"; x.fillRect(axx + 3, ayy + 3, aw, ah);
-        x.fillStyle = kimRenk; x.fillRect(axx, ayy, aw, ah);
-        x.lineWidth = Math.max(2.5, 2.8 * u); x.strokeStyle = "#090612"; x.strokeRect(axx, ayy, aw, ah);
-        x.fillStyle = typeof dyKoyu === "function" && dyKoyu(kimRenk) ? "#fffdf6" : "#140e24";
+        var aw = x.measureText(ad).width + afs * 1.8, ah = afs * 1.58, axx = sagPortre ? (bx + bw - pad * 1.6 - bustSz - aw) : tx0, ayy = by - ah * .62;
+        x.fillStyle = "rgba(12,8,5,.5)"; stilRR(x, axx + 2, ayy + 3, aw, ah, 3); x.fill();
+        x.fillStyle = plCol; stilRR(x, axx, ayy, aw, ah, 3); x.fill();
+        x.lineWidth = Math.max(2, 2.4 * u); x.strokeStyle = "#1b120b"; stilRR(x, axx, ayy, aw, ah, 3); x.stroke();
+        x.fillStyle = "#dfb262";
+        [axx + 6 * u, axx + aw - 6 * u].forEach(function (rx4) { x.beginPath(); x.arc(rx4, ayy + ah / 2, 1.9 * u, 0, 7); x.fill(); });
+        x.fillStyle = "#f9edd4";
         x.textBaseline = "middle"; x.textAlign = "center"; x.fillText(ad, axx + aw / 2, ayy + ah / 2 + 1);
         x.font = (s.fisilti ? "600 " : "800 ") + fs + "px " + DY_FONT;
-        x.fillStyle = s.kim === "golge" ? "#4a3868" : "#241910"; x.textBaseline = "middle"; x.textAlign = "left";
+        x.fillStyle = s.fisilti ? "#4a3868" : "#241910"; x.textBaseline = "middle"; x.textAlign = "left";
         var kalan = n, tyStart = by + (bh - lines.length * fs * 1.32) / 2 + fs * .66;
         lines.forEach(function (l, i) { var g = l.slice(0, Math.max(0, kalan)); kalan -= l.length + 1; x.fillText(g, tx0, tyStart + i * fs * 1.32); });
         x.restore();

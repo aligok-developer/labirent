@@ -28,20 +28,32 @@
             sayfaTaslar(x, k[0], k[2], k[1], ii === 0 ? 520 : k[2] + 70, 34, hdShade(pal[2], -ii * .07), ii * 50);
           });
         } else if (wn === 2) {
-          // Kristal Magara: dev parlayan kristal sarkitlar ve dikitler + yeralti golu
-          x.fillStyle = hdShade(pal[0], .06); x.beginPath(); x.moveTo(-100, -40);
-          [[50, 140], [140, 50], [260, 170], [410, 85], [560, 155], [730, 70], [880, 165], [1050, 90], [1100, -40]].forEach(function (p) { x.lineTo(p[0], p[1]); });
-          x.fill();
-          [[110, 520, 42, 230], [240, 520, 30, 150], [770, 520, 36, 190], [900, 520, 46, 255], [500, 520, 28, 120]].forEach(function (cr) {
-            x.fillStyle = pal[3]; x.beginPath(); x.moveTo(cr[0] - cr[2], cr[1]); x.lineTo(cr[0], cr[1] - cr[3]); x.lineTo(cr[0] + cr[2], cr[1]); x.fill();
-            x.fillStyle = pal[6]; x.globalAlpha = .45; x.beginPath(); x.moveTo(cr[0], cr[1] - cr[3]); x.lineTo(cr[0] + cr[2] * .55, cr[1]); x.lineTo(cr[0], cr[1]); x.fill(); x.globalAlpha = 1;
+          // Kristal Magara: katmanli sarkitlar, cok yuzeyli murekkep konturlu dev kristaller + isik yansimali yeralti golu
+          x.fillStyle = hdShade(pal[0], .08); x.strokeStyle = "#081426"; x.lineWidth = 2.6;
+          x.beginPath(); x.moveTo(-100, -40);
+          [[50, 145], [140, 52], [260, 172], [410, 88], [560, 158], [730, 72], [880, 168], [1050, 92], [1100, -40]].forEach(function (p) { x.lineTo(p[0], p[1]); });
+          x.fill(); x.stroke();
+          [[360, 18, 22, 130], [645, 22, 24, 142]].forEach(function (st) {
+            x.fillStyle = pal[3]; x.beginPath(); x.moveTo(st[0] - st[2], st[1]); x.lineTo(st[0], st[1] + st[3]); x.lineTo(st[0] + st[2], st[1]); x.closePath(); x.fill();
+            x.strokeStyle = "#081426"; x.lineWidth = 2; x.stroke();
           });
-          x.fillStyle = "rgba(110,235,255,.14)"; x.fillRect(-100, 492, 1200, 28);
+          [[105, 520, 44, 238], [235, 520, 32, 154], [775, 520, 38, 198], [905, 520, 48, 258], [335, 520, 24, 108], [670, 520, 24, 114]].forEach(function (cr) {
+            var cg2 = x.createLinearGradient(cr[0] - cr[2], cr[1] - cr[3], cr[0] + cr[2], cr[1]);
+            cg2.addColorStop(0, hdShade(pal[3], .22)); cg2.addColorStop(.55, pal[3]); cg2.addColorStop(1, hdShade(pal[2], -.24));
+            x.fillStyle = cg2; x.beginPath(); x.moveTo(cr[0] - cr[2], cr[1]); x.lineTo(cr[0] - cr[2] * .2, cr[1] - cr[3] * .88); x.lineTo(cr[0], cr[1] - cr[3]); x.lineTo(cr[0] + cr[2] * .35, cr[1] - cr[3] * .75); x.lineTo(cr[0] + cr[2], cr[1]); x.closePath(); x.fill();
+            x.fillStyle = pal[6]; x.globalAlpha = .34; x.beginPath(); x.moveTo(cr[0], cr[1] - cr[3]); x.lineTo(cr[0] + cr[2] * .35, cr[1] - cr[3] * .75); x.lineTo(cr[0], cr[1]); x.closePath(); x.fill(); x.globalAlpha = 1;
+            x.strokeStyle = "#081426"; x.lineWidth = 2.4; x.beginPath(); x.moveTo(cr[0] - cr[2], cr[1]); x.lineTo(cr[0] - cr[2] * .2, cr[1] - cr[3] * .88); x.lineTo(cr[0], cr[1] - cr[3]); x.lineTo(cr[0] + cr[2] * .35, cr[1] - cr[3] * .75); x.lineTo(cr[0] + cr[2], cr[1]); x.stroke();
+            x.strokeStyle = "rgba(215,248,255,.35)"; x.lineWidth = 1.4; x.beginPath(); x.moveTo(cr[0], cr[1] - cr[3] + 4); x.lineTo(cr[0], cr[1] - 6); x.stroke();
+          });
+          x.fillStyle = "rgba(110,235,255,.16)"; x.fillRect(-100, 492, 1200, 28);
+          x.strokeStyle = "rgba(170,245,255,.35)"; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-100, 492); x.lineTo(1100, 492); x.stroke();
         } else if (wn === 3) {
-          // Buz ve Alev: solda buzul sivri daglari, sagda volkanik lav yariklari
-          x.fillStyle = "#19385a"; x.beginPath(); x.moveTo(-100, 520); x.lineTo(40, 160); x.lineTo(180, 290); x.lineTo(310, 130); x.lineTo(480, 520); x.fill();
+          // Buz ve Alev: solda buzul sivri daglari (murekkep konturlu), sagda volkanik lav yariklari
+          x.fillStyle = "#19385a"; x.strokeStyle = "#0c1828"; x.lineWidth = 2.6;
+          x.beginPath(); x.moveTo(-100, 520); x.lineTo(40, 160); x.lineTo(180, 290); x.lineTo(310, 130); x.lineTo(480, 520); x.fill(); x.stroke();
           x.fillStyle = "#7ed8ff"; x.globalAlpha = .25; x.beginPath(); x.moveTo(40, 160); x.lineTo(110, 520); x.lineTo(40, 520); x.fill(); x.globalAlpha = 1;
-          x.fillStyle = "#3a1622"; x.beginPath(); x.moveTo(520, 520); x.lineTo(680, 170); x.lineTo(820, 260); x.lineTo(960, 140); x.lineTo(1100, 520); x.fill();
+          x.fillStyle = "#3a1622"; x.strokeStyle = "#1a0a10";
+          x.beginPath(); x.moveTo(520, 520); x.lineTo(680, 170); x.lineTo(820, 260); x.lineTo(960, 140); x.lineTo(1100, 520); x.fill(); x.stroke();
           x.strokeStyle = "#ff7a2a"; x.lineWidth = 5; x.beginPath(); x.moveTo(680, 175); x.lineTo(720, 310); x.lineTo(690, 430); x.lineTo(740, 520); x.stroke();
           x.beginPath(); x.moveTo(955, 145); x.lineTo(910, 290); x.lineTo(940, 420); x.lineTo(895, 520); x.stroke();
         } else if (wn === 4) {
@@ -53,7 +65,7 @@
           });
           [95, 815].forEach(function (ax) {
             x.fillStyle = "#181026"; x.fillRect(ax, 230, 90, 290); x.strokeStyle = pal[6]; x.lineWidth = 3; x.strokeRect(ax, 230, 90, 290);
-            [290, 385, 465].forEach(function (ay) { x.fillStyle = "#2b1c44"; x.beginPath(); x.arc(ax + 45, ay, 28, 0, 7); x.fill(); x.fillStyle = pal[6]; x.beginPath(); x.arc(ax + 45, ay, 8, 0, 7); x.fill(); });
+            [290, 385, 465].forEach(function (ay) { x.fillStyle = "#2b1c44"; x.beginPath(); x.arc(ax + 45, ay, 28, 0, 7); x.fill(); x.strokeStyle = "#0e0618"; x.lineWidth = 2; x.stroke(); x.fillStyle = pal[6]; x.beginPath(); x.arc(ax + 45, ay, 8, 0, 7); x.fill(); });
           });
           for (var eq = 0; eq < 14; eq += 1) { var eh = 35 + ((eq * 37) % 110); x.fillStyle = "rgba(255,116,212,.22)"; x.fillRect(230 + eq * 39, 520 - eh, 26, eh); }
         } else if (wn === 5) {
@@ -61,25 +73,28 @@
           var blds = [[-40, 210, 120], [90, 150, 110], [210, 240, 130], [350, 175, 115], [475, 225, 125], [610, 140, 115], [735, 200, 135], [880, 165, 150]];
           blds.forEach(function (b, bi) {
             x.fillStyle = bi % 2 ? "#141c36" : "#1c2648"; x.fillRect(b[0], b[1], b[2], 520 - b[1]);
+            x.strokeStyle = "#0b0f1e"; x.lineWidth = 2.2; x.strokeRect(b[0], b[1], b[2], 520 - b[1]);
             x.fillStyle = "rgba(255,215,115,.55)";
             for (var wy = b[1] + 22; wy < 470; wy += 36) for (var wx = b[0] + 16; wx < b[0] + b[2] - 20; wx += 28) {
               if ((wx + wy + bi * 7) % 3 !== 0) x.fillRect(wx, wy, 12, 18);
             }
           });
-          [220, 780].forEach(function (lx) { x.fillStyle = "#0e1222"; x.fillRect(lx - 4, 240, 8, 280); x.fillStyle = "rgba(255,215,115,.22)"; x.beginPath(); x.arc(lx, 240, 75, 0, 7); x.fill(); x.fillStyle = "#ffe58a"; x.beginPath(); x.arc(lx, 240, 12, 0, 7); x.fill(); });
+          [220, 780].forEach(function (lx) { x.fillStyle = "#0e1222"; x.fillRect(lx - 4, 240, 8, 280); x.fillStyle = "rgba(255,215,115,.22)"; x.beginPath(); x.arc(lx, 240, 75, 0, 7); x.fill(); x.fillStyle = "#ffe58a"; x.strokeStyle = "#18100a"; x.lineWidth = 1.8; x.beginPath(); x.arc(lx, 240, 12, 0, 7); x.fill(); x.stroke(); });
         } else if (wn === 6) {
           // Buz Kralligi: kuzey isiklari (aurora) + sivri buz satosu kuleleri
           x.fillStyle = "rgba(110,235,255,.16)"; x.beginPath(); x.moveTo(-100, 120); x.bezierCurveTo(220, 40, 620, 210, 1100, 90); x.lineTo(1100, 180); x.bezierCurveTo(620, 270, 220, 120, -100, 200); x.fill();
           [[140, 130, 70], [290, 210, 60], [500, 85, 95], [710, 200, 65], [860, 125, 75]].forEach(function (sp) {
             x.fillStyle = pal[2]; x.beginPath(); x.moveTo(sp[0] - sp[2] / 2, 520); x.lineTo(sp[0] - sp[2] / 2, sp[1] + 90); x.lineTo(sp[0], sp[1]); x.lineTo(sp[0] + sp[2] / 2, sp[1] + 90); x.lineTo(sp[0] + sp[2] / 2, 520); x.fill();
-            x.fillStyle = "rgba(180,240,255,.18)"; x.beginPath(); x.moveTo(sp[0], sp[1]); x.lineTo(sp[0] + sp[2] / 2, sp[1] + 90); x.lineTo(sp[0], sp[1] + 90); x.fill();
+            x.strokeStyle = "#0c1d30"; x.lineWidth = 2.4; x.stroke();
+            x.fillStyle = "rgba(180,240,255,.22)"; x.beginPath(); x.moveTo(sp[0], sp[1]); x.lineTo(sp[0] + sp[2] / 2, sp[1] + 90); x.lineTo(sp[0], sp[1] + 90); x.fill();
           });
         } else if (wn === 7) {
           // Golge Ormani: anitsal agac govdeleri, kemerli dallar, isik huzmeleri
           [80, 270, 730, 920].forEach(function (tx2, ti) {
             var tw = ti === 0 || ti === 3 ? 88 : 56;
             x.fillStyle = ti % 2 ? "#112820" : "#0b1c17"; x.fillRect(tx2 - tw / 2, -40, tw, 560);
-            x.beginPath(); x.arc(tx2, 60 + (ti % 2) * 40, 145, 0, 7); x.fill();
+            x.strokeStyle = "#06100d"; x.lineWidth = 2.4; x.strokeRect(tx2 - tw / 2, -40, tw, 560);
+            x.beginPath(); x.arc(tx2, 60 + (ti % 2) * 40, 145, 0, 7); x.fill(); x.stroke();
           });
           x.fillStyle = "rgba(140,247,184,.12)"; x.beginPath(); x.moveTo(390, -40); x.lineTo(610, -40); x.lineTo(740, 520); x.lineTo(260, 520); x.fill();
         } else if (wn === 8) {
@@ -89,11 +104,13 @@
             x.beginPath(); x.arc(500, 250, pr, 0, 7); x.stroke();
           });
           [[130, 380, 120], [750, 360, 120], [180, 220, 90], [730, 210, 90]].forEach(function (st) {
-            x.fillStyle = pal[3]; x.fillRect(st[0], st[1], st[2], 22); x.fillStyle = pal[6]; x.fillRect(st[0] + 10, st[1] + 4, st[2] - 20, 4);
+            x.fillStyle = pal[3]; x.fillRect(st[0], st[1], st[2], 22); x.strokeStyle = "#120c24"; x.lineWidth = 2.2; x.strokeRect(st[0], st[1], st[2], 22);
+            x.fillStyle = pal[6]; x.fillRect(st[0] + 10, st[1] + 4, st[2] - 20, 4);
           });
         } else if (wn === 9) {
           // Kaos Firtinasi: sarp zirveler + catalli simsek yariklari
-          x.fillStyle = "#220c18"; x.beginPath(); x.moveTo(-100, 520); x.lineTo(120, 210); x.lineTo(290, 340); x.lineTo(500, 170); x.lineTo(720, 330); x.lineTo(900, 195); x.lineTo(1100, 520); x.fill();
+          x.fillStyle = "#220c18"; x.strokeStyle = "#0e060b"; x.lineWidth = 2.6;
+          x.beginPath(); x.moveTo(-100, 520); x.lineTo(120, 210); x.lineTo(290, 340); x.lineTo(500, 170); x.lineTo(720, 330); x.lineTo(900, 195); x.lineTo(1100, 520); x.fill(); x.stroke();
           x.strokeStyle = "rgba(255,155,130,.55)"; x.lineWidth = 4;
           [[240, 0, 210, 110, 255, 200, 220, 310], [760, 0, 790, 120, 745, 225, 780, 320]].forEach(function (lt2) {
             x.beginPath(); x.moveTo(lt2[0], lt2[1]); x.lineTo(lt2[2], lt2[3]); x.lineTo(lt2[4], lt2[5]); x.lineTo(lt2[6], lt2[7]); x.stroke();
@@ -105,20 +122,22 @@
           for (var fi2 = 1; fi2 < 9; fi2 += 1) {
             var fx2 = fi2 * 110, fy2 = 120 + Math.sin(fi2 / 9 * Math.PI) * 58;
             x.fillStyle = "rgba(255,210,110,.25)"; x.beginPath(); x.arc(fx2, fy2 + 16, 28, 0, 7); x.fill();
-            x.fillStyle = "#ffd36a"; x.fillRect(fx2 - 8, fy2 + 4, 16, 22);
+            x.fillStyle = "#ffd36a"; x.fillRect(fx2 - 8, fy2 + 4, 16, 22); x.strokeStyle = "#26180a"; x.lineWidth = 1.6; x.strokeRect(fx2 - 8, fy2 + 4, 16, 22);
           }
         } else if (wn === 11) {
           // Cark Atolyesi: devasa pirinc disli carklar + bakir borular
           [[190, 210, 115], [460, 175, 95], [810, 240, 130]].forEach(function (gr) {
             x.strokeStyle = "#8a6234"; x.lineWidth = 18; x.beginPath(); x.arc(gr[0], gr[1], gr[2], 0, 7); x.stroke();
             x.strokeStyle = "#d9a252"; x.lineWidth = 4; x.beginPath(); x.arc(gr[0], gr[1], gr[2] * .55, 0, 7); x.stroke();
-            for (var gi = 0; gi < 10; gi += 1) { var ga = gi * Math.PI / 5; x.fillStyle = "#b07d3c"; x.save(); x.translate(gr[0] + Math.cos(ga) * (gr[2] + 10), gr[1] + Math.sin(ga) * (gr[2] + 10)); x.rotate(ga); x.fillRect(-10, -8, 20, 16); x.restore(); }
+            x.strokeStyle = "#18100a"; x.lineWidth = 2; x.beginPath(); x.arc(gr[0], gr[1], gr[2] + 9, 0, 7); x.stroke();
+            for (var gi = 0; gi < 10; gi += 1) { var ga = gi * Math.PI / 5; x.fillStyle = "#b07d3c"; x.save(); x.translate(gr[0] + Math.cos(ga) * (gr[2] + 10), gr[1] + Math.sin(ga) * (gr[2] + 10)); x.rotate(ga); x.fillRect(-10, -8, 20, 16); x.strokeStyle = "#18100a"; x.lineWidth = 1.5; x.strokeRect(-10, -8, 20, 16); x.restore(); }
           });
         } else if (wn === 12) {
           // Ayna Sarayi: yuksek gumus cerceveli aynalar + geometrik zemin
           [170, 390, 610, 830].forEach(function (mx) {
             x.fillStyle = "#182848"; x.beginPath(); x.moveTo(mx - 62, 520); x.lineTo(mx - 62, 160); x.arc(mx, 160, 62, Math.PI, 0); x.lineTo(mx + 62, 520); x.fill();
             x.strokeStyle = "#c8e6ff"; x.lineWidth = 5; x.stroke();
+            x.strokeStyle = "#0e172c"; x.lineWidth = 2; x.stroke();
             x.fillStyle = "rgba(210,238,255,.14)"; x.beginPath(); x.moveTo(mx - 42, 140); x.lineTo(mx - 10, 140); x.lineTo(mx - 48, 490); x.lineTo(mx - 58, 490); x.fill();
           });
         } else if (wn === 13) {
@@ -127,6 +146,7 @@
             x.fillStyle = "rgba(110,240,255,.16)"; x.fillRect(cx - 34, 110, 68, 360);
             x.strokeStyle = "#8cf5ff"; x.lineWidth = 4; x.strokeRect(cx - 34, 110, 68, 360);
             x.fillStyle = "#2b4258"; x.fillRect(cx - 44, 92, 88, 22); x.fillRect(cx - 44, 468, 88, 52);
+            x.strokeStyle = "#101c28"; x.lineWidth = 2; x.strokeRect(cx - 44, 92, 88, 22); x.strokeRect(cx - 44, 468, 88, 52);
           });
           x.strokeStyle = "#7a98b0"; x.lineWidth = 10; x.beginPath(); x.moveTo(0, 60); x.lineTo(1000, 60); x.stroke();
         } else if (wn === 14) {
@@ -135,6 +155,7 @@
           [240, 760].forEach(function (px) {
             x.fillStyle = "rgba(145,180,255,.2)"; x.beginPath(); x.ellipse(px, 340, 74, 130, 0, 0, 7); x.fill();
             x.strokeStyle = "#a8c6ff"; x.lineWidth = 6; x.stroke();
+            x.strokeStyle = "#110d24"; x.lineWidth = 2; x.stroke();
           });
           for (var hz = 0; hz < 1000; hz += 48) { x.fillStyle = hz % 96 === 0 ? "#ffd34d" : "#18142c"; x.fillRect(hz, 502, 24, 18); }
         } else if (wn === 15) {
@@ -146,18 +167,19 @@
           x.strokeStyle = "#fff2c6"; x.lineWidth = 7; x.beginPath(); x.moveTo(500, 235); x.lineTo(500, 132); x.moveTo(500, 235); x.lineTo(585, 265); x.stroke();
         } else if (wn === 16) {
           // Miknatis Madeni: ahsap maden direkleri + parlayan cevher damarlari + havada suzulen kayalar
-          [140, 500, 860].forEach(function (mx) { x.fillStyle = "#3b231a"; x.fillRect(mx - 22, 60, 44, 460); });
-          x.fillStyle = "#4d2f22"; x.fillRect(0, 48, 1000, 34);
+          [140, 500, 860].forEach(function (mx) { x.fillStyle = "#3b231a"; x.fillRect(mx - 22, 60, 44, 460); x.strokeStyle = "#1a0e08"; x.lineWidth = 2.2; x.strokeRect(mx - 22, 60, 44, 460); });
+          x.fillStyle = "#4d2f22"; x.fillRect(0, 48, 1000, 34); x.strokeStyle = "#1a0e08"; x.strokeRect(0, 48, 1000, 34);
           [[270, 240, 34], [720, 210, 40], [340, 150, 22], [650, 145, 24]].forEach(function (rk) {
             x.fillStyle = "#2b1924"; x.beginPath(); x.arc(rk[0], rk[1], rk[2], 0, 7); x.fill();
             x.strokeStyle = "#ff9482"; x.lineWidth = 3; x.stroke();
           });
         } else if (wn === 17) {
           // Ruzgar Vadisi: katmanli kanyon kayaliklari + yel degirmenleri
-          x.fillStyle = "#10283e"; x.beginPath(); x.moveTo(-100, 520); x.lineTo(90, 240); x.lineTo(250, 270); x.lineTo(360, 520); x.fill();
-          x.beginPath(); x.moveTo(640, 520); x.lineTo(760, 230); x.lineTo(920, 210); x.lineTo(1100, 520); x.fill();
+          x.fillStyle = "#10283e"; x.strokeStyle = "#081624"; x.lineWidth = 2.4;
+          x.beginPath(); x.moveTo(-100, 520); x.lineTo(90, 240); x.lineTo(250, 270); x.lineTo(360, 520); x.fill(); x.stroke();
+          x.beginPath(); x.moveTo(640, 520); x.lineTo(760, 230); x.lineTo(920, 210); x.lineTo(1100, 520); x.fill(); x.stroke();
           [190, 810].forEach(function (wx) {
-            x.fillStyle = "#2b4d68"; x.fillRect(wx - 22, 230, 44, 290);
+            x.fillStyle = "#2b4d68"; x.fillRect(wx - 22, 230, 44, 290); x.strokeRect(wx - 22, 230, 44, 290);
             x.strokeStyle = "#a6fff2"; x.lineWidth = 6;
             for (var bi = 0; bi < 4; bi += 1) { var ba = bi * Math.PI / 2 + .4; x.beginPath(); x.moveTo(wx, 240); x.lineTo(wx + Math.cos(ba) * 95, 240 + Math.sin(ba) * 95); x.stroke(); }
           });
@@ -167,6 +189,7 @@
           [[170, 440, 34, "#b4ff99"], [320, 470, 26, "#ff9ee2"], [680, 465, 28, "#8ce8ff"], [835, 435, 36, "#ffe484"]].forEach(function (fl) {
             x.fillStyle = fl[3]; x.globalAlpha = .22; x.beginPath(); x.arc(fl[0], fl[1], fl[2] * 2.1, 0, 7); x.fill(); x.globalAlpha = 1;
             x.fillStyle = fl[3]; x.beginPath(); x.arc(fl[0], fl[1], fl[2] * .65, 0, 7); x.fill();
+            x.strokeStyle = "#102818"; x.lineWidth = 2; x.stroke();
           });
         } else if (wn === 19) {
           // Yildiz Istasyonu: yorunge gozlem cami + gezegen ufku + derin yildiz alani

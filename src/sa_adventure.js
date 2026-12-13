@@ -993,11 +993,13 @@
       function advAppendBands(holder, chips) {
         var st = advStore();
         var nextL = advNextLevel(), bestMap = st.best, built = ADV_WORLDS.filter(function (w) { return advBuilt((w.id - 1) * 10 + 1); });
-        var mg = document.createElement("button");
-        mg.type = "button"; mg.className = "adv-mini-btn";
-        mg.innerHTML = '<i><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg></i><span><b>Mini Oyunlar</b><small>İki kişilik kapışmalar · bilgisayara karşı da oynanır</small></span><em>›</em>';
-        mg.addEventListener("click", openMiniMenu);
-        holder.insertBefore(mg, holder.firstChild);
+        if (typeof MINI_AKTIF !== "undefined" && MINI_AKTIF && typeof openMiniMenu === "function") {
+          var mg = document.createElement("button");
+          mg.type = "button"; mg.className = "adv-mini-btn";
+          mg.innerHTML = '<i><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg></i><span><b>Mini Oyunlar</b><small>İki kişilik kapışmalar · bilgisayara karşı da oynanır</small></span><em>›</em>';
+          mg.addEventListener("click", openMiniMenu);
+          holder.insertBefore(mg, holder.firstChild);
+        }
         var sections = [];
         built.forEach(function (w, wi) {
           var got = 0;
@@ -1046,11 +1048,13 @@
           holder.appendChild(lockBox);
           return;
         }
-        var mg = document.createElement("button");
-        mg.type = "button"; mg.className = "adv-mini-btn";
-        mg.innerHTML = '<i><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg></i><span><b>Mini Oyunlar</b><small>İki kişilik kapışmalar · bilgisayara karşı da oynanır</small></span><em>›</em>';
-        mg.addEventListener("click", openMiniMenu);
-        holder.appendChild(mg);
+        if (typeof MINI_AKTIF !== "undefined" && MINI_AKTIF && typeof openMiniMenu === "function") {
+          var mg = document.createElement("button");
+          mg.type = "button"; mg.className = "adv-mini-btn";
+          mg.innerHTML = '<i><svg class="ui-ic" aria-hidden="true"><use href="#ui-gamepad"></use></svg></i><span><b>Mini Oyunlar</b><small>İki kişilik kapışmalar · bilgisayara karşı da oynanır</small></span><em>›</em>';
+          mg.addEventListener("click", openMiniMenu);
+          holder.appendChild(mg);
+        }
         var nextL = advNextLevel(), bestMap = st.best, built = ADV_WORLDS.filter(function (w) { return advBuilt((w.id - 1) * 10 + 1); });
         var sections = [];
         built.forEach(function (w, wi) {

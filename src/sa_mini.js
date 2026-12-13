@@ -15,6 +15,7 @@
         { id: "final", world: 20, icon: "🏆", name: "Final Turnuvası", d: "Rastgele üç mini oyun." }
       ];
       var MINI_READY = { gems: true, mirror: true, sled: true, hide: true, rhythm: true, sumo: true, paint: true, tag: true, tron: true, final: true };
+      var MINI_AKTIF = false; // Şimdilik gizli: geliştirme sonrası açılacak
       // Her oyunun kuralı: süre, skor birimi, açıklama
       var MINI_RULES = {
         gems: { t: 45, unit: "💎", hearts: 6, how: "En çok elması toplayan kazanır. Sandıkları itip rakibinin yolunu kesebilirsin." },

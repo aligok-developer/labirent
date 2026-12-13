@@ -1391,7 +1391,7 @@
       });
       $("pauseResume").addEventListener("click", resumeGame);
       $("pauseRestart").addEventListener("click", restartCurrent);
-      $("pauseLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini" && mazeGame.online) { goCoop(); return; } if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
+      $("pauseLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini" && mazeGame.online) { goCoop(); return; } if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); if (typeof MINI_AKTIF !== "undefined" && MINI_AKTIF) openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
       $("pauseSettings").addEventListener("click", function () { overlayReturn = "ovPause"; closeOverlay("ovPause"); syncToggles(); openOverlay("ovSettings"); });
       $("pauseHow").addEventListener("click", function () { overlayReturn = "ovPause"; closeOverlay("ovPause"); openOverlay("ovHow"); });
       function backFromSub(id) {
@@ -1448,7 +1448,7 @@
         else startMazeLevel(g.level);
       });
       $("resRetry").addEventListener("click", restartCurrent);
-      $("resLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini" && mazeGame.online) { goCoop(); return; } if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
+      $("resLevels").addEventListener("click", function () { if (mazeGame && mazeGame.kind === "mini" && mazeGame.online) { goCoop(); return; } if (mazeGame && mazeGame.kind === "mini") { store.season = "adv"; goLevels(); if (typeof MINI_AKTIF !== "undefined" && MINI_AKTIF) openMiniMenu(); return; } if (mazeGame && mazeGame.kind === "adv") { store.season = "adv"; goLevels(); return; } if (mazeGame && mazeGame.kind === "coop") { if (mazeGame.online && mazeGame.online.role === "guest") goCoop(); else goLevels("coop"); } else if (mazeGame && mazeGame.kind !== "campaign") goTitle(); else goLevels(); });
 
       function onKittenPet(kind) {
         store.stats.pets += 1;

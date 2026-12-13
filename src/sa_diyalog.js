@@ -240,8 +240,8 @@
       function dyOdakCiz(x, cx, cy, u, renk, tohum) {
         if (u <= 0 || u >= 1) return;
         var a = u < .18 ? u / .18 : 1 - (u - .18) / .82;
-        var n = 28, r1 = 175 + u * 55, r2 = 960;
-        x.save(); x.globalAlpha = a * (sinemaReduced ? .32 : .55); x.fillStyle = renk || "#fff4cc";
+        var n = 24, r1 = 270 + u * 60, r2 = 980;
+        x.save(); x.globalAlpha = a * (sinemaReduced ? .18 : .24); x.fillStyle = renk || "#fff4cc";
         for (var i = 0; i < n; i += 1) {
           var k = dyKarma((tohum || "o") + i), ang = i / n * Math.PI * 2 + (k - .5) * .12;
           var ic = r1 * (.78 + dyKarma((tohum || "o") + "r" + i) * .48), w = .012 + k * .022;

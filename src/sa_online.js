@@ -1657,8 +1657,8 @@
         box.appendChild(cont);
         box.appendChild(map);
         box.appendChild(race);
-        // Faz L2: online mini oyunlar (yalnız arkadaş bağlıyken ev sahibinde)
-        if (online.role === "host" && online.partner && typeof miniStart === "function") {
+        // Faz L2: online mini oyunlar (yalnız MINI_AKTIF ve arkadaş bağlıyken ev sahibinde)
+        if (typeof MINI_AKTIF !== "undefined" && MINI_AKTIF && online.role === "host" && online.partner && typeof miniStart === "function") {
           var mw = document.createElement("div");
           mw.className = "coop-minis";
           var mh = document.createElement("b");
