@@ -20,68 +20,79 @@
           return { kolL: -2.5 * u * (1 - son), kolR: 2.5 * u * (1 - son), sy: 1 + (.05 + puls) * u * (1 - son), dy: -4 * u * (1 - son), agiz: lt > .2 && lt < 1.1 ? 1 : 0 };
         },
         bekle: SAHNE_POZ.bekle, sevin: SAHNE_POZ.sevin, hop: SAHNE_POZ.hop, harita: SAHNE_POZ.harita, sasir: SAHNE_POZ.sasir,
-        irkil: SAHNE_POZ.irkil, comel: SAHNE_POZ.comel, of: SAHNE_POZ.of
+        irkil: SAHNE_POZ.irkil, comel: SAHNE_POZ.comel, of: SAHNE_POZ.of,
+        // Gerçekçi fiziksel aksiyon pozları: tökezleyip yüzüstü düşme + panikle siper alma
+        dus: function (lt) {
+          if (lt < .16) { var u = sOut(lt / .16); return { dy: -28 * u, rot: -.45 * u, kolL: -2.2 * u, kolR: 2.1 * u, sy: 1.08, sx: .92 }; }
+          if (lt < .34) { var v = sIn((lt - .16) / .18); return { dy: -28 + 72 * v, rot: -.45 - .78 * v, kolL: -2.2, kolR: 2.1, sy: 1 - .18 * v, sx: 1 + .16 * v }; }
+          var b = lt < .5 ? Math.sin((lt - .34) / .16 * Math.PI) * 10 : 0;
+          return { dy: 44 - b, rot: -1.23, kolL: -1.8, kolR: 1.8, sx: 1.14, sy: .84 };
+        },
+        egil: function (lt) {
+          var u = sOut(Math.min(1, lt / .14)), sh = Math.sin(lt * 32) * 2;
+          return { dy: 28 * u, dx: sh, sx: 1 + .22 * u, sy: 1 - .3 * u, rot: .12 * u, kolL: -2.3 * u, kolR: 2.3 * u };
+        }
       };
 
       // ---- sayfa betikleri (1. dünya, 1. ve 2. bölüm; HIKAYE_PLANI 10–12) ----
       // soz: konuşmalar (kimlik id → ses dosyası adı; tr metni dil_en.json'da çevrilir; d = en kısa süre, ses uzunsa panel bekler)
       var SAYFA_BETIK = {
         1: {
-          ani: { ad: "İlk Kıvılcım", ikon: "yildiz" }, dekor: "tapinak",
+          ani: { ad: "Kapıdaki Hayalet", ikon: "yildiz" }, dekor: "tapinak",
           p: [
-            // P1 tanışma: turuncu koşarak girer, mavi haritayla yürür; Mürekkep çerçevenin üstünden düşer
-            { muzik: "hk_senlik", sure: 6.6, kamera: { x: [[0, 430], [2.4, 500]], y: 330, z: [[0, 1], [4.2, 1.12]] },
+            // P1: Güneş hızla koşup koru bulur; Bulut onu geri çeker; Mürekkep tam aralarına düşüp ikisini sağa sola savurur!
+            { muzik: "hk_senlik", sure: 6.6, kamera: { x: [[0, 430], [2.4, 520], [4.25, 500]], y: 330, z: [[0, 1], [3.6, 1.12], [4.3, 1.02]] },
               oyuncular: {
-                gunes: { x: [[0, -140], [1.1, 600, "o"]], poz: [[0, "bekle"], [1.15, "sevin"], [2.7, "bekle"], [4.25, "sasir"]], ifade: [[0, "sevinc"], [4.2, "saskin"]], bak: [[0, 1], [1.2, .8], [2.5, -1], [4.2, -.2]] },
-                bulut: { x: [[0, -300], [2.5, 390]], poz: [[0, "bekle"], [2.55, "harita"], [4.25, "sasir"]], ifade: [[0, "mutlu"], [2.6, "kararli"], [4.2, "saskin"]], bak: [[0, 1], [2.6, 0], [4.2, .4]] }
+                gunes: { x: [[0, -140], [1.1, 675, "o"], [2.6, 675], [3.2, 605, "o"], [4.25, 605], [4.6, 735, "o"]], poz: [[0, "bekle"], [1.15, "sevin"], [2.7, "bekle"], [4.25, "sasir"], [4.7, "irkil"]], ifade: [[0, "sevinc"], [4.2, "saskin"]], bak: [[0, 1], [1.2, .8], [2.5, -1], [4.2, -1]] },
+                bulut: { x: [[0, -300], [2.2, 460, "o"], [4.25, 460], [4.6, 315, "o"]], poz: [[0, "bekle"], [2.3, "harita"], [4.25, "sasir"], [4.7, "irkil"]], ifade: [[0, "mutlu"], [2.4, "kararli"], [4.2, "saskin"]], bak: [[0, 1], [2.4, 1], [4.2, 1]] }
               },
               ani: { x: [[0, 735]], y: [[0, 232]], a: [[0, 1]] },
-              murekkep: { tas: 1, r: 36, x: [[0, 497]], y: [[0, -160], [3.9, -160], [4.25, 470, "i"]], a: [[0, 0], [3.85, 0], [3.9, 1]],
-                sx: [[0, .85], [4.25, .85], [4.32, 1.4], [4.5, .94], [4.62, 1]], sy: [[0, 1.25], [4.25, 1.25], [4.32, .55], [4.5, 1.08], [4.62, 1]],
+              murekkep: { tas: 1, r: 36, x: [[0, 500]], y: [[0, -160], [3.9, -160], [4.25, 470, "i"]], a: [[0, 0], [3.85, 0], [3.9, 1]],
+                sx: [[0, .85], [4.25, .85], [4.32, 1.48], [4.5, .92], [4.62, 1]], sy: [[0, 1.25], [4.25, 1.25], [4.32, .5], [4.5, 1.1], [4.62, 1]],
                 ifade: [[0, "saskin"], [4.3, "telas"]], bak: [[0, 0], [4.7, -.7], [5.5, .7]], poz: [[0, ""], [4.6, "kollar"], [5.3, ""]] },
-              olay: [{ t: 4.27, tur: "sicra", x: 497, y: 505 }],
+              olay: [{ t: 4.27, tur: "sicra", x: 500, y: 505 }],
               soz: [{ t: 1.2, d: 1.4, kim: "gunes", id: "s1_1_1", tr: "Baksana— şurada havada asılı bir *kor* yanıyor! İnanılmaz sıcak!" },
                 { t: 2.7, d: 1.3, kim: "bulut", id: "s1_1_2", tr: "Sakın dokunma! Bu kapı *fazla* soğuk… içeriden rüzgâr bile esmiyor." },
                 { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "^ÇEKİLİN!^ Arşivim dağıldı— *buraya hangi kapıdan daldınız?!*", ton: "telas" }]
             },
-            // P2 görev: Mürekkep görevi verir ve listesini havaya çizer; İsimsiz (hayalet örtülü soluk yıldız) gelip anı yıldızını yutar, örtünün altından yıldız ışığı parlar
-            { muzik: "hk_gorev", sure: 9.6, kamera: { x: [[0, 500], [4.6, 560], [7.4, 520]], y: 330, z: [[0, 1.14], [4.6, 1.04], [7.6, 1.1]] },
+            // P2: Gerçek Scooby-Doo kaos ve kaçış! Kül tavandan pike yapar -> Güneş sola kaçıp düşer, Bulut sağa atlayıp eğilir, Mürekkep arkasına saklanır -> Kül koru yutup TAM ARALARINDAN zikzakla sıyrılıp kapıya kaçar!
+            { muzik: "hk_gorev", sure: 9.6, kamera: { x: [[0, 500], [4.4, 570], [5.5, 450], [6.6, 510]], y: 330, z: [[0, 1.1], [4.4, 1.02], [5.7, 1.12], [7.6, 1.05]] },
               oyuncular: {
-                bulut: { x: [[0, 390]], poz: [[0, "bekle"], [6.05, "sasir"], [7.7, "harita"]], ifade: [[0, "mutlu"], [6, "saskin"], [7.7, "kararli"]], bak: [[0, .5], [3.9, .8], [5.9, 1], [7.7, 0]] },
-                gunes: { x: [[0, 600]], poz: [[0, "bekle"], [3.95, "hop"], [4.5, "bekle"], [6.05, "sasir"]], ifade: [[0, "mutlu"], [3.9, "sevinc"], [6, "saskin"], [7.6, "kararli"]], bak: [[0, -.6], [5.9, 1], [7.5, -1]] }
+                bulut: { x: [[0, 340], [4.9, 340], [5.55, 780, "o"], [7.5, 780], [8.3, 595, "o"]], poz: [[0, "bekle"], [4.95, "sasir"], [5.55, "egil"], [7.55, "bekle"], [8.2, "harita"]], ifade: [[0, "mutlu"], [4.5, "saskin"], [7.7, "kararli"]], bak: [[0, .6], [4.4, 1], [5.6, -1], [7.8, -1]] },
+                gunes: { x: [[0, 660], [4.85, 660], [5.5, 330, "o"], [7.35, 330], [8.35, 430, "o"]], poz: [[0, "bekle"], [3.95, "hop"], [4.4, "sasir"], [5.45, "dus"], [7.35, "bekle"]], ifade: [[0, "mutlu"], [3.9, "sevinc"], [4.4, "saskin"], [7.6, "kararli"]], bak: [[0, -.6], [4.3, 1], [5.5, 1], [7.8, 1]] }
               },
-              murekkep: { tas: 1, r: 36, a: [[0, 1]], x: [[0, 497]], y: [[0, 470], [.25, 440, "o"], [.5, 470, "i"], [2, 470], [2.25, 438, "o"], [2.5, 470, "i"], [5.85, 470], [6.05, 445, "o"], [6.25, 470, "i"]],
-                sy: [[0, 1], [.5, .8], [.62, 1], [2.5, .8], [2.62, 1]], sx: [[0, 1], [.5, 1.15], [.62, 1], [2.5, 1.15], [2.62, 1]],
-                ifade: [[0, "mutlu"], [5.85, "kizgin"], [7.3, "saskin"]], bak: [[0, -.5], [2, .5], [5.7, 1], [7.3, 1]], poz: [[0, ""], [2.1, "yaz"], [3.3, ""], [5.9, "isaret"], [7.2, ""]] },
+              murekkep: { tas: 1, r: 36, x: [[0, 500], [1.6, 445, "o"], [3.2, 545, "o"], [4.8, 500], [5.45, 845, "o"], [7.7, 845], [8.4, 690, "o"]], y: [[0, 470], [.25, 440, "o"], [.5, 470, "i"], [2, 470], [2.25, 438, "o"], [2.5, 470, "i"], [4.85, 470], [5.15, 370, "o"], [5.5, 470, "i"]],
+                sy: [[0, 1], [.5, .8], [.62, 1], [2.5, .8], [2.62, 1], [5.5, .7], [5.7, 1]], sx: [[0, 1], [.5, 1.15], [.62, 1], [2.5, 1.15], [2.62, 1], [5.5, 1.25], [5.7, 1]],
+                ifade: [[0, "mutlu"], [4.5, "telas"], [5.8, "kizgin"], [7.5, "saskin"]], bak: [[0, -.5], [2, .5], [4.4, 1], [5.6, -1]], poz: [[0, ""], [2.1, "yaz"], [3.3, ""], [5.8, "isaret"], [7.4, ""]] },
               cizim: [{ t: 2.15, d: 1.2, tur: "liste", x: 300, y: 205, s: 70 }],
-              golge: { x: [[0, 1010], [4.3, 1010], [5, 790, "o"], [7, 790], [7.6, 505, "i"]], y: [[0, 520], [7, 520], [7.6, 505]], r: [[0, 58], [7, 58], [7.6, 30]],
-                a: [[0, 0], [4.25, 0], [4.35, .95], [7.5, .95], [7.65, 0]], sx: [[0, 2.2], [5, 2.2], [5.2, .85, "b"], [5.35, 1.05], [5.5, 1], [7, 1], [7.25, 2.2, "i"]], sy: [[0, .28], [5, .28], [5.2, 1.2, "b"], [5.35, .95], [5.5, 1], [7, 1], [7.25, .28, "i"]],
-                ifade: [[0, "merak"], [5.8, "yaramaz"], [6.7, "sevinc"]], bak: [[0, -1], [5.2, -.8], [5.8, .6], [6.6, -1]], parla: [[0, 0], [5.7, 0], [5.8, 1]],
-                kol: [[0, 0], [5.25, 0], [5.4, 1], [5.8, 1], [5.95, 0]], kolA: [[0, 0], [5.4, 0], [5.6, .75, "o"], [5.8, .3]], egil: [[0, 0], [5.8, 0], [5.9, -.18], [6.1, 0]], arka: 7.05 },
-              ani: { x: [[0, 735], [5.35, 735], [5.75, 790, "i"]], y: [[0, 232], [5.35, 232], [5.75, 440, "i"]], a: [[0, 1], [5.72, 1], [5.78, 0]] },
-              olay: [{ t: 4.25, tur: "muzik", key: "hk_gizem" }, { t: 4.35, tur: "korku", x: 790, y: 420 }, { t: 5.75, tur: "yut", x: 790, y: 445 }, { t: 6, tur: "kikir", x: 790, y: 420 }, { t: 7.7, tur: "muzik", key: "hk_gorev" }],
+              golge: { x: [[0, 1020], [4.25, 990], [4.95, 765, "o"], [5.65, 735], [6.25, 595, "o"], [6.85, 375, "o"], [7.55, 500, "i"]], y: [[0, 140], [4.25, 140], [4.95, 455, "o"], [5.65, 440], [6.25, 340, "o"], [6.85, 475, "o"], [7.55, 485, "i"]], r: [[0, 56], [6.85, 58], [7.55, 28]],
+                a: [[0, 0], [4.2, 0], [4.32, .96], [7.45, .96], [7.62, 0]], sx: [[0, 1.6], [4.95, .82, "b"], [5.2, 1.06], [5.6, 1], [6.25, 1.22], [6.85, 1.3], [7.4, 2.1, "i"]], sy: [[0, .6], [4.95, 1.25, "b"], [5.2, .94], [5.6, 1], [6.25, .82], [6.85, .78], [7.4, .32, "i"]],
+                ifade: [[0, "merak"], [5.75, "yaramaz"], [6.6, "sevinc"]], bak: [[0, -1], [5.8, -1], [6.85, 1]], parla: [[0, 0], [5.65, 0], [5.78, 1], [7.2, .75]],
+                kol: [[0, 0], [5.15, 0], [5.35, 1], [5.8, 1], [6, 0]], kolA: [[0, 0], [5.35, 0], [5.6, .8, "o"], [5.8, .3]], egil: [[0, 0], [4.95, -.22], [5.8, -.16], [6.3, -.28], [6.85, .28], [7.3, 0]], arka: 7.05 },
+              ani: { x: [[0, 735], [5.35, 735], [5.75, 745, "i"]], y: [[0, 232], [5.35, 232], [5.75, 420, "i"]], a: [[0, 1], [5.72, 1], [5.78, 0]] },
+              olay: [{ t: 4.25, tur: "muzik", key: "hk_gizem" }, { t: 4.35, tur: "korku", x: 765, y: 400 }, { t: 5.75, tur: "yut", x: 745, y: 425 }, { t: 6.1, tur: "kikir", x: 595, y: 315 }, { t: 7.7, tur: "muzik", key: "hk_gorev" }],
               soz: [{ t: .3, d: 1.6, kim: "murekkep", id: "s1_2_1", tr: "Ben *Mürekkep*. Bu labirentin arşivini ben tutarım— izinsiz adım atılmaz!" },
                 { t: 2.1, d: 1.7, kim: "murekkep", id: "s1_2_2", tr: "İçerideki *on* anı koru çalındı. Madem geldiniz— hepsini geri getirin!" },
-                { t: 4, d: 1.2, kim: "gunes", id: "s1_2_3", tr: "Meşaleler neden söndü— hey, arkandaki o şey ne?!" },
-                { t: 5.85, d: 1.05, kim: "gunes", id: "s1_2_4", tr: "^HAYALETTTT!!!^ Koru tek lokmada yuttu— ^KAÇIN!^", ton: "telas" },
-                { t: 6.95, d: .7, kim: "golge", id: "s1_2_5", tr: "~…çok sıcak… bir saniye daha… soğumayayım…~", ton: "fisilti" },
-                { t: 7.75, d: 1.7, kim: "bulut", id: "s1_2_6", tr: "Dur kaçma— örtünün içi *kor* gibi parladı! İz labirente gidiyor, yürü!" }]
+                { t: 4, d: 1.2, kim: "gunes", id: "s1_2_3", tr: "Meşaleler neden söndü— hey, tavandan inen o şey ne?!" },
+                { t: 5.4, d: 1.3, kim: "gunes", id: "s1_2_4", tr: "^HAYALETTTT!!!^ Ayağım takıldı— ^ÜSTÜMDEN GEÇİYOR!^", ton: "telas" },
+                { t: 6.8, d: .8, kim: "golge", id: "s1_2_5", tr: "~…çok sıcak… bir saniye daha… soğumayayım…~", ton: "fisilti" },
+                { t: 7.75, d: 1.7, kim: "bulut", id: "s1_2_6", tr: "Kalk yerden— tam aramızdan sıyrıldı! Örtünün içi *kor* gibi parladı, peşinden!" }]
             },
-            // P3 ödül: yıldız döner; Mürekkep tik çizer; İsimsiz sütunun arkasından tiki mor ve eğri taklit eder
+            // P3 ödül: kor geri döner; Mürekkep tik atar; Kül karanlıktan fısıldar ve Bulut fark edince hızla kaçar
             { muzik: "hk_zafer", sure: 8.4, kamera: { x: [[0, 520], [3.2, 600], [6.6, 560]], y: 375, z: [[0, 1], [3.2, 1.08], [6.6, 1.03]] },
               oyuncular: {
                 gunes: { x: [[0, 600]], poz: [[0, "bekle"], [1.2, "sevin"], [3, "bekle"], [6.6, "sasir"]], ifade: [[0, "saskin"], [1.1, "sevinc"], [3, "mutlu"], [6.6, "saskin"]], bak: [[0, -.3], [1.2, 0], [2.2, -.6], [5.4, 1]] },
-                bulut: { x: [[0, 390]], poz: [[0, "bekle"], [1.3, "hop"], [5.35, "sasir"]], ifade: [[0, "saskin"], [1.2, "sevinc"], [3, "mutlu"], [5.4, "saskin"]], bak: [[0, .3], [1.5, .6], [5.2, 1]] }
+                bulut: { x: [[0, 390], [5.4, 390], [5.9, 455, "o"]], poz: [[0, "bekle"], [1.3, "hop"], [5.35, "sasir"]], ifade: [[0, "saskin"], [1.2, "sevinc"], [3, "mutlu"], [5.4, "saskin"]], bak: [[0, .3], [1.5, .6], [5.2, 1]] }
               },
               ani: { x: [[0, 500], [.8, 640, "o"]], y: [[0, 420], [.8, 300, "o"], [1.2, 345]], a: [[0, 0], [.1, 1], [1.15, 1], [1.25, 0]] },
               murekkep: { tas: 1, r: 36, x: [[0, 497]], y: [[0, 560], [1.8, 560], [2.1, 470, "b"]], a: [[0, 0], [1.75, 0], [1.8, 1]], sy: [[0, 1], [1.8, .3], [2.1, 1.25, "b"], [2.3, 1]], sx: [[0, 1], [1.8, 1.6], [2.1, .85, "b"], [2.3, 1]],
                 ifade: [[0, "mutlu"], [6.8, "telas"]], bak: [[0, 0], [4.3, .9], [6.8, -.3]], poz: [[0, ""], [2.5, "yaz"], [3.2, ""]] },
               cizim: [{ t: 2.55, d: .6, tur: "tik", x: 497, y: 225, s: 54 }, { t: 3.75, d: .7, tur: "tik", x: 830, y: 330, s: 40, mor: 1, egri: 1 }],
-              golge: { x: [[0, 920], [3.1, 920], [3.45, 812, "o"], [6.4, 812], [6.8, 930, "i"]], y: [[0, 520]], r: [[0, 58]], a: [[0, 0], [3.1, 0], [3.35, .95], [6.5, .95], [6.8, 0]],
+              golge: { x: [[0, 920], [3.1, 920], [3.45, 812, "o"], [6.3, 812], [6.65, 1020, "i"]], y: [[0, 520], [6.3, 520], [6.65, 440]], r: [[0, 58]], a: [[0, 0], [3.1, 0], [3.35, .95], [6.4, .95], [6.68, 0]],
                 kol: [[0, 0], [3.5, 0], [3.65, 1], [4.4, 1], [4.55, 0]], kolA: [[0, 0], [3.65, .5], [3.9, .9], [4.1, .5], [4.3, .7]],
-                ifade: [[0, "merak"], [3.6, "sevinc"], [4.9, "merak"], [6, "mahcup"]], bak: [[0, -1]], egil: [[0, 0], [3.4, .15], [4.4, 0]], parla: [[0, 0]] },
+                ifade: [[0, "merak"], [3.6, "sevinc"], [4.9, "merak"], [6, "mahcup"]], bak: [[0, -1], [6.3, 1]], egil: [[0, 0], [3.4, .15], [4.4, 0], [6.4, .35]], parla: [[0, 0]] },
               olay: [{ t: 1.2, tur: "parilti", x: 676, y: 444 }],
-              soz: [{ t: 1.3, d: 1, kim: "gunes", id: "s1_3_1", tr: "İlk kıvılcım *geri* geldi! Hayaletmiş… bizden hızlı kaçıyor!" },
+              soz: [{ t: 1.3, d: 1, kim: "gunes", id: "s1_3_1", tr: "İlk kor *geri* geldi! Hayaletmiş… bizden hızlı kaçıyor!" },
                 { t: 2.3, d: 1.9, kim: "murekkep", id: "s1_3_2", tr: "Biri tamam, dokuz kaldı. Temiz, düzenli… *fazlalık* olmadan." },
                 { t: 4.35, d: .9, kim: "golge", id: "s1_3_3", tr: "~…sönenleri… hep silersin…~", ton: "fisilti" },
                 { t: 5.4, d: 1.3, kim: "bulut", id: "s1_3_4", tr: "Dur… bu hayalet değil! Örtünün altında *sönmüş bir kor* var!" },
@@ -90,42 +101,42 @@
           ]
         },
         2: {
-          ani: { ad: "Kayıp Yankı", ikon: "ses" }, dekor: "salon",
+          ani: { ad: "Kör Koridor", ikon: "ses" }, dekor: "salon",
           p: [
-            // P1: koşarak girerler; turuncu seslenir, salon yankılar
+            // P1: karanlık koridora girerler; Güneş bağırır, duvarlar yankılar
             { muzik: "hk_yanki", sure: 5.6, kamera: { x: [[0, 440], [2.4, 500]], y: 330, z: [[0, 1], [2.4, 1.1]] },
               oyuncular: {
                 bulut: { x: [[0, -200], [1.7, 335]], poz: [[0, "bekle"], [3.65, "sevin"]], ifade: [[0, "mutlu"], [3.5, "sevinc"]], bak: [[0, 1], [1.8, 0], [3.5, 1]] },
                 gunes: { x: [[0, -80], [1.15, 665, "o"]], poz: [[0, "bekle"], [1.3, "seslen"], [3.5, "hop"]], ifade: [[0, "sevinc"]], bak: [[0, 1], [1.3, 0], [3.5, -1]] }
               },
               olay: [{ t: 1.5, tur: "dalga", x: 665, y: 330, hx: 500, hy: 330, n: 3 }, { t: 2.35, tur: "dalga", x: 500, y: 330, hx: 560, hy: 360, n: 2, geri: 1 }],
-              soz: [{ t: 1.4, d: 1, kim: "gunes", id: "s2_1_1", tr: "*Heyyy!* Bu koca taş salonda bizden başka kimse var mı?!" },
-                { t: 2.4, d: .9, kim: "yanki", id: "s2_1_2", tr: "~…kimse var mı… var mı…~", ton: "fisilti", x: 470, y: 200 },
-                { t: 3.6, d: 1.4, kim: "bulut", id: "s2_1_3", tr: "Sesimiz geri geliyor! Bir saniye— *ben* de deneyeceğim!" }]
+              soz: [{ t: 1.4, d: 1, kim: "gunes", id: "s2_1_1", tr: "*Heyyy!* Hayalet oradaysan çık— saklanmak yok!" },
+                { t: 2.4, d: .9, kim: "yanki", id: "s2_1_2", tr: "~…saklanmak yok… yok…~", ton: "fisilti", x: 470, y: 200 },
+                { t: 3.6, d: 1.4, kim: "bulut", id: "s2_1_3", tr: "Boşuna bağırma, sadece koridor yankılıyor… bir saniye, *ben* de deneyeceğim!" }]
             },
-            // P2: mavi seslenir, yankıyı kapıdaki Gölge yutar ve kıkırdar; Mürekkep panelin alt kenarına tırmanıp görevi hatırlatır
+            // P2: Bulut seslenir; Kül kapıdan fırlayıp sesi yutar ve ikisinin üstünden atlayarak kaçar!
             { muzik: "hk_gizem", sure: 8.2, kamera: { x: 500, y: 340, z: [[0, 1.06], [1.6, 1.2], [4.4, 1.04]] },
               oyuncular: {
-                bulut: { x: [[0, 335]], poz: [[0, "seslen"], [1.5, "bekle"], [7, "harita"]], ifade: [[0, "sevinc"], [2.4, "saskin"], [7, "kararli"]], bak: [[0, 0], [2.4, .2], [5.3, -1], [7, 0]] },
-                gunes: { x: [[0, 665]], poz: [[0, "bekle"], [2.6, "sasir"], [4.6, "bekle"]], ifade: [[0, "mutlu"], [2.4, "saskin"], [3.6, "uzgun"], [5.4, "kararli"]], bak: [[0, -.5], [1.3, 0], [5.3, -1]] }
+                bulut: { x: [[0, 335], [3.9, 335], [4.4, 240, "o"], [6.8, 335]], poz: [[0, "seslen"], [1.5, "bekle"], [4.0, "egil"], [6.8, "harita"]], ifade: [[0, "sevinc"], [2.4, "saskin"], [7, "kararli"]], bak: [[0, 0], [2.4, .2], [5.3, -1], [7, 0]] },
+                gunes: { x: [[0, 665], [3.9, 665], [4.45, 760, "o"], [6.8, 665]], poz: [[0, "bekle"], [2.6, "sasir"], [4.0, "egil"], [5.2, "bekle"]], ifade: [[0, "mutlu"], [2.4, "saskin"], [3.6, "uzgun"], [5.4, "kararli"]], bak: [[0, -.5], [1.3, 0], [5.3, -1]] }
               },
-              golge: { x: [[0, 500], [4.2, 500], [4.8, 590, "i"]], y: [[0, 415]], r: [[0, 38]], a: [[0, 0], [.8, 0], [1.05, .95], [4.4, .95], [4.8, 0]],
-                sx: [[0, 1], [1.2, 1], [1.3, 1.25, "o"], [1.45, .9], [1.6, 1]], sy: [[0, 1], [1.2, 1], [1.3, .8, "o"], [1.45, 1.1], [1.6, 1]],
-                ifade: [[0, "merak"], [1.3, "sevinc"], [2.4, "yaramaz"]], bak: [[0, 0], [4.1, 1]], parla: [[0, 0], [1.25, 0], [1.35, 1]], kol: [[0, 0]], karanlik: 1 },
+              golge: { x: [[0, 500], [3.8, 500], [4.35, 720, "o"], [4.95, 960, "i"]], y: [[0, 415], [3.8, 415], [4.35, 290, "o"], [4.95, 360]], r: [[0, 38], [4.35, 48]], a: [[0, 0], [.8, 0], [1.05, .95], [4.75, .95], [4.95, 0]],
+                sx: [[0, 1], [1.2, 1], [1.3, 1.25, "o"], [1.45, .9], [1.6, 1], [4.35, 1.35]], sy: [[0, 1], [1.2, 1], [1.3, .8, "o"], [1.45, 1.1], [1.6, 1], [4.35, .75]],
+                ifade: [[0, "merak"], [1.3, "sevinc"], [2.4, "yaramaz"]], bak: [[0, 0], [3.9, 1]], parla: [[0, 0], [1.25, 0], [1.35, 1]], kol: [[0, 0]], karanlik: 1 },
               murekkep: { tas: 1, r: 34, x: [[0, 170]], y: [[0, 720], [5, 720], [5.35, 560, "b"]], a: [[0, 0], [4.95, 0], [5, 1]], ifade: [[0, "kararli"]], bak: [[0, 1]], poz: [[0, ""], [5.5, "isaret"], [6.8, ""]] },
               olay: [{ t: .3, tur: "dalga", x: 335, y: 330, hx: 500, hy: 380, n: 3, yutul: 1 }, { t: 1.6, tur: "kikir", x: 500, y: 380 }],
-              soz: [{ t: .3, d: 1.1, kim: "bulut", id: "s2_2_1", tr: "*Merhabaaa!* Duyan var mı?!" },
-                { t: 2.6, d: 1.3, kim: "gunes", id: "s2_2_2", tr: "Dur… bu sefer yankı *geri dönmedi*. Sanki biri havada yakaladı…" },
-                { t: 3.8, d: .8, kim: "golge", id: "s2_2_3", tr: "~…hi hi… çok sıcak…~", ton: "fisilti" },
-                { t: 5.4, d: 1.6, kim: "murekkep", id: "s2_2_4", tr: "Bir sesi *çalmak* mı?! Bu bölümün notlarında yoktu— hemen peşinden!" }]
+              soz: [{ t: .3, d: 1.1, kim: "bulut", id: "s2_2_1", tr: "*Orada mısın?!* Korkmana gerek yok!" },
+                { t: 2.6, d: 1.3, kim: "gunes", id: "s2_2_2", tr: "Dur… bu sefer yankı *geri dönmedi*. Sanki biri sesi havada kaptı!" },
+                { t: 3.8, d: .8, kim: "golge", id: "s2_2_3", tr: "~…hi hi… bu ses… sıcak…~", ton: "fisilti" },
+                { t: 5.4, d: 1.6, kim: "murekkep", id: "s2_2_4", tr: "Şimdi de *sesleri* mi çalıyor?! Arşiv iyice karıştı— peşinden gidin!" }]
             },
-            // P3: ikisi birlikte seslenir, yankı döner; sonra Gölge sütunun arkasından ilk kez kendi sözünü söyler; Mürekkep onu "listeden siler" (ilk ipucu)
+            // P3: ikisi birlikte seslenir; Kül gölgeden ilk kez cevap verir; Mürekkep panikle defterinden siler
             { muzik: "hk_zafer", sure: 8.6, kamera: { x: [[0, 470], [3, 380], [6.2, 520]], y: 400, z: [[0, 1.1], [3, 1.22], [6.2, 1.12]] },
               oyuncular: {
                 bulut: { x: [[0, 335]], poz: [[0, "seslen"], [1.9, "sevin"], [3.45, "sasir"]], ifade: [[0, "kararli"], [1.6, "sevinc"], [3.4, "saskin"], [4.6, "mutlu"]], bak: [[0, 0], [3.3, -1], [6, 1]] },
                 gunes: { x: [[0, 665]], poz: [[0, "seslen"], [1.95, "sevin"], [3.5, "sasir"]], ifade: [[0, "kararli"], [1.6, "sevinc"], [3.4, "saskin"], [4.6, "utangac"]], bak: [[0, 0], [3.3, -1], [6, 1]] }
               },
-              golge: { x: [[0, 100], [2.6, 100], [2.9, 195, "o"], [5.2, 195], [5.6, 100, "i"]], y: [[0, 470]], r: [[0, 44]], a: [[0, 0], [2.6, 0], [2.85, .9], [5.2, .9], [5.6, 0]],
+              golge: { x: [[0, 100], [2.6, 100], [2.9, 195, "o"], [5.2, 195], [5.6, 60, "i"]], y: [[0, 470]], r: [[0, 44]], a: [[0, 0], [2.6, 0], [2.85, .9], [5.2, .9], [5.6, 0]],
                 ifade: [[0, "merak"], [3, "sevinc"], [4.8, "mahcup"]], bak: [[0, 1]], egil: [[0, 0], [2.9, .2]], parla: [[0, 0]], kol: [[0, 0]], karanlik: 1 },
               murekkep: { tas: 1, r: 34, x: [[0, 900], [5.7, 900], [6, 840, "o"]], y: [[0, 470]], a: [[0, 0], [5.65, 0], [5.7, 1]], ifade: [[0, "telas"]], bak: [[0, -1]], poz: [[0, ""], [6.4, "yaz"], [7.6, ""]] },
               cizim: [{ t: 6.5, d: .7, tur: "sil", x: 820, y: 330, s: 60, sil: 1 }],
@@ -133,13 +144,13 @@
               soz: [{ t: .3, d: .9, kim: "gunes", id: "s2_3_1", tr: "İkimiz birden! *MERHABA!*" },
                 { t: 1.2, d: .9, kim: "yanki", id: "s2_3_2", tr: "~…merhaba… merhaba…~", ton: "fisilti", x: 480, y: 215 },
                 { t: 3, d: 1, kim: "golge", id: "s2_3_3", tr: "~…mer… ha… ba…~", ton: "fisilti" },
-                { t: 4.3, d: 1.4, kim: "gunes", id: "s2_3_4", tr: "Dur… yankı çoktan bitti. Az önce *o* bize merhaba dedi!" },
-                { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "^Hayır, hayır!^ Hayaletler sesini hatırlamaz! Bunu atlastan… ^hemen sileyim!^", ton: "telas" }]
+                { t: 4.3, d: 1.4, kim: "gunes", id: "s2_3_4", tr: "Dur… yankı çoktan bitti. Az önce *o* bize cevap verdi!" },
+                { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "^Hayır, hayır!^ Hayaletler konuşmaz! Bunu kayıttan… ^hemen sileyim!^", ton: "telas" }]
             }
           ]
         }
       };
-      var SAYFA_DUNYA = { ad: "1. Bölüm · İlk Adım", sayfa: 10 };
+      var SAYFA_DUNYA = { ad: "1. Bölüm · Eski Tapınak", sayfa: 10 };
 
       // ---- düzen: yatayda üstte iki panel + altta geniş panel; dikeyde alt alta (webtoon gibi) ----
       function sayfaDuzen(W, H) {
@@ -1210,15 +1221,16 @@
           var u = Math.min(W, H) / 720, barH = Math.round(Math.max(10, 14 * u));
           x.setTransform(1, 0, 0, 1, 0, 0);
           x.fillStyle = "rgba(10,7,20,.72)"; x.fillRect(0, 0, W, barH);
-          var badgeH = Math.round(34 * u), badgeX = Math.round(16 * u), badgeY = Math.round(Math.max(12, 18 * u));
-          var baslik = sCev(SAYFA_DUNYA.ad) + "  ·  " + sCev(B.ani.ad);
-          x.font = "800 " + Math.round(15 * u) + "px " + DY_FONT;
-          var badgeW = Math.min(W * .52, x.measureText(baslik).width + 32 * u);
-          stilRR(x, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
-          x.fillStyle = "rgba(18,13,34,.78)"; x.fill();
-          x.lineWidth = 1.5; x.strokeStyle = "rgba(255,211,106,.45)"; x.stroke();
+          // Keskin 16-bit arcade bölüm etiketi (AI yuvarlak hap yok!)
+          var badgeH = Math.round(32 * u), badgeX = Math.round(14 * u), badgeY = Math.round(Math.max(12, 16 * u));
+          var baslik = (sCev(SAYFA_DUNYA.ad) + "  /  " + sCev(B.ani.ad)).toUpperCase();
+          x.font = "800 " + Math.round(13.5 * u) + "px " + DY_FONT;
+          var badgeW = Math.min(W * .54, x.measureText(baslik).width + 26 * u);
+          x.fillStyle = "#090612"; x.fillRect(badgeX + 3, badgeY + 4, badgeW, badgeH);
+          x.fillStyle = "#1c1632"; x.fillRect(badgeX, badgeY, badgeW, badgeH);
+          x.strokeStyle = "#ffd36a"; x.lineWidth = 2; x.strokeRect(badgeX, badgeY, badgeW, badgeH);
           x.fillStyle = "#fff1d0"; x.textAlign = "left"; x.textBaseline = "middle";
-          x.fillText(baslik, badgeX + 16 * u, badgeY + badgeH / 2 + 1);
+          x.fillText(baslik, badgeX + 13 * u, badgeY + badgeH / 2 + 1);
           // Portreli modda altta canlı portreli Nintendo/Celeste diyalog kutusu (Yazısız modda kutu yok!)
           if (mod === "portre") sayfaArcadeKutu(x, W, H, B.p[aktif], ltiA);
           // Sahneler arası yumuşak sinematik geçiş (0.45 sn)
@@ -1334,7 +1346,8 @@
           "#ovSayfa .sayfa-sunum[hidden]{display:none}#ovSayfa .sayfa-sunum .btn{min-height:36px;padding:4px 12px;font-size:13px}" +
           "#ovSayfa .sayfa-sunum .btn.sec{background:#ffd36a;color:#1a1030;border-color:#fff3e0}" +
           "#ovSayfa .sayfa-alt{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 10px}" +
-          "#ovSayfa .btn{min-height:44px;background:rgba(20,16,32,.82);color:#fff3e0;border:1px solid rgba(255,220,170,.4);border-radius:999px;padding:8px 18px;font:800 16px \"KL Baloo\",system-ui,sans-serif;cursor:pointer}" +
+          "#ovSayfa .btn{min-height:44px;background:#1e1934;color:#fff2d6;border:3px solid #090612;border-radius:4px;padding:6px 14px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 4px 0 #090612;transition:transform .08s,box-shadow .08s,background .12s}" +
+          "#ovSayfa .btn:hover{background:#2d244c;color:#ffd36a}#ovSayfa .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 1px 0 #090612}" +
           "#ovSayfa .btn:focus-visible{outline:3px solid #ffd36a;outline-offset:2px}" +
           "#ovSayfa .sayfa-kart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s;background:#2a1d44;color:#fff3e0;border:3px solid #ffd36a;border-radius:22px;padding:18px 34px;font:700 clamp(20px,5.5vw,30px) Georgia,serif;text-align:center;white-space:nowrap;box-shadow:0 10px 40px rgba(0,0,0,.5);pointer-events:none}" +
           "#ovSayfa .sayfa-kart.on{transform:translate(-50%,-50%) scale(1);opacity:1}#ovSayfa .sayfa-kart small{display:block;font:600 16px system-ui,sans-serif;color:#ffd36a;margin-bottom:4px}";

@@ -62,7 +62,7 @@
       var SAHNE_BETIK = {
         acilis: {
           sure: 37,
-          baslik: [[1.2, 5.2, "KÜL", "buyuk"], [33.4, 36.6, "1. Bölüm", "kucuk"]],
+          baslik: [[1.2, 5.2, "GÖLGE KAPISI", "buyuk"], [33.4, 36.6, "1. Bölüm", "kucuk"]],
           kamera: {
             x: [[0, 800], [6, 800], [12, 800], [17, 860], [19.5, 1010, "o"], [22.2, 1060], [23, 960, "o"], [25, 820], [27.6, 900], [28.6, 820], [31, 820], [36, 980]],
             y: [[0, 230], [6.2, 590], [12, 610], [17, 600], [22, 560], [25, 610], [31, 610], [36, 520]],
@@ -457,7 +457,8 @@
           "#ovSahne[hidden]{display:none}#ovSahne canvas{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}" +
           "#ovSahne .sahne-ust{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px}" +
           "#ovSahne .sahne-son{position:absolute;bottom:14%;left:0;right:0;display:flex;gap:10px;justify-content:center}" +
-          "#ovSahne .btn{min-height:44px;background:rgba(20,16,32,.72);color:#fff3e0;border:1px solid rgba(255,220,170,.35);border-radius:999px;padding:8px 16px;font:600 15px system-ui,sans-serif;cursor:pointer}" +
+          "#ovSahne .btn{min-height:44px;background:#1e1934;color:#fff2d6;border:3px solid #090612;border-radius:4px;padding:6px 14px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 4px 0 #090612}" +
+          "#ovSahne .btn:hover{background:#2d244c;color:#ffd36a}#ovSahne .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 1px 0 #090612}" +
           "#ovSahne .btn:focus-visible{outline:3px solid #ffd36a;outline-offset:2px}";
         document.head.appendChild(st);
         var ov = document.createElement("div");
