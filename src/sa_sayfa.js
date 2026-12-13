@@ -51,7 +51,7 @@
                 sx: [[0, .85], [4.25, .85], [4.32, 1.48], [4.5, .92], [4.62, 1]], sy: [[0, 1.25], [4.25, 1.25], [4.32, .5], [4.5, 1.1], [4.62, 1]],
                 ifade: [[0, "saskin"], [4.3, "telas"]], bak: [[0, 0], [4.7, -.7], [5.5, .7]], poz: [[0, ""], [4.6, "kollar"], [5.3, ""]] },
               olay: [{ t: 4.27, tur: "sicra", x: 500, y: 505 }],
-              soz: [{ t: 1.2, d: 1.4, kim: "gunes", id: "s1_1_1", tr: "Baksana— şurada havada asılı bir *kor* yanıyor! İnanılmaz sıcak!" },
+              soz: [{ t: 1.55, d: 1.3, kim: "gunes", id: "s1_1_1", tr: "Baksana— şurada havada asılı bir *kor* yanıyor! İnanılmaz sıcak!" },
                 { t: 2.7, d: 1.3, kim: "bulut", id: "s1_1_2", tr: "Sakın dokunma! Bu kapı *fazla* soğuk… içeriden rüzgâr bile esmiyor." },
                 { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "^ÇEKİLİN!^ Arşivim dağıldı— *buraya hangi kapıdan daldınız?!*", ton: "telas" }]
             },
@@ -146,6 +146,375 @@
                 { t: 3, d: 1, kim: "golge", id: "s2_3_3", tr: "~…mer… ha… ba…~", ton: "fisilti" },
                 { t: 4.3, d: 1.4, kim: "gunes", id: "s2_3_4", tr: "Dur… yankı çoktan bitti. Az önce *o* bize cevap verdi!" },
                 { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "^Hayır, hayır!^ Hayaletler konuşmaz! Bunu kayıttan… ^hemen sileyim!^", ton: "telas" }]
+            }
+          ]
+        },
+        3: {
+          ani: { ad: "Kırık Köprü", ikon: "harita" }, dekor: "kopru",
+          p: [
+            // P1: Güneş uçurum köprüsüne hızla fırlar; Bulut haritayı açıp onu son anda uyarır
+            { muzik: "hk_gorev", sure: 6.2, kamera: { x: [[0, 420], [2.2, 520], [4.5, 500]], y: 330, z: [[0, 1], [3.2, 1.1]] },
+              oyuncular: {
+                gunes: { x: [[0, -120], [1.2, 650, "o"], [3.6, 650], [4.2, 560, "o"]], poz: [[0, "bekle"], [1.3, "hop"], [3.5, "sasir"], [4.3, "bekle"]], ifade: [[0, "sevinc"], [3.4, "saskin"]], bak: [[0, 1], [3.4, -1]] },
+                bulut: { x: [[0, -280], [2.1, 350, "o"]], poz: [[0, "bekle"], [2.2, "harita"]], ifade: [[0, "kararli"], [3.6, "mutlu"]], bak: [[0, 1]] }
+              },
+              ani: { x: [[0, 740]], y: [[0, 240]], a: [[0, 1]] },
+              soz: [{ t: 1.3, d: 1.4, kim: "gunes", id: "s3_1_1", tr: "Baksana, üçüncü kor tam köprünün ortasında! *Koşup alıyorum!*" },
+                { t: 2.9, d: 1.5, kim: "bulut", id: "s3_1_2", tr: "^DUR!^ Haritada o taşlar *çatlak* görünüyor— bir adım daha atsan uçacaksın!" },
+                { t: 4.5, d: 1.4, kim: "gunes", id: "s3_1_3", tr: "Tamam, tamam… ayaklarım boşluğa bastı bile, *geri çekiliyorum!*" }]
+            },
+            // P2: Kül köprü kemerinden fırlayıp Güneş'in zıplayışını taklit eder, koru kapıp uçar; Mürekkep telaşla atlar
+            { muzik: "hk_gizem", sure: 8.4, kamera: { x: [[0, 500], [4.2, 560], [6.4, 500]], y: 330, z: [[0, 1.06], [4.2, 1.12], [6.8, 1.04]] },
+              oyuncular: {
+                bulut: { x: [[0, 350], [3.7, 350], [4.2, 260, "o"], [6.6, 360]], poz: [[0, "harita"], [3.75, "egil"], [6.2, "bekle"]], ifade: [[0, "kararli"], [3.7, "saskin"], [6.4, "kararli"]], bak: [[0, 1], [5.2, 1]] },
+                gunes: { x: [[0, 560], [3.65, 560], [4.2, 420, "o"], [6.6, 520]], poz: [[0, "bekle"], [3.7, "sasir"], [4.2, "egil"], [6.2, "bekle"]], ifade: [[0, "saskin"], [6.3, "kararli"]], bak: [[0, 1], [5.2, 1]] }
+              },
+              golge: { x: [[0, 980], [1.6, 980], [2.4, 740, "o"], [3.6, 740], [4.2, 540, "o"], [4.9, 980, "i"]], y: [[0, 560], [1.6, 560], [2.4, 420, "o"], [2.8, 340, "o"], [3.3, 430, "i"], [4.2, 310, "o"], [4.9, 360]], r: [[0, 50], [4.9, 32]],
+                a: [[0, 0], [1.55, 0], [1.8, .96], [4.75, .96], [4.95, 0]], sx: [[0, 1], [3.3, 1.22], [3.55, 1], [4.3, 1.2]], sy: [[0, 1], [3.3, .82], [3.55, 1], [4.3, .85]],
+                ifade: [[0, "merak"], [2.4, "yaramaz"], [3.5, "sevinc"]], bak: [[0, -1], [4.2, 1]], parla: [[0, 0], [3.4, 0], [3.55, 1]], kol: [[0, 0], [3.1, 1], [3.6, 0]], egil: [[0, 0], [2.4, -.16], [4.3, .22]] },
+              ani: { x: [[0, 740], [3.2, 740], [3.55, 740]], y: [[0, 240], [3.2, 240], [3.55, 405, "i"]], a: [[0, 1], [3.52, 1], [3.58, 0]] },
+              murekkep: { tas: 1, r: 34, x: [[0, 140], [5.1, 140], [5.6, 210, "o"]], y: [[0, 720], [5.1, 720], [5.5, 470, "b"]], a: [[0, 0], [5.05, 0], [5.1, 1]], ifade: [[0, "telas"]], bak: [[0, 1]], poz: [[0, ""], [5.7, "isaret"], [7.2, ""]] },
+              olay: [{ t: 1.85, tur: "korku", x: 740, y: 390 }, { t: 3.55, tur: "yut", x: 740, y: 405 }, { t: 4.1, tur: "kikir", x: 560, y: 310 }],
+              soz: [{ t: .3, d: 1.2, kim: "bulut", id: "s3_2_1", tr: "Sakin ol, köprünün kenarından *dengeli* geçersek…" },
+                { t: 2.0, d: 1.2, kim: "gunes", id: "s3_2_2", tr: "^YİNE O!^ Alttan çıktı— bir de benim gibi zıplıyor!" },
+                { t: 3.6, d: .9, kim: "golge", id: "s3_2_3", tr: "~…hop… hop… düştüm mü?…~", ton: "fisilti" },
+                { t: 5.5, d: 1.7, kim: "murekkep", id: "s3_2_4", tr: "Köprüyü çizerken *uçan hayalet* eklememiştim! Çabuk, öbür yakaya!" }]
+            },
+            // P3 ödül: Güneş haritaya bakmaya söz verir; Kül korkuluktan bakıp harita katlamayı taklit eder
+            { muzik: "hk_zafer", sure: 7.8, kamera: { x: [[0, 480], [3.6, 540]], y: 370, z: [[0, 1.05], [3.6, 1.12]] },
+              oyuncular: {
+                bulut: { x: [[0, 380]], poz: [[0, "harita"], [2.8, "sevin"]], ifade: [[0, "mutlu"], [2.8, "sevinc"]], bak: [[0, 1], [5.2, 1]] },
+                gunes: { x: [[0, 600]], poz: [[0, "bekle"], [1.4, "of"], [3.1, "hop"]], ifade: [[0, "utangac"], [3.0, "sevinc"]], bak: [[0, -1], [5.2, 1]] }
+              },
+              ani: { x: [[0, 500], [.8, 490]], y: [[0, 410], [.8, 290, "o"], [1.2, 340]], a: [[0, 0], [.1, 1], [1.15, 1], [1.25, 0]] },
+              golge: { x: [[0, 960], [4.4, 960], [4.8, 835, "o"], [6.8, 835], [7.2, 990, "i"]], y: [[0, 490]], r: [[0, 48]], a: [[0, 0], [4.4, 0], [4.7, .9], [6.9, .9], [7.25, 0]],
+                ifade: [[0, "merak"], [5.2, "sevinc"]], bak: [[0, -1], [6.9, 1]], kol: [[0, 0], [5.0, 1], [6.2, 0]], parla: [[0, 0]] },
+              olay: [{ t: 1.2, tur: "parilti", x: 490, y: 340 }],
+              soz: [{ t: 1.3, d: 1.5, kim: "gunes", id: "s3_3_1", tr: "Tamam, kabul— bundan sonra koşmadan önce *haritaya* bakacağım." },
+                { t: 3.0, d: 1.3, kim: "bulut", id: "s3_3_2", tr: "Bunu kayda geçiyorum! Bir de şu köşeye bak…" },
+                { t: 4.9, d: 1.3, kim: "golge", id: "s3_3_3", tr: "~…harita… katla… olmadı…~", ton: "fisilti" },
+                { t: 6.3, d: 1.2, kim: "gunes", id: "s3_3_4", tr: "İnanmıyorum, elini harita gibi katlamaya çalışıyor!" }]
+            }
+          ]
+        },
+        4: {
+          ani: { ad: "Ters Oklar", ikon: "unlem" }, dekor: "salon",
+          p: [
+            // P1: Mürekkep koridora dev oklar çizer ve kusursuz planıyla övünür
+            { muzik: "hk_senlik", sure: 6.0, kamera: { x: [[0, 470], [2.4, 520]], y: 330, z: [[0, 1.02], [2.6, 1.1]] },
+              oyuncular: {
+                bulut: { x: [[0, 280]], poz: [[0, "bekle"], [3.6, "harita"]], ifade: [[0, "mutlu"], [3.6, "saskin"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 680]], poz: [[0, "bekle"], [1.6, "hop"]], ifade: [[0, "sevinc"]], bak: [[0, -1]] }
+              },
+              murekkep: { tas: 1, r: 36, x: [[0, 490]], y: [[0, 470]], a: [[0, 1]], ifade: [[0, "mutlu"], [2.8, "kararli"]], bak: [[0, 1], [3.2, -1]], poz: [[0, "yaz"], [2.6, "isaret"], [4.4, ""]] },
+              cizim: [{ t: .6, d: 2.8, tur: "liste", x: 490, y: 215, s: 72 }],
+              ani: { x: [[0, 790]], y: [[0, 240]], a: [[0, 1]] },
+              soz: [{ t: .5, d: 1.7, kim: "murekkep", id: "s4_1_1", tr: "İşte *kusursuz* rota! Duvara okları çizdim— sadece onları izleyin!" },
+                { t: 2.4, d: 1.4, kim: "gunes", id: "s4_1_2", tr: "Süper! Düşünmeye gerek yok, ok nereyi gösteriyorsa oraya!" },
+                { t: 4.0, d: 1.5, kim: "bulut", id: "s4_1_3", tr: "Bir saniye… o oklar az önce *öbür tarafı* göstermiyor muydu?" }]
+            },
+            // P2: Kül gizlice gelip koru kapar; Güneş ters oka koşup tökezler ve düşer!
+            { muzik: "hk_gizem", sure: 8.2, kamera: { x: [[0, 520], [3.6, 460], [5.8, 520]], y: 330, z: [[0, 1.06], [3.8, 1.12], [6.4, 1.04]] },
+              oyuncular: {
+                bulut: { x: [[0, 280], [4.5, 280], [5.4, 380, "o"]], poz: [[0, "harita"], [3.3, "sasir"], [5.2, "bekle"]], ifade: [[0, "saskin"], [5.4, "kararli"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 680], [2.4, 680], [3.2, 410, "o"], [5.8, 410], [6.6, 520, "o"]], poz: [[0, "bekle"], [3.25, "dus"], [5.85, "bekle"]], ifade: [[0, "sevinc"], [3.2, "saskin"], [5.9, "kizgin"]], bak: [[0, -1], [5.9, 1]] }
+              },
+              murekkep: { tas: 1, r: 36, x: [[0, 490], [2.8, 490], [3.4, 190, "o"]], y: [[0, 470], [2.9, 390, "o"], [3.4, 470, "i"]], a: [[0, 1]], ifade: [[0, "mutlu"], [2.8, "telas"], [5.4, "kizgin"]], bak: [[0, 1]], poz: [[0, ""], [5.5, "kollar"], [7.0, ""]] },
+              golge: { x: [[0, 960], [1.3, 960], [2.1, 780, "o"], [3.2, 620, "o"], [4.2, 990, "i"]], y: [[0, 220], [2.1, 380, "o"], [3.2, 320, "o"], [4.2, 300]], r: [[0, 50]],
+                a: [[0, 0], [1.25, 0], [1.5, .95], [4.05, .95], [4.25, 0]], ifade: [[0, "yaramaz"], [2.5, "sevinc"]], bak: [[0, -1], [3.4, 1]], parla: [[0, 0], [2.15, 1]], kol: [[0, 0], [1.8, 1], [2.4, 0]] },
+              ani: { x: [[0, 790], [2.1, 780]], y: [[0, 240], [2.15, 380, "i"]], a: [[0, 1], [2.12, 1], [2.18, 0]] },
+              olay: [{ t: 2.15, tur: "yut", x: 780, y: 380 }, { t: 2.6, tur: "kikir", x: 690, y: 310 }, { t: 3.3, tur: "sicra", x: 410, y: 505 }],
+              soz: [{ t: .3, d: 1.0, kim: "gunes", id: "s4_2_1", tr: "Ok sola dönüyor— *hızlanıyorum!*" },
+                { t: 2.3, d: .9, kim: "golge", id: "s4_2_2", tr: "~…hi hi… ters… yön…~", ton: "fisilti" },
+                { t: 3.4, d: 1.4, kim: "gunes", id: "s4_2_3", tr: "^AH!^ Sütuna çarptım— bu okları *hayalet* çevirmiş!" },
+                { t: 5.3, d: 1.8, kim: "murekkep", id: "s4_2_4", tr: "^BENİM OKLARIMA DOKUNDU!^ Kimse arşivimi karalayamaz— yakalayın şunu!", ton: "telas" }]
+            },
+            // P3 ödül: kor döner; Mürekkep ters oku öfkeyle silerken ikili gülüşür
+            { muzik: "hk_zafer", sure: 7.4, kamera: { x: [[0, 500], [3.8, 540]], y: 375, z: [[0, 1.05], [3.8, 1.12]] },
+              oyuncular: {
+                bulut: { x: [[0, 360]], poz: [[0, "sevin"], [2.6, "bekle"]], ifade: [[0, "sevinc"], [2.6, "mutlu"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 620]], poz: [[0, "hop"], [2.6, "bekle"]], ifade: [[0, "sevinc"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 500], [.8, 490]], y: [[0, 410], [.8, 295, "o"], [1.2, 340]], a: [[0, 0], [.1, 1], [1.15, 1], [1.25, 0]] },
+              murekkep: { tas: 1, r: 34, x: [[0, 820]], y: [[0, 470]], a: [[0, 1]], ifade: [[0, "kizgin"], [4.6, "telas"]], bak: [[0, -1]], poz: [[0, "yaz"], [4.5, "kollar"]] },
+              cizim: [{ t: 2.2, d: 1.4, tur: "sil", x: 800, y: 320, s: 58, sil: 1 }],
+              olay: [{ t: 1.2, tur: "parilti", x: 490, y: 340 }],
+              soz: [{ t: 1.3, d: 1.4, kim: "gunes", id: "s4_3_1", tr: "Dördüncü kor bizde! Mürekkep, senin oklar yine *ters* bakıyor!" },
+                { t: 3.1, d: 1.7, kim: "murekkep", id: "s4_3_2", tr: "^Dönmüyorlar!^ Ben onları sanat eseri gibi çizdim— sadece ışık ters!" },
+                { t: 5.0, d: 1.5, kim: "bulut", id: "s4_3_3", tr: "İlerideki kapıdan renkli ışık sızıyor… orası tapınağın *sunağı* olmalı." }]
+            }
+          ]
+        },
+        5: {
+          ani: { ad: "Gül Pencere", ikon: "fener" }, dekor: "sunak",
+          p: [
+            // P1: Gül pencereli kutsal sunağa girerler; ortada parlak bir Anı Koru parlıyor
+            { muzik: "hk_yanki", sure: 6.2, kamera: { x: [[0, 440], [2.6, 500]], y: 330, z: [[0, .98], [3.2, 1.1]] },
+              oyuncular: {
+                bulut: { x: [[0, -180], [1.8, 320, "o"]], poz: [[0, "bekle"], [2.0, "harita"]], ifade: [[0, "saskin"], [2.2, "mutlu"]], bak: [[0, 1]] },
+                gunes: { x: [[0, -60], [1.5, 680, "o"]], poz: [[0, "bekle"], [1.8, "sevin"]], ifade: [[0, "sevinc"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 500]], y: [[0, 260]], a: [[0, 1]] },
+              soz: [{ t: 1.6, d: 1.6, kim: "bulut", id: "s5_1_1", tr: "Vay canına… şu gül pencereye bak. Burası tapınağın kalbi gibi." },
+                { t: 3.4, d: 1.7, kim: "gunes", id: "s5_1_2", tr: "Beşinci kor da tam sunağın üstünde duruyor… ama bu sefer *sessiz*." }]
+            },
+            // P2: Kül saldırmak için değil, ısınmak için kora yaklaşır; Mürekkep silgiyle atılınca şimşek çakıp kaçar!
+            { muzik: "hk_gizem", sure: 9.0, kamera: { x: [[0, 500], [3.4, 500], [6.2, 540]], y: 335, z: [[0, 1.06], [2.8, 1.18], [5.4, 1.05]] },
+              oyuncular: {
+                bulut: { x: [[0, 320], [5.0, 320], [5.6, 250, "o"]], poz: [[0, "bekle"], [4.8, "sasir"], [5.6, "egil"]], ifade: [[0, "saskin"], [3.0, "uzgun"], [5.0, "saskin"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 680], [5.0, 680], [5.6, 755, "o"]], poz: [[0, "bekle"], [4.8, "sasir"], [5.6, "egil"]], ifade: [[0, "saskin"], [3.0, "mutlu"], [5.0, "saskin"]], bak: [[0, -1]] }
+              },
+              golge: { x: [[0, 500], [4.9, 500], [5.5, 730, "o"], [6.2, 990, "i"]], y: [[0, 120], [1.6, 365, "o"], [4.9, 365], [5.5, 290, "o"], [6.2, 340]], r: [[0, 54], [6.2, 34]],
+                a: [[0, 0], [.5, 0], [1.0, .95], [6.0, .95], [6.25, 0]], ifade: [[0, "merak"], [2.2, "mahcup"], [4.9, "saskin"]], bak: [[0, 0], [5.0, 1]], parla: [[0, 0], [5.0, 1]], kol: [[0, 0], [1.8, 1], [4.8, 1], [5.2, 0]] },
+              ani: { x: [[0, 500]], y: [[0, 260], [4.9, 260], [5.2, 350, "i"]], a: [[0, 1], [5.18, 1], [5.24, 0]] },
+              murekkep: { tas: 1, r: 35, x: [[0, 120], [4.1, 120], [4.8, 395, "o"], [6.4, 395]], y: [[0, 470]], a: [[0, 0], [4.05, 0], [4.15, 1]], ifade: [[0, "kizgin"], [6.0, "telas"]], bak: [[0, 1]], poz: [[0, ""], [4.7, "kollar"], [6.2, ""]] },
+              olay: [{ t: 5.0, tur: "korku", x: 500, y: 350 }, { t: 5.22, tur: "yut", x: 500, y: 350 }],
+              soz: [{ t: 1.4, d: 1.5, kim: "golge", id: "s5_2_1", tr: "~…neden… sizinki hiç sönmüyor?… çok soğuk…~", ton: "fisilti" },
+                { t: 3.1, d: 1.1, kim: "bulut", id: "s5_2_2", tr: "Şşşt… korkutmak istemiyor. Sadece *ellerini ısıtıyor*." },
+                { t: 4.4, d: 1.4, kim: "murekkep", id: "s5_2_3", tr: "^YAKALANDIN, LEKE!^ Silgim hazır— bu sefer kaçamazsın!", ton: "telas" },
+                { t: 6.4, d: 1.7, kim: "gunes", id: "s5_2_4", tr: "Mürekkep, dur! Onu *sen* korkuttun— yine korla kaçtı!" }]
+            },
+            // P3 ödül: Bulut Mürekkep'i sorgular; yarı yola gelindi!
+            { muzik: "hk_zafer", sure: 8.0, kamera: { x: [[0, 500], [4.0, 520]], y: 370, z: [[0, 1.05], [4.0, 1.12]] },
+              oyuncular: {
+                bulut: { x: [[0, 350]], poz: [[0, "bekle"], [2.6, "harita"]], ifade: [[0, "kararli"], [2.6, "uzgun"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 650]], poz: [[0, "sevin"], [2.8, "bekle"]], ifade: [[0, "sevinc"], [3.0, "kararli"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 500], [.8, 500]], y: [[0, 410], [.8, 280, "o"], [1.2, 330]], a: [[0, 0], [.1, 1], [1.15, 1], [1.25, 0]] },
+              murekkep: { tas: 1, r: 35, x: [[0, 500]], y: [[0, 470]], a: [[0, 1]], ifade: [[0, "telas"], [4.8, "kizgin"]], bak: [[0, -1], [4.2, 1]], poz: [[0, ""], [4.8, "isaret"]] },
+              olay: [{ t: 1.2, tur: "parilti", x: 500, y: 330 }],
+              soz: [{ t: 1.3, d: 1.5, kim: "gunes", id: "s5_3_1", tr: "Yarı yolu geçtik! Beş kor tamam, beş kaldı!" },
+                { t: 3.0, d: 1.8, kim: "bulut", id: "s5_3_2", tr: "Mürekkep… ona neden sürekli *leke* diyorsun? Az önce titriyordu." },
+                { t: 5.0, d: 2.0, kim: "murekkep", id: "s5_3_3", tr: "^Kül titremez!^ Sadece… rüzgâr esti! Hadi, üst geçide çıkıyoruz!", ton: "telas" }]
+            }
+          ]
+        },
+        6: {
+          ani: { ad: "Rüzgâr Geçidi", ikon: "nota" }, dekor: "kopru",
+          p: [
+            // P1: Yüksek köprüde sert rüzgâr eser; Bulut'un haritası havalanır!
+            { muzik: "hk_gorev", sure: 6.0, kamera: { x: [[0, 460], [2.8, 530]], y: 330, z: [[0, 1.02], [3.0, 1.1]] },
+              oyuncular: {
+                bulut: { x: [[0, 310]], poz: [[0, "harita"], [2.6, "sasir"]], ifade: [[0, "kararli"], [2.6, "saskin"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 650]], poz: [[0, "bekle"], [3.6, "hop"]], ifade: [[0, "mutlu"], [3.5, "sevinc"]], bak: [[0, -1], [3.5, 1]] }
+              },
+              ani: { x: [[0, 770]], y: [[0, 235]], a: [[0, 1]] },
+              olay: [{ t: 2.4, tur: "dalga", x: 180, y: 310, hx: 820, hy: 270, n: 3 }],
+              soz: [{ t: .6, d: 1.6, kim: "bulut", id: "s6_1_1", tr: "Bu yükseklikte rüzgâr çok sert… haritayı sıkı tutmalıyım—" },
+                { t: 2.6, d: 1.3, kim: "bulut", id: "s6_1_2", tr: "^EYVAH!^ Elimden uçtu— bütün notlarım gidiyor!" },
+                { t: 4.1, d: 1.4, kim: "gunes", id: "s6_1_3", tr: "Merak etme, uçan kâğıt yakalamakta *üstümde* kimse yoktur!" }]
+            },
+            // P2: Güneş zıplayıp kaçırır; Kül haritayı havada yakalar, ters bakar, koru alıp haritayı Güneş'in kafasına bırakır!
+            { muzik: "hk_gizem", sure: 8.4, kamera: { x: [[0, 530], [4.0, 500]], y: 330, z: [[0, 1.06], [4.2, 1.12]] },
+              oyuncular: {
+                bulut: { x: [[0, 310], [4.8, 310], [5.6, 380, "o"]], poz: [[0, "sasir"], [4.8, "bekle"]], ifade: [[0, "saskin"], [5.2, "mutlu"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 650], [1.6, 560, "o"], [3.4, 560], [4.1, 610, "o"]], poz: [[0, "hop"], [1.8, "dus"], [4.2, "sasir"]], ifade: [[0, "sevinc"], [1.8, "saskin"], [4.4, "mutlu"]], bak: [[0, 1], [4.2, -1]] }
+              },
+              golge: { x: [[0, 960], [2.0, 760, "o"], [3.5, 570, "o"], [4.8, 990, "i"]], y: [[0, 190], [2.0, 270, "o"], [3.5, 310, "o"], [4.8, 250]], r: [[0, 50]],
+                a: [[0, 0], [1.3, 0], [1.6, .95], [4.65, .95], [4.85, 0]], ifade: [[0, "merak"], [2.4, "sevinc"], [3.6, "yaramaz"]], bak: [[0, -1], [4.0, 1]], parla: [[0, 0], [2.1, 1]], kol: [[0, 0], [2.2, 1], [3.8, 0]] },
+              ani: { x: [[0, 770], [2.05, 760]], y: [[0, 235], [2.1, 280, "i"]], a: [[0, 1], [2.08, 1], [2.14, 0]] },
+              olay: [{ t: 1.85, tur: "sicra", x: 560, y: 505 }, { t: 2.1, tur: "yut", x: 760, y: 280 }, { t: 3.4, tur: "kikir", x: 570, y: 290 }],
+              soz: [{ t: .4, d: 1.1, kim: "gunes", id: "s6_2_1", tr: "Yakaladım— yok, *kaydım!* Yere yapıştım!" },
+                { t: 2.4, d: 1.2, kim: "golge", id: "s6_2_2", tr: "~…bu çizgiler… ne güzel… al, düşmesin…~", ton: "fisilti" },
+                { t: 4.2, d: 1.6, kim: "gunes", id: "s6_2_3", tr: "Dur bir saniye… koru kaptı ama haritayı *tam kafama* bıraktı!" },
+                { t: 6.1, d: 1.6, kim: "bulut", id: "s6_2_4", tr: "Uçuruma düşmesine izin vermedi… Hadi, altıncı koru geri alalım!" }]
+            },
+            // P3 ödül: Bulut haritanın boş köşesinde Kül'ün bıraktığı minik kül izini fark eder
+            { muzik: "hk_zafer", sure: 7.4, kamera: { x: [[0, 480], [3.5, 420]], y: 375, z: [[0, 1.05], [3.5, 1.14]] },
+              oyuncular: {
+                bulut: { x: [[0, 380]], poz: [[0, "harita"], [3.4, "sevin"]], ifade: [[0, "saskin"], [3.4, "mutlu"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 620]], poz: [[0, "hop"], [3.2, "bekle"]], ifade: [[0, "sevinc"], [3.4, "saskin"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 500], [.8, 490]], y: [[0, 410], [.8, 290, "o"], [1.2, 340]], a: [[0, 0], [.1, 1], [1.15, 1], [1.25, 0]] },
+              olay: [{ t: 1.2, tur: "parilti", x: 490, y: 340 }],
+              soz: [{ t: 1.3, d: 1.6, kim: "bulut", id: "s6_3_1", tr: "Bak şu köşeye… haritada minik bir *kül izi* bırakmış. Bir yıldız çizmeye çalışmış!" },
+                { t: 3.3, d: 1.5, kim: "gunes", id: "s6_3_2", tr: "Bence bu hayalet bizimle *oyun* oynuyor. Bir dahakine ben onu korkutacağım!" },
+                { t: 5.1, d: 1.5, kim: "bulut", id: "s6_3_3", tr: "Lütfen sütunlara çarpmadan yap bunu… yedinci oda bizi bekliyor." }]
+            }
+          ]
+        },
+        7: {
+          ani: { ad: "Karanlık Oyun", ikon: "soru" }, dekor: "salon",
+          p: [
+            // P1: Güneş bu sefer hayaleti korkutmaya kararlı; sessizce pusu kurarlar
+            { muzik: "hk_yanki", sure: 5.8, kamera: { x: [[0, 480], [2.6, 520]], y: 330, z: [[0, 1.04], [2.6, 1.12]] },
+              oyuncular: {
+                bulut: { x: [[0, 320]], poz: [[0, "egil"]], ifade: [[0, "saskin"], [2.8, "mutlu"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 640]], poz: [[0, "comel"]], ifade: [[0, "kararli"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 500]], y: [[0, 245]], a: [[0, 1]] },
+              soz: [{ t: .6, d: 1.6, kim: "gunes", id: "s7_1_1", tr: "Şşşt… fenerler titredi. Bu sefer *biz* onu korkutacağız!" },
+                { t: 2.5, d: 1.5, kim: "bulut", id: "s7_1_2", tr: "Bu fikir hiç güvenli gelmiyor… hem arkandan biri yaklaşıyor." },
+                { t: 4.1, d: 1.2, kim: "gunes", id: "s7_1_3", tr: "Hazır ol… üüüç… ikiii…" }]
+            },
+            // P2: Güneş "BÖÖÖ!" diye Mürekkep'i zıplatır; Kül arkadan taklit edip koru kapar!
+            { muzik: "hk_gizem", sure: 8.6, kamera: { x: [[0, 500], [2.8, 560], [5.8, 500]], y: 330, z: [[0, 1.08], [2.8, 1.15], [6.2, 1.04]] },
+              oyuncular: {
+                bulut: { x: [[0, 320], [3.6, 320], [4.4, 370, "o"]], poz: [[0, "sasir"], [3.6, "sevin"]], ifade: [[0, "saskin"], [3.8, "sevinc"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 640], [1.0, 560, "o"], [4.0, 560], [4.8, 630, "o"]], poz: [[0, "seslen"], [1.6, "sasir"], [4.2, "bekle"]], ifade: [[0, "sevinc"], [1.8, "saskin"], [4.4, "utangac"]], bak: [[0, -1], [3.4, 1]] }
+              },
+              murekkep: { tas: 1, r: 36, x: [[0, 440], [1.2, 440], [1.8, 220, "o"]], y: [[0, 470], [1.1, 300, "o"], [1.6, 470, "i"]], a: [[0, 1]], ifade: [[0, "saskin"], [1.1, "telas"], [5.6, "kizgin"]], bak: [[0, 1]], poz: [[0, ""], [1.1, "kollar"], [5.5, "isaret"]] },
+              golge: { x: [[0, 960], [2.6, 960], [3.3, 520, "o"], [4.5, 980, "i"]], y: [[0, 210], [3.3, 310, "o"], [4.5, 290]], r: [[0, 50]],
+                a: [[0, 0], [2.5, 0], [2.8, .95], [4.35, .95], [4.55, 0]], ifade: [[0, "yaramaz"], [3.4, "sevinc"]], bak: [[0, -1], [3.8, 1]], parla: [[0, 0], [3.35, 1]], kol: [[0, 0], [3.1, 1], [3.9, 0]] },
+              ani: { x: [[0, 500], [3.3, 515]], y: [[0, 245], [3.35, 310, "i"]], a: [[0, 1], [3.32, 1], [3.38, 0]] },
+              olay: [{ t: 1.05, tur: "sicra", x: 440, y: 495 }, { t: 3.35, tur: "yut", x: 515, y: 310 }, { t: 3.7, tur: "kikir", x: 640, y: 290 }],
+              soz: [{ t: .3, d: 1.1, kim: "gunes", id: "s7_2_1", tr: "^BÖÖÖ!^ YAKALADIM SENİ— ay, *Mürekkep?!*" },
+                { t: 1.6, d: 1.2, kim: "murekkep", id: "s7_2_2", tr: "^HOKKAM DÖKÜLDÜ!^ Kalbim yerinden çıkıyordu— ne yapıyorsunuz siz?!", ton: "telas" },
+                { t: 3.4, d: .9, kim: "golge", id: "s7_2_3", tr: "~…bööö… hi hi…~", ton: "fisilti" },
+                { t: 5.2, d: 1.7, kim: "bulut", id: "s7_2_4", tr: "Sen Mürekkep'i korkuturken o *bizi* korkutup yedinci koru kaptı!" }]
+            },
+            // P3 ödül: kor geri döner; Kül kemerden el sallar
+            { muzik: "hk_zafer", sure: 7.2, kamera: { x: [[0, 500], [3.4, 540]], y: 375, z: [[0, 1.05], [3.4, 1.12]] },
+              oyuncular: {
+                bulut: { x: [[0, 360]], poz: [[0, "sevin"], [3.6, "bekle"]], ifade: [[0, "sevinc"], [3.8, "mutlu"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 620]], poz: [[0, "hop"], [3.6, "sasir"]], ifade: [[0, "sevinc"], [3.8, "saskin"]], bak: [[0, -1], [3.8, 1]] }
+              },
+              ani: { x: [[0, 500], [.8, 490]], y: [[0, 410], [.8, 290, "o"], [1.2, 340]], a: [[0, 0], [.1, 1], [1.15, 1], [1.25, 0]] },
+              golge: { x: [[0, 960], [3.4, 960], [3.9, 825, "o"], [6.2, 825], [6.6, 990, "i"]], y: [[0, 390]], r: [[0, 46]], a: [[0, 0], [3.4, 0], [3.7, .92], [6.25, .92], [6.65, 0]],
+                ifade: [[0, "sevinc"]], bak: [[0, -1], [6.2, 1]], kol: [[0, 0], [4.0, 1], [5.8, 0]], parla: [[0, 0]] },
+              olay: [{ t: 1.2, tur: "parilti", x: 490, y: 340 }],
+              soz: [{ t: 1.3, d: 1.5, kim: "gunes", id: "s7_3_1", tr: "Yedinci kor tamam! Mürekkep hâlâ köşede mürekkebini topluyor." },
+                { t: 3.9, d: 1.0, kim: "golge", id: "s7_3_2", tr: "~…oyun… güzel…~", ton: "fisilti" },
+                { t: 5.2, d: 1.5, kim: "bulut", id: "s7_3_3", tr: "Bize *el salladı*! Artık bizden kaçmıyor, sadece oyunu sürdürüyor." }]
+            }
+          ]
+        },
+        8: {
+          ani: { ad: "İki Adım Önde", ikon: "el" }, dekor: "kopru",
+          p: [
+            // P1: İkili ilk kez tam uyumla plan yapar: Bulut zamanlar, Güneş atlar!
+            { muzik: "hk_gorev", sure: 6.0, kamera: { x: [[0, 460], [2.6, 520]], y: 330, z: [[0, 1.02], [2.8, 1.1]] },
+              oyuncular: {
+                bulut: { x: [[0, 320]], poz: [[0, "harita"], [3.8, "bekle"]], ifade: [[0, "kararli"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 620]], poz: [[0, "bekle"], [1.8, "hop"]], ifade: [[0, "sevinc"], [3.8, "kararli"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 770]], y: [[0, 240]], a: [[0, 1]] },
+              soz: [{ t: .6, d: 1.6, kim: "gunes", id: "s8_1_1", tr: "Üç… iki… bir… tamam, bu sefer *senin* işaretini bekliyorum!" },
+                { t: 2.5, d: 1.5, kim: "bulut", id: "s8_1_2", tr: "Bir saniye, kafamda çiziyorum… tamam! Rüzgâr dinince *sola* atla!" },
+                { t: 4.2, d: 1.3, kim: "gunes", id: "s8_1_3", tr: "Anlaştık! Bu sefer hayalet bizi şaşırtamayacak!" }]
+            },
+            // P2: İkili harika koordine olur; Kül araya girince şaşırır, koru zar zor kapıp siste yuvarlanır!
+            { muzik: "hk_gizem", sure: 8.0, kamera: { x: [[0, 500], [3.6, 560], [6.0, 500]], y: 330, z: [[0, 1.06], [3.8, 1.12]] },
+              oyuncular: {
+                bulut: { x: [[0, 320], [1.6, 460, "o"], [5.0, 460]], poz: [[0, "bekle"], [1.7, "hop"], [3.4, "sevin"]], ifade: [[0, "kararli"], [3.4, "sevinc"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 620], [1.6, 700, "o"], [3.6, 620, "o"]], poz: [[0, "hop"], [2.2, "sevin"], [3.8, "bekle"]], ifade: [[0, "sevinc"], [3.8, "kararli"]], bak: [[0, 1], [4.2, -1]] }
+              },
+              golge: { x: [[0, 980], [1.5, 980], [2.4, 770, "o"], [3.3, 620, "o"], [4.4, 990, "i"]], y: [[0, 170], [2.4, 290, "o"], [3.3, 440, "o"], [4.4, 340]], r: [[0, 48]],
+                a: [[0, 0], [1.45, 0], [1.7, .95], [4.25, .95], [4.45, 0]], ifade: [[0, "yaramaz"], [2.7, "saskin"], [3.5, "mahcup"]], bak: [[0, -1], [3.6, 1]], parla: [[0, 0], [2.5, 1]], egil: [[0, 0], [3.3, -.35], [4.2, .2]] },
+              ani: { x: [[0, 770], [2.45, 770]], y: [[0, 240], [2.5, 290, "i"]], a: [[0, 1], [2.48, 1], [2.54, 0]] },
+              olay: [{ t: 2.5, tur: "yut", x: 770, y: 290 }, { t: 3.3, tur: "sicra", x: 620, y: 495 }],
+              soz: [{ t: .4, d: 1.1, kim: "bulut", id: "s8_2_1", tr: "*ŞİMDİ!* Köprü sabit, atla!" },
+                { t: 2.6, d: 1.1, kim: "golge", id: "s8_2_2", tr: "~…ah! nasıl… anlaştınız?…~", ton: "fisilti" },
+                { t: 4.4, d: 1.6, kim: "gunes", id: "s8_2_3", tr: "Gördün mü?! Az daha yakalıyorduk— sendeleyip sise daldı!" },
+                { t: 6.2, d: 1.4, kim: "bulut", id: "s8_2_4", tr: "Birlikte hareket edince *iki adım öndeyiz*. Sekizinci koru alalım!" }]
+            },
+            // P3 ödül: İlk gerçek beşlik! Kül gölgeden havaya tek başına beşlik çakmayı dener
+            { muzik: "hk_zafer", sure: 7.6, kamera: { x: [[0, 490], [3.8, 560]], y: 375, z: [[0, 1.06], [3.8, 1.14]] },
+              oyuncular: {
+                bulut: { x: [[0, 420]], poz: [[0, "bekle"], [1.4, "cakR"], [3.2, "sevin"]], ifade: [[0, "mutlu"], [1.4, "sevinc"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 560]], poz: [[0, "bekle"], [1.4, "cakL"], [3.2, "sevin"]], ifade: [[0, "mutlu"], [1.4, "sevinc"]], bak: [[0, -1], [4.8, 1]] }
+              },
+              ani: { x: [[0, 490], [.8, 490]], y: [[0, 410], [.8, 285, "o"], [1.2, 335]], a: [[0, 0], [.1, 1], [1.15, 1], [1.25, 0]] },
+              golge: { x: [[0, 960], [3.8, 960], [4.3, 825, "o"], [6.6, 825], [7.0, 990, "i"]], y: [[0, 470]], r: [[0, 46]], a: [[0, 0], [3.8, 0], [4.1, .9], [6.65, .9], [7.05, 0]],
+                ifade: [[0, "merak"], [4.8, "mahcup"]], bak: [[0, -1], [6.6, 1]], kol: [[0, 0], [4.5, 1], [5.8, 0]], parla: [[0, 0]] },
+              olay: [{ t: 1.2, tur: "parilti", x: 490, y: 335 }, { t: 1.72, tur: "cak", x: 490, y: 380 }],
+              soz: [{ t: 1.6, d: 1.3, kim: "gunes", id: "s8_3_1", tr: "*ÇAK!* Harika ekip olduk, kabul et!" },
+                { t: 3.1, d: 1.2, kim: "bulut", id: "s8_3_2", tr: "İtiraf ediyorum… seninle koşmak eğlenceliymiş." },
+                { t: 4.8, d: 1.1, kim: "golge", id: "s8_3_3", tr: "~…çak… kimse… yok…~", ton: "fisilti" },
+                { t: 6.1, d: 1.2, kim: "bulut", id: "s8_3_4", tr: "Gördün mü? Havaya *tek başına* beşlik çakmaya çalıştı…" }]
+            }
+          ]
+        },
+        9: {
+          ani: { ad: "Silgi İzi", ikon: "kalp" }, dekor: "sunak",
+          p: [
+            // P1: Sunakta silinmiş eski bir sayfa bulurlar — dramatik ironi dorukta!
+            { muzik: "hk_yanki", sure: 6.4, kamera: { x: [[0, 480], [2.8, 500]], y: 335, z: [[0, 1.02], [2.8, 1.14]] },
+              oyuncular: {
+                bulut: { x: [[0, 350]], poz: [[0, "comel"], [2.2, "harita"]], ifade: [[0, "saskin"], [2.4, "uzgun"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 640]], poz: [[0, "bekle"], [3.6, "sasir"]], ifade: [[0, "mutlu"], [3.6, "saskin"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 500]], y: [[0, 255]], a: [[0, 1]] },
+              soz: [{ t: .8, d: 1.8, kim: "bulut", id: "s9_1_1", tr: "Dur… yerde yırtık bir arşiv sayfası var. Üstü *silgiyle* kazınmış." },
+                { t: 2.9, d: 1.6, kim: "gunes", id: "s9_1_2", tr: "Baksana, kenarları kül renginde! Bunu kim neden silmiş?" },
+                { t: 4.7, d: 1.3, kim: "bulut", id: "s9_1_3", tr: "Bu el yazısı… *Mürekkep'in* el yazısı!" }]
+            },
+            // P2: Mürekkep donakalır; Kül titreyerek belirir ("…benim… sayfam…") ve 9. koru alıp son kapıya kaçar
+            { muzik: "hk_gizem", sure: 9.0, kamera: { x: [[0, 500], [4.2, 520]], y: 335, z: [[0, 1.08], [3.6, 1.18], [6.4, 1.06]] },
+              oyuncular: {
+                bulut: { x: [[0, 350]], poz: [[0, "harita"], [3.8, "sasir"]], ifade: [[0, "kararli"], [3.8, "uzgun"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 640]], poz: [[0, "bekle"], [3.8, "sasir"]], ifade: [[0, "saskin"], [4.0, "kararli"]], bak: [[0, -1], [4.2, 0]] }
+              },
+              murekkep: { tas: 1, r: 35, x: [[0, 150], [1.0, 230, "o"]], y: [[0, 470]], a: [[0, 1]], ifade: [[0, "telas"], [4.4, "saskin"]], bak: [[0, 1]], poz: [[0, "kollar"], [3.6, ""]] },
+              golge: { x: [[0, 500], [5.2, 500], [6.2, 990, "i"]], y: [[0, 120], [2.4, 340, "o"], [5.2, 340], [6.2, 260]], r: [[0, 54], [6.2, 34]],
+                a: [[0, 0], [1.6, 0], [2.1, .95], [6.0, .95], [6.25, 0]], ifade: [[0, "mahcup"], [3.6, "merak"]], bak: [[0, -1], [5.3, 1]], parla: [[0, 0], [5.1, 1]], kol: [[0, 0], [2.6, 1], [5.4, 0]] },
+              ani: { x: [[0, 500]], y: [[0, 255], [5.0, 255], [5.25, 340, "i"]], a: [[0, 1], [5.22, 1], [5.28, 0]] },
+              olay: [{ t: 2.1, tur: "korku", x: 500, y: 340 }, { t: 5.25, tur: "yut", x: 500, y: 340 }],
+              soz: [{ t: .4, d: 1.5, kim: "murekkep", id: "s9_2_1", tr: "^O-onu nereden buldunuz?!^ Eski bir taslak o, verin bana!", ton: "telas" },
+                { t: 2.6, d: 1.4, kim: "golge", id: "s9_2_2", tr: "~…o sayfa… benimdi… neden sildin?…~", ton: "fisilti" },
+                { t: 4.3, d: 1.5, kim: "murekkep", id: "s9_2_3", tr: "B-ben sadece temiz bir arşiv istedim! *Kusurlu* anılar kitaba uymaz!" },
+                { t: 6.4, d: 1.7, kim: "gunes", id: "s9_2_4", tr: "Dokuzuncu korla kapıya gitti! Bize her şeyi anlatacaksın, Mürekkep!" }]
+            },
+            // P3 ödül: 9. kor döner; son 1 kor ve büyük kapı kaldı
+            { muzik: "hk_zafer", sure: 7.4, kamera: { x: [[0, 500]], y: 375, z: [[0, 1.06], [3.6, 1.14]] },
+              oyuncular: {
+                bulut: { x: [[0, 360]], poz: [[0, "harita"]], ifade: [[0, "kararli"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 640]], poz: [[0, "bekle"], [3.4, "hop"]], ifade: [[0, "kararli"], [3.6, "sevinc"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 500], [.8, 500]], y: [[0, 410], [.8, 285, "o"], [1.2, 335]], a: [[0, 0], [.1, 1], [1.15, 1], [1.25, 0]] },
+              murekkep: { tas: 1, r: 35, x: [[0, 500]], y: [[0, 470]], a: [[0, 1]], ifade: [[0, "telas"]], bak: [[0, 0]], poz: [[0, ""]] },
+              olay: [{ t: 1.2, tur: "parilti", x: 500, y: 335 }],
+              soz: [{ t: 1.4, d: 1.7, kim: "bulut", id: "s9_3_1", tr: "Dokuz kor tamamlandı… Tapınağın büyük kapısı uğulduyor." },
+                { t: 3.4, d: 1.7, kim: "gunes", id: "s9_3_2", tr: "Son bir kor kaldı. Bu sefer hem koru alacağız hem *Kül'le* konuşacağız!" },
+                { t: 5.3, d: 1.5, kim: "murekkep", id: "s9_3_3", tr: "Tamam… tamam… büyük kapı açılıyor. *Son oda* önümüzde!" }]
+            }
+          ]
+        },
+        10: {
+          ani: { ad: "Onuncu Kor", ikon: "yildiz" }, dekor: "tapinak",
+          p: [
+            // P1: Büyük Obsidyen Kapı'ya dönüş! 9 rün altın alevle parlıyor; sadece en tepedeki 10. rün karanlık!
+            { muzik: "hk_senlik", sure: 6.2, kamera: { x: [[0, 460], [2.8, 500]], y: 330, z: [[0, .98], [3.0, 1.08]] },
+              oyuncular: {
+                bulut: { x: [[0, 320]], poz: [[0, "harita"], [2.6, "sevin"]], ifade: [[0, "sevinc"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 680]], poz: [[0, "hop"], [2.8, "bekle"]], ifade: [[0, "sevinc"]], bak: [[0, -1]] }
+              },
+              ani: { x: [[0, 500]], y: [[0, 220]], a: [[0, 1]] },
+              soz: [{ t: .8, d: 1.7, kim: "gunes", id: "s10_1_1", tr: "Baksana— kemerdeki *dokuz rün* alev alev yanıyor! Sadece en tepedeki kaldı!" },
+                { t: 2.8, d: 1.6, kim: "bulut", id: "s10_1_2", tr: "Onuncu kor tam kapının üstünde… ama gölge yine burada." },
+                { t: 4.6, d: 1.2, kim: "gunes", id: "s10_1_3", tr: "Bu sefer korkutmaya gelmemiş… *bak!*" }]
+            },
+            // P2: Kül son koru göğsüne bastırır; kapı gürleyince panikleyip içeri süzülür!
+            { muzik: "hk_gizem", sure: 8.6, kamera: { x: [[0, 500], [4.4, 520]], y: 330, z: [[0, 1.06], [3.2, 1.18], [5.8, 1.04]] },
+              oyuncular: {
+                bulut: { x: [[0, 320], [5.6, 320], [6.4, 410, "o"]], poz: [[0, "bekle"], [4.8, "sasir"], [6.2, "harita"]], ifade: [[0, "uzgun"], [4.8, "saskin"], [6.2, "kararli"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 680], [5.6, 680], [6.4, 590, "o"]], poz: [[0, "bekle"], [4.8, "sasir"], [6.2, "hop"]], ifade: [[0, "uzgun"], [4.8, "saskin"], [6.2, "kararli"]], bak: [[0, -1]] }
+              },
+              golge: { x: [[0, 500], [4.8, 500], [5.6, 500]], y: [[0, 120], [1.8, 290, "o"], [4.8, 290], [5.6, 465, "i"]], r: [[0, 56], [5.6, 26]],
+                a: [[0, 0], [.5, 0], [1.0, .96], [5.45, .96], [5.65, 0]], ifade: [[0, "mahcup"], [4.8, "saskin"]], bak: [[0, 0]], parla: [[0, 0], [2.4, 1]], kol: [[0, 0], [2.0, 1], [5.0, 1], [5.4, 0]], arka: 5.45 },
+              ani: { x: [[0, 500]], y: [[0, 220], [2.2, 220], [2.6, 290, "i"]], a: [[0, 1], [2.58, 1], [2.64, 0]] },
+              olay: [{ t: 2.6, tur: "yut", x: 500, y: 290 }, { t: 4.85, tur: "korku", x: 500, y: 340 }],
+              soz: [{ t: 1.4, d: 1.6, kim: "golge", id: "s10_2_1", tr: "~…lütfen… sadece bir dakika daha sıcak kalayım…~", ton: "fisilti" },
+                { t: 3.3, d: 1.4, kim: "bulut", id: "s10_2_2", tr: "Sana söz veriyoruz *Kül*— seni kimsenin silmesine izin vermeyeceğiz!" },
+                { t: 5.0, d: 1.2, kim: "golge", id: "s10_2_3", tr: "~…kapı… çok gürültülü…~", ton: "fisilti" },
+                { t: 6.4, d: 1.7, kim: "gunes", id: "s10_2_4", tr: "Son koru alıp içeri süzüldü! Hadi— 1. bölümü *birlikte* kapatalım!" }]
+            },
+            // P3 1. BÖLÜM FİNALİ: 10/10 rün alev alev yanar! Beşlik, haritaya ilk yıldız, Mürekkep'in damgası ve Kül'ün sıcak vedası!
+            { muzik: "hk_zafer", sure: 9.2, kamera: { x: [[0, 500], [4.0, 520], [7.0, 500]], y: 360, z: [[0, 1.02], [4.0, 1.12], [7.0, 1.04]] },
+              oyuncular: {
+                bulut: { x: [[0, 390]], poz: [[0, "sevin"], [2.0, "cakR"], [4.0, "harita"]], ifade: [[0, "sevinc"]], bak: [[0, 1]] },
+                gunes: { x: [[0, 580]], poz: [[0, "sevin"], [2.0, "cakL"], [4.2, "hop"]], ifade: [[0, "sevinc"]], bak: [[0, -1], [6.4, 1]] }
+              },
+              ani: { x: [[0, 500], [.9, 500]], y: [[0, 420], [.9, 210, "o"], [1.25, 250]], a: [[0, 0], [.1, 1], [1.2, 1], [1.3, 0]] },
+              murekkep: { tas: 1, r: 36, x: [[0, 210]], y: [[0, 470]], a: [[0, 1]], ifade: [[0, "mutlu"], [5.8, "saskin"]], bak: [[0, 1]], poz: [[0, "yaz"], [4.6, ""]] },
+              cizim: [{ t: 3.6, d: 1.4, tur: "tik", x: 500, y: 215, s: 68 }],
+              golge: { x: [[0, 960], [5.6, 960], [6.2, 825, "o"], [8.4, 825], [8.9, 1000, "i"]], y: [[0, 355]], r: [[0, 50]], a: [[0, 0], [5.6, 0], [5.9, .95], [8.5, .95], [8.95, 0]],
+                ifade: [[0, "sevinc"]], bak: [[0, -1], [8.4, 1]], kol: [[0, 0], [6.3, 1], [8.0, 0]], parla: [[0, .65]] },
+              olay: [{ t: 1.25, tur: "parilti", x: 500, y: 250 }, { t: 2.32, tur: "cak", x: 485, y: 380 }],
+              soz: [{ t: 1.4, d: 1.6, kim: "gunes", id: "s10_3_1", tr: "*ONUNCU KOR TAMAM!* Bütün rünler yandı— tapınak ışıl ışıl!" },
+                { t: 3.3, d: 1.8, kim: "murekkep", id: "s10_3_2", tr: "İnanılmaz! 1. Bölüm eksiksiz kapandı… *Eski Tapınak* arşivlendi!" },
+                { t: 5.3, d: 1.4, kim: "bulut", id: "s10_3_3", tr: "Haritama ilk yıldızı çizdim. Bak… *Kül* bizi izliyor." },
+                { t: 7.0, d: 1.8, kim: "golge", id: "s10_3_4", tr: "~…teşekkür… ederim… sonraki… kapıda… görüşürüz…~", ton: "fisilti" }]
             }
           ]
         }
@@ -246,8 +615,8 @@
             });
           }
           sayfaKapi(x, 500, 520, 162, 210, t);
-          // Kemer taşlarında parlayan 10 adet kor rünü (ödülde ilki alev gibi yanar)
-          var yanan = SAYFA.faz === "son" && t > 1.2 ? 1 : 0;
+          // Kemer taşlarında parlayan 10 adet kor rünü (1. sayfada 1, 10. sayfada tüm 10 rün alev gibi yanar!)
+          var yanan = (SAYFA.no > 1 ? Math.min(9, SAYFA.no - 1) : 0) + (SAYFA.faz === "son" && t > 1.2 ? 1 : 0);
           for (var si = 0; si < 10; si += 1) {
             var sa = Math.PI + .22 + si * (Math.PI - .44) / 9, sx2 = 500 + Math.cos(sa) * 116, sy2 = 342 + Math.sin(sa) * 94, doluS = si < yanan;
             x.save(); x.translate(sx2, sy2);
@@ -264,6 +633,62 @@
           sayfaSutun(x, 300, 240, 520, 54, "#353b5c"); sayfaSutun(x, 700, 240, 520, 54, "#353b5c");
           if (mesaleGuc > .05) { sayfaMesale(x, 300, 300, t, 1.12 * mesaleGuc); sayfaMesale(x, 700, 300, t, 1.12 * mesaleGuc); }
           sayfaSarmasik(x, 190, 240, 6, t); sayfaSarmasik(x, 812, 240, 5, t + 2);
+        } else if (tur === "kopru") {
+          // Dead Cells Uçurum Taş Köprüsü (Sayfa 3, 6, 8): derin sisli uçurum, uzak gotik kuleler, sallanan alev çanakları
+          var kg = x.createLinearGradient(0, -240, 0, 620);
+          kg.addColorStop(0, "#050714"); kg.addColorStop(.5, "#111a36"); kg.addColorStop(.82, "#1c2d4e"); kg.addColorStop(1, "#0d1a2c");
+          x.fillStyle = kg; x.fillRect(-600, -400, 2200, 1050);
+          // Uçurumun üstünde solgun hilal/ay ışığı
+          var km = x.createRadialGradient(210, 85, 16, 210, 85, 240);
+          km.addColorStop(0, "rgba(155,225,255,.3)"); km.addColorStop(1, "rgba(0,0,0,0)");
+          x.fillStyle = km; x.fillRect(-40, -160, 500, 490);
+          x.fillStyle = "#dff4ff"; x.beginPath(); x.arc(210, 85, 34, 0, 7); x.fill();
+          // Uzak gotik kale kuleleri
+          x.fillStyle = "#0a0f22"; x.beginPath(); x.moveTo(-600, 520);
+          [[-320, 290], [-250, 190], [-190, 290], [90, 340], [160, 230], [210, 230], [260, 350], [720, 360], [810, 210], [870, 210], [930, 340], [1180, 260]].forEach(function (pt) { x.lineTo(pt[0], pt[1]); });
+          x.lineTo(1600, 560); x.lineTo(-600, 560); x.fill();
+          // Uçurumdan yükselen parlayan siyan-mor sis
+          for (var kf = 0; kf < 5; kf += 1) {
+            var kfx = ((kf * 340 - t * (26 + kf * 6)) % 1700 + 1700) % 1700 - 300;
+            var kfg = x.createRadialGradient(kfx, 490, 10, kfx, 490, 240);
+            kfg.addColorStop(0, "rgba(110,220,255,.15)"); kfg.addColorStop(1, "rgba(0,0,0,0)");
+            x.fillStyle = kfg; x.beginPath(); x.ellipse(kfx, 490, 260, 62, 0, 0, 7); x.fill();
+          }
+          // Köprü korkuluğu + taş kemer direkleri
+          x.fillStyle = "#191e34"; x.fillRect(-400, 445, 1800, 75);
+          sayfaTaslar(x, -400, 450, 1400, 520, 26, "#2a3150", 19);
+          [180, 500, 820].forEach(function (px2) {
+            sayfaSutun(x, px2, 330, 520, 46, "#323a5e");
+            sayfaMesale(x, px2, 345, t, 1.05);
+          });
+        } else if (tur === "sunak") {
+          // Dead Cells Gül Pencereli Sunak (Sayfa 5, 9): dev vitray gül pencere, altın/çivit ışık huzmeleri, oyma obsidyen sunak
+          x.fillStyle = "#070814"; x.fillRect(-600, -400, 2200, 1000);
+          sayfaTaslar(x, -200, 20, 1200, 520, 38, "#22253e", 29);
+          // Dev Gotik Gül Pencere (arkada merkezde)
+          x.save(); x.translate(500, 210);
+          var rg = x.createRadialGradient(0, 0, 18, 0, 0, 195);
+          rg.addColorStop(0, korku > .2 ? "rgba(110,235,255,.45)" : "rgba(255,205,110,.38)");
+          rg.addColorStop(.55, "rgba(145,110,245,.22)"); rg.addColorStop(1, "rgba(0,0,0,0)");
+          x.fillStyle = rg; x.beginPath(); x.arc(0, 0, 195, 0, 7); x.fill();
+          x.fillStyle = "#151a34"; x.beginPath(); x.arc(0, 0, 118, 0, 7); x.fill();
+          for (var ri = 0; ri < 12; ri += 1) {
+            var ra = ri * Math.PI / 6;
+            x.fillStyle = ri % 2 ? (korku > .2 ? "rgba(110,230,255,.45)" : "rgba(255,195,95,.42)") : "rgba(155,110,255,.38)";
+            x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 106, ra, ra + Math.PI / 6 - .06); x.closePath(); x.fill();
+          }
+          x.strokeStyle = "#0b0d1c"; x.lineWidth = 6; x.beginPath(); x.arc(0, 0, 116, 0, 7); x.stroke();
+          x.beginPath(); x.arc(0, 0, 52, 0, 7); x.stroke();
+          x.restore();
+          // Pencereden sunağa inen dramatik ışık huzmesi
+          var sg5 = x.createLinearGradient(500, 140, 500, 540);
+          sg5.addColorStop(0, korku > .2 ? "rgba(110,235,255,.22)" : "rgba(255,210,120,.22)"); sg5.addColorStop(1, "rgba(0,0,0,0)");
+          x.fillStyle = sg5; x.beginPath(); x.moveTo(395, 190); x.lineTo(605, 190); x.lineTo(720, 540); x.lineTo(280, 540); x.closePath(); x.fill();
+          // Oyma obsidyen sunak kaidesi
+          x.fillStyle = "#121426"; x.fillRect(420, 446, 160, 74); x.fillStyle = "#2b3052"; x.fillRect(410, 436, 180, 16);
+          x.strokeStyle = "#ffd36a"; x.lineWidth = 2; x.strokeRect(435, 460, 130, 42);
+          sayfaSutun(x, 250, 40, 520, 52, "#2a2f4e"); sayfaSutun(x, 750, 40, 520, 52, "#2a2f4e");
+          sayfaMesale(x, 250, 300, t, 1.05); sayfaMesale(x, 750, 300, t, 1.05);
         } else {
           // Dead Cells gotik kör koridor (Sayfa 2): yüksek kemerli pencerelerden süzülen ay ışığı, sallanan zincirler ve taş kemerler
           x.fillStyle = "#080a16"; x.fillRect(-600, -400, 2200, 1000);
@@ -1360,35 +1785,39 @@
         return T;
       }
 
-      // ---- Hikâye Kitabı ekranı: dünyanın 10 sayfası + Anı Albümü ----
+      // ---- Hikâye Kitabı ekranı: dünyanın 10 sayfası + Anı Albümü (16-bit gotik arcade stili) ----
       function sayfaKitapCiz(c) {
         var x = c.getContext("2d"), W = c.width, H = c.height, t = performance.now() / 1000, por = W / H < 1;
-        x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#1a1424"; x.fillRect(0, 0, W, H);
+        x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#0a0814"; x.fillRect(0, 0, W, H);
         var bw = Math.min(W * .94, H * (por ? .55 : 1.6)), bh = bw / (por ? .55 : 1.6), bx = (W - bw) / 2, by = (H - bh) / 2, u = bw / 1600;
-        x.fillStyle = "#f4ead7"; x.fillRect(bx, by, bw, bh);
-        x.fillStyle = "#3a2a46"; x.font = "700 " + (por ? 64 : 40) * u + "px " + DY_FONT; x.textAlign = "center"; x.textBaseline = "middle";
-        x.fillText(sCev("Hikâye Kitabı"), bx + bw / 2, by + (por ? 110 : 60) * u);
-        x.font = "600 " + (por ? 44 : 28) * u + "px " + DY_FONT; x.fillText(sCev(SAYFA_DUNYA.ad), bx + bw / 2, by + (por ? 190 : 110) * u);
+        x.fillStyle = "#161229"; x.fillRect(bx, by, bw, bh);
+        x.strokeStyle = "#ffd36a"; x.lineWidth = Math.max(2, 4 * u); x.strokeRect(bx, by, bw, bh);
+        x.fillStyle = "#ffd36a"; x.font = "800 " + (por ? 60 : 38) * u + "px " + DY_FONT; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText(sCev("Hikâye Kitabı").toUpperCase(), bx + bw / 2, by + (por ? 108 : 58) * u);
+        x.fillStyle = "#fff2d6"; x.font = "700 " + (por ? 40 : 26) * u + "px " + DY_FONT; x.fillText(sCev(SAYFA_DUNYA.ad).toUpperCase(), bx + bw / 2, by + (por ? 186 : 108) * u);
         var cols = por ? 2 : 5, rows = por ? 5 : 2, gw = bw * .84, cw = gw / cols, ch = por ? cw * .6 : cw * .72, gx = bx + (bw - gw) / 2, gy = by + (por ? 250 : 150) * u;
         SAYFA.kitapHit = [];
         for (var i = 0; i < SAYFA_DUNYA.sayfa; i += 1) {
           var X = gx + (i % cols) * cw + cw * .06, Y = gy + Math.floor(i / cols) * (ch + 16 * u), w = cw * .88, h = ch, no = i + 1, var_ = SAYFA_BETIK[no], gor = SAYFA.gor[no];
-          x.fillStyle = gor ? "#fffaf0" : "#e4d8c4"; x.fillRect(X, Y, w, h); x.strokeStyle = "#231a2e"; x.lineWidth = Math.max(2, 4 * u); x.strokeRect(X, Y, w, h);
+          x.fillStyle = "#090612"; x.fillRect(X + 4 * u, Y + 4 * u, w, h);
+          x.fillStyle = gor ? "#1e1936" : "#120e22"; x.fillRect(X, Y, w, h); x.strokeStyle = gor ? "#ffd36a" : "#3a315a"; x.lineWidth = Math.max(2, 3 * u); x.strokeRect(X, Y, w, h);
           if (gor && var_) {
-            // küçük sayfa: üç panelin son kareleri
             var mini = sayfaDuzen(1600, 1000), s2 = Math.min(w / mini.PW, h / mini.PH), o2x = X + (w - mini.PW * s2) / 2, o2y = Y + (h - mini.PH * s2) / 2;
             for (var k = 0; k < 3; k += 1) { sayfaSakli(x, var_, no, k, var_.p[k].sure, mini.r[k], s2, o2x, o2y); sayfaCerceve(x, mini.r[k], s2, o2x, o2y, true); }
+            x.fillStyle = "rgba(9,6,18,.82)"; x.fillRect(X, Y + h - 26 * u, w, 26 * u);
+            x.fillStyle = "#fff2d6"; x.font = "800 " + (por ? 24 : 15) * u + "px " + DY_FONT; x.fillText(no + " · " + sCev(var_.ani.ad), X + w / 2, Y + h - 13 * u);
           } else {
-            x.fillStyle = "rgba(58,42,70,.35)"; x.font = "700 " + 36 * u + "px " + DY_FONT; x.fillText(String(no), X + w / 2, Y + h / 2);
+            x.fillStyle = "rgba(255,211,106,.35)"; x.font = "800 " + 36 * u + "px " + DY_FONT; x.fillText(String(no), X + w / 2, Y + h / 2);
           }
           SAYFA.kitapHit.push([X, Y, w, h, no]);
         }
         // anı albümü
         var ay = gy + rows * (ch + 16 * u) + (por ? 40 : 24) * u;
-        x.fillStyle = "#3a2a46"; x.font = "600 " + (por ? 40 : 26) * u + "px " + DY_FONT; x.fillText(sCev("Anı Albümü"), bx + bw / 2, ay);
+        x.fillStyle = "#ffd36a"; x.font = "800 " + (por ? 38 : 24) * u + "px " + DY_FONT; x.fillText(sCev("Anı Albümü").toUpperCase(), bx + bw / 2, ay);
         for (var j = 0; j < SAYFA_DUNYA.sayfa; j += 1) {
           var ax = bx + bw / 2 + (j - 4.5) * (por ? 130 : 90) * u, cy2 = ay + (por ? 90 : 62) * u, rr = (por ? 46 : 30) * u, b2 = SAYFA_BETIK[j + 1];
-          x.fillStyle = SAYFA.gor[j + 1] ? "#2a1d44" : "#d9ccb8"; x.beginPath(); x.arc(ax, cy2, rr, 0, 7); x.fill();
+          x.fillStyle = SAYFA.gor[j + 1] ? "#241d42" : "#120e22"; x.beginPath(); x.arc(ax, cy2, rr, 0, 7); x.fill();
+          x.strokeStyle = SAYFA.gor[j + 1] ? "#ffd36a" : "#3a315a"; x.lineWidth = Math.max(1.5, 2.5 * u); x.stroke();
           if (SAYFA.gor[j + 1] && b2) { x.save(); x.translate(ax, cy2); sayfaSimgeIc(x, b2.ani.ikon, rr * 1.2, t, true); x.restore(); }
         }
       }
@@ -1529,8 +1958,9 @@
       function sayfaAtla() {
         // ⏭: bölüm öncesinde labirente, ödülde sayfanın sonuna gider
         var T = SAYFA.T; if (!T) return;
-        SAYFA.bekle = false; SAYFA.durak = 0;
+        SAYFA.konusma = null; SAYFA.bekle = false; SAYFA.durak = 0;
         SAYFA.t0 = performance.now() - T.son * 1000;
+        if (!SAYFA.bitti) sayfaBitti();
       }
       function sayfaKitap() {
         sayfaKur(); SAYFA.kitapOn = true; SAYFA.on = true; $("ovSayfa").hidden = false; $("sayfaAtla").hidden = true; $("sayfaKart").classList.remove("on");
@@ -1550,7 +1980,7 @@
         var q = /[?&]prototip=(sayfa[0-9]+|kitap)/.exec(location.search);
         var qs = /[?&]sunum=(portre|yazisiz|cizgi|hibrit|birlesim)/.exec(location.search);
         if (qs) SAYFA.sunum = qs[1];
-        if (q) window.setTimeout(function () { if (q[1] === "kitap") { SAYFA.gor = { 1: 1, 2: 1 }; sayfaKitap(); } else sayfaBasla(+q[1].slice(5), "on"); }, 400);
+        if (q) window.setTimeout(function () { if (q[1] === "kitap") { SAYFA.gor = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }; sayfaKitap(); } else sayfaBasla(+q[1].slice(5), "on"); }, 400);
         window.setTimeout(function () {
           if (window.__kl) window.__kl.sayfa = { basla: sayfaBasla, kapat: sayfaKapat, kitap: sayfaKitap, betik: SAYFA_BETIK, git: sayfaGit, olc: function (t, n) { var c = $("sayfaCanvas"), s = performance.now(); for (var i = 0; i < n; i += 1) sayfaCiz(c, t, .016); return (performance.now() - s) / n; }, durum: function () { return { on: SAYFA.on, no: SAYFA.no, faz: SAYFA.faz, t: SAYFA.t, bitti: SAYFA.bitti, kitap: SAYFA.kitapOn, gor: Object.keys(SAYFA.gor), T: SAYFA.T, konusma: SAYFA.konusma ? SAYFA.konusma.s.id : null, bekle: SAYFA.bekle, basladi: Object.keys(SAYFA.basladi), zorla: Object.keys(SAYFA.zorla), muzik: SAYFA.muzikKey || null, yazi: dyAyar(), cila: Object.assign({}, SAYFA.cila) }; } };
         }, 0);

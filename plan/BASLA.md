@@ -16,7 +16,11 @@ Her yapay zekâ ajanı (Claude, Codex, Gemini, Copilot, Cursor…) işe **bu dos
 5. **Kanıt olmadan "bitti" yok:** Oyun kodu değiştiyse (ilk seferde `npm ci`) `python tools/build.py dist`, `python tools/build.py docs`, ilgili Playwright + Node/CJS testleri + `yapi_denetle.py` tamamen ✅. Bitmiş fazı `[x]` yap, günlüğe satır ekle, "Uygulama notları" ve "Son devir noktası"nı güncelle.
 6. **Gizlilik ve lisans:** Projede gerçek kişi adı, kişisel içerik ya da telifli müzik/görsel olmaz. Kahraman adlarını oyuncu yazar (`NM()`); yeni kütüphane/varlık lisansı `plan/KUTUPHANELER.md`'ye yazılır.
 7. Kullanıcıyla **Türkçe**, kısa konuş; token ve süre dikkatli harcanır.
-8. **Git commit standardı:** Tüm commit mesajları `<Kapsam>: <Büyük harfle başlayan net Türkçe özet>` biçiminde olmalıdır (ör. `L11: Karakter Atölyesi ve çift kanallı WebRTC P2P`, `Plan: Tasarım sistemi ve faz kilidi güncellendi`). Sondaki nokta kullanılmaz; İngilizce, küçük harfli özet veya ASCII Türkçe karakter (`s/c/g/o/u/i`) ile commit atılmaz.
+8. **Git commit standardı ve GitHub katkı kimliği:**
+   - Tüm commit mesajları `<Kapsam>: <Büyük harfle başlayan net Türkçe özet>` biçiminde olmalıdır (ör. `L11: Karakter Atölyesi ve çift kanallı WebRTC P2P`, `Plan: Tasarım sistemi ve faz kilidi güncellendi`). Sondaki nokta kullanılmaz; İngilizce, küçük harfli özet veya ASCII Türkçe karakter (`s/c/g/o/u/i`) ile commit atılmaz.
+   - Commit'leri `aligok-developer` GitHub profiline bağlamak için doğrulanmış no-reply e-postasını kullan: `176768828+aligok-developer@users.noreply.github.com`.
+   - Commit oluşturmadan önce `git config --local user.name "aligok-developer"` ve `git config --local user.email "176768828+aligok-developer@users.noreply.github.com"` ayarla; `git var GIT_AUTHOR_IDENT` ve `git var GIT_COMMITTER_IDENT` ile doğrula. `devhub@local` görünüyorsa commit etme (`GIT_AUTHOR_EMAIL` / `GIT_COMMITTER_EMAIL` ortam değişkenleri eziyor olabilir).
+   - Kullanıcı açıkça istemedikçe geçmişi yeniden yazma, force-push yapma veya mevcut yorumları silme/değiştirme.
 
 ## 3. Ajan devir ve yarım kalan işi devralma protokolü (Multi-Agent Handoff)
 Bir yapay zekâ ajanı (veya model sürümü) yanıtı yarım bıraksa ya da kotaya/oturuma takılsa bile bir sonraki ajan tam kaldığı yerden devam edebilmelidir:
