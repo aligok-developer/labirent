@@ -20,7 +20,7 @@
       var DY_UNLU = /[aeıioöuüâîûAEIİOÖUÜ]/;
       function dyAyar() {
         var h = store.yaziHiz in DY_HIZ ? store.yaziHiz : "orta", b = [1, 1.5, 2].indexOf(store.yaziBoy) >= 0 ? store.yaziBoy : 1;
-        return { hiz: h, ms: DY_HIZ[h], oku: DY_OKU[h], boy: b, oto: !!store.yaziOto };
+        return { hiz: h, ms: DY_HIZ[h], oku: DY_OKU[h], boy: b };
       }
       // işaretli metni parçala: [{c, ef, w}] (w = kelime sırası); işaretler görünmez
       var DY_CACHE = {};

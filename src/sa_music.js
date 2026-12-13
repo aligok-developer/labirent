@@ -253,19 +253,26 @@
               var fr2 = ph - Math.floor(ph);
               var v = (fr2 < .25 ? .8 : -.8);
               lp += .24 * (v - lp); v = lp;
-            } else { // pulse25 + sıcak SNES alçak geçiren filtre + ince vibrato
-              env = (t < .006 ? t / .006 : (t < noteDur ? .72 + .28 * Math.exp(-t * 7) : Math.max(0, .72 * (1 - (t - noteDur) / .055))));
-              var vib = t > .12 ? Math.sin((t - .12) * 34) * .0045 : 0;
+            } else { // pulse25 + çift detune SNES koro sıcaklığı + alçak geçiren filtre + ince vibrato
+              env = (t < .006 ? t / .006 : (t < noteDur ? .72 + .28 * Math.exp(-t * 7) : Math.max(0, .72 * (1 - (t - noteDur) / .06))));
+              var vib = t > .11 ? Math.sin((t - .11) * 34) * .0048 : 0;
               ph += freq * (1 + vib) / sr;
-              var fr3 = ph - Math.floor(ph);
-              var v = (fr3 < .25 ? 1 : -1) * .85 + Math.sin(ph * 6.283185) * .25;
-              lp += .28 * (v - lp); v = lp;
+              var fr3 = ph - Math.floor(ph), ph2 = ph * 1.0032, fr4 = ph2 - Math.floor(ph2);
+              var v = ((fr3 < .25 ? 1 : -1) + (fr4 < .25 ? .7 : -.7)) * .48 + Math.sin(ph * 6.283185) * .28;
+              lp += .26 * (v - lp); v = lp;
             }
             var s = v * env * vol;
             L[s0 + i] += s * pL; R[s0 + i] += s * pR;
           }
         }
-        sc.lead.forEach(function (nt) { addVoice(nt[0], nt[1], nt[2], .22 * (nt[3] || 1), sc.leadWave, -.12); });
+        sc.lead.forEach(function (nt) {
+          addVoice(nt[0], nt[1], nt[2], .21 * (nt[3] || 1), sc.leadWave, -.14);
+          // 5–8. ölçülerde Koji Kondo / Toby Fox tarzı sıcak karşı-melodi (3'lü/oktav armonisi)
+          if (nt[0] >= 64) {
+            var harm = key === "hk_gizem" ? nt[1] - 12 : (nt[0] % 8 === 0 ? nt[1] - 4 : nt[1] - 3);
+            addVoice(nt[0], harm, nt[2], .095 * (nt[3] || 1), sc.leadWave === "celesta" ? "celesta" : "pad", .24);
+          }
+        });
         sc.bass.forEach(function (nt) { addVoice(nt[0], nt[1], nt[2], .24, "tri", 0); });
         // 2) Sıcak akor pedi + 16'lık yıldız arpeji
         sc.chords.forEach(function (ch, bar) {
@@ -312,8 +319,20 @@
             if (bar2 === 7) { addSnare(o + 13, .75); addSnare(o + 14, .9); addSnare(o + 15, 1.05); }
           }
         }
+        // 4) Konser salonu / masalsı stereo yankı (döngü etrafında pürüzsüz sarılır, tık yok!)
+        var taps = [[Math.round(.175 * sr), .16], [Math.round(.33 * sr), .1], [Math.round(.49 * sr), .06]];
+        var wL = new Float32Array(len), wR = new Float32Array(len);
+        for (var k0 = 0; k0 < len; k0 += 1) { wL[k0] = L[k0]; wR[k0] = R[k0]; }
+        taps.forEach(function (tp, ti) {
+          var d = tp[0], g = tp[1] * (sc.drums ? .75 : 1.25);
+          for (var i2 = 0; i2 < len; i2 += 1) {
+            var src = (i2 - d + len) % len;
+            L[i2] += (ti % 2 ? wR[src] : wL[src]) * g;
+            R[i2] += (ti % 2 ? wL[src] : wR[src]) * g;
+          }
+        });
         // Yumuşak doygunluk (clip önleme, sıcak analog tını)
-        for (var k = 0; k < len; k += 1) { L[k] = Math.tanh(L[k] * 1.05); R[k] = Math.tanh(R[k] * 1.05); }
+        for (var k = 0; k < len; k += 1) { L[k] = Math.tanh(L[k] * 1.02); R[k] = Math.tanh(R[k] * 1.02); }
         var buf = c.createBuffer(2, len, sr);
         buf.getChannelData(0).set(L); buf.getChannelData(1).set(R);
         MUS.cache[key] = buf;

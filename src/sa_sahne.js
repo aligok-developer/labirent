@@ -96,13 +96,13 @@
             }
           },
           soz: [
-            { t: 5.45, kim: "gunes", tr: "Bak! Gökyüzü bu gece bizim anı yıldızlarımızla yanıyor!", d: 2.5 },
-            { t: 8.4, kim: "bulut", tr: "Hepsini haritaya işledim. Bir tek şu köşe… hâlâ boş.", d: 2.4 },
-            { t: 11.05, kim: "gunes", tr: "İlk tökezleyip zıpladığım gecenin yıldızı da orada mı?", d: 2.6 },
-            { t: 13.9, kim: "bulut", tr: "Onu en parlak yere çizdim. Unutulmazdı.", d: 2.0 },
-            { t: 20.3, kim: "golge", tr: "…benim yıldızım… söndü… kimse bakmadı…", d: 2.1, fisilti: true },
-            { t: 25.2, kim: "gunes", tr: "Yıldızları çalıyor! Peşinden!", d: 1.5 },
-            { t: 27.25, kim: "bulut", tr: "Dur, o hayalet örtüsünün altında— of, yine önden daldın!", d: 1.4 }
+            { t: 5.45, kim: "gunes", tr: "Bak! Gökyüzündeki her anı yıldızı hâlâ bizimle parlıyor!", d: 2.5 },
+            { t: 8.4, kim: "bulut", tr: "Hepsini haritaya işledim. Bir tek şu sağ köşe… sanki silinmiş.", d: 2.4 },
+            { t: 11.05, kim: "gunes", tr: "İlk tökezleyip kahkahaya boğulduğumuz gecenin yıldızı da orada mı?", d: 2.6 },
+            { t: 13.9, kim: "bulut", tr: "Onu en yüksek yere astım. Kimse unutsun istemedim.", d: 2.0 },
+            { t: 20.3, kim: "golge", tr: "…sıcak… benim yıldızım söndü… kimse bakmadı…", d: 2.1, fisilti: true },
+            { t: 25.2, kim: "gunes", tr: "Hey! Yıldızları göğsüne saklayıp kaçıyor— peşinden!", d: 1.5 },
+            { t: 27.25, kim: "bulut", tr: "Bekle, o hayalet örtüsünün altından ışık sızıyor— of, yine uçtun!", d: 1.4 }
           ],
           olay: [{ t: 22.2, tur: "patlama" }, { t: 26.8, tur: "toz", kim: "gunes" }, { t: 31.05, tur: "toz", kim: "bulut" }]
         }
