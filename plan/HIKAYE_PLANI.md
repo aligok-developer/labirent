@@ -337,3 +337,11 @@ Seslendirme olmadan sahnenin bütün duygusu ve ritmi görsel dilden okunur:
 3. **İniş tozu ve ezilme:** Koşup duran, zıplayıp inen kahramanlarda ve düşen/zıplayan Mürekkep'te ayak altında toz bulutu + kısa fren/iniş ezilmesi.
 4. **Atmosfer:** Panel içine sıcak ışık huzmeleri, ışıkta süzülen deterministik toz zerreleri ve kenar gölgesi (vinyet) ile derinlik.
 5. **Dikenli bağırma balonu:** `ton: "telas"` konuşmalarında `dyKenar(..., diken)` ile patlama/bağırma kenarı ve buna uyumlu yarım ton gölge.
+
+## 14. Diyalog ve anlatı kalite standardı (her yaş için derinlik)
+Kullanıcı geri bildirimi (13 Aralık): *"Küçük büyük yetişkin fark etmeksizin içine çekmeli, meraklandırmalı ve heyecanlandırmalı."*
+1. **Çift katmanlı anlatım:** Çocuklar fiziksel komedi, Mürekkep'in telaşı ve Gölge'nin yaramaz taklitlerine güler; yetişkinler alt metindeki gizemi (Mürekkep neyi saklıyor, Gölge neden başkalarının sıcak sözlerini çalıyor?) ve iki kahramanın arasındaki ince dostluğu hisseder.
+2. **Düz görev metni yasak:** "On anı kayboldu, hepsini bulun" gibi kuru yönlendirme yerine her satır karakterin **kişiliğini, zaafını veya gizemini** taşır (Mürekkep'in kusursuzluk takıntısı ve silgi refleksi, Bulut'un kuru esprisi ve tedbiri, Güneş'in kıvılcımlı sabırsızlığı, Gölge'nin yarım ama dokunaklı fısıltıları).
+3. **Soru bırak, hemen açıklama:** Her sayfa (özellikle 3. ödül paneli) küçük bir gizem kancasıyla kapanır — oyuncu bir sonraki sayfada ne olacağını merak eder.
+4. **Görsel ritimle bütünleşik metin:** Sayfa repliklerinde `sa_diyalog.js` metin efektleri (`*vurgu*`, `~dalga~`, `^titreme^`) dozunda kullanılarak ton, gerilim ve fısıltı görsel olarak hissedilir; sabit kahraman adı geçmez (oyuncunun verdiği adlara uyumlu).
+5. **Doğal İngilizce:** `dil_en.json` çevirileri kelime kelime değil, aynı mizah ve gizem tonunu koruyan doğal İngilizce deyimlerle yazılır.
