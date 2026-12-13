@@ -40,9 +40,9 @@
                 sx: [[0, .85], [4.25, .85], [4.32, 1.4], [4.5, .94], [4.62, 1]], sy: [[0, 1.25], [4.25, 1.25], [4.32, .55], [4.5, 1.08], [4.62, 1]],
                 ifade: [[0, "saskin"], [4.3, "telas"]], bak: [[0, 0], [4.7, -.7], [5.5, .7]], poz: [[0, ""], [4.6, "kollar"], [5.3, ""]] },
               olay: [{ t: 4.27, tur: "sicra", x: 497, y: 505 }],
-              soz: [{ t: 1.2, d: 1.4, kim: "gunes", id: "s1_1_1", tr: "*Aha!* Gökyüzünden düşen ilk anı yıldızı… işte burada!" },
-                { t: 2.7, d: 1.3, kim: "bulut", id: "s1_1_2", tr: "İki saniye dur, kafamda çiziyorum. Kapı *fazla* sessiz…" },
-                { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "^DURUN!^ Yıldız Atlasım daha kurumadı— *buraya nasıl girdiniz?!*", ton: "telas" }]
+              soz: [{ t: 1.2, d: 1.4, kim: "gunes", id: "s1_1_1", tr: "*Aha!* Gökyüzünden düşen ilk anı yıldızı… hâlâ sıcacık!" },
+                { t: 2.7, d: 1.3, kim: "bulut", id: "s1_1_2", tr: "Bir saniye— şu kemere bak. Tam *on* yıldız yuvası… hepsi bomboş." },
+                { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "^DURUN!^ Yıldız Atlasım daha kurumadı— *sayfamın içine nasıl düştünüz?!*", ton: "telas" }]
             },
             // P2 görev: Mürekkep görevi verir ve listesini havaya çizer; İsimsiz (hayalet örtülü soluk yıldız) gelip anı yıldızını yutar, örtünün altından yıldız ışığı parlar
             { muzik: "hk_gorev", sure: 9.6, kamera: { x: [[0, 500], [4.6, 560], [7.4, 520]], y: 330, z: [[0, 1.14], [4.6, 1.04], [7.6, 1.1]] },
@@ -60,12 +60,12 @@
                 kol: [[0, 0], [5.25, 0], [5.4, 1], [5.8, 1], [5.95, 0]], kolA: [[0, 0], [5.4, 0], [5.6, .75, "o"], [5.8, .3]], egil: [[0, 0], [5.8, 0], [5.9, -.18], [6.1, 0]], arka: 7.05 },
               ani: { x: [[0, 735], [5.35, 735], [5.75, 790, "i"]], y: [[0, 232], [5.35, 232], [5.75, 440, "i"]], a: [[0, 1], [5.72, 1], [5.78, 0]] },
               olay: [{ t: 4.25, tur: "muzik", key: "hk_gizem" }, { t: 5.75, tur: "yut", x: 790, y: 445 }, { t: 6, tur: "kikir", x: 790, y: 420 }, { t: 7.7, tur: "muzik", key: "hk_gorev" }],
-              soz: [{ t: .3, d: 1.6, kim: "murekkep", id: "s1_2_1", tr: "Ben *Mürekkep*. Göğün Yıldız Atlasını ben çizerim— siz sayfayı bozdunuz!" },
-                { t: 2.1, d: 1.7, kim: "murekkep", id: "s1_2_2", tr: "Şenliğin *on* anı yıldızı düştü. Eksik gökyüzü bırakmam— bulun onları!" },
-                { t: 4, d: 1.2, kim: "gunes", id: "s1_2_3", tr: "On yıldız, koca bir labirent? *Harika!* Üç… iki… bir—" },
-                { t: 5.9, d: 1, kim: "murekkep", id: "s1_2_4", tr: "^NE?!^ Bir *hayalet* yıldızımı yuttu— dur, örtünün altı parladı mı?!", ton: "telas" },
-                { t: 6.95, d: .7, kim: "golge", id: "s1_2_5", tr: "~…çok parlak… benim de olsun…~", ton: "fisilti" },
-                { t: 7.75, d: 1.7, kim: "bulut", id: "s1_2_6", tr: "Yıldız izi labirente sızdı. Sen *ışığı* tut— ben haritayı açıyorum." }]
+              soz: [{ t: .3, d: 1.6, kim: "murekkep", id: "s1_2_1", tr: "Ben *Mürekkep*. Göğün Yıldız Atlasını ben çizerim— çizgimden tek toz taşmaz!" },
+                { t: 2.1, d: 1.7, kim: "murekkep", id: "s1_2_2", tr: "Şenliğin *on* anı yıldızı koptu. Eksik gökyüzü benim ayıbımdır— bulun onları!" },
+                { t: 4, d: 1.2, kim: "gunes", id: "s1_2_3", tr: "On kayıp yıldız, kocaman bir tapınak? *Harika!* Üç… iki… bir—" },
+                { t: 5.9, d: 1, kim: "murekkep", id: "s1_2_4", tr: "^NE?!^ Bir *hayalet* yıldızımı yuttu— dur, örtünün içi mi parladı?!", ton: "telas" },
+                { t: 6.95, d: .7, kim: "golge", id: "s1_2_5", tr: "~…çok sıcak… bir saniye daha… benim de olsun…~", ton: "fisilti" },
+                { t: 7.75, d: 1.7, kim: "bulut", id: "s1_2_6", tr: "Korkmuyor… sadece ısınıyor. Sen *ışığı* tut— yıldız izi labirente aktı!" }]
             },
             // P3 ödül: yıldız döner; Mürekkep tik çizer; İsimsiz sütunun arkasından tiki mor ve eğri taklit eder
             { muzik: "hk_zafer", sure: 8.4, kamera: { x: [[0, 520], [3.2, 600], [6.6, 560]], y: 375, z: [[0, 1], [3.2, 1.08], [6.6, 1.03]] },
@@ -81,11 +81,11 @@
                 kol: [[0, 0], [3.5, 0], [3.65, 1], [4.4, 1], [4.55, 0]], kolA: [[0, 0], [3.65, .5], [3.9, .9], [4.1, .5], [4.3, .7]],
                 ifade: [[0, "merak"], [3.6, "sevinc"], [4.9, "merak"], [6, "mahcup"]], bak: [[0, -1]], egil: [[0, 0], [3.4, .15], [4.4, 0]], parla: [[0, 0]] },
               olay: [{ t: 1.2, tur: "parilti", x: 676, y: 444 }],
-              soz: [{ t: 1.3, d: 1, kim: "gunes", id: "s1_3_1", tr: "İlk anı yıldızı *geri* yandı! Gördün mü, hiç de zor değilmiş!" },
-                { t: 2.3, d: 1.9, kim: "murekkep", id: "s1_3_2", tr: "Bir yıldız tamam, dokuz kaldı. Parlak, düzenli… *neredeyse* kusursuz." },
-                { t: 4.35, d: .9, kim: "golge", id: "s1_3_3", tr: "~…sönük olanları… sevmezsin…~", ton: "fisilti" },
-                { t: 5.4, d: 1.3, kim: "bulut", id: "s1_3_4", tr: "Bekle… o hayaletin örtüsünün altından *yıldız ucu* mu çıktı?!" },
-                { t: 6.85, d: 1.2, kim: "murekkep", id: "s1_3_5", tr: "^Saçmalık!^ O sadece eski bir leke! …^Öyle değil mi?!^", ton: "telas" }]
+              soz: [{ t: 1.3, d: 1, kim: "gunes", id: "s1_3_1", tr: "İlk anı yıldızı *geri* yandı! Gördün mü, o kadar da zor değilmiş!" },
+                { t: 2.3, d: 1.9, kim: "murekkep", id: "s1_3_2", tr: "Bir yıldız tamam, dokuz kaldı. Parlak, kusursuz… *lekesiz* bir gökyüzü." },
+                { t: 4.35, d: .9, kim: "golge", id: "s1_3_3", tr: "~…sönük olanları… hep silersin…~", ton: "fisilti" },
+                { t: 5.4, d: 1.3, kim: "bulut", id: "s1_3_4", tr: "Dur… o hayaletin örtüsünün altından *kırık bir yıldız ucu* mu çıktı?!" },
+                { t: 6.85, d: 1.2, kim: "murekkep", id: "s1_3_5", tr: "^Saçmalık!^ O sadece eski bir mürekkep lekesi! …^Hemen sonraki odaya!^", ton: "telas" }]
             }
           ]
         },
@@ -134,7 +134,7 @@
                 { t: 1.2, d: .9, kim: "yanki", id: "s2_3_2", tr: "~…merhaba… merhaba…~", ton: "fisilti", x: 480, y: 215 },
                 { t: 3, d: 1, kim: "golge", id: "s2_3_3", tr: "~…mer… ha… ba…~", ton: "fisilti" },
                 { t: 4.3, d: 1.4, kim: "gunes", id: "s2_3_4", tr: "Dur… yankı çoktan bitti. Az önce *o* bize merhaba dedi!" },
-                { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "^Hayır, hayır!^ Hayaletler konuşmaz! Bunu atlastan… ^hemen sileyim!^", ton: "telas" }]
+                { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "^Hayır, hayır!^ Hayaletler sesini hatırlamaz! Bunu atlastan… ^hemen sileyim!^", ton: "telas" }]
             }
           ]
         }
@@ -226,6 +226,19 @@
             x.fillStyle = tg; x.fillRect(mx - 170, 115, 340, 340);
           });
           sayfaKapi(x, 500, 520, 156, 206, t);
+          // Tapınak kemerinde oyulmuş 10 Anı Yıldızı yuvası (bölüm ödülünde ilk yıldız geri yanar!)
+          var yanan = SAYFA.faz === "son" && t > 1.2 ? 1 : 0;
+          for (var si = 0; si < 10; si += 1) {
+            var sa = Math.PI + .22 + si * (Math.PI - .44) / 9, sx2 = 500 + Math.cos(sa) * 116, sy2 = 342 + Math.sin(sa) * 94, doluS = si < yanan;
+            x.save(); x.translate(sx2, sy2);
+            if (doluS) {
+              var sg3 = x.createRadialGradient(0, 0, 1, 0, 0, 18); sg3.addColorStop(0, "rgba(255,220,115,.65)"); sg3.addColorStop(1, "rgba(255,200,80,0)");
+              x.fillStyle = sg3; x.beginPath(); x.arc(0, 0, 18, 0, 7); x.fill();
+            }
+            x.fillStyle = doluS ? "#ffe074" : "rgba(24,16,38,.72)"; x.strokeStyle = doluS ? "#fff6cc" : "rgba(255,214,140,.28)"; x.lineWidth = 1.4;
+            x.beginPath(); for (var sp = 0; sp < 10; sp += 1) { var ang = sp * Math.PI / 5 - Math.PI / 2, rr = sp % 2 ? 3.2 : 7.5; if (sp) x.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); else x.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); } x.closePath();
+            x.fill(); x.stroke(); x.restore();
+          }
           sayfaSutun(x, 300, 250, 520, 54, "#a98974"); sayfaSutun(x, 700, 250, 520, 54, "#a98974");
           sayfaMesale(x, 300, 300, t, 1.08); sayfaMesale(x, 700, 300, t, 1.08);
           sayfaSarmasik(x, 190, 250, 6, t); sayfaSarmasik(x, 812, 250, 5, t + 2);
@@ -844,21 +857,20 @@
           if (sat) break;
           sayac += 1;
         }
-        // ▼ Zıplayan Nintendo ilerleme oku + oyuncu kontrollü ipucu
+        // ▼ Zıplayan Nintendo ilerleme oku + zarif otomatik akış çizgisi (tıkla anında geç, tıklamazsan akıcı devam et)
         if (n >= Pm.length) {
           var bo = sinemaReduced ? 0 : Math.abs(Math.sin(now * 5.5)) * 6 * u;
           var ix = sagPortre ? (bx + pad + 12 * u) : (bx + bw - pad - 12 * u), iy = by + bh - pad * .85;
           x.fillStyle = "#ffd36a"; x.strokeStyle = "#140e24"; x.lineWidth = 2.2;
           x.beginPath(); x.moveTo(ix - 8 * u, iy - 5 * u + bo); x.lineTo(ix + 8 * u, iy - 5 * u + bo); x.lineTo(ix, iy + 6 * u + bo); x.closePath(); x.fill(); x.stroke();
-          if (!A.oto && !por) {
-            x.font = "700 " + Math.round(12 * u) + "px " + DY_FONT; x.fillStyle = "rgba(255,235,195,.68)";
-            x.textAlign = sagPortre ? "left" : "right"; x.textBaseline = "middle";
-            x.fillText(sCev("Devam: Boşluk / Tık"), sagPortre ? ix + 16 * u : ix - 16 * u, iy + 1);
-          }
+          var okuMs = Math.max(1500, dyDuz(metin).length / A.oku * 1000);
+          var prog = k0.tamam ? Math.min(1, Math.max(0, (performance.now() - k0.tamam) / okuMs)) : 0;
+          x.fillStyle = "rgba(255,211,106,.22)"; x.fillRect(bx + rr, by + bh - 5, (bw - rr * 2), 2.5);
+          x.fillStyle = "#ffd36a"; x.fillRect(bx + rr, by + bh - 5, (bw - rr * 2) * prog, 2.5);
         }
         x.restore();
       }
-      // ---- konuşma akışı (L18.2d + Nintendo oyuncu kontrollü ritim): satır yazılırken ve oyuncu ilerletene dek (veya Oto modda okuma süresince) sahne yaşar ----
+      // ---- konuşma akışı: tıklama/Boşluk her an anında ilerletir; tıklanmazsa okuma süresi dolunca kendiliğinden akar ----
       function sayfaKonusma(pi, P, t) {
         (P.soz || []).forEach(function (s, i) {
           s._id = SAYFA.no + "_" + pi + "_" + i;
@@ -879,8 +891,7 @@
         if (!k || !P.soz || P.soz.indexOf(k.s) < 0 || SAYFA.zorla[k.s._id] || t < k.s.t + k.s.d) { SAYFA.bekle = false; return; }
         var Pm = dyParca(sCev(k.s.tr)), simdi = performance.now();
         var yazildi = k.tamam || (simdi - k.bas >= dyBitisMs(Pm, A.ms) ? (k.tamam = simdi) : 0);
-        if (!A.oto) { SAYFA.bekle = true; return; }
-        var okuMs = Math.max(900, dyDuz(sCev(k.s.tr)).length / A.oku * 1000);
+        var okuMs = Math.max(1500, dyDuz(sCev(k.s.tr)).length / A.oku * 1000);
         SAYFA.bekle = !(yazildi && simdi - yazildi >= okuMs);
         if (!SAYFA.bekle) SAYFA.zorla[k.s._id] = 1;
       }
@@ -945,6 +956,18 @@
         sayfaAtmosfer(x, B.dekor, t);
         (P.simge || []).forEach(function (s) { sayfaSimge(x, null, s.kim === "kapi" ? { x: s.x, y: s.y } : pos[s.kim], t, s); if (canli && t >= s.t && !SAYFA.olay["s" + SAYFA.faz + pi + s.t]) { SAYFA.olay["s" + SAYFA.faz + pi + s.t] = 1; sayfaSes("pop"); } });
         sayfaVinyet(x, B.dekor, X0, Y0, RW, RH);
+        // İsimsiz sahnedeyken dramatik mor-gece ışık kararması (altın yıldız ışığını öne çıkarır!)
+        if (P.golge && canli) {
+          var gAl = sIz(P.golge.a, t);
+          if (gAl > .15) {
+            x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
+            var gxS = m.e + sIz(P.golge.x, t) * m.a, gyS = m.f + (sIz(P.golge.y, t) - 45) * m.a;
+            var ng = x.createRadialGradient(gxS, gyS, Math.min(RW, RH) * .12, gxS, gyS, Math.max(RW, RH) * .78);
+            ng.addColorStop(0, "rgba(18,8,38,0)"); ng.addColorStop(1, "rgba(10,5,26," + (gAl * .34).toFixed(2) + ")");
+            x.fillStyle = ng; x.fillRect(X0, Y0, RW, RH);
+            x.restore();
+          }
+        }
         if (durum === "acil") { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "rgba(20,14,34," + (1 - SAYFA.acil) + ")"; x.fillRect(X0, Y0, RW, RH); }
         x.restore();
         // çerçeveden taşan Mürekkep, duygu simgeleri ve balonlar kırpılmadan çizilir (çizgi roman dilinin oyunu)
@@ -1051,7 +1074,7 @@
           SAYFA.acil = sKis((t - T.ac) / (T.g - T.ac));
           if (t >= T.ac && !SAYFA.olay.muhur) { SAYFA.olay.muhur = 1; sayfaSes("ani"); for (var j = 0; j < 30; j += 1) { var r2 = R[2], an = Math.random() * 7; SAYFA.muhurFx = SAYFA.muhurFx || []; SAYFA.muhurFx.push({ x: r2[0] + r2[2] / 2, y: r2[1] + r2[3] / 2, vx: Math.cos(an) * (120 + Math.random() * 260), vy: Math.sin(an) * (80 + Math.random() * 160), t: 0 }); } }
           if (t < T.g) view = tam; else if (t < T.p3) view = sayfaKarisik(tam, foc(2), mv((t - T.g) / (T.p3 - T.g))); else if (t < T.cik) view = foc(2); else view = sayfaKarisik(foc(2), tam, mv((t - T.cik) / (T.son - T.cik)));
-          aktif = t >= T.g ? 2 : -1; if (t < T.g) lt[2] = 0;
+          aktif = (t >= T.g && t < T.cik) ? 2 : -1; if (t < T.g) lt[2] = 0;
           if (t < .45) mazeU = 1 + (1 - t / .45) * 0 - 0, SAYFA.mazeOut = 1 - t / .45; else SAYFA.mazeOut = 0;
         } else {
           lt = [t - T.p1, t - T.p2, t - T.p3]; durum[2] = "";
@@ -1174,22 +1197,19 @@
         var ov = document.createElement("div");
         ov.id = "ovSayfa"; ov.hidden = true; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Hikâye sayfası");
         ov.innerHTML = '<canvas id="sayfaCanvas" aria-hidden="true"></canvas><p id="sayfaSr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>' +
-          '<div class="sayfa-ust"><button id="sayfaBoy" class="btn" type="button"></button><button id="sayfaHiz" class="btn" type="button"></button><button id="sayfaOto" class="btn" type="button"></button><button id="sayfaAtla" class="btn" type="button">Atla ⏭</button></div>' +
+          '<div class="sayfa-ust"><button id="sayfaBoy" class="btn" type="button"></button><button id="sayfaHiz" class="btn" type="button"></button><button id="sayfaAtla" class="btn" type="button">Atla ⏭</button></div>' +
           '<div class="sayfa-kart" id="sayfaKart"><small id="sayfaKartUst"></small><span id="sayfaKartAd"></span></div>' +
           '<div class="sayfa-alt" id="sayfaAlt"></div>';
         document.body.appendChild(ov);
         $("sayfaAtla").addEventListener("click", sayfaAtla);
-        // yazı ayarları (XAG 104: boyut %200'e kadar; yazma hızı yavaş/orta/hızlı; oyuncu kontrollü / otomatik)
+        // yazı ayarları (XAG 104: boyut %200'e kadar; yazma hızı yavaş/orta/hızlı)
         var yaziYaz = function () {
           var A = dyAyar(), hz = { yavas: "Yavaş", orta: "Orta", hizli: "Hızlı" }[A.hiz];
           $("sayfaBoy").textContent = "Aa " + Math.round(A.boy * 100) + "%"; $("sayfaBoy").setAttribute("aria-label", sCev("Yazı boyutu") + " " + Math.round(A.boy * 100) + "%");
           $("sayfaHiz").textContent = "✎ " + sCev(hz); $("sayfaHiz").setAttribute("aria-label", sCev("Yazma hızı") + ": " + sCev(hz));
-          $("sayfaOto").textContent = A.oto ? ("▶ " + sCev("Oto")) : ("⏸ " + sCev("Elle"));
-          $("sayfaOto").setAttribute("aria-label", A.oto ? sCev("Otomatik ilerleme açık") : sCev("Elle ilerleme açık"));
         };
         $("sayfaBoy").addEventListener("click", function () { var b = dyAyar().boy; store.yaziBoy = b === 1 ? 1.5 : b === 1.5 ? 2 : 1; try { saveStore(); } catch (e) {} yaziYaz(); });
         $("sayfaHiz").addEventListener("click", function () { var h = dyAyar().hiz; store.yaziHiz = h === "orta" ? "hizli" : h === "hizli" ? "yavas" : "orta"; try { saveStore(); } catch (e) {} yaziYaz(); });
-        $("sayfaOto").addEventListener("click", function () { store.yaziOto = !store.yaziOto; try { saveStore(); } catch (e) {} yaziYaz(); if (store.yaziOto) SAYFA.bekle = false; });
         yaziYaz();
         function sayfaIleri() {
           var T = SAYFA.T; if (!T) return;
@@ -1251,7 +1271,7 @@
         var dt = SAYFA.last ? Math.min(.05, (now - SAYFA.last) / 1000) : .016;
         // konuşma sürerken (ses henüz bitmediyse) ya da büyük vuruş duraklamasında (hit-stop) sayfa zamanı kısa süre durur
         if (SAYFA.durak > 0 && SAYFA.last && !sinemaReduced) { SAYFA.t0 += now - SAYFA.last; SAYFA.durak = Math.max(0, SAYFA.durak - dt); }
-        else if (SAYFA.bekle && SAYFA.last) { SAYFA.t0 += now - SAYFA.last; SAYFA.bekleS += dt; if (dyAyar().oto && SAYFA.bekleS > 25) SAYFA.bekle = false; } else SAYFA.bekleS = 0;
+        else if (SAYFA.bekle && SAYFA.last) { SAYFA.t0 += now - SAYFA.last; SAYFA.bekleS += dt; if (SAYFA.bekleS > 25) SAYFA.bekle = false; } else SAYFA.bekleS = 0;
         SAYFA.last = now;
         if (SAYFA.kitapOn) { try { sayfaKitapCiz(c); } catch (e) { if (window.console) console.warn("kitap", e); } SAYFA.raf = window.requestAnimationFrame(sayfaDongu); return; }
         var T = sayfaZaman(SAYFA_BETIK[SAYFA.no]), t = Math.min(T.son, (now - SAYFA.t0) / 1000); SAYFA.t = t; SAYFA.T = T;
