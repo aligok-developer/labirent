@@ -103,6 +103,7 @@
           else if (tur === "sasir") { p(280, 740, .09, "sawtooth", .055, 0); p(740, 520, .08, "triangle", .05, .085); }
           else if (tur === "yildiz") { p(784, 784, .08, "sine", .05, 0); p(988, 988, .08, "sine", .052, .055); p(1175, 1175, .09, "sine", .055, .11); p(1568, 1568, .18, "sine", .06, .165); }
           else if (tur === "sayfa") { p(240, 420, .09, "sine", .038, 0); p(420, 310, .1, "triangle", .03, .06); }
+          else if (tur === "korku") { p(110, 52, .32, "sawtooth", .09, 0); p(680, 940, .11, "square", .045, .02); p(940, 410, .18, "sawtooth", .05, .11); }
         } catch (e) {}
       }
       // karakter rengi: atölye tasarımı varsayılandan farklıysa tasarımın en canlı rengi, yoksa karakterin kimlik rengi
@@ -125,7 +126,7 @@
       }
       function dyAd(kim) {
         if (kim === "gunes" || kim === "bulut") return NM(kim);
-        return sCev(kim === "murekkep" ? "Mürekkep" : kim === "golge" ? "İsimsiz" : "Yankı");
+        return sCev(kim === "murekkep" ? "Mürekkep" : kim === "golge" ? "Kül" : "Yankı");
       }
       function dyKoyu(hex) { var d = dyDoygun(hex), m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return true; var n = parseInt(m[1], 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) < 150 || d < 0; }
 

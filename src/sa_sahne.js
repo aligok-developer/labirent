@@ -62,7 +62,7 @@
       var SAHNE_BETIK = {
         acilis: {
           sure: 37,
-          baslik: [[1.2, 5.2, "İsimsiz Yıldız", "buyuk"], [33.4, 36.6, "1. Bölüm", "kucuk"]],
+          baslik: [[1.2, 5.2, "KÜL", "buyuk"], [33.4, 36.6, "1. Bölüm", "kucuk"]],
           kamera: {
             x: [[0, 800], [6, 800], [12, 800], [17, 860], [19.5, 1010, "o"], [22.2, 1060], [23, 960, "o"], [25, 820], [27.6, 900], [28.6, 820], [31, 820], [36, 980]],
             y: [[0, 230], [6.2, 590], [12, 610], [17, 600], [22, 560], [25, 610], [31, 610], [36, 520]],
@@ -96,13 +96,13 @@
             }
           },
           soz: [
-            { t: 5.45, kim: "gunes", tr: "Bak! Gökyüzündeki her anı yıldızı hâlâ bizimle parlıyor!", d: 2.5 },
-            { t: 8.4, kim: "bulut", tr: "Hepsini haritaya işledim. Bir tek şu sağ köşe… sanki silinmiş.", d: 2.4 },
-            { t: 11.05, kim: "gunes", tr: "İlk tökezleyip kahkahaya boğulduğumuz gecenin yıldızı da orada mı?", d: 2.6 },
-            { t: 13.9, kim: "bulut", tr: "Onu en yüksek yere astım. Kimse unutsun istemedim.", d: 2.0 },
-            { t: 20.3, kim: "golge", tr: "…sıcak… benim yıldızım söndü… kimse bakmadı…", d: 2.1, fisilti: true },
-            { t: 25.2, kim: "gunes", tr: "Hey! Yıldızları göğsüne saklayıp kaçıyor— peşinden!", d: 1.5 },
-            { t: 27.25, kim: "bulut", tr: "Bekle, o hayalet örtüsünün altından ışık sızıyor— of, yine uçtun!", d: 1.4 }
+            { t: 5.45, kim: "gunes", tr: "Bak! Bu gece gökyüzündeki bütün anı korları alev gibi yanıyor!", d: 2.5 },
+            { t: 8.4, kim: "bulut", tr: "Hepsini işaretledim. Bir tek şu sağ köşe… tamamen karanlık.", d: 2.4 },
+            { t: 11.05, kim: "gunes", tr: "İlk tökezleyip kahkahaya boğulduğumuz gecenin kıvılcımı da orada mı?", d: 2.6 },
+            { t: 13.9, kim: "bulut", tr: "En tepeye koydum. O gece hiç sönmesin diye.", d: 2.0 },
+            { t: 20.3, kim: "golge", tr: "…soğuk… benim korumu söndürdüler… kimse bakmadı…", d: 2.1, fisilti: true },
+            { t: 25.2, kim: "gunes", tr: "HAYALETTTT!!! Bütün ışıkları yutup kaçıyor— peşinden!", d: 1.5 },
+            { t: 27.25, kim: "bulut", tr: "Bekle, o hayalet örtüsünün içi kıpkırmızı yandı— of, yine daldın!", d: 1.4 }
           ],
           olay: [{ t: 22.2, tur: "patlama" }, { t: 26.8, tur: "toz", kim: "gunes" }, { t: 31.05, tur: "toz", kim: "bulut" }]
         }
