@@ -525,8 +525,8 @@
           explored: Array.from({ length: definition.size }, function () { return Array(definition.size).fill(false); }),
           complete: false
         };
-        mazeGame.abilityLeft = mazeAbility(mazeGame) ? (mode === "easy" ? 3 : 2) : 0;
-        if (mazeGame.abilityLeft) window.setTimeout(function () { try { if (typeof onMazeObjectSeen === "function") onMazeObjectSeen("ability"); } catch (error) {} }, 600);
+        mazeGame.abilityLeft = cfg.kind !== "mini" && mazeAbility(mazeGame) ? (mode === "easy" ? 3 : 2) : 0;
+        if (mazeGame.abilityLeft) window.setTimeout(function () { try { if (mazeGame && mazeGame.kind !== "mini" && typeof onMazeObjectSeen === "function") onMazeObjectSeen("ability"); } catch (error) {} }, 600);
         mazeGame.hgateTotal = Object.keys(plan.objects).filter(function (k) { return plan.objects[k].type === "hgate"; }).length;
         var stage = getMazeStage(level);
         var modeLabel = MAZE_MODES[mode].label.toLocaleUpperCase("tr-TR");
@@ -1054,8 +1054,8 @@
         if (screenGame.hidden || anyOverlayOpen()) return;
         if (key === "escape" || key === "p") { event.preventDefault(); openPause(); return; }
         if (key === "r" && mazeGame) { event.preventDefault(); if (!(mazeGame.online && mazeGame.online.role === "guest")) restartCurrent(); return; }
-        if (key === "e" && mazeGame && !mazeGame.race) { event.preventDefault(); triggerAbility(); return; }
-        if (key === "h" && mazeGame && !mazeGame.race) { event.preventDefault(); if (mazeGame.online) { $("btnHint").click(); return; } if (!mazeGame.started) { mazeGame.started = true; dismissMazeBanner(); } useMazeHint(); return; }
+        if (key === "e" && mazeGame && !mazeGame.race && mazeGame.kind !== "mini") { event.preventDefault(); triggerAbility(); return; }
+        if (key === "h" && mazeGame && !mazeGame.race && mazeGame.kind !== "mini") { event.preventDefault(); if (mazeGame.online) { $("btnHint").click(); return; } if (!mazeGame.started) { mazeGame.started = true; dismissMazeBanner(); } useMazeHint(); return; }
         if ((key === " " || key === "q" || key === "tab" || key === "e") && mazeGame && mazeGame.duo && !mazeGame.online) { event.preventDefault(); swapHero(); return; }
         var arrows = { arrowup: [0, -1], arrowright: [1, 0], arrowdown: [0, 1], arrowleft: [-1, 0] };
         var wasd = { w: [0, -1], d: [1, 0], s: [0, 1], a: [-1, 0] };
@@ -1177,7 +1177,7 @@
           if (swipe.holding || !swipe.touch || !canMove()) return;
           var dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
           var cell = mazeGrid.getBoundingClientRect().width / Math.max(1, mazeGame.size);
-          var step = Math.max(20, Math.min(44, cell * .85));
+          var step = mazeGame.mini && mazeGame.mini.id === "tron" ? Math.max(14, Math.min(28, cell * .55)) : Math.max(20, Math.min(44, cell * .85));
           if (Math.abs(dx) < step && Math.abs(dy) < step) return;
           swipe.moved = true;
           window.clearTimeout(swipe.holdT);
@@ -1319,7 +1319,7 @@
         else if (mazeGame.kind === "endless") startEndlessRoom();
         else if (mazeGame.kind === "custom") playCustom(lastCustom);
         else if (mazeGame.kind === "adv") { if (mazeGame.online && mazeGame.online.role === "guest") return; if (mazeGame.online) onlineStartAdv(mazeGame.level); else advStart(mazeGame.level); }
-        else if (mazeGame.kind === "mini") miniStart(mazeGame.mini.id, mazeGame.mini.who);
+        else if (mazeGame.kind === "mini") { if (mazeGame.online && mazeGame.online.role === "guest") return; if (mazeGame.online && typeof onlineStartMini === "function") onlineStartMini(mazeGame.mini.id); else miniStart(mazeGame.mini.id, mazeGame.mini.who); }
         else if (mazeGame.kind === "coop") { if (!(mazeGame.online && mazeGame.online.role === "guest")) coopNext(mazeGame.level, Boolean(mazeGame.race)); }
         else startMazeLevel(mazeGame.level);
       }

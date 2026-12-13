@@ -1726,6 +1726,7 @@
         var obj = mazeObjAt(x, y);
         if (obj) {
           cls += " obj-" + obj.type;
+          if (obj.type === "hole" && g.mini && g.mini.id === "sumo") cls += x < g.size / 2 ? " sumo-goal-a" : " sumo-goal-l";
           if ((obj.type === "gate" || obj.type === "tgate" || obj.type === "hgate" || obj.type === "ldoor") && obj.open) cls += " is-open";
           if (obj.type === "hplate" && g.heroes && g.heroes.some(function (h, i) { var p = heroPos(i); return p.x === x && p.y === y; })) cls += " is-pressed";
           if (obj.type === "vent") {
@@ -2210,6 +2211,11 @@
         Object.keys(ringH).forEach(function (c) { if (ringH[c] > 0) ringTxt += (KEY_COLOR_EMOJI[c] || "🗝") + ringH[c]; });
         if (g.duo && g.heroes && g.heroes[1 - g.ctx] && Object.keys(g.heroes[1 - g.ctx].ring || {}).some(function (c) { return g.heroes[1 - g.ctx].ring[c] > 0; })) ringTxt += "⇄🗝";
         bag.textContent = (ringTxt || "🗝0") + " 💎" + (g.gemBag || 0) + (g.goldKeys ? " 🔑" + g.goldKeys : "") + (g.chestKeys ? " 🗝️" + g.chestKeys : "") + (g.buckets ? " 🪣" + g.buckets : "");
+        if (g.mini && g.race) {
+          var whoM = g.mini.who;
+          bag.previousElementSibling.textContent = "Mod";
+          bag.textContent = whoM === "bot" ? "🤖 Bot" : (g.online ? "🌐 Online" : "👥 2 Kişi");
+        }
         document.getElementById("mazeMovesValue").textContent = g.race ? String(g.moves) : g.moves + " / " + g.moveLimit;
         if (g.par) {
           var mvLabel = document.getElementById("mazeMovesValue").previousElementSibling;
@@ -2225,9 +2231,33 @@
         distance.textContent = remaining + " adım";
         if (g.race) { distance.previousElementSibling.textContent = "🏁 Skor"; distance.textContent = "💧" + (g.race.scores[0] || 0) + " · 🔥" + (g.race.scores[1] || 0); }
         var wetValue = document.getElementById("mazeProgressValue");
-        wetValue.previousElementSibling.textContent = "Islaklık";
-        wetValue.textContent = g.wet > 0 ? "💧 " + g.wet : (g.boostSteps > 0 ? "✨ " + g.boostSteps : "Kuru");
-        wetValue.classList.toggle("is-wet", g.wet > 0);
+        if (g.mini) {
+          var mid = g.mini.id;
+          if (mid === "tag" || mid === "hide") {
+            wetValue.previousElementSibling.textContent = "Ebe";
+            wetValue.textContent = g.mini.ebe === 0 ? "💧 " + NM("bulut") : "🔥 " + NM("gunes");
+          } else if (mid === "rhythm") {
+            wetValue.previousElementSibling.textContent = "Ritim";
+            wetValue.textContent = g.adv && g.adv.tog && g.adv.tog.A ? "🔴 A·B" : "🟠 B·A";
+          } else if (mid === "mirror") {
+            wetValue.previousElementSibling.textContent = "Işın";
+            wetValue.textContent = Object.keys(g.mini.beam || {}).length + " kare";
+          } else if (mid === "paint") {
+            wetValue.previousElementSibling.textContent = "Boya";
+            wetValue.textContent = Object.keys(g.mini.paint || {}).length + " kare";
+          } else if (g.mini.tour) {
+            wetValue.previousElementSibling.textContent = "Tur";
+            wetValue.textContent = (g.mini.tour.i + 1) + "/" + (g.mini.tour.n || 3);
+          } else {
+            wetValue.previousElementSibling.textContent = "Hedef";
+            wetValue.textContent = mid === "tron" ? "🏆" : (mid === "sumo" ? "⚽" : "💎");
+          }
+          wetValue.classList.remove("is-wet");
+        } else {
+          wetValue.previousElementSibling.textContent = "Islaklık";
+          wetValue.textContent = g.wet > 0 ? "💧 " + g.wet : (g.boostSteps > 0 ? "✨ " + g.boostSteps : "Kuru");
+          wetValue.classList.toggle("is-wet", g.wet > 0);
+        }
         document.getElementById("mazeProgressFill").style.width = percent + "%";
       }
 
@@ -2352,7 +2382,7 @@
 
       // Işık ışını: kaynaktan çıkar, aynalarda döner, kapı/duvarda durur; dedektöre ulaşırsa ışık kapıları açılır
       function mazeTraceBeam(g, act) {
-        if (!g || !g.objects) return;
+        if (!g || !g.objects || g.kind === "mini") return;
         var keys = Object.keys(g.objects);
         var em = keys.filter(function (k) { return g.objects[k].type === "emitter"; });
         if (!em.length) { g.beam = null; return; }
@@ -2397,7 +2427,7 @@
         chaos: { id: "freeze", icon: "⏸️", t: "Zamanı Durdur" }, heart: { id: "freeze", icon: "💗", t: "Kalp Atışı (dondur)" }
       };
       function mazeAbility(g) {
-        if (!g || g.race || g.level < 11 || g.kind === "endless" && false) return null;
+        if (!g || g.race || g.kind === "mini" || g.level < 11) return null;
         var th = getMazeStage(g.level).theme || (g.theme || "temple");
         return ABILITY_BY_THEME[th] || ABILITY_BY_THEME.temple;
       }
@@ -2475,16 +2505,67 @@
       function raceSpawnHeart() {
         var g = mazeGame;
         if (!g || !g.race) return;
-        var free = [];
-        for (var y = 1; y < g.size; y += 1) for (var x = 1; x < g.size; x += 1) {
-          if (g.grid[y][x] !== 0 || g.objects[mazeKey(x, y)]) continue;
-          var near = false;
-          g.heroes.forEach(function (h, i) { var p = heroPos(i); if (Math.abs(p.x - x) + Math.abs(p.y - y) < 3) near = true; });
-          if (!near) free.push({ x: x, y: y });
+        var isSled = g.mini && g.mini.id === "sled";
+        var hasCrate = function (x, y) { return g.adv && Array.isArray(g.adv.crates) && g.adv.crates.some(function (c) { return c.x === x && c.y === y; }); };
+        // Ebeveynlerden erişilebilir boş kareler listesi (sandık altı ve izole cepler hariç)
+        var reach = null;
+        if (g.mini) {
+          reach = {};
+          var D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          g.heroes.forEach(function (h, i) {
+            var p = heroPos(i), pk = mazeKey(p.x, p.y);
+            if (isSled) {
+              var sq = [[p.x, p.y]], sseen = {}; sseen[pk] = 1; reach[pk] = 1;
+              while (sq.length) {
+                var c = sq.shift();
+                D4.forEach(function (d) {
+                  var cx = c[0], cy = c[1];
+                  for (var k = 0; k < 30; k += 1) {
+                    var nx = cx + d[0], ny = cy + d[1];
+                    if (!g.grid[ny] || g.grid[ny][nx] !== 0) break;
+                    cx = nx; cy = ny; reach[mazeKey(cx, cy)] = 1;
+                    var o = g.objects[mazeKey(cx, cy)];
+                    if (!o || (o.type !== "ice" && !(o.type === "rheart" && o.ice))) break;
+                  }
+                  var sk = mazeKey(cx, cy);
+                  if (!sseen[sk]) { sseen[sk] = 1; sq.push([cx, cy]); }
+                });
+              }
+            } else {
+              var rq = [[p.x, p.y]]; reach[pk] = 1;
+              while (rq.length) {
+                var rc = rq.shift();
+                D4.forEach(function (d) {
+                  var nx = rc[0] + d[0], ny = rc[1] + d[1], nk = mazeKey(nx, ny);
+                  if (!g.grid[ny] || g.grid[ny][nx] !== 0 || reach[nk] || hasCrate(nx, ny)) return;
+                  var o = g.objects[nk];
+                  if (o && (o.type === "hole" || o.type === "emitter" || o.type === "detector")) return;
+                  reach[nk] = 1; rq.push([nx, ny]);
+                });
+              }
+            }
+          });
         }
+        var collectPool = function (minDist) {
+          var list = [];
+          for (var y = 1; y < g.size; y += 1) for (var x = 1; x < g.size; x += 1) {
+            if (g.grid[y][x] !== 0 || hasCrate(x, y)) continue;
+            var k = mazeKey(x, y), o = g.objects[k];
+            var onIce = isSled && o && o.type === "ice";
+            if (o && !onIce) continue;
+            if (reach && !reach[k]) continue;
+            var near = false;
+            g.heroes.forEach(function (h, i) { var p = heroPos(i); if (Math.abs(p.x - x) + Math.abs(p.y - y) < minDist) near = true; });
+            if (!near) list.push({ x: x, y: y, ice: onIce });
+          }
+          return list;
+        };
+        var free = collectPool(3);
+        if (!free.length) free = collectPool(1);
+        if (!free.length && reach) { reach = null; free = collectPool(1); }
         if (!free.length) return;
         var c = free[Math.floor(Math.random() * free.length)];
-        g.objects[mazeKey(c.x, c.y)] = { type: "rheart" };
+        g.objects[mazeKey(c.x, c.y)] = c.ice ? { type: "rheart", ice: true } : { type: "rheart" };
         if (g.board) updateMazeCell(c.x, c.y);
       }
 
@@ -2898,14 +2979,17 @@
               if (typeof onMazeCollect === "function") onMazeCollect("box");
             }
           } else if (obj.type === "rheart") {
-            delete g.objects[k];
+            var wasIce = Boolean(obj.ice);
+            if (wasIce) { g.objects[k] = { type: "ice" }; result = "slide"; }
+            else delete g.objects[k];
+            if (g.board) updateMazeCell(x, y);
             if (g.race) {
               var who = g.duo ? g.ctx : 0;
               g.race.scores[who] = (g.race.scores[who] || 0) + 1;
               raceSpawnHeart();
               if (g.race.scores[who] >= (g.race.target || 12)) { window.setTimeout(function () { if (mazeGame === g && !g.complete) finishMazeLevel(true, "race"); }, 250); }
             }
-            showMazeFloatText("+1 💗", x, y, "gold");
+            showMazeFloatText(g.mini ? "+1 💎" : "+1 💗", x, y, "gold");
             if (typeof onMazeCollect === "function") onMazeCollect("rheart");
           } else if (obj.type === "key") {
             g.keys += 1;

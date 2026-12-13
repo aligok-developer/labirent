@@ -98,35 +98,35 @@
           "###############"],
         rhythm: [
           "###############",
-          "#A..J...Z....L#",
+          "#A..Z.....J..L#",
           "#.#.#.#.#.#.#.#",
-          "#..Z...J...Z..#",
-          "#.#.#.#.#.#.#.#",
-          "#J...Z...J...Z#",
-          "#.#.#.#.#.#.#.#",
-          "#..Z...J...Z..#",
+          "#..J...Z...J..#",
           "#.#.#.#.#.#.#.#",
           "#J...Z...J...Z#",
           "#.#.#.#.#.#.#.#",
           "#..Z...J...Z..#",
+          "#.#.#.#.#.#.#.#",
+          "#Z...J...Z...J#",
+          "#.#.#.#.#.#.#.#",
+          "#..J...Z...J..#",
           "#.#.#.#.#.#.#.#",
           "#....J...Z....#",
           "###############"],
         sumo: [
           "###############",
+          "#.............#",
           "#O...........O#",
+          "#.....#.#.....#",
           "#.............#",
-          "#O....#.#....O#",
+          "#O...B...B...O#",
           "#.............#",
-          "#....B...B....#",
           "#A.....B.....L#",
-          "#....B...B....#",
           "#.............#",
-          "#O....#.#....O#",
+          "#O...B...B...O#",
           "#.............#",
+          "#.....#.#.....#",
           "#O...........O#",
-          "###############",
-          "###############",
+          "#.............#",
           "###############"],
         paint: [
           "###############",
@@ -198,6 +198,7 @@
         return '<svg class="ui-ic" aria-hidden="true"><use href="#ui-' + (MINI_ICONS[id] || "gamepad") + '"></use></svg>';
       }
       function openMiniMenu() {
+        miniTour = null;
         var box = $("miniList");
         box.replaceChildren();
         var w = miniStore().wins;
@@ -228,21 +229,32 @@
         if (i === g.ctx) { g.player = { x: x, y: y }; g.prevCell = { x: x, y: y }; heroSave(); }
         else { g.heroes[i].x = x; g.heroes[i].y = y; g.heroes[i].prevCell = { x: x, y: y }; }
       }
-      function miniFree(g, x, y) {
-        if (!g.grid[y] || g.grid[y][x] !== 0 || advCrateAt(g, x, y)) return false;
+      function oHeroOk(o, heroIdx) { return o && (o.who === "both" || (o.who === "gunes") === (heroIdx === 1)); }
+      function miniFree(g, x, y, heroIdx, opt) {
+        if (!g.grid[y] || g.grid[y][x] !== 0) return false;
+        if (!(opt && opt.ignoreCrates) && advCrateAt(g, x, y)) return false;
         var o = g.objects[mazeKey(x, y)];
-        if (o && (o.type === "hole" || o.type === "emitter" || (o.type === "twall" && !o.open))) return false;
+        if (!o) return true;
+        if (o.type === "hole" || o.type === "emitter" || o.type === "detector") return false;
+        if (o.type === "twall" && !o.open && !(opt && opt.ignoreTwall)) return false;
+        if (o.type === "aportal" && heroIdx != null && !oHeroOk(o, heroIdx)) return false;
         return true;
       }
-      function miniBfs(g, from, goalFn) {
-        var K = mazeKey, prev = {}, q = [[from.x, from.y]], target = null;
+      function miniBfs(g, from, goalFn, heroIdx, opt) {
+        var K = mazeKey, prev = {}, q = [[from.x, from.y]], target = null, block = opt && opt.avoid;
         prev[K(from.x, from.y)] = null;
         while (q.length) {
-          var c = q.shift();
+          var c = q.shift(), ck = K(c[0], c[1]);
           if ((c[0] !== from.x || c[1] !== from.y) && goalFn(c[0], c[1])) { target = c; break; }
+          var co = g.objects[ck];
+          if (co && co.type === "aportal" && co.to && (opt && opt.usePortals) && oHeroOk(co, heroIdx)) {
+            var pk = K(co.to.x, co.to.y);
+            if (!(pk in prev) && miniFree(g, co.to.x, co.to.y, heroIdx, opt)) { prev[pk] = c; q.push([co.to.x, co.to.y]); }
+          }
           [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
             var nx = c[0] + d[0], ny = c[1] + d[1], nk = K(nx, ny);
-            if (nk in prev || !miniFree(g, nx, ny)) return;
+            if (nk in prev || !miniFree(g, nx, ny, heroIdx, opt)) return;
+            if (block && block[nk]) return;
             prev[nk] = c; q.push([nx, ny]);
           });
         }
@@ -250,6 +262,24 @@
         var cur = target;
         while (prev[K(cur[0], cur[1])] && (prev[K(cur[0], cur[1])][0] !== from.x || prev[K(cur[0], cur[1])][1] !== from.y)) cur = prev[K(cur[0], cur[1])];
         return [cur[0] - from.x, cur[1] - from.y];
+      }
+      function miniDistMap(g, from, heroIdx) {
+        var K = mazeKey, dist = {}, q = [[from.x, from.y]];
+        dist[K(from.x, from.y)] = 0;
+        while (q.length) {
+          var c = q.shift(), ck = K(c[0], c[1]), d0 = dist[ck];
+          var co = g.objects[ck];
+          if (co && co.type === "aportal" && co.to && oHeroOk(co, heroIdx)) {
+            var pk = K(co.to.x, co.to.y);
+            if (!(pk in dist)) { dist[pk] = d0 + 1; q.push([co.to.x, co.to.y]); }
+          }
+          [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
+            var nx = c[0] + d[0], ny = c[1] + d[1], nk = K(nx, ny);
+            if (nk in dist || !miniFree(g, nx, ny, heroIdx)) return;
+            dist[nk] = d0 + 1; q.push([nx, ny]);
+          });
+        }
+        return dist;
       }
       function miniCellClass(g, x, y, cls, on) { if (g.board && g.board.cells[y * g.size + x]) g.board.cells[y * g.size + x].classList.toggle(cls, on); }
       function miniStart(id, who) {
@@ -270,7 +300,7 @@
         } finally { advPending = null; }
         var g = mazeGame;
         if (!g || g.kind !== "mini") return;
-        g.mini = { id: id, who: who, start: [P.A, P.L], cool: [0, 0], paint: {}, trail: {}, holes: [], ebe: Math.random() < .5 ? 0 : 1, dir: [[1, 0], [-1, 0]], alive: true, beam: {} };
+        g.mini = { id: id, who: who, start: [P.A, P.L], cool: [0, 0], paint: {}, trail: {}, holes: [], ebe: Math.random() < .5 ? 0 : 1, dir: [[1, 0], [-1, 0]], lastDir: [[1, 0], [-1, 0]], turnQ: [[], []], alive: true, crash: [false, false], hitWall: [false, false], beam: {} };
         g.adv = { level: 0, target: 0, crates: P.crates, els: {}, undo: [], mini: true, tog: { A: 0, B: 0 } };
         g.race = { scores: [0, 0], target: id === "tron" ? 1 : 99 };
         g.objects = JSON.parse(JSON.stringify(P.objects));
@@ -278,8 +308,10 @@
         g.totalShards = 0; g.timeLimit = R.t; g.moveLimit = 99999; g.par = 99999; g.noContinue = true; g.hintsLeft = 0;
         g.vision = g.baseVision = 99;
         g.explored = Array.from({ length: g.size }, function () { return Array(g.size).fill(true); });
-        g.heroes[0].x = P.A.x; g.heroes[0].y = P.A.y; g.heroes[1].x = P.L.x; g.heroes[1].y = P.L.y;
+        g.heroes[0].x = P.A.x; g.heroes[0].y = P.A.y; g.heroes[0].prevCell = { x: P.A.x, y: P.A.y };
+        g.heroes[1].x = P.L.x; g.heroes[1].y = P.L.y; g.heroes[1].prevCell = { x: P.L.x, y: P.L.y };
         g.player = { x: P.A.x, y: P.A.y }; g.prevCell = { x: P.A.x, y: P.A.y };
+        mazeGrid.classList.remove("is-beat-warn", "beat");
         advSyncDoors(g);
         for (var i = 0; i < (R.hearts || 0); i += 1) raceSpawnHeart();
         var title = miniName(id) + (miniTour ? " · Tur " + (miniTour.idx + 1) + "/3" : "");
@@ -295,16 +327,25 @@
           if (g.banner.children[3]) g.banner.children[3].textContent = "💧 " + NM("bulut") + " – 🔥 " + NM("gunes");
         }
         try { resetToasts(); } catch (error) {}
-        renderMazeGrid(); updateMazeHud(); syncAdvButtons();
+        renderMazeGrid();
+        if (id === "mirror") miniSyncMirror(g, 0);
+        updateMazeHud(); syncAdvButtons();
         if (id === "paint") { miniPaint(g, 0); miniPaint(g, 1); }
         if (id === "tag" || id === "hide") miniEbeMark(g);
         if (id === "tron") { miniTrail(g, 0); miniTrail(g, 1); }
         if (who === "bot") { g.activeHero = 0; heroUse(0); syncSwapButton(); }
-        var botMs = store.mode === "hard" ? 230 : (store.mode === "medium" ? 300 : 380);
-        var ticks = 0, tickMs = id === "tron" ? (store.mode === "hard" ? 170 : 210) : 100;
+        var botMs = store.mode === "hard" ? 210 : (store.mode === "medium" ? 260 : 340);
+        var ticks = 0, preTicks = 0, tickMs = id === "tron" ? (store.mode === "hard" ? 170 : 210) : 100;
         miniBotTimer = window.setInterval(function () {
           if (mazeGame !== g || g.complete) { miniStopBot(); return; }
-          if (g.paused || g.transitioning || !g.started) return;
+          if (g.paused || g.transitioning) return;
+          if (!g.started) {
+            if (who === "bot" && !g.online && id !== "tron") {
+              preTicks += 1;
+              if (preTicks >= 6) { g.started = true; dismissMazeBanner(); if (g.readyChip && g.readyChip.parentNode) g.readyChip.parentNode.removeChild(g.readyChip); g.readyChip = null; }
+            }
+            if (!g.started) return;
+          }
           ticks += 1;
           miniTick(g, ticks * tickMs);
           if (who === "bot" && id !== "tron" && (ticks * tickMs) % botMs < tickMs) miniBotStep(g);
@@ -322,9 +363,11 @@
       function miniEbeMark(g) {
         g.heroes.forEach(function (h, i) {
           if (!h.els || !h.els.actor) return;
+          var on = i === g.mini.ebe;
+          h.els.actor.classList.toggle("is-ebe", on);
           var t = h.els.actor.querySelector(".ebe-tag");
-          if (i === g.mini.ebe && !t) { t = document.createElement("span"); t.className = "ebe-tag"; t.textContent = "🏃"; h.els.actor.appendChild(t); }
-          if (i !== g.mini.ebe && t) t.remove();
+          if (on && !t) { t = document.createElement("span"); t.className = "ebe-tag"; t.textContent = "🏃"; h.els.actor.appendChild(t); }
+          if (!on && t) t.remove();
         });
         $("gameKicker").textContent = "🎮 Ebe: " + (g.mini.ebe === 0 ? "💧 " + NM("bulut") : "🔥 " + NM("gunes"));
       }
@@ -336,6 +379,7 @@
         var p = heroPos(g.mini.ebe);
         showMazeFloatText("🏃 Ebe oldun!", p.x, p.y, "gold"); sound(660, .08, "square"); haptic(20);
         miniEbeMark(g);
+        updateMazeHud();
       }
       function miniBeams(g) {
         var cells = {};
@@ -353,6 +397,62 @@
         });
         return cells;
       }
+      function miniCheckBeamHit(g, ms) {
+        var b = g.mini.beam || {};
+        [0, 1].forEach(function (i) {
+          var p = heroPos(i);
+          if (!b[mazeKey(p.x, p.y)] || ms < (g.mini.cool[i] || 0)) return;
+          g.mini.cool[i] = ms + 1500;
+          g.race.scores[i] = Math.max(0, g.race.scores[i] - 1);
+          showMazeFloatText("⚡ -1", p.x, p.y, "info"); sound(120, .15, "sawtooth"); haptic(30);
+          var st = g.mini.start[i]; miniSetPos(g, i, st.x, st.y);
+          renderMazeGrid(); updateMazeHud();
+        });
+      }
+      function miniSyncMirror(g, ms) {
+        if (!g || !g.mini || g.mini.id !== "mirror") return;
+        if (typeof advTrace === "function") {
+          var tr = advTrace(g);
+          g.beam = Object.keys(tr.beam).length ? tr.beam : null;
+          if (g.board) {
+            for (var yy = 0; yy < g.size; yy += 1) for (var xx = 0; xx < g.size; xx += 1) {
+              var cell = g.board.cells[yy * g.size + xx], want = g.beam && g.beam[mazeKey(xx, yy)];
+              var has = (cell.className.match(/\bbeam-(\w+)/) || [])[1];
+              if ((want || null) !== (has || null)) updateMazeCell(xx, yy);
+            }
+          }
+        }
+        var b = miniBeams(g), old = g.mini.beam || {};
+        Object.keys(old).forEach(function (k) { if (!b[k]) { var p = k.split(",").map(Number); miniCellClass(g, p[0], p[1], "mini-beam", false); } });
+        Object.keys(b).forEach(function (k) { if (!old[k]) { var p = k.split(",").map(Number); miniCellClass(g, p[0], p[1], "mini-beam", true); } });
+        g.mini.beam = b;
+        updateMazeHud();
+        miniCheckBeamHit(g, ms || 0);
+      }
+      function miniSumoCanReachGoal(g, sx, sy) {
+        var goalSet = {}, K = mazeKey;
+        (g.mini.holes || []).forEach(function (hk) { goalSet[hk] = 1; });
+        var q = [[sx, sy]], seen = {}; seen[K(sx, sy)] = 1;
+        while (q.length) {
+          var c = q.shift(), ck = K(c[0], c[1]);
+          if (goalSet[ck]) return true;
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+            var nx = c[0] + d[0], ny = c[1] + d[1], px = c[0] - d[0], py = c[1] - d[1], nk = K(nx, ny);
+            if (seen[nk] || !g.grid[ny] || g.grid[ny][nx] !== 0) return;
+            if (!g.grid[py] || g.grid[py][px] !== 0) return;
+            var po = g.objects[K(px, py)];
+            if (po && po.type === "hole") return;
+            var no = g.objects[nk];
+            if (no && no.type !== "hole" && no.type !== "filled") return;
+            seen[nk] = 1; q.push([nx, ny]);
+          });
+        }
+        return false;
+      }
+      function miniSumoRespawnCrate(g) {
+        var spots = [[7, 7], [7, 5], [7, 9], [6, 7], [8, 7], [5, 7], [9, 7]].filter(function (s) { return miniFree(g, s[0], s[1]) && !advHeroAt(g, s[0], s[1], -1); });
+        if (spots.length) { var sp = spots[Math.floor(Math.random() * spots.length)]; g.adv.crates.push({ id: Date.now() + Math.floor(Math.random() * 999), x: sp[0], y: sp[1], heavy: false }); advRenderCrates(g); }
+      }
       function miniSumoCheck(g) {
         g.mini.holes.forEach(function (k) {
           var o = g.objects[k];
@@ -365,36 +465,55 @@
           window.setTimeout(function () {
             if (mazeGame !== g || g.complete) return;
             g.objects[k] = { type: "hole" }; updateMazeCell(p[0], p[1]);
-            var spots = [[7, 4], [7, 8], [6, 6], [8, 6], [7, 6]].filter(function (s) { return miniFree(g, s[0], s[1]) && !advHeroAt(g, s[0], s[1], -1); });
-            if (spots.length) { var sp = spots[Math.floor(Math.random() * spots.length)]; g.adv.crates.push({ id: Date.now(), x: sp[0], y: sp[1], heavy: false }); advRenderCrates(g); }
+            miniSumoRespawnCrate(g);
           }, 1200);
         });
+        var wedged = (g.adv.crates || []).filter(function (c) { return !c._rescued && !miniSumoCanReachGoal(g, c.x, c.y); });
+        if (wedged.length) {
+          wedged.forEach(function (wc) {
+            wc._rescued = true;
+            showMazeFloatText("🔄", wc.x, wc.y, "info");
+            g.adv.crates = g.adv.crates.filter(function (c) { return c !== wc; });
+          });
+          advRenderCrates(g);
+          window.setTimeout(function () { if (mazeGame === g && !g.complete) miniSumoRespawnCrate(g); }, 700);
+        }
       }
       function miniTrail(g, i) { var p = heroPos(i), k = mazeKey(p.x, p.y); g.mini.trail[k] = i; miniCellClass(g, p.x, p.y, i === 0 ? "trail-a" : "trail-l", true); }
       function miniTronBlocked(g, x, y) { return !g.grid[y] || g.grid[y][x] !== 0 || (mazeKey(x, y) in g.mini.trail); }
       function miniTronSpace(g, x, y) {
         var seen = {}, q = [[x, y]], n = 0; seen[mazeKey(x, y)] = 1;
-        while (q.length && n < 60) { var c = q.shift(); n += 1; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) { var nx = c[0] + d[0], ny = c[1] + d[1], k = mazeKey(nx, ny); if (seen[k] || miniTronBlocked(g, nx, ny)) return; seen[k] = 1; q.push([nx, ny]); }); }
+        while (q.length && n < 225) { var c = q.shift(); n += 1; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) { var nx = c[0] + d[0], ny = c[1] + d[1], k = mazeKey(nx, ny); if (seen[k] || miniTronBlocked(g, nx, ny)) return; seen[k] = 1; q.push([nx, ny]); }); }
         return n;
       }
       function miniTronStep(g) {
         if (!g.mini.alive) return;
+        var q = g.mini.turnQ || (g.mini.turnQ = [[], []]);
+        if (!g.mini.lastDir) g.mini.lastDir = [g.mini.dir[0].slice(), g.mini.dir[1].slice()];
+        [0, 1].forEach(function (i) {
+          if (q[i] && q[i].length) g.mini.dir[i] = q[i].shift();
+        });
         if (g.mini.who === "bot") {
-          var me = heroPos(1), best = null, bs = -1, cur = g.mini.dir[1];
+          var me = heroPos(1), opp = heroPos(0), best = null, bs = -1e9, cur = g.mini.lastDir[1] || g.mini.dir[1];
           [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
             if (d[0] === -cur[0] && d[1] === -cur[1]) return;
             var nx = me.x + d[0], ny = me.y + d[1];
             if (miniTronBlocked(g, nx, ny)) return;
-            var sc = miniTronSpace(g, nx, ny) + (d[0] === cur[0] && d[1] === cur[1] ? 2 : 0) + Math.random();
+            var exits = [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(function (e) { return !miniTronBlocked(g, nx + e[0], ny + e[1]); }).length;
+            var sc = miniTronSpace(g, nx, ny) * 2 + exits * 4 + (d[0] === cur[0] && d[1] === cur[1] ? 1.5 : 0) + Math.random() * .5;
+            if (Math.abs(nx - opp.x) + Math.abs(ny - opp.y) <= 1) sc -= 12;
             if (sc > bs) { bs = sc; best = d; }
           });
           if (best) g.mini.dir[1] = best;
         }
+        g.mini.lastDir = [g.mini.dir[0].slice(), g.mini.dir[1].slice()];
         var nxt = [0, 1].map(function (i) { var p = heroPos(i), d = g.mini.dir[i]; return { x: p.x + d[0], y: p.y + d[1] }; });
         var dead = [0, 1].map(function (i) { return miniTronBlocked(g, nxt[i].x, nxt[i].y); });
         if (nxt[0].x === nxt[1].x && nxt[0].y === nxt[1].y) dead = [true, true];
         if (dead[0] || dead[1]) {
           g.mini.alive = false;
+          g.mini.crash = dead.slice();
+          g.mini.hitWall = [0, 1].map(function (i) { return dead[i] && (!g.grid[nxt[i].y] || g.grid[nxt[i].y][nxt[i].x] !== 0); });
           [0, 1].forEach(function (i) { if (dead[i]) { var p = heroPos(i); spawnMazeBurst(p.x, p.y, "spark", 16); } });
           g.race.scores = dead[0] && dead[1] ? [0, 0] : (dead[0] ? [0, 1] : [1, 0]);
           sound(140, .2, "sawtooth"); haptic(60);
@@ -404,72 +523,145 @@
         }
         [0, 1].forEach(function (i) { miniSetPos(g, i, nxt[i].x, nxt[i].y); var dd = g.mini.dir[i]; var f = dd[1] < 0 ? "up" : (dd[1] > 0 ? "down" : (dd[0] < 0 ? "left" : "right")); if (i === g.ctx) g.facing = f; else g.heroes[i].facing = f; miniTrail(g, i); });
         renderMazeGrid();
+        updateMazeHud();
       }
       function miniTick(g, ms) {
         var id = g.mini.id;
         if (id === "tron") { miniTronStep(g); return; }
         if ((id === "tag" || id === "hide") && ms % 1000 === 0) { var r = 1 - g.mini.ebe; g.race.scores[r] += 1; updateMazeHud(); }
         if (id === "tag" || id === "hide") miniTagCheck(g, ms);
-        if (id === "rhythm" && ms % 1500 === 0) {
-          g.adv.tog.A = 1 - g.adv.tog.A;
-          Object.keys(g.objects).forEach(function (k) {
-            var o = g.objects[k];
-            if (o.type !== "twall") return;
-            var p = k.split(",").map(Number), up = advTwallUp(g, o);
-            o.open = up && (advHeroAt(g, p[0], p[1], -1) || advCrateAt(g, p[0], p[1])) ? true : !up;
-            updateMazeCell(p[0], p[1]);
-          });
-          sound(g.adv.tog.A ? 220 : 165, .08, "square");
-          mazeGrid.classList.add("beat"); window.setTimeout(function () { mazeGrid.classList.remove("beat"); }, 160);
+        if (id === "rhythm") {
+          var phase = ms % 1500;
+          mazeGrid.classList.toggle("is-beat-warn", phase >= 1100 || phase === 0);
+          if (phase === 0) {
+            g.adv.tog.A = 1 - g.adv.tog.A;
+            Object.keys(g.objects).forEach(function (k) {
+              var o = g.objects[k];
+              if (o.type !== "twall") return;
+              var p = k.split(",").map(Number), up = advTwallUp(g, o);
+              o.open = up && (advHeroAt(g, p[0], p[1], -1) || advCrateAt(g, p[0], p[1])) ? true : !up;
+              updateMazeCell(p[0], p[1]);
+            });
+            updateMazeHud();
+            sound(g.adv.tog.A ? 220 : 165, .08, "square");
+            mazeGrid.classList.add("beat"); window.setTimeout(function () { mazeGrid.classList.remove("beat"); }, 160);
+          }
         }
-        if (id === "mirror" && ms % 300 === 0) {
-          var b = miniBeams(g), old = g.mini.beam;
-          Object.keys(old).forEach(function (k) { if (!b[k]) { var p = k.split(",").map(Number); miniCellClass(g, p[0], p[1], "mini-beam", false); } });
-          Object.keys(b).forEach(function (k) { if (!old[k]) { var p = k.split(",").map(Number); miniCellClass(g, p[0], p[1], "mini-beam", true); } });
-          g.mini.beam = b;
-          [0, 1].forEach(function (i) {
-            var p = heroPos(i);
-            if (!b[mazeKey(p.x, p.y)] || ms < g.mini.cool[i]) return;
-            g.mini.cool[i] = ms + 1500;
-            g.race.scores[i] = Math.max(0, g.race.scores[i] - 1);
-            showMazeFloatText("⚡ -1", p.x, p.y, "info"); sound(120, .15, "sawtooth"); haptic(30);
-            var st = g.mini.start[i]; miniSetPos(g, i, st.x, st.y);
-            renderMazeGrid(); updateMazeHud();
-          });
+        if (id === "mirror") {
+          if (ms % 300 === 0) miniSyncMirror(g, ms);
+          else miniCheckBeamHit(g, ms);
         }
       }
       function miniAfterMove(g, i) {
         var id = g.mini.id;
         if (id === "paint") miniPaint(g, i);
         if (id === "sumo") miniSumoCheck(g);
+        if (id === "mirror") miniSyncMirror(g, g.worldMs || 0);
+        if (id === "tag" || id === "hide") miniTagCheck(g, g.worldMs || 0);
+      }
+      function miniSledEnd(g, sx, sy, dx, dy) {
+        var x = sx, y = sy, gems = 0, K = mazeKey;
+        for (var k = 0; k < 30; k += 1) {
+          var nx = x + dx, ny = y + dy;
+          if (!g.grid[ny] || g.grid[ny][nx] !== 0) break;
+          x = nx; y = ny;
+          var o = g.objects[K(x, y)];
+          if (o && o.type === "rheart") { gems += 1; if (!o.ice) break; }
+          else if (!o || o.type !== "ice") break;
+        }
+        return { x: x, y: y, gems: gems };
       }
       function miniBotStep(g) {
         if (mazeGame !== g || g.complete) { miniStopBot(); return; }
         if (g.paused || g.transitioning || !g.started) return;
-        if (Math.random() < .08) return; // bazen duraksar
-        var me = heroPos(1), other = heroPos(0), id = g.mini.id, step = null, K = mazeKey;
-        if (id === "paint") step = miniBfs(g, me, function (x, y) { return g.mini.paint[K(x, y)] !== 1; });
-        else if (id === "tag" || id === "hide") {
-          if (g.mini.ebe === 1) step = miniBfs(g, me, function (x, y) { return x === other.x && y === other.y; });
+        var id = g.mini.id, me = heroPos(1), other = heroPos(0), K = mazeKey, step = null;
+        if (id === "paint") {
+          step = miniBfs(g, me, function (x, y) { return g.mini.paint[K(x, y)] === 0; }, 1) || miniBfs(g, me, function (x, y) { return g.mini.paint[K(x, y)] !== 1; }, 1);
+        } else if (id === "tag" || id === "hide") {
+          if (g.mini.ebe === 1) step = miniBfs(g, me, function (x, y) { return x === other.x && y === other.y; }, 1, { usePortals: id === "hide" });
           else {
-            var best = -1;
+            var dHim = miniDistMap(g, other, 0), best = -1e9;
             [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
               var nx = me.x + d[0], ny = me.y + d[1];
-              if (!miniFree(g, nx, ny)) return;
-              var dist = Math.abs(nx - other.x) + Math.abs(ny - other.y) + Math.random() * 1.5;
-              if (dist > best) { best = dist; step = d; }
+              if (!miniFree(g, nx, ny, 1)) return;
+              var destX = nx, destY = ny, o = g.objects[K(nx, ny)];
+              if (id === "hide" && o && o.type === "aportal" && o.to && oHeroOk(o, 1)) { destX = o.to.x; destY = o.to.y; }
+              var dd = dHim[K(destX, destY)] != null ? dHim[K(destX, destY)] : 99;
+              var exits = [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(function (e) { return miniFree(g, destX + e[0], destY + e[1], 1); }).length;
+              var score = dd * 3 + (exits <= 1 ? -4 : exits * .6) + Math.random() * .2;
+              if (score > best) { best = score; step = d; }
             });
           }
         } else if (id === "sumo") {
-          var tgt = null, bd = 1e9;
-          g.adv.crates.forEach(function (c) { var d = Math.abs(c.x - me.x) + Math.abs(c.y - me.y); if (d < bd) { bd = d; tgt = c; } });
-          if (tgt) {
-            var px = tgt.x + 1, py = tgt.y;
-            if (me.x === px && me.y === py) step = [-1, 0];
-            else step = miniBfs(g, me, function (x, y) { return x === px && y === py; });
+          var leftGoals = (g.mini.holes || []).map(function (hk) { return hk.split(",").map(Number); }).filter(function (p) { return p[0] < g.size / 2; });
+          var bestPlan = null, bestSc = 1e9;
+          (g.adv.crates || []).forEach(function (c) {
+            leftGoals.forEach(function (gl) {
+              [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+                var tx = c.x + d[0], ty = c.y + d[1], fx = c.x - d[0], fy = c.y - d[1];
+                if (!g.grid[ty] || g.grid[ty][tx] !== 0 || advCrateAt(g, tx, ty)) return;
+                var to = g.objects[K(tx, ty)];
+                if (to && !(to.type === "hole" && tx < g.size / 2)) return;
+                if (!miniFree(g, fx, fy, 1)) return;
+                var prevD = Math.abs(c.x - gl[0]) + Math.abs(c.y - gl[1]);
+                var nextD = Math.abs(tx - gl[0]) + Math.abs(ty - gl[1]);
+                if (nextD > prevD && !(to && to.type === "hole")) return;
+                if (!miniSumoCanReachGoal(g, tx, ty)) return;
+                var botD = Math.abs(me.x - fx) + Math.abs(me.y - fy);
+                var sc = nextD * 2 + botD + (to && to.type === "hole" ? -20 : 0);
+                if (sc < bestSc) {
+                  var mv = me.x === fx && me.y === fy ? d : miniBfs(g, me, function (x, y) { return x === fx && y === fy; }, 1);
+                  if (mv) { bestSc = sc; bestPlan = mv; }
+                }
+              });
+            });
+          });
+          step = bestPlan;
+        } else if (id === "sled") {
+          var sq = [{ x: me.x, y: me.y, first: null }], sseen = {}; sseen[K(me.x, me.y)] = 1;
+          while (sq.length && !step) {
+            var cur = sq.shift();
+            [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
+              if (step) return;
+              var end = miniSledEnd(g, cur.x, cur.y, d[0], d[1]);
+              if (end.x === cur.x && end.y === cur.y) return;
+              var fdir = cur.first || d;
+              if (end.gems > 0) { step = fdir; return; }
+              var sk = K(end.x, end.y);
+              if (!sseen[sk]) { sseen[sk] = 1; sq.push({ x: end.x, y: end.y, first: fdir }); }
+            });
           }
-        } else step = miniBfs(g, me, function (x, y) { var o = g.objects[K(x, y)]; return o && o.type === "rheart"; });
-        if (!step) { var dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]]; step = dirs[Math.floor(Math.random() * 4)]; }
+        } else if (id === "mirror") {
+          var isHeart = function (x, y) { var o = g.objects[K(x, y)]; return o && o.type === "rheart"; };
+          step = miniBfs(g, me, isHeart, 1, { avoid: g.mini.beam });
+          if (!step) {
+            var alt = miniBfs(g, me, isHeart, 1);
+            if (alt && g.mini.beam && g.mini.beam[K(me.x + alt[0], me.y + alt[1])] && (g.worldMs || 0) < (g.mini.cool[1] || 0)) alt = null;
+            step = alt;
+          }
+        } else if (id === "rhythm") {
+          var isRh = function (x, y) { var o = g.objects[K(x, y)]; return o && o.type === "rheart"; };
+          step = miniBfs(g, me, isRh, 1);
+          if (!step) {
+            var wstep = miniBfs(g, me, isRh, 1, { ignoreTwall: true });
+            if (wstep) {
+              var wo = g.objects[K(me.x + wstep[0], me.y + wstep[1])];
+              if (wo && wo.type === "twall" && !wo.open) return;
+              step = wstep;
+            }
+          }
+        } else {
+          var isRhG = function (x, y) { var o = g.objects[K(x, y)]; return o && o.type === "rheart"; };
+          step = miniBfs(g, me, isRhG, 1);
+          if (!step && g.adv && g.adv.crates && g.adv.crates.length) {
+            [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
+              if (step) return;
+              var nx = me.x + d[0], ny = me.y + d[1], c = advCrateAt(g, nx, ny);
+              if (c && g.grid[ny + d[1]] && g.grid[ny + d[1]][nx + d[0]] === 0 && !advCrateAt(g, nx + d[0], ny + d[1])) step = d;
+            });
+          }
+        }
+        if (!step) { var dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(function (d) { return miniFree(g, me.x + d[0], me.y + d[1], 1); }); if (!dirs.length) return; step = dirs[Math.floor(Math.random() * dirs.length)]; }
         var back = g.ctx;
         heroUse(1);
         try { moveMazePlayer(step[0], step[1]); } finally { if (mazeGame === g && !g.complete) heroUse(back); }
@@ -481,8 +673,12 @@
         if (g.miniWait) return; // online geri sayım sürüyor
         if (g.mini.id === "tron") {
           if (g.paused || g.transitioning) return;
-          var i = g.ctx, cur = g.mini.dir[i];
-          if (!(dx === -cur[0] && dy === -cur[1])) g.mini.dir[i] = [dx, dy];
+          var i = g.ctx, q = (g.mini.turnQ || (g.mini.turnQ = [[], []]))[i];
+          var ref = q.length ? q[q.length - 1] : ((g.mini.lastDir && g.mini.lastDir[i]) || g.mini.dir[i]);
+          if ((dx !== ref[0] || dy !== ref[1]) && !(dx === -ref[0] && dy === -ref[1]) && q.length < 2) {
+            q.push([dx, dy]);
+            if (q.length === 1) g.mini.dir[i] = [dx, dy];
+          }
           if (!g.started) { g.started = true; dismissMazeBanner(); if (g.readyChip && g.readyChip.parentNode) g.readyChip.parentNode.removeChild(g.readyChip); g.readyChip = null; }
           return;
         }
@@ -496,7 +692,7 @@
         if (!g || g.kind !== "mini" || g.complete) return baseFinishMini(success, reason);
         miniStopBot();
         var sc = g.race.scores, a = sc[0] || 0, b = sc[1] || 0, w = miniStore().wins, R = MINI_RULES[g.mini.id] || {};
-        g.heroes.forEach(function (h) { if (h.els && h.els.actor) { var t = h.els.actor.querySelector(".ebe-tag"); if (t) t.remove(); } });
+        g.heroes.forEach(function (h) { if (h.els && h.els.actor) { h.els.actor.classList.remove("is-ebe"); var t = h.els.actor.querySelector(".ebe-tag"); if (t) t.remove(); } });
         var tourDone = false;
         if (miniTour) {
           if (a > b) miniTour.wins[0] += 1; else if (b > a) miniTour.wins[1] += 1;
@@ -512,8 +708,10 @@
         saveStore();
         baseFinishMini(success, reason);
         var unit = R.unit ? " " + R.unit : "";
-        if (g.mini.id === "tron") $("resultSub").textContent = "🐍 Işık Yılanları · " + (a === b ? "İkisi birden çarptı!" : NM(a > b ? "gunes" : "bulut") + " ize çarptı!") + " · Genel: " + w.bulut + "–" + w.gunes;
-        else $("resultSub").textContent = miniName(g.mini.id) + " · " + NM("bulut") + " " + a + unit + " · " + NM("gunes") + " " + b + unit + " · Genel: " + w.bulut + "–" + w.gunes;
+        if (g.mini.id === "tron") {
+          var reasonTxt = g.mini.alive ? "Süre doldu — ikisi de hayatta!" : (a === b ? "İkisi birden çarptı!" : NM(a > b ? "gunes" : "bulut") + (g.mini.hitWall && g.mini.hitWall[a > b ? 1 : 0] ? " duvara çarptı!" : " ize çarptı!"));
+          $("resultSub").textContent = "🐍 Işık Yılanları · " + reasonTxt + " · Genel: " + w.bulut + "–" + w.gunes;
+        } else $("resultSub").textContent = miniName(g.mini.id) + " · " + NM("bulut") + " " + a + unit + " · " + NM("gunes") + " " + b + unit + " · Genel: " + w.bulut + "–" + w.gunes;
         var next = $("resNext");
         if (miniTour && !tourDone) {
           next.textContent = "Sonraki tur (" + (miniTour.idx + 1) + "/3) →"; next.dataset.action = "mini-tour";

@@ -224,7 +224,8 @@
             return { ok: true, stay: true };
           }
           if (o.type === "twall" && !o.open) return { ok: false, msg: "Duvar yukarıda" };
-          if (["pplate", "pdoor", "hole", "water", "raft", "filled", "ash", "twall", "vine", "soil"].indexOf(o.type) < 0) return { ok: false, msg: "Sandık oraya gitmez" };
+          if (g.mini && o.type === "rheart") { delete g.objects[bk]; if (typeof raceSpawnHeart === "function") raceSpawnHeart(); o = null; }
+          else if (["pplate", "pdoor", "hole", "water", "raft", "filled", "ash", "twall", "vine", "soil"].indexOf(o.type) < 0) return { ok: false, msg: "Sandık oraya gitmez" };
         }
         c.x = bx; c.y = by;
         if (o && o.type === "hole") {
@@ -640,7 +641,7 @@
         return baseStageIconAdv(level);
       };
       var baseAbilityAdv = mazeAbility;
-      mazeAbility = function (g) { if (g && (g.adv || g.kind === "adv")) return { id: "adv_dash", icon: "💨", t: "İleri atıl" }; return baseAbilityAdv(g); };
+      mazeAbility = function (g) { if (g && (g.adv || g.kind === "adv") && g.kind !== "mini" && !g.race) return { id: "adv_dash", icon: "💨", t: "İleri atıl" }; return baseAbilityAdv(g); };
       var baseUseAbilityAdv = useMazeAbility;
       useMazeAbility = function () {
         var g = mazeGame;
@@ -945,7 +946,7 @@
       var baseSeenAdv = onMazeObjectSeen;
       onMazeObjectSeen = function (type) {
         var g = mazeGame;
-        if (advPending) return;
+        if (advPending || (g && g.kind === "mini")) return;
         if (!g || !g.adv) return baseSeenAdv(type);
         if (type === "pdoor") type = "pplate";
         if (type === "twall") type = "tlever";

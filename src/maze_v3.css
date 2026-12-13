@@ -840,16 +840,22 @@
     #mazeGrid.theme-palace .maze-cell.is-floor:not([class*=" obj-"]):not(.is-goal) { background:linear-gradient(45deg,#3a2038 25%,transparent 25% 75%,#3a2038 75%) 0 0/50% 50%,linear-gradient(45deg,#3a2038 25%,#2c1830 25% 75%,#3a2038 75%) 25% 25%/50% 50%; }
     .world-band.wt-palace { background:radial-gradient(ellipse 60% 34% at 50% 50%,rgba(212,162,78,.11),transparent),linear-gradient(180deg,#121622,#171520); }
     /* Mini oyunlar */
-    #mazeGrid .maze-cell.paint-a::after, #mazeGrid .maze-cell.paint-l::after, #mazeGrid .maze-cell.trail-a::after, #mazeGrid .maze-cell.trail-l::after { content:""; display:block !important; position:absolute; inset:6%; border-radius:22%; pointer-events:none; z-index:1; }
-    #mazeGrid .maze-cell.paint-a::after { background:rgba(90,180,255,.42); box-shadow:inset 0 0 0 2px rgba(160,215,255,.6); }
-    #mazeGrid .maze-cell.paint-l::after { background:rgba(255,120,80,.42); box-shadow:inset 0 0 0 2px rgba(255,180,150,.6); }
-    #mazeGrid .maze-cell.trail-a::after { inset:14%; background:#5ac8ff; box-shadow:0 0 10px #5ac8ff,0 0 3px #fff inset; }
-    #mazeGrid .maze-cell.trail-l::after { inset:14%; background:#ff6e46; box-shadow:0 0 10px #ff6e46,0 0 3px #fff inset; }
-    #mazeGrid .maze-cell.mini-beam { box-shadow:inset 0 0 0 999px rgba(255,236,140,.28); }
-    #mazeGrid .maze-cell.mini-beam::after { content:""; display:block !important; position:absolute; inset:38% 0; background:linear-gradient(90deg,#fff6b0,#ffd36a); border-radius:3px; box-shadow:0 0 10px #ffd36a; opacity:.85; pointer-events:none; }
-    .maze-actor .ebe-tag { position:absolute; top:-52%; left:50%; transform:translateX(-50%); font-size:clamp(12px,3.2vw,20px); line-height:1; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)); z-index:5; pointer-events:none; animation:ebe-bob .6s ease-in-out infinite alternate; }
+    #mazeGrid .maze-cell.paint-a::after, #mazeGrid .maze-cell.paint-l::after, #mazeGrid .maze-cell.trail-a::after, #mazeGrid .maze-cell.trail-l::after { content:""; display:block !important; position:absolute; inset:6%; border-radius:22%; pointer-events:none; z-index:2; }
+    #mazeGrid .maze-cell.paint-a::after { background:rgba(70,175,255,.46); box-shadow:inset 0 0 0 2px rgba(155,218,255,.72); }
+    #mazeGrid .maze-cell.paint-l::after { background:rgba(255,112,72,.46); box-shadow:inset 0 0 0 2px rgba(255,182,145,.72); }
+    #mazeGrid .maze-cell.trail-a::after { inset:9%; border-radius:7px; background:linear-gradient(135deg,#66d2ff,#2b9eff); box-shadow:0 0 12px rgba(70,185,255,.9),0 0 4px #fff inset; }
+    #mazeGrid .maze-cell.trail-l::after { inset:9%; border-radius:7px; background:linear-gradient(135deg,#ff8e5a,#ff5232); box-shadow:0 0 12px rgba(255,105,70,.9),0 0 4px #fff inset; }
+    #mazeGrid .maze-cell.mini-beam { background:rgba(255,230,115,.16) !important; box-shadow:inset 0 0 0 1px rgba(255,211,77,.32); }
+    #mazeGrid .maze-cell.obj-hole.sumo-goal-a .maze-obj-hole { border-radius:50%; box-shadow:0 0 0 2.5px rgba(255,130,60,.92),0 0 10px rgba(255,110,40,.6); }
+    #mazeGrid .maze-cell.obj-hole.sumo-goal-l .maze-obj-hole { border-radius:50%; box-shadow:0 0 0 2.5px rgba(70,175,255,.92),0 0 10px rgba(70,175,255,.6); }
+    #mazeGrid .maze-actor.is-ebe { z-index:45; }
+    #mazeGrid .maze-actor.is-ebe::after { content:""; position:absolute; left:50%; bottom:2%; width:126%; height:36%; border-radius:50%; border:2.5px solid #ff5a4f; background:rgba(255,70,50,.22); box-shadow:0 0 12px rgba(255,80,60,.85); transform:translateX(-50%); animation:ebe-ring .75s ease-in-out infinite alternate; pointer-events:none; }
+    .maze-actor .ebe-tag { position:absolute; bottom:calc(100% + 76%); left:50%; transform:translateX(-50%); display:inline-grid; place-items:center; width:clamp(22px,4.8vw,28px); height:clamp(22px,4.8vw,28px); border-radius:999px; background:radial-gradient(circle at 35% 30%,#ff7b6b,#d92638); border:2px solid #fff3b0; box-shadow:0 3px 8px rgba(0,0,0,.55),0 0 12px rgba(255,85,70,.9); font-size:clamp(12px,2.8vw,16px); line-height:1; z-index:5; pointer-events:none; animation:ebe-bob .55s ease-in-out infinite alternate; }
+    #mazeGrid .maze-actor.is-ebe.is-duo.is-active .ebe-tag { bottom:calc(100% + 124%); }
     #mazeGrid.beat { filter:brightness(1.12); }
-    @keyframes ebe-bob { from { transform:translate(-50%,0); } to { transform:translate(-50%,-4px); } }
+    #mazeGrid.is-beat-warn .maze-cell.obj-twall { filter:brightness(1.28) drop-shadow(0 0 6px rgba(255,140,120,.7)); }
+    @keyframes ebe-bob { from { transform:translate(-50%,0) scale(1); } to { transform:translate(-50%,-4px) scale(1.08); } }
+    @keyframes ebe-ring { from { opacity:.7; transform:translateX(-50%) scale(.94); } to { opacity:1; transform:translateX(-50%) scale(1.08); } }
     /* Karakter animasyonu: yürüme, kayma, iniş, adım tozu */
     #mazeGrid .maze-actor .walk-rig { transform-box:fill-box; transform-origin:50% 100%; transition:transform .12s ease-out; }
     #mazeGrid .maze-actor.is-walking .walk-rig { transform:rotate(calc(var(--lean,0) * 3deg)); }
