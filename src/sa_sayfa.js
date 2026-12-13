@@ -40,9 +40,9 @@
                 sx: [[0, .85], [4.25, .85], [4.32, 1.4], [4.5, .94], [4.62, 1]], sy: [[0, 1.25], [4.25, 1.25], [4.32, .55], [4.5, 1.08], [4.62, 1]],
                 ifade: [[0, "saskin"], [4.3, "telas"]], bak: [[0, 0], [4.7, -.7], [5.5, .7]], poz: [[0, ""], [4.6, "kollar"], [5.3, ""]] },
               olay: [{ t: 4.27, tur: "sicra", x: 497, y: 505 }],
-              soz: [{ t: 1.2, d: 1.4, kim: "gunes", id: "s1_1_1", tr: "Buldum! Anılardan biri burada!" },
-                { t: 2.7, d: 1.3, kim: "bulut", id: "s1_1_2", tr: "Bir saniye… kafamda çiziyorum." },
-                { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "Durun! Sayfam daha bitmedi!", ton: "telas" }]
+              soz: [{ t: 1.2, d: 1.4, kim: "gunes", id: "s1_1_1", tr: "*Aha!* Gece gökyüzünden düşen ışık… işte burada!" },
+                { t: 2.7, d: 1.3, kim: "bulut", id: "s1_1_2", tr: "İki saniye dur, kafamda çiziyorum. Kapı *fazla* sessiz…" },
+                { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "^DURUN!^ Çizgilerim daha kurumadı— *buraya nasıl girdiniz?!*", ton: "telas" }]
             },
             // P2 görev: Mürekkep görevi verir ve listesini havaya çizer; Gölge yere yayılmış gelir, fenerin ışığını çalar, son kelimeyi yankılar
             { muzik: "hk_gorev", sure: 9.6, kamera: { x: [[0, 500], [4.6, 560], [7.4, 520]], y: 330, z: [[0, 1.14], [4.6, 1.04], [7.6, 1.1]] },
@@ -60,12 +60,12 @@
                 kol: [[0, 0], [5.25, 0], [5.4, 1], [5.8, 1], [5.95, 0]], kolA: [[0, 0], [5.4, 0], [5.6, .75, "o"], [5.8, .3]], egil: [[0, 0], [5.8, 0], [5.9, -.18], [6.1, 0]], arka: 7.05 },
               ani: { x: [[0, 735], [5.35, 735], [5.75, 790, "i"]], y: [[0, 232], [5.35, 232], [5.75, 440, "i"]], a: [[0, 1], [5.72, 1], [5.78, 0]] },
               olay: [{ t: 4.25, tur: "muzik", key: "hk_gizem" }, { t: 5.75, tur: "yut", x: 790, y: 445 }, { t: 6, tur: "kikir", x: 790, y: 420 }, { t: 7.7, tur: "muzik", key: "hk_gorev" }],
-              soz: [{ t: .3, d: 1.6, kim: "murekkep", id: "s1_2_1", tr: "Ben Mürekkep. Bu kitabı ben çiziyorum." },
-                { t: 2.1, d: 1.7, kim: "murekkep", id: "s1_2_2", tr: "Şenliğin on anısı kayboldu. Hepsini bulun!" },
-                { t: 4, d: 1.2, kim: "gunes", id: "s1_2_3", tr: "On mu? Hadi, başlayalım!" },
-                { t: 5.9, d: 1, kim: "murekkep", id: "s1_2_4", tr: "Aaa! Sayfama leke düştü!", ton: "telas" },
-                { t: 6.95, d: .7, kim: "golge", id: "s1_2_5", tr: "…leke…", ton: "fisilti" },
-                { t: 7.75, d: 1.7, kim: "bulut", id: "s1_2_6", tr: "İz labirente gidiyor. Ben yolu çizerim, sen ışığı tut." }]
+              soz: [{ t: .3, d: 1.6, kim: "murekkep", id: "s1_2_1", tr: "Ben *Mürekkep*. Bu kitabın çizeriyim… ve siz senaryoyu bozdunuz!" },
+                { t: 2.1, d: 1.7, kim: "murekkep", id: "s1_2_2", tr: "Şenliğin *on* anısı kayboldu. Eksik sayfa bırakmam— hepsini bulun!" },
+                { t: 4, d: 1.2, kim: "gunes", id: "s1_2_3", tr: "On anı, koca bir labirent? *Harika!* Üç… iki… bir—" },
+                { t: 5.9, d: 1, kim: "murekkep", id: "s1_2_4", tr: "^NE?!^ Sayfama *leke* bulaştı— dur, o ışık benim çizimimdi!", ton: "telas" },
+                { t: 6.95, d: .7, kim: "golge", id: "s1_2_5", tr: "~…senin miydi…~", ton: "fisilti" },
+                { t: 7.75, d: 1.7, kim: "bulut", id: "s1_2_6", tr: "Mor iz labirente sızdı. Sen *ışığı* tut— ben haritayı açıyorum." }]
             },
             // P3 ödül: fenerin ışığı döner; Mürekkep tik çizer; Gölge sütunun arkasından tiki mor ve eğri taklit eder, son kelimeyi yankılar
             { muzik: "hk_zafer", sure: 8.4, kamera: { x: [[0, 520], [3.2, 600], [6.6, 560]], y: 375, z: [[0, 1], [3.2, 1.08], [6.6, 1.03]] },
@@ -81,11 +81,11 @@
                 kol: [[0, 0], [3.5, 0], [3.65, 1], [4.4, 1], [4.55, 0]], kolA: [[0, 0], [3.65, .5], [3.9, .9], [4.1, .5], [4.3, .7]],
                 ifade: [[0, "merak"], [3.6, "sevinc"], [4.9, "merak"], [6, "mahcup"]], bak: [[0, -1]], egil: [[0, 0], [3.4, .15], [4.4, 0]], parla: [[0, 0]] },
               olay: [{ t: 1.2, tur: "parilti", x: 676, y: 444 }],
-              soz: [{ t: 1.3, d: 1, kim: "gunes", id: "s1_3_1", tr: "Bir anı tamam!" },
-                { t: 2.3, d: 1.9, kim: "murekkep", id: "s1_3_2", tr: "Bir sayfa bitti, dokuz kaldı. Kusursuz… neredeyse." },
-                { t: 4.35, d: .9, kim: "golge", id: "s1_3_3", tr: "…neredeyse…", ton: "fisilti" },
-                { t: 5.4, d: 1.3, kim: "bulut", id: "s1_3_4", tr: "O leke… bizi taklit mi ediyor?" },
-                { t: 6.85, d: 1.2, kim: "murekkep", id: "s1_3_5", tr: "Lekeler taklit etmez! …Değil mi?", ton: "telas" }]
+              soz: [{ t: 1.3, d: 1, kim: "gunes", id: "s1_3_1", tr: "İlk fener *geri* yandı! Gördün mü, hiç de zor değilmiş!" },
+                { t: 2.3, d: 1.9, kim: "murekkep", id: "s1_3_2", tr: "Bir sayfa tamam, dokuz kaldı. Temiz, düzenli… *neredeyse* kusursuz." },
+                { t: 4.35, d: .9, kim: "golge", id: "s1_3_3", tr: "~…kusursuz… olmasın…~", ton: "fisilti" },
+                { t: 5.4, d: 1.3, kim: "bulut", id: "s1_3_4", tr: "Bekle… o leke az önce *senin* işaretini mi çizdi?" },
+                { t: 6.85, d: 1.2, kim: "murekkep", id: "s1_3_5", tr: "^Saçmalık!^ Lekeler çizim yapmaz! …^Yapar mı yoksa?!^", ton: "telas" }]
             }
           ]
         },
@@ -99,9 +99,9 @@
                 gunes: { x: [[0, -80], [1.15, 665, "o"]], poz: [[0, "bekle"], [1.3, "seslen"], [3.5, "hop"]], ifade: [[0, "sevinc"]], bak: [[0, 1], [1.3, 0], [3.5, -1]] }
               },
               olay: [{ t: 1.5, tur: "dalga", x: 665, y: 330, hx: 500, hy: 330, n: 3 }, { t: 2.35, tur: "dalga", x: 500, y: 330, hx: 560, hy: 360, n: 2, geri: 1 }],
-              soz: [{ t: 1.4, d: 1, kim: "gunes", id: "s2_1_1", tr: "Hey! Kimse var mı?" },
-                { t: 2.4, d: .9, kim: "yanki", id: "s2_1_2", tr: "…var mı… var mı…", ton: "fisilti", x: 470, y: 200 },
-                { t: 3.6, d: 1.4, kim: "bulut", id: "s2_1_3", tr: "Yankı! Bir daha yap, bir daha!" }]
+              soz: [{ t: 1.4, d: 1, kim: "gunes", id: "s2_1_1", tr: "*Heyyy!* Bu koca taş salonda bizden başka kimse var mı?!" },
+                { t: 2.4, d: .9, kim: "yanki", id: "s2_1_2", tr: "~…kimse var mı… var mı…~", ton: "fisilti", x: 470, y: 200 },
+                { t: 3.6, d: 1.4, kim: "bulut", id: "s2_1_3", tr: "Sesimiz geri geliyor! Bir saniye— *ben* de deneyeceğim!" }]
             },
             // P2: mavi seslenir, yankıyı kapıdaki Gölge yutar ve kıkırdar; Mürekkep panelin alt kenarına tırmanıp görevi hatırlatır
             { muzik: "hk_gizem", sure: 8.2, kamera: { x: 500, y: 340, z: [[0, 1.06], [1.6, 1.2], [4.4, 1.04]] },
@@ -114,10 +114,10 @@
                 ifade: [[0, "merak"], [1.3, "sevinc"], [2.4, "yaramaz"]], bak: [[0, 0], [4.1, 1]], parla: [[0, 0], [1.25, 0], [1.35, 1]], kol: [[0, 0]], karanlik: 1 },
               murekkep: { tas: 1, r: 34, x: [[0, 170]], y: [[0, 720], [5, 720], [5.35, 560, "b"]], a: [[0, 0], [4.95, 0], [5, 1]], ifade: [[0, "kararli"]], bak: [[0, 1]], poz: [[0, ""], [5.5, "isaret"], [6.8, ""]] },
               olay: [{ t: .3, tur: "dalga", x: 335, y: 330, hx: 500, hy: 380, n: 3, yutul: 1 }, { t: 1.6, tur: "kikir", x: 500, y: 380 }],
-              soz: [{ t: .3, d: 1.1, kim: "bulut", id: "s2_2_1", tr: "Merhabaaa!" },
-                { t: 2.6, d: 1.3, kim: "gunes", id: "s2_2_2", tr: "Yankımız… geri gelmedi?" },
-                { t: 3.8, d: .8, kim: "golge", id: "s2_2_3", tr: "…hi hi…", ton: "fisilti" },
-                { t: 5.4, d: 1.6, kim: "murekkep", id: "s2_2_4", tr: "Yankılar sayfadan kaçamaz. Peşinden!" }]
+              soz: [{ t: .3, d: 1.1, kim: "bulut", id: "s2_2_1", tr: "*Merhabaaa!* Duyan var mı?!" },
+                { t: 2.6, d: 1.3, kim: "gunes", id: "s2_2_2", tr: "Dur… bu sefer yankı *geri dönmedi*. Sanki biri havada yakaladı…" },
+                { t: 3.8, d: .8, kim: "golge", id: "s2_2_3", tr: "~…hi hi… çok sıcak…~", ton: "fisilti" },
+                { t: 5.4, d: 1.6, kim: "murekkep", id: "s2_2_4", tr: "Bir sesi *çalmak* mı?! Bu bölümün notlarında yoktu— hemen peşinden!" }]
             },
             // P3: ikisi birlikte seslenir, yankı döner; sonra Gölge sütunun arkasından ilk kez kendi sözünü söyler; Mürekkep onu "listeden siler" (ilk ipucu)
             { muzik: "hk_zafer", sure: 8.6, kamera: { x: [[0, 470], [3, 380], [6.2, 520]], y: 400, z: [[0, 1.1], [3, 1.22], [6.2, 1.12]] },
@@ -130,11 +130,11 @@
               murekkep: { tas: 1, r: 34, x: [[0, 900], [5.7, 900], [6, 840, "o"]], y: [[0, 470]], a: [[0, 0], [5.65, 0], [5.7, 1]], ifade: [[0, "telas"]], bak: [[0, -1]], poz: [[0, ""], [6.4, "yaz"], [7.6, ""]] },
               cizim: [{ t: 6.5, d: .7, tur: "sil", x: 820, y: 330, s: 60, sil: 1 }],
               olay: [{ t: .3, tur: "dalga", x: 500, y: 330, hx: 500, hy: 330, n: 3 }, { t: 1.15, tur: "dalga", x: 500, y: 330, hx: 500, hy: 360, n: 3, geri: 1 }, { t: 2.95, tur: "dalga", x: 230, y: 420, hx: 470, hy: 340, n: 1, mor: 1 }],
-              soz: [{ t: .3, d: .9, kim: "gunes", id: "s2_3_1", tr: "Merhaba!" },
-                { t: 1.2, d: .9, kim: "yanki", id: "s2_3_2", tr: "…merhaba… merhaba…", ton: "fisilti", x: 480, y: 215 },
-                { t: 3, d: 1, kim: "golge", id: "s2_3_3", tr: "…merhaba…", ton: "fisilti" },
-                { t: 4.3, d: 1.4, kim: "gunes", id: "s2_3_4", tr: "O… bize merhaba mı dedi?" },
-                { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "Not: lekeler konuşmaz. Bunu listeden… sileyim.", ton: "telas" }]
+              soz: [{ t: .3, d: .9, kim: "gunes", id: "s2_3_1", tr: "İkimiz birden! *MERHABA!*" },
+                { t: 1.2, d: .9, kim: "yanki", id: "s2_3_2", tr: "~…merhaba… merhaba…~", ton: "fisilti", x: 480, y: 215 },
+                { t: 3, d: 1, kim: "golge", id: "s2_3_3", tr: "~…mer… ha… ba…~", ton: "fisilti" },
+                { t: 4.3, d: 1.4, kim: "gunes", id: "s2_3_4", tr: "Dur… yankı çoktan bitti. Az önce *o* bize merhaba dedi!" },
+                { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "^Hayır, hayır!^ Lekeler konuşmaz! Bunu sayfadan… ^hemen sileyim!^", ton: "telas" }]
             }
           ]
         }
