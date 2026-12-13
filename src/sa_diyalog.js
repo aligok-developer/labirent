@@ -101,7 +101,8 @@
           else if (tur === "tamam") p(540, 620, .028, "triangle", .045, 0);
           else if (tur === "ileri") { p(660, 660, .045, "triangle", .065, 0); p(880, 920, .075, "triangle", .07, .042); }
           else if (tur === "sasir") { p(280, 740, .09, "sawtooth", .055, 0); p(740, 520, .08, "triangle", .05, .085); }
-          else if (tur === "yildiz") { p(880, 880, .07, "sine", .05, 0); p(1175, 1175, .07, "sine", .05, .055); p(1568, 1568, .14, "sine", .055, .11); }
+          else if (tur === "yildiz") { p(784, 784, .08, "sine", .05, 0); p(988, 988, .08, "sine", .052, .055); p(1175, 1175, .09, "sine", .055, .11); p(1568, 1568, .18, "sine", .06, .165); }
+          else if (tur === "sayfa") { p(240, 420, .09, "sine", .038, 0); p(420, 310, .1, "triangle", .03, .06); }
         } catch (e) {}
       }
       // karakter rengi: atölye tasarımı varsayılandan farklıysa tasarımın en canlı rengi, yoksa karakterin kimlik rengi
