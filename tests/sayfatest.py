@@ -46,6 +46,11 @@ async def main():
             renk.append(await pg.evaluate(BOS))
         res["renk"] = renk
         if min(renk) < 40: fails.append("bos-kare %s" % renk)
+        # görsel anlatım cilası (L18.2e): duygu simgeleri, odak çizgileri, vuruş duraklaması ve iniş tozu tetiklenir
+        cila = await pg.evaluate("()=>__kl.sayfa.durum().cila")
+        res["cila"] = cila
+        if not (cila and cila.get("duygu", 0) >= 1 and cila.get("odak", 0) >= 1 and cila.get("toz", 0) >= 1 and cila.get("durak", 0) >= 1):
+            fails.append("cila %s" % cila)
         # dokunuş: konuşma varsa satırı tamamlayıp sonuna, yoksa panel sınırına atlar; kapatmaz
         await pg.evaluate("()=>__kl.sayfa.git(1)"); await pg.wait_for_timeout(100)
         t0 = await pg.evaluate("()=>__kl.sayfa.durum().t")

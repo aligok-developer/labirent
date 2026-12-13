@@ -87,8 +87,8 @@
       function dyKoyu(hex) { var d = dyDoygun(hex), m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return true; var n = parseInt(m[1], 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) < 150 || d < 0; }
 
       // balon: titrek el çizgisi (her çizimde değil, satır başına sabit tohumla; kaynamayan, el yapımı kenar)
-      function dyKenar(x, bx, by, bw, bh, rr, kuyruk, tohum, titrek) {
-        var nokta = [], adim = 16;
+      function dyKenar(x, bx, by, bw, bh, rr, kuyruk, tohum, titrek, diken) {
+        var nokta = [], adim = diken ? Math.max(10, diken * 1.25) : 16;
         var ekle = function (px, py) { var k = dyKarma(tohum + ":" + nokta.length) - .5; nokta.push([px + k * titrek, py + (dyKarma(tohum + "y" + nokta.length) - .5) * titrek]); };
         var yay = function (cx, cy, a0, a1) { for (var i = 0; i <= 4; i += 1) { var a = a0 + (a1 - a0) * i / 4; ekle(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } };
         var cizgi = function (x0, y0, x1, y1) { var n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / adim)); for (var i = 1; i < n; i += 1) ekle(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); };
@@ -98,6 +98,18 @@
         if (kuyruk) { cizgi(bx + bw - rr, by + bh, kuyruk[0] + kuyruk[3], by + bh); nokta.push([kuyruk[0] + kuyruk[3], by + bh]); nokta.push([kuyruk[1], kuyruk[2]]); nokta.push([kuyruk[0] - kuyruk[3] * .7, by + bh]); cizgi(kuyruk[0] - kuyruk[3] * .7, by + bh, bx + rr, by + bh); }
         else cizgi(bx + bw - rr, by + bh, bx + rr, by + bh);
         yay(bx + rr, by + bh - rr, Math.PI / 2, Math.PI); cizgi(bx, by + bh - rr, bx, by + rr);
+        // bağırma/telaş balonu: kenar dikenli (çizgi roman "patlama" balonu); kuyruk noktaları dokunulmaz
+        if (diken) {
+          var mx = bx + bw / 2, my = by + bh / 2, kq = kuyruk ? [kuyruk[0] + kuyruk[3], kuyruk[1], kuyruk[0] - kuyruk[3] * .7] : [];
+          x.beginPath();
+          nokta.forEach(function (p, i) {
+            var kuy = kuyruk && Math.abs(p[1] - (by + bh)) < 1 && kq.indexOf(p[0]) >= 0 || (kuyruk && p[0] === kuyruk[1] && p[1] === kuyruk[2]);
+            var dx = p[0] - mx, dy = (p[1] - my) * bw / Math.max(1, bh), dl = Math.hypot(dx, dy) || 1, k = !kuy && i % 2 ? diken * (.7 + dyKarma(tohum + "d" + i) * .6) : 0;
+            var X = p[0] + dx / dl * k, Y = p[1] + dy / dl * k * bh / Math.max(1, bw) * 1.6;
+            if (i) x.lineTo(X, Y); else x.moveTo(X, Y);
+          });
+          x.closePath(); return;
+        }
         x.beginPath(); x.moveTo(nokta[0][0], nokta[0][1]);
         for (var i = 1; i < nokta.length; i += 1) { var p = nokta[i - 1], q = nokta[i]; x.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
         x.closePath();
@@ -113,5 +125,87 @@
         x.lineWidth = boy * .22; x.strokeStyle = "#1a1030"; x.strokeText(metin, 0, 0);
         x.fillStyle = renk || "#ffd23f"; x.fillText(metin, 0, 0);
         x.fillStyle = "rgba(255,255,255,.45)"; x.save(); x.beginPath(); x.rect(-boy * 4, -boy * .6, boy * 8, boy * .45); x.clip(); x.fillText(metin, 0, 0); x.restore();
+        x.restore();
+      }
+      // duygu simgeleri (L18.2e): ifade değişince başın üstünde zıplayan manga/çizgi roman işaretleri
+      function dyDuyguCiz(x, tur, cx, cy, boy, u, t) {
+        if (u <= 0 || u >= 1) return;
+        var k = sinemaReduced ? 1 : (u < .22 ? sBack(u / .22) : 1), a = u > .74 ? 1 - (u - .74) / .26 : 1;
+        var yuz = sinemaReduced ? 0 : (tur === "ter" ? u * boy * .55 : -Math.sin(u * Math.PI) * boy * .28);
+        x.save(); x.translate(cx, cy + yuz); x.scale(k, k); x.globalAlpha = a;
+        x.lineCap = "round"; x.lineJoin = "round";
+        var r = boy * .5;
+        if (tur === "unlem") {
+          x.rotate(.12);
+          x.lineWidth = r * .55; x.strokeStyle = "#1a1030";
+          x.beginPath(); x.moveTo(0, -r * .95); x.lineTo(0, r * .2); x.stroke();
+          x.beginPath(); x.arc(0, r * .72, r * .28, 0, 7); x.fillStyle = "#1a1030"; x.fill();
+          x.lineWidth = r * .3; x.strokeStyle = "#ff4d5a";
+          x.beginPath(); x.moveTo(0, -r * .95); x.lineTo(0, r * .2); x.stroke();
+          x.fillStyle = "#ffd23f"; x.beginPath(); x.arc(0, r * .72, r * .16, 0, 7); x.fill();
+        } else if (tur === "soru") {
+          x.rotate(-.08);
+          x.lineWidth = r * .52; x.strokeStyle = "#1a1030";
+          x.beginPath(); x.arc(0, -r * .42, r * .46, 1.05 * Math.PI, .38 * Math.PI); x.lineTo(0, r * .22); x.stroke();
+          x.fillStyle = "#1a1030"; x.beginPath(); x.arc(0, r * .72, r * .26, 0, 7); x.fill();
+          x.lineWidth = r * .28; x.strokeStyle = "#b58cff";
+          x.beginPath(); x.arc(0, -r * .42, r * .46, 1.05 * Math.PI, .38 * Math.PI); x.lineTo(0, r * .22); x.stroke();
+          x.fillStyle = "#efe4ff"; x.beginPath(); x.arc(0, r * .72, r * .15, 0, 7); x.fill();
+        } else if (tur === "ter") {
+          x.beginPath(); x.moveTo(0, -r * .95); x.bezierCurveTo(r * .65, -r * .1, r * .62, r * .85, 0, r * .85);
+          x.bezierCurveTo(-r * .62, r * .85, -r * .65, -r * .1, 0, -r * .95); x.closePath();
+          x.fillStyle = "#5ec8ff"; x.fill(); x.lineWidth = r * .18; x.strokeStyle = "#1a1030"; x.stroke();
+          x.fillStyle = "rgba(255,255,255,.78)"; x.beginPath(); x.ellipse(-r * .18, r * .05, r * .11, r * .24, -.25, 0, 7); x.fill();
+        } else if (tur === "ofke") {
+          var p = sinemaReduced ? 1 : 1 + Math.sin(t * 22) * .08; x.scale(p, p);
+          [0, 1, 2, 3].forEach(function (q) {
+            x.save(); x.rotate(q * Math.PI / 2 + .22);
+            x.beginPath(); x.moveTo(r * .18, -r * .78); x.quadraticCurveTo(r * .22, -r * .22, r * .78, -r * .18);
+            x.lineWidth = r * .36; x.strokeStyle = "#1a1030"; x.stroke();
+            x.lineWidth = r * .18; x.strokeStyle = "#ff4455"; x.stroke();
+            x.restore();
+          });
+        } else if (tur === "parilti") {
+          [[0, 0, 1, 0], [-r * .85, -r * .5, .52, .4], [r * .8, r * .45, .45, .8]].forEach(function (s, idx) {
+            var sp = sinemaReduced ? 1 : .82 + .25 * Math.sin(t * 14 + idx * 2);
+            x.save(); x.translate(s[0], s[1]); x.rotate(s[3] + (sinemaReduced ? 0 : t * 1.4)); x.scale(s[2] * sp, s[2] * sp);
+            x.beginPath(); for (var j = 0; j < 8; j += 1) { var ang = j * Math.PI / 4, rr = j % 2 ? r * .26 : r * .88; if (j) x.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); else x.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
+            x.closePath(); x.fillStyle = idx ? "#fff2a8" : "#ffd23f"; x.fill(); x.lineWidth = r * .14; x.strokeStyle = "#1a1030"; x.stroke();
+            x.restore();
+          });
+        } else if (tur === "nota") {
+          var j = sinemaReduced ? 0 : Math.sin(t * 11) * r * .14;
+          x.translate(0, j); x.rotate(-.12);
+          x.strokeStyle = "#1a1030"; x.fillStyle = "#1a1030"; x.lineWidth = r * .36;
+          x.beginPath(); x.moveTo(-r * .05, r * .42); x.lineTo(-r * .05, -r * .72); x.quadraticCurveTo(r * .58, -r * .52, r * .62, -r * .08); x.stroke();
+          x.beginPath(); x.ellipse(-r * .3, r * .48, r * .38, r * .27, -.35, 0, 7); x.fill();
+          x.strokeStyle = "#ff96d6"; x.fillStyle = "#ff96d6"; x.lineWidth = r * .18;
+          x.beginPath(); x.moveTo(-r * .05, r * .42); x.lineTo(-r * .05, -r * .72); x.quadraticCurveTo(r * .58, -r * .52, r * .62, -r * .08); x.stroke();
+          x.beginPath(); x.ellipse(-r * .3, r * .48, r * .26, r * .18, -.35, 0, 7); x.fill();
+        } else if (tur === "ucnokta") {
+          for (var d = 0; d < 3; d += 1) {
+            var du = sKis((u - d * .08) / .18); if (du <= 0) continue;
+            var dy = sinemaReduced ? 0 : -Math.sin(Math.min(1, du) * Math.PI) * r * .28;
+            x.fillStyle = "#1a1030"; x.beginPath(); x.arc((d - 1) * r * .68, dy, r * .28, 0, 7); x.fill();
+            x.fillStyle = "#f4ead7"; x.beginPath(); x.arc((d - 1) * r * .68, dy, r * .16, 0, 7); x.fill();
+          }
+        }
+        x.restore();
+      }
+      // odak çizgileri (L18.2e): büyük olay anında merkezden dışa ışınsal çizgi roman vurgusu
+      function dyOdakCiz(x, cx, cy, u, renk, tohum) {
+        if (u <= 0 || u >= 1) return;
+        var a = u < .18 ? u / .18 : 1 - (u - .18) / .82;
+        var n = 28, r1 = 175 + u * 55, r2 = 960;
+        x.save(); x.globalAlpha = a * (sinemaReduced ? .32 : .55); x.fillStyle = renk || "#fff4cc";
+        for (var i = 0; i < n; i += 1) {
+          var k = dyKarma((tohum || "o") + i), ang = i / n * Math.PI * 2 + (k - .5) * .12;
+          var ic = r1 * (.78 + dyKarma((tohum || "o") + "r" + i) * .48), w = .012 + k * .022;
+          x.beginPath();
+          x.moveTo(cx + Math.cos(ang) * ic, cy + Math.sin(ang) * ic);
+          x.lineTo(cx + Math.cos(ang - w) * r2, cy + Math.sin(ang - w) * r2);
+          x.lineTo(cx + Math.cos(ang + w) * r2, cy + Math.sin(ang + w) * r2);
+          x.closePath(); x.fill();
+        }
         x.restore();
       }
