@@ -298,7 +298,10 @@
         x.translate(gx, gy); x.scale(1 / Math.max(.8, st) * (Math.abs(v) > 80 ? 1.15 : 1), st * (Math.abs(v) > 80 ? .9 : 1)); x.translate(-gx, -gy);
         var hg = x.createRadialGradient(gx, gy - r * .4, r * .3, gx, gy - r * .4, r * 2.1); hg.addColorStop(0, "rgba(160,100,230,.32)"); hg.addColorStop(1, "rgba(120,60,200,0)");
         x.fillStyle = hg; x.fillRect(gx - r * 2.1, gy - r * 2.5, r * 4.2, r * 4.2);
-        try { storyGolge(x, gx, gy, r, t, sIz(O.mood, t), md); } catch (e) {}
+        if (typeof sayfaGolgeCiz === "function") {
+          var gPar = t > 11.5 && t < 17 ? .85 : 0;
+          sayfaGolgeCiz(x, gx, gy, r * .88, t, { ifade: t > 11.5 ? "yaramaz" : "merak", bak: v < -20 ? -1 : 1, parla: gPar, sx: 1, sy: 1 });
+        } else { try { storyGolge(x, gx, gy, r, t, sIz(O.mood, t), md); } catch (e) {} }
         x.restore();
         return { x: gx, y: gy - r * 1.3 };
       }
@@ -308,32 +311,49 @@
       function sahneBalon(x, W, H, sc, b, bas, t, s) {
         var lt = t - s.t, kap = s.t + s.d + sahneOkuma(s) - t;
         if (lt < 0 || kap < 0) return;
-        var full = sCev(s.tr), n = SAHNE.force[s.t] || sinemaReduced ? full.length : Math.min(full.length, Math.floor(Math.max(0, lt - .06) * 34));
-        if (n > (SAHNE.typed[s.t] || 0)) { sahneTik(s.kim, full.charAt(n - 1)); SAHNE.typed[s.t] = n; }
+        var full = sCev(s.tr), Pm = typeof dyParca === "function" ? dyParca(full) : null;
+        var n = SAHNE.force[s.t] || sinemaReduced ? full.length : Math.min(full.length, Math.floor(Math.max(0, lt - .06) * 30));
+        if (n > (SAHNE.typed[s.t] || 0)) {
+          if (typeof dyBlip === "function" && Pm) { for (var bi = (SAHNE.typed[s.t] || 0); bi < n; bi += 1) dyBlip(s.kim, Pm, bi); }
+          else sahneTik(s.kim, full.charAt(n - 1));
+          SAHNE.typed[s.t] = n;
+        }
         if (n < full.length) SAHNE.yaziyor = true;
-        var u = Math.min(sBack(lt / .26), 1 + (kap < .2 ? 0 : 0)), out = kap < .2 ? sEase(kap / .2) : 1, k = Math.max(.01, Math.min(u, 1.15) * out);
-        var fs = Math.max(15, Math.min(30, Math.min(W, H * 1.6) * .028)), pad = fs * .7, maxW = Math.min(W * .62, fs * 17);
-        x.setTransform(1, 0, 0, 1, 0, 0); x.font = (s.fisilti ? "600 " : "800 ") + fs + "px " + DY_FONT;
-        var lines = sahneSatir(x, full, maxW), bw = 0; lines.forEach(function (l) { bw = Math.max(bw, x.measureText(l).width); });
-        bw += pad * 2; var bh = lines.length * fs * 1.3 + pad * 1.4;
-        var ax = Math.max(bw / 2 + 10, Math.min(W - bw / 2 - 10, b.x)), ay = Math.max(bh + 16, b.y - fs * .8);
-        var bx = ax - bw / 2, by = ay - bh;
-        x.save(); x.translate(b.x, ay); x.scale(k, k); x.translate(-b.x, -ay);
-        if (s.fisilti) x.translate(Math.sin(t * 30) * 1.2, 0);
-        x.fillStyle = s.kim === "golge" ? "rgba(36,22,58,.92)" : "rgba(255,252,244,.97)";
-        x.strokeStyle = SAHNE_RENK[s.kim] || "#fff"; x.lineWidth = Math.max(2.5, fs * .14);
-        if (s.fisilti) x.setLineDash([fs * .4, fs * .3]);
-        x.beginPath();
-        var rr = Math.min(fs * .9, bh / 2);
-        x.moveTo(bx + rr, by); x.arcTo(bx + bw, by, bx + bw, by + bh, rr); x.arcTo(bx + bw, by + bh, bx, by + bh, rr);
-        var tx = Math.max(bx + rr + 6, Math.min(bx + bw - rr - 6, b.x));
-        x.lineTo(tx + fs * .5, by + bh); x.lineTo(b.x, Math.max(ay + fs * .35, b.y - fs * .15)); x.lineTo(tx - fs * .4, by + bh);
-        x.arcTo(bx, by + bh, bx, by, rr); x.arcTo(bx, by, bx + bw, by, rr); x.closePath();
-        x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = fs * .6; x.shadowOffsetY = fs * .15; x.fill(); x.shadowColor = "transparent"; x.stroke(); x.setLineDash([]);
-        // yazı: görünen kısım; kalan kısım yer tutar (satırlar zıplamaz)
-        x.fillStyle = s.kim === "golge" ? "#e9dcff" : "#2a1838"; x.textBaseline = "top"; x.textAlign = "left";
-        var kalan = n;
-        lines.forEach(function (l, i) { var g = l.slice(0, Math.max(0, kalan)); kalan -= l.length + 1; x.fillText(g, bx + pad, by + pad * .7 + i * fs * 1.3); });
+        var u = Math.min(W, H) / 720, por = W < H;
+        var bw = Math.min(W * (por ? .94 : .84), 980), fs = Math.round(Math.max(18, (por ? 21 : 24) * u));
+        var pSz = Math.round(Math.min(por ? 84 : 112, bw * .16)), pad = Math.round(Math.max(15, 20 * u));
+        var txtMaxW = bw - pad * 2 - (pSz + pad);
+        x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
+        x.font = (s.fisilti ? "600 " : "800 ") + fs + "px " + DY_FONT;
+        var lines = sahneSatir(x, full, txtMaxW), bh = Math.max(pSz + pad * 1.4, lines.length * fs * 1.32 + pad * 2);
+        var bx = (W - bw) / 2, by = H - bh - Math.max(16, 22 * u), rr = Math.round(18 * u);
+        var out = kap < .2 ? sEase(kap / .2) : 1, pop = sinemaReduced ? 1 : (.86 + .14 * sBack(Math.min(1, lt / .18))) * out;
+        x.translate(bx + bw / 2, by + bh / 2); x.scale(pop, pop); x.translate(-(bx + bw / 2), -(by + bh / 2));
+        if (s.fisilti && !sinemaReduced) x.translate(Math.sin(t * 26) * 1.2, 0);
+        x.fillStyle = "rgba(6,3,16,.58)"; stilRR(x, bx + 6, by + 9, bw, bh, rr); x.fill();
+        var bg = x.createLinearGradient(bx, by, bx, by + bh);
+        bg.addColorStop(0, s.kim === "golge" ? "#24163d" : "#1c1534"); bg.addColorStop(1, s.kim === "golge" ? "#130b24" : "#110c22");
+        stilRR(x, bx, by, bw, bh, rr); x.fillStyle = bg; x.fill();
+        x.lineWidth = Math.max(3, 3.6 * u); x.strokeStyle = s.kim === "golge" ? "#b58cff" : "#ffd36a";
+        if (s.fisilti) x.setLineDash([10 * u, 7 * u]);
+        x.stroke(); x.setLineDash([]);
+        var sagPortre = s.kim === "golge", tx0 = bx + pad;
+        if (typeof sayfaPortreCiz === "function") {
+          var ppx = sagPortre ? (bx + bw - pad - pSz) : (bx + pad), ppy = by + (bh - pSz) / 2;
+          sayfaPortreCiz(x, s.kim, ppx, ppy, pSz, t, n < full.length, s.fisilti ? "merak" : "mutlu", t > 11.5 && t < 17 ? .85 : 0);
+          if (!sagPortre) tx0 = bx + pad * 1.9 + pSz;
+        }
+        var ad = typeof dyAd === "function" ? dyAd(s.kim) : s.kim, kimRenk = typeof dyRenk === "function" ? dyRenk(s.kim) : (SAHNE_RENK[s.kim] || "#ffd36a");
+        var afs = Math.round(fs * .72); x.font = "800 " + afs + "px " + DY_FONT;
+        var aw = x.measureText(ad).width + afs * 1.35, ah = afs * 1.55, axx = sagPortre ? (bx + bw - pad - aw) : tx0, ayy = by - ah * .58;
+        stilRR(x, axx, ayy, aw, ah, ah / 2); x.fillStyle = kimRenk; x.fill();
+        x.lineWidth = Math.max(2.5, 2.8 * u); x.strokeStyle = "#140e24"; x.stroke();
+        x.fillStyle = typeof dyKoyu === "function" && dyKoyu(kimRenk) ? "#fffdf6" : "#1a1030";
+        x.textBaseline = "middle"; x.textAlign = "center"; x.fillText(ad, axx + aw / 2, ayy + ah / 2 + 1);
+        x.font = (s.fisilti ? "600 " : "800 ") + fs + "px " + DY_FONT;
+        x.fillStyle = s.kim === "golge" ? "#e9dcff" : "#fff8ec"; x.textBaseline = "middle"; x.textAlign = "left";
+        var kalan = n, tyStart = by + (bh - lines.length * fs * 1.32) / 2 + fs * .66;
+        lines.forEach(function (l, i) { var g = l.slice(0, Math.max(0, kalan)); kalan -= l.length + 1; x.fillText(g, tx0, tyStart + i * fs * 1.32); });
         x.restore();
       }
       function sahneOkuma(s) { return Math.max(.9, sCev(s.tr).split(/\s+/).length * .18); }
@@ -414,13 +434,17 @@
         vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,10,.55)"); x.fillStyle = vg; x.fillRect(0, 0, W, H);
         if (SAHNE.flas > 0 && !sinemaReduced) { x.fillStyle = "rgba(255,235,255," + (SAHNE.flas * .7) + ")"; x.fillRect(0, 0, W, H); }
         SAHNE.flas = Math.max(0, (SAHNE.flas || 0) - dt * 2.2);
-        // balonlar ve başlıklar: ekran düzleminde
+        // sinema bantları (diyalog kutusunun altında kalır) + hikâye müziği
+        var bar = (por ? H * .045 : H * .05) * sEase(t / 1.2);
+        x.fillStyle = "#000"; x.fillRect(0, 0, W, bar); x.fillRect(0, H - bar, W, bar);
+        if (store.music && typeof musPlay === "function") {
+          var mk = t < 8.5 ? "hk_senlik" : "hk_gizem";
+          if (MUS.key !== mk && (!SAHNE.mDene || performance.now() - SAHNE.mDene > 700)) { SAHNE.mDene = performance.now(); musPlay(mk); }
+        }
+        // portreli arcade diyalog kutusu ve başlıklar: ekran düzleminde
         var ekran = function (p) { return p ? { x: W / 2 + (p.x - cx) * sc + SAHNE.ox, y: H / 2 + (p.y - cy) * sc + SAHNE.oy } : null; };
         (B.soz || []).forEach(function (s) { var p = ekran(pos[s.kim]); if (p) sahneBalon(x, W, H, sc, p, null, t, s); });
         sahneBaslik(x, W, H, B, t);
-        // sinema bantları + açılış/kapanış kararması
-        var bar = (por ? H * .06 : H * .075) * sEase(t / 1.2);
-        x.fillStyle = "#000"; x.fillRect(0, 0, W, bar); x.fillRect(0, H - bar, W, bar);
         var fade = Math.max(1 - sEase(t / 1.4), sEase((t - (B.sure - 1)) / 1));
         if (fade > 0) { x.fillStyle = "rgba(0,0,0," + fade + ")"; x.fillRect(0, 0, W, H); }
       }

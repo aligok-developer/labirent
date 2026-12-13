@@ -124,10 +124,207 @@
         }
         return { ins: ins, patterns: patterns, seq: seq, bpm: th.bpm, melodyA: A, root: R, lead: th.lead };
       }
+      // ===================== ELLE BESTELENMİŞ NINTENDO / SNES HİKÂYE TEMALARI =====================
+      // Ortak 5 notalık "Anı Yıldızı" leitmotifi (1-3-5-7-6 → 5): şenlikte neşeli, görevde kıvrak,
+      // İsimsiz'de kırılgan müzik kutusu, zaferde coşkulu! Saf Web Audio PCM sentezi: 0 KB dış dosya.
+      var MUS_SCORE = {
+        // 1) Şenlik Gecesi (D Majör, 118 BPM) — Kirby / Mario festival zıplaması
+        hk_senlik: {
+          bpm: 118, leadWave: "pulse25", arpVol: .075, padVol: .055, drums: 2,
+          // 128 onaltılık adım (8 ölçü); [adım, MIDI, süre(16'lık), hız(0-1)]
+          lead: [
+            [0,74,3,.95],[4,78,3,.9],[8,81,3,1],[12,85,2,.95],[14,83,2,.85],
+            [16,81,6,.95],[24,78,3,.85],[28,76,3,.85],
+            [32,79,3,.95],[36,81,3,.9],[40,83,3,1],[44,81,2,.9],[46,78,2,.85],
+            [48,76,4,.9],[52,74,4,.85],[56,76,4,.85],[60,78,3,.8],
+            [64,74,3,.95],[68,78,3,.9],[72,81,3,1],[76,86,3,1],[80,85,3,.95],[84,83,3,.9],[88,81,6,.95],
+            [96,83,3,.95],[100,81,3,.9],[104,79,3,.9],[108,78,3,.9],
+            [112,76,3,.9],[116,78,3,.95],[120,74,6,1]
+          ],
+          chords: [[62,66,69],[57,61,64],[59,62,66],[55,59,62],[62,66,69],[57,61,64],[55,59,62],[57,61,64]],
+          bass: [
+            [0,50,3],[6,57,2],[8,50,3],[12,54,3], [16,45,3],[22,52,2],[24,45,3],[28,49,3],
+            [32,47,3],[38,54,2],[40,47,3],[44,50,3], [48,43,3],[54,50,2],[56,43,3],[60,45,3],
+            [64,50,3],[70,57,2],[72,50,3],[76,54,3], [80,45,3],[86,52,2],[88,45,3],[92,49,3],
+            [96,43,3],[102,50,2],[104,45,3],[110,52,2], [112,45,3],[116,49,3],[120,50,6]
+          ]
+        },
+        // 2) Yıldız Atlası Görevi (G Majör, 128 BPM) — Paper Mario / Mario & Luigi kıvrak macera
+        hk_gorev: {
+          bpm: 128, leadWave: "pulse25", arpVol: .08, padVol: .045, drums: 2,
+          lead: [
+            [0,79,2,.95],[3,83,2,.9],[6,86,2,1],[8,83,2,.85],[10,86,2,.9],[12,88,3,1],
+            [16,86,3,.9],[20,83,2,.85],[22,81,2,.85],[24,79,4,.95],[28,81,3,.85],
+            [32,83,2,.95],[35,86,2,.9],[38,88,2,1],[40,91,3,1],[44,88,2,.9],[46,86,2,.9],
+            [48,83,4,.9],[54,81,2,.85],[56,79,4,.9],[60,74,3,.8],
+            [64,79,2,.95],[67,83,2,.9],[70,86,2,1],[72,90,2,1],[74,88,2,.95],[76,86,3,.95],
+            [80,84,3,.95],[84,83,2,.9],[86,81,2,.85],[88,83,4,.95],[92,86,3,.9],
+            [96,88,3,1],[100,86,2,.9],[102,83,2,.9],[104,81,3,.9],[108,83,3,.9],
+            [112,81,2,.9],[114,79,2,.85],[116,78,3,.9],[120,79,6,1]
+          ],
+          chords: [[67,71,74],[64,67,71],[60,64,67],[62,66,69],[67,71,74],[60,64,67],[64,67,71],[62,66,69]],
+          bass: [
+            [0,43,2],[4,47,2],[8,50,2],[12,47,2], [16,40,2],[20,43,2],[24,47,2],[28,43,2],
+            [32,48,2],[36,52,2],[40,55,2],[44,52,2], [48,50,2],[52,47,2],[56,45,2],[60,42,2],
+            [64,43,2],[68,47,2],[72,50,2],[76,55,2], [80,48,2],[84,52,2],[88,50,2],[92,47,2],
+            [96,40,2],[100,43,2],[104,48,2],[108,50,2], [112,50,2],[116,45,2],[120,43,4]
+          ]
+        },
+        // 3) İsimsiz'in Teması (A Minör, 86 BPM) — Undertale / Luigi's Mansion kırılgan müzik kutusu (aynı 5 notalık yıldız motifi minörde!)
+        hk_gizem: {
+          bpm: 86, leadWave: "celesta", arpVol: .05, padVol: .07, drums: 0,
+          lead: [
+            [0,81,4,.9],[4,84,4,.85],[8,88,4,.95],[12,91,3,.9],[15,89,3,.8],
+            [18,88,8,.85],[28,84,4,.75],
+            [32,83,4,.85],[36,84,4,.85],[40,88,6,.9],[48,84,4,.8],[52,83,4,.78],[56,81,6,.85],
+            [64,81,4,.9],[68,84,4,.85],[72,88,4,.95],[76,93,4,1],[80,91,4,.9],[84,89,4,.85],[88,88,6,.85],
+            [96,86,4,.85],[100,84,4,.82],[104,83,4,.8],[108,80,4,.85],[112,81,10,.9]
+          ],
+          chords: [[57,60,64],[53,57,60],[52,55,59],[57,60,64],[57,60,64],[53,57,60],[50,53,57],[52,56,59]],
+          bass: [
+            [0,45,10],[16,41,10],[32,40,10],[48,45,10],
+            [64,45,10],[80,41,10],[96,38,10],[112,40,12]
+          ]
+        },
+        // 4) Yankı Odası (E Lidyen, 96 BPM) — Celeste / Fairy Fountain kristal arp
+        hk_yanki: {
+          bpm: 96, leadWave: "celesta", arpVol: .09, padVol: .065, drums: 0,
+          lead: [
+            [0,76,4,.88],[4,80,4,.85],[8,83,4,.92],[12,87,4,.95],
+            [16,85,6,.9],[24,83,6,.85],
+            [32,82,4,.88],[36,83,4,.9],[40,87,6,.95],[48,83,4,.85],[52,80,6,.82],
+            [64,76,4,.88],[68,80,4,.85],[72,83,4,.92],[76,88,4,1],[80,87,4,.92],[84,85,4,.88],[88,83,6,.88],
+            [96,82,4,.88],[100,80,4,.85],[104,78,4,.82],[108,80,4,.85],[112,76,10,.9]
+          ],
+          chords: [[64,68,71],[66,70,73],[64,68,71],[61,64,68],[64,68,71],[66,70,73],[63,66,71],[64,68,71]],
+          bass: [
+            [0,40,12],[16,42,12],[32,40,12],[48,37,12],
+            [64,40,12],[80,42,12],[96,47,12],[112,40,12]
+          ]
+        },
+        // 5) Yıldız Geri Yandı! (C Majör, 134 BPM) — Mario / Shovel Knight coşkulu zafer
+        hk_zafer: {
+          bpm: 134, leadWave: "pulse25", arpVol: .09, padVol: .05, drums: 3,
+          lead: [
+            [0,72,2,.95],[2,76,2,.95],[4,79,3,1],[8,83,3,1],[12,81,2,.95],[14,79,2,.9],
+            [16,84,6,1],[24,81,3,.9],[28,79,3,.9],
+            [32,77,3,.95],[36,79,3,.95],[40,81,3,1],[44,83,3,1],[48,84,4,1],[54,83,2,.9],[56,79,6,.95],
+            [64,72,2,.95],[66,76,2,.95],[68,79,3,1],[72,84,3,1],[76,86,3,1],[80,88,6,1],[88,86,3,.95],[92,84,3,.95],
+            [96,81,3,.95],[100,83,3,.95],[104,84,3,1],[108,86,3,1],[112,83,3,.95],[116,86,3,1],[120,84,6,1]
+          ],
+          chords: [[60,64,67],[65,69,72],[62,65,69],[67,71,74],[60,64,67],[65,69,72],[67,71,74],[60,64,67]],
+          bass: [
+            [0,48,2],[4,55,2],[8,48,2],[12,52,2], [16,41,2],[20,48,2],[24,41,2],[28,45,2],
+            [32,50,2],[36,53,2],[40,43,2],[44,47,2], [48,48,2],[52,52,2],[56,55,2],[60,43,2],
+            [64,48,2],[68,52,2],[72,55,2],[76,52,2], [80,41,2],[84,45,2],[88,48,2],[92,45,2],
+            [96,43,2],[100,47,2],[104,50,2],[108,55,2], [112,43,2],[116,47,2],[120,48,4]
+          ]
+        }
+      };
+      function musMidi(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+      function musRenderScore(c, key) {
+        var sc = MUS_SCORE[key], sr = c.sampleRate || 44100;
+        var stepSec = 60 / sc.bpm / 4, totalSteps = 128, len = Math.round(totalSteps * stepSec * sr);
+        var L = new Float32Array(len), R = new Float32Array(len);
+        // 1) Lead: 25% NES pulse + hafif vibrato ya da sıcak çelesta müzik kutusu
+        function addVoice(startStep, midi, durSteps, vol, kind, pan) {
+          var s0 = Math.floor(startStep * stepSec * sr), n = Math.min(len - s0, Math.floor((durSteps * stepSec + (kind === "celesta" ? .38 : .08)) * sr));
+          if (n <= 0 || s0 < 0) return;
+          var freq = musMidi(midi), ph = 0, lp = 0, pL = Math.cos((pan + 1) * Math.PI / 4), pR = Math.sin((pan + 1) * Math.PI / 4);
+          var noteDur = durSteps * stepSec;
+          for (var i = 0; i < n; i += 1) {
+            var t = i / sr, env;
+            if (kind === "celesta") {
+              env = (t < .004 ? t / .004 : Math.exp(-t * 4.8)) * (t > noteDur ? Math.exp(-(t - noteDur) * 7) : 1);
+              ph += freq / sr;
+              var v = Math.sin(ph * 6.283185) * .68 + Math.sin(ph * 12.56637) * .22 * Math.exp(-t * 9) + Math.sin(ph * 18.84955) * .1 * Math.exp(-t * 14);
+            } else if (kind === "tri") {
+              env = (t < .005 ? t / .005 : 1) * (t > noteDur ? Math.max(0, 1 - (t - noteDur) / .04) : 1);
+              ph += freq / sr;
+              var fr = ph - Math.floor(ph);
+              var v = (fr < .5 ? fr * 4 - 1 : 3 - fr * 4);
+            } else if (kind === "pad") {
+              env = (t < .08 ? t / .08 : 1) * (t > noteDur ? Math.max(0, 1 - (t - noteDur) / .12) : 1);
+              ph += freq / sr;
+              var v = Math.sin(ph * 6.283185) * .75 + Math.sin(ph * 12.56637) * .25;
+            } else if (kind === "arp") {
+              env = (t < .003 ? t / .003 : Math.exp(-t * 14));
+              ph += freq / sr;
+              var fr2 = ph - Math.floor(ph);
+              var v = (fr2 < .25 ? .8 : -.8);
+              lp += .24 * (v - lp); v = lp;
+            } else { // pulse25 + sıcak SNES alçak geçiren filtre + ince vibrato
+              env = (t < .006 ? t / .006 : (t < noteDur ? .72 + .28 * Math.exp(-t * 7) : Math.max(0, .72 * (1 - (t - noteDur) / .055))));
+              var vib = t > .12 ? Math.sin((t - .12) * 34) * .0045 : 0;
+              ph += freq * (1 + vib) / sr;
+              var fr3 = ph - Math.floor(ph);
+              var v = (fr3 < .25 ? 1 : -1) * .85 + Math.sin(ph * 6.283185) * .25;
+              lp += .28 * (v - lp); v = lp;
+            }
+            var s = v * env * vol;
+            L[s0 + i] += s * pL; R[s0 + i] += s * pR;
+          }
+        }
+        sc.lead.forEach(function (nt) { addVoice(nt[0], nt[1], nt[2], .22 * (nt[3] || 1), sc.leadWave, -.12); });
+        sc.bass.forEach(function (nt) { addVoice(nt[0], nt[1], nt[2], .24, "tri", 0); });
+        // 2) Sıcak akor pedi + 16'lık yıldız arpeji
+        sc.chords.forEach(function (ch, bar) {
+          var b0 = bar * 16;
+          ch.forEach(function (m) { addVoice(b0, m, 15.5, sc.padVol, "pad", .18); });
+          for (var a = 0; a < 16; a += (sc.drums ? 2 : 1)) {
+            var m2 = ch[a % ch.length] + (a % 4 === 3 ? 12 : 0);
+            addVoice(b0 + a, m2 + (sc.drums ? 12 : 0), 1.4, sc.arpVol * (a % 4 === 0 ? 1 : .7), "arp", (a % 2 ? .28 : -.28));
+          }
+        });
+        // 3) Davul: tok kick + çıtır snare + 8'lik hi-hat + 8. ölçü sonu geçiş dolgusu
+        if (sc.drums >= 1) {
+          var rng = mulberry32(hashString("drm-" + key));
+          function addKick(st, v) {
+            var s0 = Math.floor(st * stepSec * sr), n = Math.min(len - s0, Math.floor(.13 * sr)), ph = 0;
+            for (var i = 0; i < n; i += 1) {
+              var t = i / sr, f = 135 * Math.exp(-t * 28) + 42; ph += f / sr;
+              var s = Math.sin(ph * 6.283185) * Math.exp(-t * 22) * .32 * v;
+              L[s0 + i] += s; R[s0 + i] += s;
+            }
+          }
+          function addSnare(st, v) {
+            var s0 = Math.floor(st * stepSec * sr), n = Math.min(len - s0, Math.floor(.11 * sr)), ph = 0;
+            for (var i = 0; i < n; i += 1) {
+              var t = i / sr; ph += 190 / sr;
+              var nz = (rng() * 2 - 1) * Math.exp(-t * 26) * .16 + Math.sin(ph * 6.283185) * Math.exp(-t * 34) * .12;
+              var s = nz * v; L[s0 + i] += s * .95; R[s0 + i] += s * 1.05;
+            }
+          }
+          function addHat(st, v) {
+            var s0 = Math.floor(st * stepSec * sr), n = Math.min(len - s0, Math.floor(.035 * sr)), prev = 0;
+            for (var i = 0; i < n; i += 1) {
+              var t = i / sr, w = rng() * 2 - 1, hp = w - prev; prev = w;
+              var s = hp * Math.exp(-t * 95) * .065 * v;
+              L[s0 + i] += s * 1.1; R[s0 + i] += s * .9;
+            }
+          }
+          for (var bar2 = 0; bar2 < 8; bar2 += 1) {
+            var o = bar2 * 16;
+            addKick(o, 1); addKick(o + 8, .9);
+            if (sc.drums >= 2) { addSnare(o + 4, .95); addSnare(o + 12, 1); }
+            if (sc.drums >= 3) { addKick(o + 10, .75); }
+            for (var h = 0; h < 16; h += 2) addHat(o + h, h % 4 === 2 ? .95 : .55);
+            if (bar2 === 7) { addSnare(o + 13, .75); addSnare(o + 14, .9); addSnare(o + 15, 1.05); }
+          }
+        }
+        // Yumuşak doygunluk (clip önleme, sıcak analog tını)
+        for (var k = 0; k < len; k += 1) { L[k] = Math.tanh(L[k] * 1.05); R[k] = Math.tanh(R[k] * 1.05); }
+        var buf = c.createBuffer(2, len, sr);
+        buf.getChannelData(0).set(L); buf.getChannelData(1).set(R);
+        MUS.cache[key] = buf;
+        return buf;
+      }
       function musRender(key) {
         if (MUS.cache[key]) return MUS.cache[key];
         var c = getAudio();
-        if (!c || !window.KLZZFX) return null;
+        if (!c) return null;
+        if (MUS_SCORE[key]) return musRenderScore(c, key);
+        if (!window.KLZZFX) return null;
         var song = musCompose(key);
         var data = KLZZFX.M(song.ins, song.patterns, song.seq, song.bpm);
         var len = Math.min(data[0].length, data[1].length);
@@ -159,7 +356,7 @@
             var src = audioCtx.createBufferSource(), g = audioCtx.createGain();
             src.buffer = buf; src.loop = true;
             g.gain.setValueAtTime(0, audioCtx.currentTime);
-            g.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 1.2);
+            g.gain.linearRampToValueAtTime(1, audioCtx.currentTime + (MUS_SCORE[key] ? .45 : 1.2));
             src.connect(g); g.connect(musicBus);
             src.start();
             MUS.node = src; MUS.gain = g; MUS.key = key;
