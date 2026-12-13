@@ -82,7 +82,7 @@
       }
       function dyAd(kim) {
         if (kim === "gunes" || kim === "bulut") return NM(kim);
-        return sCev(kim === "murekkep" ? "Mürekkep" : kim === "golge" ? "Gölge" : "Yankı");
+        return sCev(kim === "murekkep" ? "Mürekkep" : kim === "golge" ? "İsimsiz" : "Yankı");
       }
       function dyKoyu(hex) { var d = dyDoygun(hex), m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return true; var n = parseInt(m[1], 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) < 150 || d < 0; }
 

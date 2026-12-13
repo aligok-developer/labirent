@@ -27,7 +27,7 @@
       // soz: konuşmalar (kimlik id → ses dosyası adı; tr metni dil_en.json'da çevrilir; d = en kısa süre, ses uzunsa panel bekler)
       var SAYFA_BETIK = {
         1: {
-          ani: { ad: "Şenlik feneri", ikon: "fener" }, dekor: "tapinak",
+          ani: { ad: "Şenlik Yıldızı", ikon: "yildiz" }, dekor: "tapinak",
           p: [
             // P1 tanışma: turuncu koşarak girer, mavi haritayla yürür; Mürekkep çerçevenin üstünden düşer
             { muzik: "hk_senlik", sure: 6.6, kamera: { x: [[0, 430], [2.4, 500]], y: 330, z: [[0, 1], [4.2, 1.12]] },
@@ -40,11 +40,11 @@
                 sx: [[0, .85], [4.25, .85], [4.32, 1.4], [4.5, .94], [4.62, 1]], sy: [[0, 1.25], [4.25, 1.25], [4.32, .55], [4.5, 1.08], [4.62, 1]],
                 ifade: [[0, "saskin"], [4.3, "telas"]], bak: [[0, 0], [4.7, -.7], [5.5, .7]], poz: [[0, ""], [4.6, "kollar"], [5.3, ""]] },
               olay: [{ t: 4.27, tur: "sicra", x: 497, y: 505 }],
-              soz: [{ t: 1.2, d: 1.4, kim: "gunes", id: "s1_1_1", tr: "*Aha!* Gece gökyüzünden düşen ışık… işte burada!" },
+              soz: [{ t: 1.2, d: 1.4, kim: "gunes", id: "s1_1_1", tr: "*Aha!* Gökyüzünden düşen ilk anı yıldızı… işte burada!" },
                 { t: 2.7, d: 1.3, kim: "bulut", id: "s1_1_2", tr: "İki saniye dur, kafamda çiziyorum. Kapı *fazla* sessiz…" },
-                { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "^DURUN!^ Çizgilerim daha kurumadı— *buraya nasıl girdiniz?!*", ton: "telas" }]
+                { t: 4.6, d: 1.5, kim: "murekkep", id: "s1_1_3", tr: "^DURUN!^ Yıldız Atlasım daha kurumadı— *buraya nasıl girdiniz?!*", ton: "telas" }]
             },
-            // P2 görev: Mürekkep görevi verir ve listesini havaya çizer; Gölge yere yayılmış gelir, fenerin ışığını çalar, son kelimeyi yankılar
+            // P2 görev: Mürekkep görevi verir ve listesini havaya çizer; İsimsiz (hayalet örtülü soluk yıldız) gelip anı yıldızını yutar, örtünün altından yıldız ışığı parlar
             { muzik: "hk_gorev", sure: 9.6, kamera: { x: [[0, 500], [4.6, 560], [7.4, 520]], y: 330, z: [[0, 1.14], [4.6, 1.04], [7.6, 1.1]] },
               oyuncular: {
                 bulut: { x: [[0, 390]], poz: [[0, "bekle"], [6.05, "sasir"], [7.7, "harita"]], ifade: [[0, "mutlu"], [6, "saskin"], [7.7, "kararli"]], bak: [[0, .5], [3.9, .8], [5.9, 1], [7.7, 0]] },
@@ -60,14 +60,14 @@
                 kol: [[0, 0], [5.25, 0], [5.4, 1], [5.8, 1], [5.95, 0]], kolA: [[0, 0], [5.4, 0], [5.6, .75, "o"], [5.8, .3]], egil: [[0, 0], [5.8, 0], [5.9, -.18], [6.1, 0]], arka: 7.05 },
               ani: { x: [[0, 735], [5.35, 735], [5.75, 790, "i"]], y: [[0, 232], [5.35, 232], [5.75, 440, "i"]], a: [[0, 1], [5.72, 1], [5.78, 0]] },
               olay: [{ t: 4.25, tur: "muzik", key: "hk_gizem" }, { t: 5.75, tur: "yut", x: 790, y: 445 }, { t: 6, tur: "kikir", x: 790, y: 420 }, { t: 7.7, tur: "muzik", key: "hk_gorev" }],
-              soz: [{ t: .3, d: 1.6, kim: "murekkep", id: "s1_2_1", tr: "Ben *Mürekkep*. Bu kitabın çizeriyim… ve siz senaryoyu bozdunuz!" },
-                { t: 2.1, d: 1.7, kim: "murekkep", id: "s1_2_2", tr: "Şenliğin *on* anısı kayboldu. Eksik sayfa bırakmam— hepsini bulun!" },
-                { t: 4, d: 1.2, kim: "gunes", id: "s1_2_3", tr: "On anı, koca bir labirent? *Harika!* Üç… iki… bir—" },
-                { t: 5.9, d: 1, kim: "murekkep", id: "s1_2_4", tr: "^NE?!^ Sayfama *leke* bulaştı— dur, o ışık benim çizimimdi!", ton: "telas" },
-                { t: 6.95, d: .7, kim: "golge", id: "s1_2_5", tr: "~…senin miydi…~", ton: "fisilti" },
-                { t: 7.75, d: 1.7, kim: "bulut", id: "s1_2_6", tr: "Mor iz labirente sızdı. Sen *ışığı* tut— ben haritayı açıyorum." }]
+              soz: [{ t: .3, d: 1.6, kim: "murekkep", id: "s1_2_1", tr: "Ben *Mürekkep*. Göğün Yıldız Atlasını ben çizerim— siz sayfayı bozdunuz!" },
+                { t: 2.1, d: 1.7, kim: "murekkep", id: "s1_2_2", tr: "Şenliğin *on* anı yıldızı düştü. Eksik gökyüzü bırakmam— bulun onları!" },
+                { t: 4, d: 1.2, kim: "gunes", id: "s1_2_3", tr: "On yıldız, koca bir labirent? *Harika!* Üç… iki… bir—" },
+                { t: 5.9, d: 1, kim: "murekkep", id: "s1_2_4", tr: "^NE?!^ Bir *hayalet* yıldızımı yuttu— dur, örtünün altı parladı mı?!", ton: "telas" },
+                { t: 6.95, d: .7, kim: "golge", id: "s1_2_5", tr: "~…çok parlak… benim de olsun…~", ton: "fisilti" },
+                { t: 7.75, d: 1.7, kim: "bulut", id: "s1_2_6", tr: "Yıldız izi labirente sızdı. Sen *ışığı* tut— ben haritayı açıyorum." }]
             },
-            // P3 ödül: fenerin ışığı döner; Mürekkep tik çizer; Gölge sütunun arkasından tiki mor ve eğri taklit eder, son kelimeyi yankılar
+            // P3 ödül: yıldız döner; Mürekkep tik çizer; İsimsiz sütunun arkasından tiki mor ve eğri taklit eder
             { muzik: "hk_zafer", sure: 8.4, kamera: { x: [[0, 520], [3.2, 600], [6.6, 560]], y: 375, z: [[0, 1], [3.2, 1.08], [6.6, 1.03]] },
               oyuncular: {
                 gunes: { x: [[0, 600]], poz: [[0, "bekle"], [1.2, "sevin"], [3, "bekle"], [6.6, "sasir"]], ifade: [[0, "saskin"], [1.1, "sevinc"], [3, "mutlu"], [6.6, "saskin"]], bak: [[0, -.3], [1.2, 0], [2.2, -.6], [5.4, 1]] },
@@ -81,16 +81,16 @@
                 kol: [[0, 0], [3.5, 0], [3.65, 1], [4.4, 1], [4.55, 0]], kolA: [[0, 0], [3.65, .5], [3.9, .9], [4.1, .5], [4.3, .7]],
                 ifade: [[0, "merak"], [3.6, "sevinc"], [4.9, "merak"], [6, "mahcup"]], bak: [[0, -1]], egil: [[0, 0], [3.4, .15], [4.4, 0]], parla: [[0, 0]] },
               olay: [{ t: 1.2, tur: "parilti", x: 676, y: 444 }],
-              soz: [{ t: 1.3, d: 1, kim: "gunes", id: "s1_3_1", tr: "İlk fener *geri* yandı! Gördün mü, hiç de zor değilmiş!" },
-                { t: 2.3, d: 1.9, kim: "murekkep", id: "s1_3_2", tr: "Bir sayfa tamam, dokuz kaldı. Temiz, düzenli… *neredeyse* kusursuz." },
-                { t: 4.35, d: .9, kim: "golge", id: "s1_3_3", tr: "~…kusursuz… olmasın…~", ton: "fisilti" },
-                { t: 5.4, d: 1.3, kim: "bulut", id: "s1_3_4", tr: "Bekle… o leke az önce *senin* işaretini mi çizdi?" },
-                { t: 6.85, d: 1.2, kim: "murekkep", id: "s1_3_5", tr: "^Saçmalık!^ Lekeler çizim yapmaz! …^Yapar mı yoksa?!^", ton: "telas" }]
+              soz: [{ t: 1.3, d: 1, kim: "gunes", id: "s1_3_1", tr: "İlk anı yıldızı *geri* yandı! Gördün mü, hiç de zor değilmiş!" },
+                { t: 2.3, d: 1.9, kim: "murekkep", id: "s1_3_2", tr: "Bir yıldız tamam, dokuz kaldı. Parlak, düzenli… *neredeyse* kusursuz." },
+                { t: 4.35, d: .9, kim: "golge", id: "s1_3_3", tr: "~…sönük olanları… sevmezsin…~", ton: "fisilti" },
+                { t: 5.4, d: 1.3, kim: "bulut", id: "s1_3_4", tr: "Bekle… o hayaletin örtüsünün altından *yıldız ucu* mu çıktı?!" },
+                { t: 6.85, d: 1.2, kim: "murekkep", id: "s1_3_5", tr: "^Saçmalık!^ O sadece eski bir leke! …^Öyle değil mi?!^", ton: "telas" }]
             }
           ]
         },
         2: {
-          ani: { ad: "Yankı", ikon: "ses" }, dekor: "salon",
+          ani: { ad: "Yankı Yıldızı", ikon: "ses" }, dekor: "salon",
           p: [
             // P1: koşarak girerler; turuncu seslenir, salon yankılar
             { muzik: "hk_yanki", sure: 5.6, kamera: { x: [[0, 440], [2.4, 500]], y: 330, z: [[0, 1], [2.4, 1.1]] },
@@ -134,7 +134,7 @@
                 { t: 1.2, d: .9, kim: "yanki", id: "s2_3_2", tr: "~…merhaba… merhaba…~", ton: "fisilti", x: 480, y: 215 },
                 { t: 3, d: 1, kim: "golge", id: "s2_3_3", tr: "~…mer… ha… ba…~", ton: "fisilti" },
                 { t: 4.3, d: 1.4, kim: "gunes", id: "s2_3_4", tr: "Dur… yankı çoktan bitti. Az önce *o* bize merhaba dedi!" },
-                { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "^Hayır, hayır!^ Lekeler konuşmaz! Bunu sayfadan… ^hemen sileyim!^", ton: "telas" }]
+                { t: 6, d: 1.9, kim: "murekkep", id: "s2_3_5", tr: "^Hayır, hayır!^ Hayaletler konuşmaz! Bunu atlastan… ^hemen sileyim!^", ton: "telas" }]
             }
           ]
         }
@@ -322,43 +322,62 @@
         return { x: X, y: SAYFA_YER + dy - s * boyK };
       }
 
-      // ---- Unutkan Gölge: yeni hareket dili (uzar/yayılır, eğilir, duman kolları, yüz ifadesi) ----
+      // ---- İsimsiz: hayalet örtüsü giymiş Soluk Yıldız (örtü altında ucu görünen soluk yıldız; parlak anı yıldızı yutunca içinden yıldız parlar) ----
       function sayfaGolgeCiz(x, cx, cy, r, t, g) {
         var ifd = g.ifade || "", sx = g.sx || 1, sy = g.sy || 1, wob = Math.sin(t * 2.4) * r * .04;
         x.save(); x.translate(cx, cy); x.rotate(g.egil || 0); x.scale(sx, sy);
-        var hl = x.createRadialGradient(0, -r * .5, r * .2, 0, -r * .5, r * 2.2); hl.addColorStop(0, "rgba(170,110,240," + (.3 + .35 * (g.parla || 0)) + ")"); hl.addColorStop(1, "rgba(120,60,200,0)");
+        var hl = x.createRadialGradient(0, -r * .5, r * .2, 0, -r * .5, r * 2.2);
+        hl.addColorStop(0, g.parla > 0 ? "rgba(255,214,120," + (.38 + .25 * g.parla) + ")" : "rgba(155,120,225,.28)");
+        hl.addColorStop(1, "rgba(110,70,190,0)");
         x.fillStyle = hl; x.fillRect(-r * 2.2, -r * 2.7, r * 4.4, r * 4.4);
-        // duman kolları (arkada başlar, öne kavuşur)
+        // örtünün altından usulca görünen soluk yıldız ucu (gizli ipucu!)
+        x.save(); x.translate(r * .42, r * .1 + Math.sin(t * 3.2) * r * .03); x.rotate(.35);
+        x.fillStyle = g.parla > 0 ? "#ffe08a" : "#7e89b8"; x.strokeStyle = "#1a1430"; x.lineWidth = Math.max(1.5, r * .05);
+        x.beginPath(); x.moveTo(-r * .16, -r * .1); x.lineTo(r * .26, r * .16); x.lineTo(-r * .04, r * .22); x.closePath(); x.fill(); x.stroke();
+        x.restore();
+        // duman / örtü kolları (arkada başlar, öne kavuşur)
         if (g.kol > 0) {
           var kA = g.kolA || 0;
           [-1, 1].forEach(function (k) {
             var bx = k * r * .85, by = -r * .35, ex = k * r * (1.25 - 1.15 * kA), ey = -r * (.2 + .75 * kA) + Math.sin(t * 5 + k) * r * .06;
-            x.strokeStyle = "rgba(60,36,96," + (.9 * g.kol) + ")"; x.lineWidth = r * .2; x.lineCap = "round";
+            x.strokeStyle = "rgba(68,46,108," + (.92 * g.kol) + ")"; x.lineWidth = r * .2; x.lineCap = "round";
             x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo(k * r * 1.45, -r * (.05 + .6 * kA), ex, ey); x.stroke();
-            x.fillStyle = "rgba(80,50,120," + g.kol + ")"; x.beginPath(); x.arc(ex, ey, r * .14, 0, 7); x.fill();
+            x.fillStyle = "rgba(92,66,138," + g.kol + ")"; x.beginPath(); x.arc(ex, ey, r * .14, 0, 7); x.fill();
           });
         }
-        var c1 = storyMix([40, 26, 70], [226, 150, 196], g.mood || 0), c2 = storyMix([14, 8, 28], [150, 90, 150], g.mood || 0);
-        var bg = x.createRadialGradient(-r * .25, -r * .6, r * .1, 0, -r * .35, r * 1.3);
-        bg.addColorStop(0, "rgba(" + c1 + ",.97)"); bg.addColorStop(.75, "rgba(" + c2 + ",.9)"); bg.addColorStop(1, "rgba(" + c2 + ",.15)");
+        // hayalet örtüsü: tepede yıldızın üst ucunun ittiği hafif sivrilik + kumaş katları + dalgalı etek
+        var c1 = storyMix([58, 44, 96], [226, 170, 210], g.mood || 0), c2 = storyMix([26, 18, 52], [150, 98, 160], g.mood || 0);
+        var bg = x.createRadialGradient(-r * .25, -r * .7, r * .1, 0, -r * .35, r * 1.38);
+        bg.addColorStop(0, "rgba(" + c1 + ",.97)"); bg.addColorStop(.75, "rgba(" + c2 + ",.94)"); bg.addColorStop(1, "rgba(" + c2 + ",.85)");
         x.fillStyle = bg; x.beginPath(); x.moveTo(-r, 0);
-        x.bezierCurveTo(-r * 1.08, -r * 1.25, r * 1.08, -r * 1.25, r, 0);
-        for (var i = 0; i <= 8; i += 1) { var px = r - i * r / 4, py = (i % 2 ? r * .2 : r * .02) + Math.sin(t * 5 + i * 1.3) * r * .06; x.lineTo(px, py); }
+        x.bezierCurveTo(-r * 1.06, -r * .85, -r * .42, -r * 1.08, 0, -r * 1.34);
+        x.bezierCurveTo(r * .42, -r * 1.08, r * 1.06, -r * .85, r, 0);
+        for (var i = 0; i <= 8; i += 1) { var px = r - i * r / 4, py = (i % 2 ? r * .22 : r * .02) + Math.sin(t * 5 + i * 1.3) * r * .06; x.lineTo(px, py); }
         x.closePath(); x.fill();
-        if (g.parla > 0) { x.fillStyle = "rgba(255,214,120," + (.35 * g.parla * (.7 + .3 * Math.sin(t * 9))) + ")"; x.beginPath(); x.arc(0, -r * .35, r * .32, 0, 7); x.fill(); }
-        // yüz
+        x.strokeStyle = "rgba(18,10,36,.75)"; x.lineWidth = Math.max(1.8, r * .055); x.stroke();
+        // ince örtü kumaş kıvrımları
+        x.strokeStyle = "rgba(185,160,230,.18)"; x.lineWidth = Math.max(1.2, r * .04);
+        x.beginPath(); x.moveTo(-r * .52, -r * .2); x.quadraticCurveTo(-r * .58, -r * .02, -r * .48, r * .12); x.moveTo(r * .48, -r * .18); x.quadraticCurveTo(r * .56, 0, r * .46, r * .14); x.stroke();
+        // anı yıldızı yutunca: örtünün içinden 5 köşeli altın yıldız silüeti parlar (Scooby-Doo / Ters Yüz ipucu!)
+        if (g.parla > 0) {
+          var pAl = g.parla * (.58 + .25 * Math.sin(t * 10));
+          x.save(); x.translate(0, -r * .48); x.fillStyle = "rgba(255,224,125," + pAl + ")";
+          x.beginPath(); for (var sj = 0; sj < 10; sj += 1) { var sa = sj * Math.PI / 5 - Math.PI / 2, sr = sj % 2 ? r * .24 : r * .58; if (sj) x.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr); else x.moveTo(Math.cos(sa) * sr, Math.sin(sa) * sr); }
+          x.closePath(); x.fill(); x.restore();
+        }
+        // yüz (örtüdeki göz deliklerinden parlayan gözler)
         var bak = (g.bak || 0) * r * .14, eyeC = "255,226,150", bl = (t % 3.7) < .1 ? .15 : 1;
         var ek = ifd === "merak" ? 1.3 : ifd === "mahcup" ? .8 : 1, edy = ifd === "mahcup" ? r * .12 : 0;
         [-1, 1].forEach(function (k) {
           var ex = k * r * .3 + bak, ey = -r * .55 + wob + edy;
+          x.fillStyle = "rgba(12,6,26,.85)"; x.beginPath(); x.ellipse(ex, ey, r * .16 * ek, r * .2 * ek, 0, 0, 7); x.fill();
           var eg = x.createRadialGradient(ex, ey, 0, ex, ey, r * .32); eg.addColorStop(0, "rgba(" + eyeC + ",.6)"); eg.addColorStop(1, "rgba(" + eyeC + ",0)");
           x.fillStyle = eg; x.fillRect(ex - r * .32, ey - r * .32, r * .64, r * .64);
           x.fillStyle = "rgb(" + eyeC + ")"; x.strokeStyle = "rgb(" + eyeC + ")"; x.lineWidth = r * .07; x.lineCap = "round";
           if (ifd === "sevinc" || (ifd === "yaramaz" && k > 0)) { x.beginPath(); x.arc(ex, ey + r * .05, r * .1, 1.1 * Math.PI, 1.9 * Math.PI); x.stroke(); }
           else { x.beginPath(); x.ellipse(ex, ey, r * .1 * ek, r * .15 * ek * bl * (ifd === "mahcup" ? .6 : 1), 0, 0, 7); x.fill(); }
-          // duman kaşı
           var kt = ifd === "merak" ? -.25 : ifd === "yaramaz" ? .3 : ifd === "mahcup" ? -.4 : 0, kby = ey - r * (ifd === "merak" ? .34 : .26);
-          x.strokeStyle = "rgba(150,110,210,.75)"; x.lineWidth = r * .05; x.beginPath(); x.moveTo(ex - r * .12, kby + k * kt * r * .1); x.quadraticCurveTo(ex, kby - r * .05, ex + r * .12, kby - k * kt * r * .1); x.stroke();
+          x.strokeStyle = "rgba(170,135,230,.8)"; x.lineWidth = r * .05; x.beginPath(); x.moveTo(ex - r * .12, kby + k * kt * r * .1); x.quadraticCurveTo(ex, kby - r * .05, ex + r * .12, kby - k * kt * r * .1); x.stroke();
         });
         if (ifd === "yaramaz" || ifd === "sevinc") { x.strokeStyle = "rgba(255,226,150,.85)"; x.lineWidth = r * .05; x.beginPath(); x.arc(bak * .5 + (ifd === "yaramaz" ? r * .08 : 0), -r * .3, r * .13, .15 * Math.PI, .85 * Math.PI); x.stroke(); }
         if (ifd === "mahcup") { x.fillStyle = "rgba(255,140,190,.35)"; [-1, 1].forEach(function (k) { x.beginPath(); x.ellipse(k * r * .42 + bak, -r * .3, r * .1, r * .06, 0, 0, 7); x.fill(); }); }
@@ -374,15 +393,21 @@
         return { x: gx, y: gy - r * 1.4 * (G.sy ? sIz(G.sy, t) : 1) };
       }
 
-      // ---- anı ışığı ----
+      // ---- anı yıldızı (parlayan 5 köşeli anı yıldızı) ----
       function sayfaAni(x, pi, A, t) {
         var al = sIz(A.a, t); if (al <= .01) return;
         var ax = sIz(A.x, t), ay = sIz(A.y, t) + Math.sin(t * 3) * 5, v = Math.hypot(sIz(A.x, t + .05) - ax, sIz(A.y, t + .05) - sIz(A.y, t)) / .05;
-        if ((v > 60 || Math.random() < .08) && SAYFA.fx.length < 220) sayfaFx({ pi: pi, k: "kivilcim", x: ax, y: ay, vx: (Math.random() - .5) * 40, vy: (Math.random() - .5) * 40 - 10, t: 0, life: .6, r: 2.5, c: "255,214,120" });
-        x.save(); x.globalAlpha = al; x.globalCompositeOperation = "lighter";
-        var g = x.createRadialGradient(ax, ay, 0, ax, ay, 62); g.addColorStop(0, "rgba(255,230,160,.9)"); g.addColorStop(.35, "rgba(255,190,90,.45)"); g.addColorStop(1, "rgba(255,150,60,0)");
-        x.fillStyle = g; x.fillRect(ax - 62, ay - 62, 124, 124);
-        x.fillStyle = "#fff6d8"; x.beginPath(); x.arc(ax, ay, 12 + Math.sin(t * 6) * 1.5, 0, 7); x.fill();
+        if ((v > 60 || Math.random() < .1) && SAYFA.fx.length < 220) sayfaFx({ pi: pi, k: "kivilcim", x: ax, y: ay, vx: (Math.random() - .5) * 40, vy: (Math.random() - .5) * 40 - 10, t: 0, life: .6, r: 2.5, c: "255,214,120" });
+        x.save(); x.globalAlpha = al; x.translate(ax, ay);
+        x.save(); x.globalCompositeOperation = "lighter";
+        var g = x.createRadialGradient(0, 0, 0, 0, 0, 66); g.addColorStop(0, "rgba(255,236,165,.92)"); g.addColorStop(.35, "rgba(255,195,85,.45)"); g.addColorStop(1, "rgba(255,150,60,0)");
+        x.fillStyle = g; x.fillRect(-66, -66, 132, 132);
+        x.restore();
+        x.rotate(Math.sin(t * 2.2) * .14);
+        var sr = 21 + Math.sin(t * 6) * 1.6;
+        x.beginPath(); for (var i = 0; i < 10; i += 1) { var ang = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? sr * .44 : sr; if (i) x.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); else x.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
+        x.closePath(); x.fillStyle = "#ffd95e"; x.fill(); x.lineWidth = 3; x.lineJoin = "round"; x.strokeStyle = "#5c3410"; x.stroke();
+        x.fillStyle = "#fff9df"; x.beginPath(); x.arc(0, 0, sr * .28, 0, 7); x.fill();
         x.restore();
       }
 

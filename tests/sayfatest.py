@@ -95,7 +95,7 @@ async def main():
         if await acik(pg): fails.append("esc")
         # İngilizce
         eksik = await pg.evaluate("""()=>{ __kl.dil.sec('en'); const out=[], c=s=>{ if(window.DIL.cev(s)===s) out.push(s); };
-          Object.values(__kl.sayfa.betik).forEach(B=>{ c(B.ani.ad); B.p.forEach(P=>(P.soz||[]).forEach(s=>c(s.tr))); }); ["Yazı boyutu","Yazma hızı","Yavaş","Orta","Hızlı","Mürekkep","Gölge","Yankı","ŞAK!","ŞAP!","PIRIL!","HAP!","hi hi"].forEach(c); ["1. Bölüm · İlk Adım","Hikâye Kitabı","Anı Albümü","Anı","Hikâye sayfası","Bölümü bitir (prototip) ✓","Kitap 📖","Sonraki ▶","Kapat","Atla ⏭"].forEach(c);
+          Object.values(__kl.sayfa.betik).forEach(B=>{ c(B.ani.ad); B.p.forEach(P=>(P.soz||[]).forEach(s=>c(s.tr))); }); ["Yazı boyutu","Yazma hızı","Yavaş","Orta","Hızlı","Mürekkep","İsimsiz","Yankı","ŞAK!","ŞAP!","PIRIL!","HAP!","hi hi"].forEach(c); ["1. Bölüm · İlk Adım","Hikâye Kitabı","Anı Albümü","Anı","Hikâye sayfası","Bölümü bitir (prototip) ✓","Kitap 📖","Sonraki ▶","Kapat","Atla ⏭"].forEach(c);
           __kl.dil.sec('tr'); return out; }""")
         if eksik: fails.append("ceviri %s" % eksik)
         await ctx.close()
