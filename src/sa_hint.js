@@ -148,7 +148,7 @@
           g.adv.hintStep = -1; g.adv.hintLv = 0;
           return true;
         }
-        if (plan.done) { advToast("💡 Neredeyse bitti: ikiniz de kalbe ulaşın"); return true; }
+        if (plan.done) { advToast("💡 Neredeyse bitti: ikiniz de yıldıza ulaşın"); return true; }
         var lv = g.adv.hintStep === plan.i ? Math.min(2, (g.adv.hintLv || 0) + 1) : 0;
         g.adv.hintStep = plan.i; g.adv.hintLv = lv;
         var m = plan.m, f = hintFocus(g, m), life = 6500;

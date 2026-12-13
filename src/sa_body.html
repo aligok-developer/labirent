@@ -8,6 +8,7 @@
     <header class="title-top">
       <span id="titleWallet" class="title-wallet" aria-label="Elmas cüzdanı"><svg class="ui-ic is-gem" aria-hidden="true"><use href="#ui-gem"></use></svg><span id="titleWalletCount">0</span></span>
       <span class="title-top-gap"></span>
+      <button id="btnTitleBook" class="icon-btn" type="button" aria-label="Hikâye Kitabı" title="Hikâye Kitabı"><svg class="ui-ic" aria-hidden="true"><use href="#ui-book"></use></svg></button>
       <button id="btnBoard" class="icon-btn" type="button" aria-label="Skor tablosu" title="Skor tablosu"><svg class="ui-ic" aria-hidden="true"><use href="#ui-trophy"></use></svg></button>
       <button id="btnCollection" class="icon-btn" type="button" aria-label="Koleksiyon" title="Koleksiyon"><svg class="ui-ic" aria-hidden="true"><use href="#ui-music"></use></svg></button>
       <button id="btnHow" class="icon-btn" type="button" aria-label="Nasıl oynanır" title="Nasıl oynanır"><svg class="ui-ic" aria-hidden="true"><use href="#ui-help"></use></svg></button>
@@ -137,7 +138,7 @@
           <div class="maze-stat"><span>Çanta</span><strong id="mazeModeValue">🗝 0</strong></div>
           <div class="maze-stat"><span>Hamle</span><strong id="mazeMovesValue">0</strong></div>
           <div class="maze-stat"><span>Süre</span><strong id="mazeTimeValue">01:00</strong></div>
-          <div class="maze-stat"><span>Kalbe uzaklık</span><strong id="mazeDistanceValue">0</strong></div>
+          <div class="maze-stat"><span>Yıldıza uzaklık</span><strong id="mazeDistanceValue">0</strong></div>
           <div class="maze-stat"><span>Islaklık</span><strong id="mazeProgressValue">Kuru</strong></div>
         </div>
         <div class="maze-progress" aria-hidden="true"><span id="mazeProgressFill"></span></div>
@@ -162,6 +163,7 @@
       <div class="panel-actions">
         <button id="pauseResume" class="btn btn-gold btn-big" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-play"></use></svg><span>Devam et</span></button>
         <button id="pauseRestart" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Yeniden başlat</span></button>
+        <button id="pauseBook" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-book"></use></svg><span>Hikâye Kitabı</span></button>
         <button id="pauseSettings" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-settings"></use></svg><span>Ayarlar</span></button>
         <button id="pauseHow" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-help"></use></svg><span>Nasıl oynanır</span></button>
         <button id="pauseLevels" class="btn btn-ghost" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-map"></use></svg><span>Bölümler</span></button>
@@ -172,7 +174,7 @@
   <div id="ovResult" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle">
     <div class="panel">
       <span id="resultRecord" class="result-record" hidden>YENİ REKOR</span>
-      <h2 id="resultTitle">Kalbe ulaştın!</h2>
+      <h2 id="resultTitle">Yıldıza ulaştın!</h2>
       <p id="resultSub" class="sub"></p>
       <div id="resultStars" class="result-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div>
       <ul id="resMissions" class="missions" aria-label="Görevler"></ul>

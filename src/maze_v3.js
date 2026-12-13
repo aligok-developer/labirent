@@ -2221,7 +2221,7 @@
         document.getElementById("mazeTimeValue").textContent = formatTime(secondsRemaining);
         document.getElementById("mazeTimeValue").classList.toggle("timer-urgent", secondsRemaining <= 10);
         var distance = document.getElementById("mazeDistanceValue");
-        distance.previousElementSibling.textContent = g.goalPartner ? nameDat(g.goalPartner) + " uzaklık" : "Kalbe uzaklık";
+        distance.previousElementSibling.textContent = g.goalPartner ? nameDat(g.goalPartner) + " uzaklık" : "Yıldıza uzaklık";
         distance.textContent = remaining + " adım";
         if (g.race) { distance.previousElementSibling.textContent = "🏁 Skor"; distance.textContent = "💧" + (g.race.scores[0] || 0) + " · 🔥" + (g.race.scores[1] || 0); }
         var wetValue = document.getElementById("mazeProgressValue");
