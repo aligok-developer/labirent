@@ -10,17 +10,17 @@
       var DY_HIZ = { yavas: 58, orta: 40, hizli: 24 };       // ms / harf
       var DY_OKU = { yavas: 9, orta: 12, hizli: 16 };         // okuma hızı (harf / sn) — çocuk okuru için yavaş taban
       var DY_SES = {
-        // dalga, taban frekans, süre, düzey, perde yayılımı (yarım ton), titreşim
-        gunes: { w: "triangle", f: 560, d: .055, v: .045, yay: 5 },
-        bulut: { w: "sine", f: 410, d: .07, v: .05, yay: 3 },
-        murekkep: { w: "square", f: 780, d: .035, v: .022, yay: 7 },
-        golge: { w: "sine", f: 235, d: .11, v: .028, yay: 2, vib: 1 },
-        yanki: { w: "sine", f: 470, d: .09, v: .018, yay: 1 }
+        // dalga, taban frekans, süre, düzey, perde yayılımı (yarım ton), formant (Hz), kayma, titreşim
+        gunes: { w: "sawtooth", f: 520, d: .062, v: .085, yay: 5, fmt: 1220, glide: 1.12 },
+        bulut: { w: "triangle", f: 390, d: .075, v: .09, yay: 3, fmt: 780, glide: 1.04 },
+        murekkep: { w: "square", f: 720, d: .042, v: .052, yay: 7, fmt: 1750, glide: 1.18 },
+        golge: { w: "sine", f: 265, d: .125, v: .065, yay: 2, fmt: 920, glide: .94, vib: 1 },
+        yanki: { w: "sine", f: 470, d: .1, v: .035, yay: 1, fmt: 1100, glide: .98 }
       };
       var DY_UNLU = /[aeıioöuüâîûAEIİOÖUÜ]/;
       function dyAyar() {
         var h = store.yaziHiz in DY_HIZ ? store.yaziHiz : "orta", b = [1, 1.5, 2].indexOf(store.yaziBoy) >= 0 ? store.yaziBoy : 1;
-        return { hiz: h, ms: DY_HIZ[h], oku: DY_OKU[h], boy: b };
+        return { hiz: h, ms: DY_HIZ[h], oku: DY_OKU[h], boy: b, oto: !!store.yaziOto };
       }
       // işaretli metni parçala: [{c, ef, w}] (w = kelime sırası); işaretler görünmez
       var DY_CACHE = {};
@@ -50,16 +50,58 @@
       function dyBitisMs(P, ms) { return P.toplam * ms; }
       // kelimenin perdesi: aynı kelime hep aynı perde (karma)
       function dyKarma(s) { var h = 2166136261; for (var i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+      // Celeste / Animal Crossing tarzı formant filtreli ve perde kaymalı karakter sesi
       function dyBlip(kim, P, i) {
         if (!soundEnabled || !P[i] || !DY_UNLU.test(P[i].c)) return;
         var S = DY_SES[kim] || DY_SES.bulut, kel = "", j;
         for (j = 0; j < P.length; j += 1) if (P[j].w === P[i].w) kel += P[j].c;
         var hece = 0; for (j = 0; j < i; j += 1) if (P[j].w === P[i].w && DY_UNLU.test(P[j].c)) hece += 1;
         var yt = Math.round((dyKarma(kel.toLowerCase() + hece) - .5) * 2 * S.yay), f = S.f * Math.pow(2, yt / 12);
-        if (/[!]/.test(kel)) f *= 1.08; if (/[?]/.test(kel) && hece > 0) f *= 1.12;
+        var glide = S.glide || 1.05;
+        if (/[!]/.test(kel)) { f *= 1.09; glide = Math.max(glide, 1.16); }
+        else if (/[?]/.test(kel) && hece > 0) { f *= 1.1; glide = 1.22; }
+        else if (/[.]/.test(kel) && i > P.length - 5) glide = .92;
         try {
-          tone(f, S.d, S.w, S.v * (P[i].ef === "vurgu" ? 1.35 : 1));
-          if (S.vib) tone(f * 1.5, S.d * .8, "sine", S.v * .35, .02);
+          var c = getAudio();
+          if (!c) return;
+          var t0 = c.currentTime, dur = S.d, v = S.v * (P[i].ef === "vurgu" ? 1.32 : 1);
+          var osc = c.createOscillator(), flt = c.createBiquadFilter(), g = c.createGain();
+          osc.type = S.w; osc.frequency.setValueAtTime(f, t0);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(80, f * glide), t0 + dur * .82);
+          flt.type = "bandpass"; flt.frequency.setValueAtTime(S.fmt || 1000, t0); flt.Q.setValueAtTime(S.vib ? 2.2 : 3.2, t0);
+          g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(v, t0 + .007);
+          g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+          osc.connect(flt); flt.connect(g); g.connect(typeof sfxBus !== "undefined" && sfxBus ? sfxBus : c.destination);
+          osc.start(t0); osc.stop(t0 + dur + .015);
+          if (S.vib) {
+            var o2 = c.createOscillator(), g2 = c.createGain();
+            o2.type = "sine"; o2.frequency.setValueAtTime(f * 2, t0 + .018);
+            g2.gain.setValueAtTime(.0001, t0 + .018); g2.gain.linearRampToValueAtTime(v * .28, t0 + .03);
+            g2.gain.exponentialRampToValueAtTime(.0001, t0 + dur * 1.15);
+            o2.connect(g2); g2.connect(typeof sfxBus !== "undefined" && sfxBus ? sfxBus : c.destination);
+            o2.start(t0 + .018); o2.stop(t0 + dur * 1.2);
+          }
+        } catch (e) {}
+      }
+      // Nintendo / arcade UI ses efektleri (kutu açılma pop, satır ilerleme chime, tamamlama tıkı, şaşırma)
+      function dySfx(tur) {
+        if (!soundEnabled) return;
+        try {
+          var c = getAudio(); if (!c) return;
+          var bus = typeof sfxBus !== "undefined" && sfxBus ? sfxBus : c.destination, t0 = c.currentTime;
+          function p(f0, f1, dur, w, v, dt) {
+            var o = c.createOscillator(), g = c.createGain(), s = t0 + (dt || 0);
+            o.type = w || "triangle"; o.frequency.setValueAtTime(f0, s);
+            if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), s + dur);
+            g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(v, s + .006);
+            g.gain.exponentialRampToValueAtTime(.0001, s + dur);
+            o.connect(g); g.connect(bus); o.start(s); o.stop(s + dur + .015);
+          }
+          if (tur === "ac") p(300, 560, .055, "triangle", .075, 0);
+          else if (tur === "tamam") p(540, 620, .028, "triangle", .045, 0);
+          else if (tur === "ileri") { p(660, 660, .045, "triangle", .065, 0); p(880, 920, .075, "triangle", .07, .042); }
+          else if (tur === "sasir") { p(280, 740, .09, "sawtooth", .055, 0); p(740, 520, .08, "triangle", .05, .085); }
+          else if (tur === "yildiz") { p(880, 880, .07, "sine", .05, 0); p(1175, 1175, .07, "sine", .05, .055); p(1568, 1568, .14, "sine", .055, .11); }
         } catch (e) {}
       }
       // karakter rengi: atölye tasarımı varsayılandan farklıysa tasarımın en canlı rengi, yoksa karakterin kimlik rengi

@@ -2060,6 +2060,10 @@
     "~…sönük olanları… sevmezsin…~": "~…you never like… the dim ones…~",
     "Bekle… o hayaletin örtüsünün altından *yıldız ucu* mu çıktı?!": "Wait… did a *star point* just peek out from under that ghost sheet?!",
     "^Saçmalık!^ O sadece eski bir leke! …^Öyle değil mi?!^": "^Nonsense!^ It's just an old smudge! …^Isn't it?!^",
-    "^Hayır, hayır!^ Hayaletler konuşmaz! Bunu atlastan… ^hemen sileyim!^": "^No, no!^ Ghosts don't talk! Let me just… ^erase that from the atlas!^"
+    "^Hayır, hayır!^ Hayaletler konuşmaz! Bunu atlastan… ^hemen sileyim!^": "^No, no!^ Ghosts don't talk! Let me just… ^erase that from the atlas!^",
+    "Elle": "Manual",
+    "Otomatik ilerleme açık": "Auto-advance on",
+    "Elle ilerleme açık": "Manual advance on",
+    "Devam: Boşluk / Tık": "Next: Space / Click"
   }
 }
