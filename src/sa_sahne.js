@@ -334,13 +334,17 @@
         var out = kap < .2 ? sEase(kap / .2) : 1, pop = sinemaReduced ? 1 : (.88 + .12 * sBack(Math.min(1, lt / .18))) * out;
         x.translate(bx + bw / 2, by + bh / 2); x.scale(pop, pop); x.translate(-(bx + bw / 2), -(by + bh / 2));
         if (s.fisilti && !sinemaReduced) x.translate(Math.sin(t * 26) * 1.2, 0);
-        x.fillStyle = "rgba(6,8,14,.72)"; stilRR(x, bx + 4, by + 6, bw, bh, rr); x.fill();
+        x.fillStyle = "rgba(10,8,6,.55)"; stilRR(x, bx + 4, by + 6, bw, bh, rr + 2); x.fill();
         var bg = x.createLinearGradient(bx, by, bx, by + bh);
-        bg.addColorStop(0, s.kim === "golge" ? "#1e2036" : "#1b2132"); bg.addColorStop(1, s.kim === "golge" ? "#111322" : "#121622");
-        stilRR(x, bx, by, bw, bh, rr); x.fillStyle = bg; x.fill();
-        x.lineWidth = Math.max(2.5, 3.2 * u); x.strokeStyle = s.kim === "golge" ? "#8b88d8" : "#eab348";
-        if (s.fisilti) x.setLineDash([10 * u, 7 * u]);
+        bg.addColorStop(0, s.kim === "golge" ? "#ebe4f4" : "#f5ebd3"); bg.addColorStop(1, s.kim === "golge" ? "#d5cae6" : "#e3d1ab");
+        if (typeof dyKenar === "function") dyKenar(x, bx, by, bw, bh, rr + 4, null, "sh" + s.t, 1.8, 0);
+        else stilRR(x, bx, by, bw, bh, rr + 2);
+        x.fillStyle = bg; x.fill();
+        x.lineWidth = Math.max(2.6, 3.2 * u); x.strokeStyle = "#2b1f15";
+        if (s.fisilti) x.setLineDash([9 * u, 6 * u]);
         x.stroke(); x.setLineDash([]);
+        stilRR(x, bx + 6, by + 6, bw - 12, bh - 12, rr);
+        x.lineWidth = 1.2; x.strokeStyle = "rgba(92,68,42,.35)"; x.stroke();
         var sagPortre = s.kim === "golge", tx0 = bx + pad;
         if (typeof sayfaPortreCiz === "function") {
           var slideU = sinemaReduced ? 1 : sBack(Math.min(1, lt / .21));
@@ -358,7 +362,7 @@
         x.fillStyle = typeof dyKoyu === "function" && dyKoyu(kimRenk) ? "#fffdf6" : "#140e24";
         x.textBaseline = "middle"; x.textAlign = "center"; x.fillText(ad, axx + aw / 2, ayy + ah / 2 + 1);
         x.font = (s.fisilti ? "600 " : "800 ") + fs + "px " + DY_FONT;
-        x.fillStyle = s.kim === "golge" ? "#e9dcff" : "#fff8ec"; x.textBaseline = "middle"; x.textAlign = "left";
+        x.fillStyle = s.kim === "golge" ? "#4a3868" : "#241910"; x.textBaseline = "middle"; x.textAlign = "left";
         var kalan = n, tyStart = by + (bh - lines.length * fs * 1.32) / 2 + fs * .66;
         lines.forEach(function (l, i) { var g = l.slice(0, Math.max(0, kalan)); kalan -= l.length + 1; x.fillText(g, tx0, tyStart + i * fs * 1.32); });
         x.restore();
