@@ -107,7 +107,7 @@
         } catch (e) {}
       }
       // karakter rengi: atölye tasarımı varsayılandan farklıysa tasarımın en canlı rengi, yoksa karakterin kimlik rengi
-      var DY_KIMLIK = { gunes: "#ff8a1f", bulut: "#3aa8ff", murekkep: "#3b2f8f", golge: "#9b6be0", yanki: "#b9a596" };
+      var DY_KIMLIK = { gunes: "#f07438", bulut: "#48b4eb", murekkep: "#3b478f", golge: "#8b88d8", yanki: "#b9a596" };
       function dyDoygun(hex) {
         var m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return -1;
         var n = parseInt(m[1], 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);

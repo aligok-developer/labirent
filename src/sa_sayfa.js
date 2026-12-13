@@ -1252,13 +1252,13 @@
         var sx = telas && !sinemaReduced && konusan ? Math.sin(now * 20) * 1.6 : 0;
         var sy = telas && !sinemaReduced && konusan ? Math.cos(now * 24) * 1.2 : 0;
         x.translate(bx + bw / 2 + sx, by + bh / 2 + sy); x.scale(pop, pop); x.translate(-(bx + bw / 2), -(by + bh / 2));
-        var kenarRenk = s.kim === "golge" ? "#b58cff" : telas ? "#ff6b5a" : "#ffd36a";
-        // Keskin 16-bit arcade sert gölge
-        x.save(); x.fillStyle = "#090612"; stilRR(x, bx + 5, by + 6, bw, bh, rr); x.fill(); x.restore();
-        // Kutu gövdesi: koyu obsidyen-lacivert lake + sıcak üst parlama
+        var kenarRenk = s.kim === "golge" ? "#8b88d8" : telas ? "#f07438" : "#eab348";
+        // Obsidian Observatory & Carved Brass gölge
+        x.save(); x.fillStyle = "rgba(6,8,14,.72)"; stilRR(x, bx + 4, by + 6, bw, bh, rr); x.fill(); x.restore();
+        // Kutu gövdesi: oyunun kanonik --el-panel obsidyen arduvaz yüzeyi
         var bg = x.createLinearGradient(bx, by, bx, by + bh);
-        bg.addColorStop(0, s.kim === "golge" ? "#261842" : "#1f1738");
-        bg.addColorStop(1, s.kim === "golge" ? "#130b24" : "#100b20");
+        bg.addColorStop(0, s.kim === "golge" ? "#1e2036" : "#1b2132");
+        bg.addColorStop(1, s.kim === "golge" ? "#111322" : "#121622");
         stilRR(x, bx, by, bw, bh, rr); x.fillStyle = bg; x.fill();
         // Üst panelde konuşan karaktere uzanan ince pirinç yön oku (1+3 Birleşim imzası!)
         if (spScreenX != null && s.kim !== "yanki") {
@@ -1628,22 +1628,21 @@
         var tamSahne = mod !== "cizgi" && !birlesim && ((SAYFA.faz === "on" && t < T.z) || (SAYFA.faz === "son" && t >= T.g && t < T.cik) || (SAYFA.faz === "tekrar" && t < T.cik));
         if (tamSahne && aktif >= 0) {
           var ltiA = Math.max(0, Math.min(B.p[aktif].sure, lt[aktif]));
-          x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#0e0a1e"; x.fillRect(0, 0, W, H);
+          x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#0d1019"; x.fillRect(0, 0, W, H);
           sayfaPanel(x, B, aktif, ltiA, dt, [0, 0, W, H], 1, 0, 0, "", true, mod === "portre");
-          // İnce üst sinema şeridi + sol üst dünya/yıldız rozeti
+          // İnce üst sinema şeridi + sol üst Obsidian & Carved Brass bölüm rozeti
           var u = Math.min(W, H) / 720, barH = Math.round(Math.max(10, 14 * u));
           x.setTransform(1, 0, 0, 1, 0, 0);
-          x.fillStyle = "rgba(10,7,20,.72)"; x.fillRect(0, 0, W, barH);
-          // Keskin 16-bit arcade bölüm etiketi (AI yuvarlak hap yok!)
+          x.fillStyle = "rgba(13,16,25,.76)"; x.fillRect(0, 0, W, barH);
           var badgeH = Math.round(32 * u), badgeX = Math.round(14 * u), badgeY = Math.round(Math.max(12, 16 * u));
           var dunyaAd = typeof sayfaDunyaBul === "function" ? sayfaDunyaBul(SAYFA.no).ad : SAYFA_DUNYA.ad;
           var baslik = (sCev(dunyaAd) + "  /  " + sCev(B.ani.ad)).toUpperCase();
           x.font = "800 " + Math.round(13.5 * u) + "px " + DY_FONT;
           var badgeW = Math.min(W * .54, x.measureText(baslik).width + 26 * u);
-          x.fillStyle = "#090612"; x.fillRect(badgeX + 3, badgeY + 4, badgeW, badgeH);
-          x.fillStyle = "#1c1632"; x.fillRect(badgeX, badgeY, badgeW, badgeH);
-          x.strokeStyle = "#ffd36a"; x.lineWidth = 2; x.strokeRect(badgeX, badgeY, badgeW, badgeH);
-          x.fillStyle = "#fff1d0"; x.textAlign = "left"; x.textBaseline = "middle";
+          x.fillStyle = "rgba(6,8,14,.68)"; stilRR(x, badgeX + 2, badgeY + 3, badgeW, badgeH, 6); x.fill();
+          x.fillStyle = "#161b2a"; stilRR(x, badgeX, badgeY, badgeW, badgeH, 6); x.fill();
+          x.strokeStyle = "#eab348"; x.lineWidth = 1.8; stilRR(x, badgeX, badgeY, badgeW, badgeH, 6); x.stroke();
+          x.fillStyle = "#f5efe0"; x.textAlign = "left"; x.textBaseline = "middle";
           x.fillText(baslik, badgeX + 13 * u, badgeY + badgeH / 2 + 1, badgeW - 22 * u);
           // Korku anında yumuşak 100 ms spektral ışık parıltısı (gözü yormaz)
           if (SAYFA.flas > 0 && !sinemaReduced) {
@@ -1734,37 +1733,37 @@
           cv.width = W; cv.height = H;
           var kx = cv.getContext("2d");
           var WD = typeof sayfaDunyaBul === "function" ? sayfaDunyaBul(basNo + 1) : SAYFA_DUNYA;
-          kx.setTransform(1, 0, 0, 1, 0, 0); kx.fillStyle = "#0a0814"; kx.fillRect(0, 0, W, H);
+          kx.setTransform(1, 0, 0, 1, 0, 0); kx.fillStyle = "#0d1019"; kx.fillRect(0, 0, W, H);
           var bw = Math.min(W * .94, H * (por ? .55 : 1.6)), bh = bw / (por ? .55 : 1.6), bx = (W - bw) / 2, by = (H - bh) / 2, u = bw / 1600;
-          kx.fillStyle = "#161229"; kx.fillRect(bx, by, bw, bh);
-          kx.strokeStyle = "#ffd36a"; kx.lineWidth = Math.max(2, 4 * u); kx.strokeRect(bx, by, bw, bh);
-          kx.fillStyle = "#ffd36a"; kx.font = "800 " + (por ? 60 : 38) * u + "px " + DY_FONT; kx.textAlign = "center"; kx.textBaseline = "middle";
+          kx.fillStyle = "#151a28"; kx.fillRect(bx, by, bw, bh);
+          kx.strokeStyle = "#eab348"; kx.lineWidth = Math.max(2, 3.2 * u); kx.strokeRect(bx, by, bw, bh);
+          kx.fillStyle = "#eab348"; kx.font = "800 " + (por ? 60 : 38) * u + "px " + DY_FONT; kx.textAlign = "center"; kx.textBaseline = "middle";
           kx.fillText(sCev("Hikâye Kitabı").toUpperCase(), bx + bw / 2, by + (por ? 108 : 58) * u);
-          kx.fillStyle = "#fff2d6"; kx.font = "700 " + (por ? 40 : 26) * u + "px " + DY_FONT; kx.fillText((sCev(WD.ad) + "  (" + wn + "/20)").toUpperCase(), bx + bw / 2, by + (por ? 186 : 108) * u);
+          kx.fillStyle = "#f5efe0"; kx.font = "700 " + (por ? 40 : 26) * u + "px " + DY_FONT; kx.fillText((sCev(WD.ad) + "  (" + wn + "/20)").toUpperCase(), bx + bw / 2, by + (por ? 186 : 108) * u);
           var cols = por ? 2 : 5, rows = por ? 5 : 2, gw = bw * .84, cw = gw / cols, ch = por ? cw * .6 : cw * .72, gx = bx + (bw - gw) / 2, gy = by + (por ? 250 : 150) * u;
           var hit = [];
           for (var i = 0; i < 10; i += 1) {
             var X = gx + (i % cols) * cw + cw * .06, Y = gy + Math.floor(i / cols) * (ch + 16 * u), w = cw * .88, h = ch, no = basNo + i + 1, var_ = sayfaAl(no), gor = SAYFA.gor[no];
-            kx.fillStyle = "#090612"; kx.fillRect(X + 4 * u, Y + 4 * u, w, h);
-            kx.fillStyle = gor ? "#1e1936" : "#120e22"; kx.fillRect(X, Y, w, h); kx.strokeStyle = gor ? "#ffd36a" : "#3a315a"; kx.lineWidth = Math.max(2, 3 * u); kx.strokeRect(X, Y, w, h);
+            kx.fillStyle = "rgba(6,8,14,.65)"; kx.fillRect(X + 3 * u, Y + 4 * u, w, h);
+            kx.fillStyle = gor ? "#1b2132" : "#121622"; kx.fillRect(X, Y, w, h); kx.strokeStyle = gor ? "#eab348" : "rgba(226,212,178,.22)"; kx.lineWidth = Math.max(1.5, 2.5 * u); kx.strokeRect(X, Y, w, h);
             if (gor && var_) {
               var mini = sayfaDuzen(1600, 1000), s2 = Math.min(w / mini.PW, h / mini.PH), o2x = X + (w - mini.PW * s2) / 2, o2y = Y + (h - mini.PH * s2) / 2;
               var prevNo = SAYFA.no; SAYFA.no = no;
               for (var k = 0; k < 3; k += 1) { sayfaSakli(kx, var_, no, k, var_.p[k].sure, mini.r[k], s2, o2x, o2y); sayfaCerceve(kx, mini.r[k], s2, o2x, o2y, true); }
               SAYFA.no = prevNo;
-              kx.fillStyle = "rgba(9,6,18,.86)"; kx.fillRect(X, Y + h - 26 * u, w, 26 * u);
-              kx.fillStyle = "#fff2d6"; kx.font = "800 " + (por ? 22 : 14) * u + "px " + DY_FONT; kx.fillText(no + " · " + sCev(var_.ani.ad), X + w / 2, Y + h - 13 * u, w - 10 * u);
+              kx.fillStyle = "rgba(13,16,25,.88)"; kx.fillRect(X, Y + h - 26 * u, w, 26 * u);
+              kx.fillStyle = "#f5efe0"; kx.font = "800 " + (por ? 22 : 14) * u + "px " + DY_FONT; kx.fillText(no + " · " + sCev(var_.ani.ad), X + w / 2, Y + h - 13 * u, w - 10 * u);
             } else {
-              kx.fillStyle = "rgba(255,211,106,.35)"; kx.font = "800 " + 36 * u + "px " + DY_FONT; kx.fillText(String(no), X + w / 2, Y + h / 2);
+              kx.fillStyle = "rgba(234,179,72,.35)"; kx.font = "800 " + 36 * u + "px " + DY_FONT; kx.fillText(String(no), X + w / 2, Y + h / 2);
             }
             hit.push([X, Y, w, h, no]);
           }
           var ay = gy + rows * (ch + 16 * u) + (por ? 40 : 24) * u;
-          kx.fillStyle = "#ffd36a"; kx.font = "800 " + (por ? 38 : 24) * u + "px " + DY_FONT; kx.fillText(sCev("Anı Albümü").toUpperCase(), bx + bw / 2, ay);
+          kx.fillStyle = "#eab348"; kx.font = "800 " + (por ? 38 : 24) * u + "px " + DY_FONT; kx.fillText(sCev("Anı Albümü").toUpperCase(), bx + bw / 2, ay);
           for (var j = 0; j < 10; j += 1) {
             var no2 = basNo + j + 1, ax = bx + bw / 2 + (j - 4.5) * (por ? 130 : 90) * u, cy2 = ay + (por ? 90 : 62) * u, rr = (por ? 46 : 30) * u, b2 = sayfaAl(no2);
-            kx.fillStyle = SAYFA.gor[no2] ? "#241d42" : "#120e22"; kx.beginPath(); kx.arc(ax, cy2, rr, 0, 7); kx.fill();
-            kx.strokeStyle = SAYFA.gor[no2] ? "#ffd36a" : "#3a315a"; kx.lineWidth = Math.max(1.5, 2.5 * u); kx.stroke();
+            kx.fillStyle = SAYFA.gor[no2] ? "#1b2132" : "#121622"; kx.beginPath(); kx.arc(ax, cy2, rr, 0, 7); kx.fill();
+            kx.strokeStyle = SAYFA.gor[no2] ? "#eab348" : "rgba(226,212,178,.22)"; kx.lineWidth = Math.max(1.5, 2.2 * u); kx.stroke();
             if (SAYFA.gor[no2] && b2) { kx.save(); kx.translate(ax, cy2); sayfaSimgeIc(kx, b2.ani.ikon, rr * 1.2, 0, true); kx.restore(); }
           }
           SAYFA_KITAP_CACHE = { key: kKey, cv: cv, hit: hit };
@@ -1778,17 +1777,19 @@
       function sayfaKur() {
         if ($("ovSayfa")) return;
         var st = document.createElement("style");
-        st.textContent = "#ovSayfa{position:fixed;inset:0;z-index:81;background:#1a1424}#ovSayfa[hidden]{display:none}#ovSayfa canvas{width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}" +
+        st.textContent = "#ovSayfa{position:fixed;inset:0;z-index:81;background:#0d1019}#ovSayfa[hidden]{display:none}#ovSayfa canvas{width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}" +
           "#ovSayfa .sayfa-ust{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px}" +
           "#ovSayfa .sayfa-sunum{position:absolute;top:max(56px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:94vw;z-index:2}" +
           "#ovSayfa .sayfa-sunum[hidden]{display:none}#ovSayfa .sayfa-sunum .btn{min-height:36px;padding:4px 12px;font-size:13px}" +
-          "#ovSayfa .sayfa-sunum .btn.sec{background:#ffd36a;color:#1a1030;border-color:#fff3e0}" +
+          "#ovSayfa .sayfa-sunum .btn.sec{background:#eab348;color:#271503;border-color:#ffe39b}" +
           "#ovSayfa .sayfa-alt{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 10px}" +
-          "#ovSayfa .btn{min-height:44px;background:#1e1934;color:#fff2d6;border:3px solid #090612;border-radius:4px;padding:6px 14px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 4px 0 #090612;transition:transform .08s,box-shadow .08s,background .12s}" +
-          "#ovSayfa .btn:hover{background:#2d244c;color:#ffd36a}#ovSayfa .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 1px 0 #090612}" +
-          "#ovSayfa .btn:focus-visible{outline:3px solid #ffd36a;outline-offset:2px}" +
-          "#ovSayfa .sayfa-kart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.75);opacity:0;transition:transform .32s cubic-bezier(.3,1.5,.5,1),opacity .25s;background:#1c1632;color:#fff2d6;border:3px solid #ffd36a;border-radius:4px;padding:18px 34px;font:800 clamp(20px,5vw,28px) \"KL Baloo\",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:center;white-space:nowrap;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 6px 0 #090612,0 14px 36px rgba(0,0,0,.6);pointer-events:none}" +
-          "#ovSayfa .sayfa-kart.on{transform:translate(-50%,-50%) scale(1);opacity:1}#ovSayfa .sayfa-kart small{display:block;font:800 13px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.1em;color:#ffd36a;margin-bottom:4px}";
+          "#ovSayfa .btn{min-height:44px;background:linear-gradient(180deg,#21283d,#141927);color:#f5efe0;border:1.5px solid rgba(226,212,178,.28);border-radius:8px;padding:6px 15px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #090c14;transition:transform .08s,box-shadow .08s,border-color .12s,color .12s}" +
+          "#ovSayfa .btn:hover{border-color:#eab348;color:#eab348}#ovSayfa .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #090c14}" +
+          "#ovSayfa .sayfa-alt .btn:last-child{background:linear-gradient(180deg,#f3c45d,#d99c2b);color:#271503;border-color:#ffe39b;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #6e480a}" +
+          "#ovSayfa .sayfa-alt .btn:last-child:hover{color:#1a0d00;filter:brightness(1.06)}" +
+          "#ovSayfa .btn:focus-visible{outline:3px solid #eab348;outline-offset:2px}" +
+          "#ovSayfa .sayfa-kart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.75);opacity:0;transition:transform .32s cubic-bezier(.3,1.5,.5,1),opacity .25s;background:linear-gradient(180deg,#1b2132,#121622);color:#f5efe0;border:2px solid #eab348;border-radius:10px;padding:18px 34px;font:800 clamp(20px,5vw,28px) \"KL Baloo\",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:center;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 32px rgba(0,0,0,.65);pointer-events:none}" +
+          "#ovSayfa .sayfa-kart.on{transform:translate(-50%,-50%) scale(1);opacity:1}#ovSayfa .sayfa-kart small{display:block;font:800 13px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.1em;color:#eab348;margin-bottom:4px}";
         document.head.appendChild(st);
         var ov = document.createElement("div");
         ov.id = "ovSayfa"; ov.hidden = true; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Hikâye sayfası");
@@ -2011,6 +2012,7 @@
             return res;
           };
         }
+        if ($("btnSayfaKitap")) $("btnSayfaKitap").addEventListener("click", function () { sayfaKitap(1); });
         window.setTimeout(function () {
           if (window.__kl) window.__kl.sayfa = { basla: sayfaBasla, kapat: sayfaKapat, kitap: sayfaKitap, betik: SAYFA_BETIK, al: sayfaAl, git: sayfaGit, olc: function (t, n) { var c = $("sayfaCanvas"), s = performance.now(); for (var i = 0; i < n; i += 1) sayfaCiz(c, t, .016); return (performance.now() - s) / n; }, durum: function () { return { on: SAYFA.on, no: SAYFA.no, faz: SAYFA.faz, t: SAYFA.t, bitti: SAYFA.bitti, kitap: SAYFA.kitapOn, kitapDunya: SAYFA.kitapDunya, gor: Object.keys(SAYFA.gor), T: SAYFA.T, konusma: SAYFA.konusma ? SAYFA.konusma.s.id : null, bekle: SAYFA.bekle, basladi: Object.keys(SAYFA.basladi), zorla: Object.keys(SAYFA.zorla), muzik: SAYFA.muzikKey || null, yazi: dyAyar(), cila: Object.assign({}, SAYFA.cila) }; } };
         }, 0);

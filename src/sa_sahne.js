@@ -334,11 +334,11 @@
         var out = kap < .2 ? sEase(kap / .2) : 1, pop = sinemaReduced ? 1 : (.88 + .12 * sBack(Math.min(1, lt / .18))) * out;
         x.translate(bx + bw / 2, by + bh / 2); x.scale(pop, pop); x.translate(-(bx + bw / 2), -(by + bh / 2));
         if (s.fisilti && !sinemaReduced) x.translate(Math.sin(t * 26) * 1.2, 0);
-        x.fillStyle = "#090612"; stilRR(x, bx + 5, by + 6, bw, bh, rr); x.fill();
+        x.fillStyle = "rgba(6,8,14,.72)"; stilRR(x, bx + 4, by + 6, bw, bh, rr); x.fill();
         var bg = x.createLinearGradient(bx, by, bx, by + bh);
-        bg.addColorStop(0, s.kim === "golge" ? "#261842" : "#1f1738"); bg.addColorStop(1, s.kim === "golge" ? "#130b24" : "#100b20");
+        bg.addColorStop(0, s.kim === "golge" ? "#1e2036" : "#1b2132"); bg.addColorStop(1, s.kim === "golge" ? "#111322" : "#121622");
         stilRR(x, bx, by, bw, bh, rr); x.fillStyle = bg; x.fill();
-        x.lineWidth = Math.max(3, 3.6 * u); x.strokeStyle = s.kim === "golge" ? "#b58cff" : "#ffd36a";
+        x.lineWidth = Math.max(2.5, 3.2 * u); x.strokeStyle = s.kim === "golge" ? "#8b88d8" : "#eab348";
         if (s.fisilti) x.setLineDash([10 * u, 7 * u]);
         x.stroke(); x.setLineDash([]);
         var sagPortre = s.kim === "golge", tx0 = bx + pad;
@@ -470,13 +470,14 @@
       function sahneKur() {
         if ($("ovSahne")) return;
         var st = document.createElement("style");
-        st.textContent = "#ovSahne{position:fixed;inset:0;z-index:80;background:#000;display:flex;align-items:center;justify-content:center}" +
+        st.textContent = "#ovSahne{position:fixed;inset:0;z-index:80;background:#0d1019;display:flex;align-items:center;justify-content:center}" +
           "#ovSahne[hidden]{display:none}#ovSahne canvas{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}" +
           "#ovSahne .sahne-ust{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px}" +
           "#ovSahne .sahne-son{position:absolute;bottom:14%;left:0;right:0;display:flex;gap:10px;justify-content:center}" +
-          "#ovSahne .btn{min-height:44px;background:#1e1934;color:#fff2d6;border:3px solid #090612;border-radius:4px;padding:6px 14px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 4px 0 #090612}" +
-          "#ovSahne .btn:hover{background:#2d244c;color:#ffd36a}#ovSahne .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 1px 0 #090612}" +
-          "#ovSahne .btn:focus-visible{outline:3px solid #ffd36a;outline-offset:2px}";
+          "#ovSahne .btn{min-height:44px;background:linear-gradient(180deg,#21283d,#141927);color:#f5efe0;border:1.5px solid rgba(226,212,178,.28);border-radius:8px;padding:6px 15px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #090c14}" +
+          "#ovSahne .btn:hover{border-color:#eab348;color:#eab348}#ovSahne .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #090c14}" +
+          "#ovSahne #sahneKapat{background:linear-gradient(180deg,#f3c45d,#d99c2b);color:#271503;border-color:#ffe39b;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #6e480a}" +
+          "#ovSahne .btn:focus-visible{outline:3px solid #eab348;outline-offset:2px}";
         document.head.appendChild(st);
         var ov = document.createElement("div");
         ov.id = "ovSahne"; ov.hidden = true; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Hikâye");

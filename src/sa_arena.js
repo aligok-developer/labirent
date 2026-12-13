@@ -14,7 +14,7 @@
         forest:  ["#d9c9a2", "#cfbd94", "#4f9a4a", "#3f8440", "#24512a", "#ffd36a", "#ae9a6e"],
         portal:  ["#2f2858", "#29234f", "#7d63f2", "#6248dc", "#2e2178", "#9ff3ff", "#201a40"],
         chaos:   ["#463039", "#3d2a32", "#9a5a52", "#844842", "#4a2420", "#ffb347", "#2e1e24"],
-        heart:   ["#fff1f6", "#ffe6ef", "#ffa6c4", "#f585aa", "#b8406a", "#ffffff", "#f0c2d2"],
+        heart:   ["#f8f1dc", "#efe4c6", "#e0b85c", "#c99d3e", "#7c5c1a", "#fff8d6", "#d4be8a"],
         workshop:["#e3c59a", "#dbbb8d", "#9c5a3c", "#874a30", "#4e2a1a", "#ffd36a", "#a8855a"],
         mirror:  ["#f1f3ff", "#e6e9fb", "#c9d1f6", "#aab4e6", "#5e67a0", "#ffffff", "#c2c8ea"],
         glacier: ["#e2f3fb", "#d4ecf8", "#f6fbff", "#e0eff8", "#6aa9cf", "#ffffff", "#a9d2e8"],
