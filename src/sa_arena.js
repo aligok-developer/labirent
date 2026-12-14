@@ -295,6 +295,23 @@
         hdRRc(x, x0, y0, x1 - x0, y1 - y0, n.t && n.l ? r : 0, n.t && n.r ? r : 0, n.b && n.r ? r : 0, n.b && n.l ? r : 0);
         x.clip();
         hdWallTop(x, mat, P, X, topY, cw, ch, rnd, lw, n);
+        // El çizimi yüzey patinası: yosun, pas/perçin, çatlak veya kristal ışıltı
+        var patR = rnd();
+        if (patR < .26) {
+          if (mat === "hedge" || mat === "wood") {
+            x.fillStyle = "rgba(110,168,84,.36)";
+            for (var mi = 0; mi < 3; mi += 1) { x.beginPath(); x.arc(X + cw * (.18 + mi * .14), topY + ch * (.22 + (mi % 2) * .12), cw * .075, 0, 7); x.fill(); }
+          } else if (mat === "steel" || mat === "amp") {
+            x.fillStyle = "rgba(176,104,48,.32)"; x.fillRect(X + cw * .14, topY + ch * .14, cw * .22, ch * .14);
+            x.fillStyle = "#e6b862"; x.beginPath(); x.arc(X + cw * .2, topY + ch * .21, lw * 1.1, 0, 7); x.fill();
+          } else if (mat === "gem") {
+            x.strokeStyle = "rgba(255,255,255,.45)"; x.lineWidth = lw;
+            x.beginPath(); x.moveTo(X + cw * .25, topY + ch * .28); x.lineTo(X + cw * .42, topY + ch * .16); x.lineTo(X + cw * .48, topY + ch * .34); x.stroke();
+          } else {
+            x.strokeStyle = "rgba(28,16,8,.28)"; x.lineWidth = lw * .85;
+            x.beginPath(); x.moveTo(X + cw * .2, topY + ch * .25); x.lineTo(X + cw * .36, topY + ch * .42); x.lineTo(X + cw * .3, topY + ch * .58); x.stroke();
+          }
+        }
         x.restore();
       }
       function hdWallEdges(x, P, X, Y, cw, ch, L, n, lw) {
@@ -521,20 +538,41 @@
         var colMid = pastel ? "#b79c66" : hdShade(P[4], -.56);
         var colFront = pastel ? "#9f8149" : hdShade(P[4], -.76);
         var edgeCol = pastel ? "rgba(62,42,18,.28)" : "rgba(255,228,175,.14)";
-        function drawPaperLayer(yBase, amp, ptsN, fill, seed) {
+        function drawPaperLayer(yBase, amp, ptsN, fill, seed, winGlow) {
           x.save(); x.fillStyle = fill; x.strokeStyle = edgeCol; x.lineWidth = 1.2;
-          x.shadowColor = "rgba(4,2,0,.5)"; x.shadowBlur = 14; x.shadowOffsetY = 5;
+          x.shadowColor = "rgba(4,2,0,.52)"; x.shadowBlur = 14; x.shadowOffsetY = 5;
           x.beginPath(); x.moveTo(-10, H + 10);
+          var winPts = [];
           for (var i = 0; i <= ptsN; i += 1) {
             var px = (i / ptsN) * (W + 20) - 10;
             var h = Math.sin(i * 1.7 + seed) * amp + Math.cos(i * .9 + seed * 2) * amp * .45;
-            x.lineTo(px, yBase - Math.abs(h));
+            var py = yBase - Math.abs(h);
+            x.lineTo(px, py);
+            if (winGlow && i > 0 && i < ptsN && (i + Math.round(seed)) % 4 === 1) winPts.push([px, py + 18]);
           }
-          x.lineTo(W + 10, H + 10); x.closePath(); x.fill(); x.shadowColor = "transparent"; x.stroke(); x.restore();
+          x.lineTo(W + 10, H + 10); x.closePath(); x.fill(); x.shadowColor = "transparent"; x.stroke();
+          // Minik Lumino City sıcak pencere / niş parıltıları + kesme kâğıt lif çizgileri
+          x.strokeStyle = "rgba(255,235,190,.045)"; x.lineWidth = 1;
+          for (var gi = 0; gi < 3; gi += 1) { x.beginPath(); x.moveTo(0, yBase + 16 + gi * 22); x.lineTo(W, yBase + 22 + gi * 22); x.stroke(); }
+          if (!pastel) {
+            winPts.forEach(function (wp) {
+              var wG = x.createRadialGradient(wp[0], wp[1], 1, wp[0], wp[1], 18);
+              wG.addColorStop(0, "rgba(255,214,120,.26)"); wG.addColorStop(1, "rgba(255,180,80,0)");
+              x.fillStyle = wG; x.beginPath(); x.arc(wp[0], wp[1], 18, 0, 7); x.fill();
+              x.fillStyle = "rgba(255,222,135,.55)"; x.fillRect(wp[0] - 2.5, wp[1] - 3.5, 5, 7);
+            });
+          }
+          x.restore();
         }
-        drawPaperLayer(H * .66, H * .14, 14, colBack, fam.length * 1.3);
-        drawPaperLayer(H * .82, H * .1, 12, colMid, fam.length * 2.7 + 1);
-        drawPaperLayer(H * .93, H * .06, 10, colFront, fam.length * 4.1 + 2);
+        drawPaperLayer(H * .66, H * .14, 14, colBack, fam.length * 1.3, true);
+        drawPaperLayer(H * .82, H * .1, 12, colMid, fam.length * 2.7 + 1, true);
+        drawPaperLayer(H * .93, H * .06, 10, colFront, fam.length * 4.1 + 2, false);
+        // Köşelerden sarkan kablolar / sarmaşık kemerleri
+        x.save();
+        x.strokeStyle = pastel ? "rgba(84,58,28,.34)" : "rgba(24,16,10,.78)"; x.lineWidth = 2.2;
+        x.beginPath(); x.moveTo(8, H * .12); x.quadraticCurveTo(W * .12, H * .22, W * .24, 8); x.stroke();
+        x.beginPath(); x.moveTo(W - 8, H * .14); x.quadraticCurveTo(W * .88, H * .24, W * .76, 8); x.stroke();
+        x.restore();
         x.save();
         var sSides = wings ? [[16, Math.max(44, fx0 - 14), 1], [Math.min(W - 44, fx1 + 14), W - 16, -1]] : [];
         sSides.forEach(function (sd) {
@@ -544,24 +582,36 @@
           if (fam === "clockwork") {
             hdStageGear(x, cxS, H * .28, Math.min(46, sw * .45), 11, .2, colMid, "#181008", 1.5);
             hdStageGear(x, cxS - sd[2] * 24, H * .56, Math.min(34, sw * .35), 8, .5, colFront, "#181008", 1.5);
-            x.strokeStyle = "#6c4828"; x.lineWidth = 6; x.beginPath(); x.moveTo(cxS, 0); x.lineTo(cxS, H * .85); x.stroke();
-            x.strokeStyle = "rgba(230,185,92,.35)"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cxS - 1.5, 0); x.lineTo(cxS - 1.5, H * .85); x.stroke();
+            x.strokeStyle = "#6c4828"; x.lineWidth = 7; x.beginPath(); x.moveTo(cxS, 0); x.lineTo(cxS, H * .85); x.stroke();
+            x.strokeStyle = "rgba(230,185,92,.38)"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cxS - 1.5, 0); x.lineTo(cxS - 1.5, H * .85); x.stroke();
+            x.fillStyle = "#5c3d22"; x.strokeStyle = "#181008"; x.lineWidth = 1.4;
+            x.fillRect(cxS - 10, H * .4, 20, 10); x.strokeRect(cxS - 10, H * .4, 20, 10);
+            if (sd[2] > 0) {
+              x.fillStyle = "#48301b"; x.beginPath(); x.arc(cxS, H * .4, 13, 0, 7); x.fill(); x.stroke();
+              x.fillStyle = "#e6d2a4"; x.beginPath(); x.arc(cxS, H * .4, 9, 0, 7); x.fill();
+              x.strokeStyle = "#982c1c"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cxS, H * .4); x.lineTo(cxS + 5, H * .4 - 5); x.stroke();
+            }
           } else if (fam === "crystal") {
-            x.fillStyle = colMid; x.strokeStyle = "rgba(145,220,255,.3)";
+            x.fillStyle = colMid; x.strokeStyle = "rgba(145,220,255,.34)";
             [[0, .74, .28], [-.25, .64, .18], [.25, .68, .2]].forEach(function (sp) {
               x.beginPath(); x.moveTo(cxS + sp[0] * sw - sw * .16, H); x.lineTo(cxS + sp[0] * sw, H * (sp[1] - sp[2])); x.lineTo(cxS + sp[0] * sw + sw * .16, H); x.closePath(); x.fill(); x.stroke();
+              x.fillStyle = "rgba(220,250,255,.16)"; x.beginPath(); x.moveTo(cxS + sp[0] * sw, H * (sp[1] - sp[2])); x.lineTo(cxS + sp[0] * sw + sw * .06, H * (sp[1] - sp[2] * .4)); x.lineTo(cxS + sp[0] * sw, H * (sp[1] - sp[2] * .25)); x.closePath(); x.fill();
+              x.fillStyle = colMid;
             });
           } else if (fam === "botanic") {
             x.fillStyle = colMid; x.strokeStyle = edgeCol;
             x.beginPath(); x.moveTo(cxS - sw * .16, H); x.quadraticCurveTo(cxS - sw * .05, H * .45, cxS - sw * .08, H * .18); x.lineTo(cxS + sw * .08, H * .18); x.quadraticCurveTo(cxS + sw * .05, H * .45, cxS + sw * .16, H); x.closePath(); x.fill(); x.stroke();
             for (var b = 0; b < 3; b += 1) { x.beginPath(); x.arc(cxS + (b - 1) * sw * .2, H * (.22 + (b % 2) * .06), Math.min(42, sw * .36), 0, 7); x.fill(); x.stroke(); }
+            x.fillStyle = "#c87846"; x.beginPath(); x.ellipse(cxS + sd[2] * 14, H * .68, 12, 6, 0, Math.PI, 0); x.fill();
           } else if (fam === "ridge") {
             x.fillStyle = colMid;
             x.beginPath(); x.moveTo(cxS - sw * .45, H); x.lineTo(cxS - sw * .1, H * .32); x.lineTo(cxS + sw * .15, H * .48); x.lineTo(cxS + sw * .45, H); x.closePath(); x.fill(); x.stroke();
+            x.strokeStyle = "rgba(218,176,102,.22)"; x.beginPath(); x.arc(cxS, H * .26, Math.min(26, sw * .28), 0, 7); x.stroke();
           } else {
             var cwS = Math.min(34, sw * .32);
             x.fillStyle = colMid; x.fillRect(cxS - cwS / 2, H * .22, cwS, H * .78); x.strokeRect(cxS - cwS / 2, H * .22, cwS, H * .78);
             x.fillStyle = colFront; x.fillRect(cxS - cwS * .75, H * .2, cwS * 1.5, 12); x.strokeRect(cxS - cwS * .75, H * .2, cwS * 1.5, 12);
+            x.strokeStyle = "rgba(255,222,145,.2)"; x.beginPath(); x.moveTo(cxS, H * .28); x.lineTo(cxS, H * .88); x.stroke();
           }
         });
         x.restore();

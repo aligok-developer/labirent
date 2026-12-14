@@ -313,7 +313,7 @@
         for (var y = 0; y < SKIN_H; y += 1) {
           for (var x = 0; x < SKIN_W; x += 1) {
             var col = grid ? grid[y * SKIN_W + x] : null;
-            c.fillStyle = col || ((x + y) % 2 ? "#1e2436" : "#161b29");
+            c.fillStyle = col || ((x + y) % 2 ? "#281e16" : "#1b140e");
             c.fillRect(x * s, y * s, s, s);
           }
         }

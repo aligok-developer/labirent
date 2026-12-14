@@ -677,6 +677,29 @@
         [[210, 290, 238, 318, 226, 344], [765, 220, 790, 254, 774, 282], [440, 540, 482, 558, 470, 582]].forEach(function (cr) {
           x.beginPath(); x.moveTo(cr[0], cr[1]); x.lineTo(cr[2], cr[3]); x.lineTo(cr[4], cr[5]); x.stroke();
         });
+        // Creaks isik huzmeleri + Samorost/Botanicula ust sarmasik/zincir silueti + Machinarium kose percinleri
+        [[135, 235, 360], [745, 835, 920]].forEach(function (bm, bi) {
+          var bgBeam = x.createLinearGradient(bm[0], -20, bm[2], 560);
+          bgBeam.addColorStop(0, "rgba(255,222,152,.075)");
+          bgBeam.addColorStop(.55, "rgba(255,204,122,.035)");
+          bgBeam.addColorStop(1, "rgba(255,190,108,0)");
+          x.fillStyle = bgBeam;
+          x.beginPath(); x.moveTo(bm[0], -20); x.lineTo(bm[1], -20); x.lineTo(bm[2], 580); x.lineTo(bm[0] + 65, 580); x.closePath(); x.fill();
+        });
+        x.strokeStyle = "rgba(16,11,7,.42)"; x.lineWidth = 2.4;
+        for (var vi0 = 0; vi0 < 5; vi0 += 1) {
+          var vx0 = vi0 < 2 ? 42 + vi0 * 78 : 790 + (vi0 - 2) * 74, vLen = 78 + (vi0 % 3) * 34;
+          x.beginPath(); x.moveTo(vx0, -10);
+          x.quadraticCurveTo(vx0 + (vi0 % 2 ? 14 : -14), vLen * .55, vx0 + (vi0 % 2 ? -6 : 8), vLen);
+          x.stroke();
+          if (wn >= 7 && wn <= 10 || wn === 18) {
+            x.fillStyle = "rgba(42,58,34,.36)";
+            x.beginPath(); x.ellipse(vx0 + 5, vLen * .5, 8, 4, .4, 0, 7); x.fill();
+          } else {
+            x.fillStyle = "rgba(182,132,68,.24)";
+            x.beginPath(); x.arc(vx0 + (vi0 % 2 ? -6 : 8), vLen, 3.2, 0, 7); x.fill();
+          }
+        }
         // Zengin kagit greni + suluboya kahve halkasi & leke benekleri (onbellekte 0 FPS maliyeti!)
         x.strokeStyle = "rgba(122,74,34,.13)"; x.lineWidth = 2.6;
         x.beginPath(); x.arc(826, 552, 34, .3, 5.7); x.stroke();
@@ -2347,8 +2370,9 @@
         vgCard.addColorStop(0, "rgba(0,0,0,0)"); vgCard.addColorStop(1, "rgba(48,26,10,.22)");
         kx.fillStyle = vgCard; kx.fillRect(X, Y, w, imgH);
         var gy0 = Y + imgH * .82, bhStone = imgH * .16, bwStone = w * .17, sc = Math.min(w, imgH * 1.45);
+        var compMode = (wn + i) % 4;
         // 20 dünyaya özgü el-çizimi mimari tema
-        var skipWall = (wn === 4 || wn === 5 || wn === 6 || wn === 7 || wn === 8 || wn === 12 || wn === 13 || wn === 14 || wn === 17 || wn === 18 || wn === 19 || wn === 20);
+        var skipWall = (wn === 4 || wn === 5 || wn === 6 || wn === 7 || wn === 8 || wn === 12 || wn === 13 || wn === 14 || wn === 16 || wn === 17 || wn === 18 || wn === 19 || wn === 20);
         if (!skipWall) {
           kx.strokeStyle = "rgba(62,40,20,.26)"; kx.lineWidth = Math.max(.8, 1.15 * u);
           for (var rs = 0; rs < 4; rs += 1) {
@@ -2403,16 +2427,35 @@
               kx.fillStyle = "#ffd966"; kx.beginPath(); kx.arc(fxL, fyL, 3.2 * u, 0, 7); kx.fill(); kx.stroke();
             }
           }
-        } else if (wn === 2 || wn === 6 || wn === 13) {
+        } else if (wn === 2 || wn === 6) {
           [[.16, .48], [.48, .58], [.78, .42]].forEach(function (sp2, si2) {
             kx.fillStyle = "rgba(125,210,235,.22)";
             kx.beginPath(); kx.moveTo(X + w * sp2[0] - sc * .07, gy0); kx.lineTo(X + w * sp2[0], gy0 - imgH * sp2[1]); kx.lineTo(X + w * sp2[0] + sc * .07, gy0); kx.closePath(); kx.fill(); kx.stroke();
             kx.beginPath(); kx.moveTo(X + w * (sp2[0] + .08) - sc * .04, Y + imgH * .085); kx.lineTo(X + w * (sp2[0] + .08), Y + imgH * (.24 + si2 * .04)); kx.lineTo(X + w * (sp2[0] + .08) + sc * .04, Y + imgH * .085); kx.stroke();
           });
-        } else if (wn === 3 || wn === 9 || wn === 16) {
+        } else if (wn === 13) {
+          // Uyku Kapsulleri: cam kriyo-tupler, pirinc manifoldlar ve kabarciklar
+          [.14, .44, .74].forEach(function (cxT, ciT) {
+            kx.fillStyle = "rgba(120,214,228,.18)"; kx.fillRect(X + w * cxT, gy0 - imgH * .64, w * .11, imgH * .56);
+            kx.strokeRect(X + w * cxT, gy0 - imgH * .64, w * .11, imgH * .56);
+            kx.fillStyle = "rgba(96,62,28,.35)"; kx.fillRect(X + w * cxT - 3 * u, gy0 - imgH * .68, w * .11 + 6 * u, imgH * .06);
+            kx.fillRect(X + w * cxT - 3 * u, gy0 - imgH * .1, w * .11 + 6 * u, imgH * .1);
+            kx.beginPath(); kx.arc(X + w * (cxT + .055), gy0 - imgH * (.28 + ciT * .09), 3.4 * u, 0, 7); kx.stroke();
+          });
+        } else if (wn === 3 || wn === 9) {
           kx.beginPath(); kx.moveTo(X + w * .08, Y + imgH * .22); kx.lineTo(X + w * .16, gy0 - imgH * .28); kx.lineTo(X + w * .12, gy0); kx.stroke();
           kx.beginPath(); kx.moveTo(X + w * .88, Y + imgH * .16); kx.lineTo(X + w * .76, gy0 - imgH * .32); kx.lineTo(X + w * .84, gy0); kx.stroke();
           if (wn === 9) { kx.strokeStyle = "rgba(195,70,40,.65)"; kx.beginPath(); kx.moveTo(X + w * .42, Y + imgH * .12); kx.lineTo(X + w * .48, Y + imgH * .32); kx.lineTo(X + w * .44, Y + imgH * .36); kx.lineTo(X + w * .52, gy0 - imgH * .18); kx.stroke(); }
+        } else if (wn === 16) {
+          // Maden Vagonu: ahsap galeri destek kirişleri + ray + sallanan maden feneri
+          [.14, .82].forEach(function (mxT) {
+            kx.fillStyle = "rgba(86,54,26,.24)"; kx.fillRect(X + w * mxT, Y + imgH * .12, w * .065, gy0 - Y - imgH * .12);
+            kx.strokeRect(X + w * mxT, Y + imgH * .12, w * .065, gy0 - Y - imgH * .12);
+          });
+          kx.fillRect(X + w * .12, Y + imgH * .12, w * .78, imgH * .07);
+          kx.strokeRect(X + w * .12, Y + imgH * .12, w * .78, imgH * .07);
+          sayfaEskizCizgi(kx, X + w * .16, Y + imgH * .19, X + w * .34, Y + imgH * .36, u, no + 5);
+          sayfaEskizCizgi(kx, X + w * .82, Y + imgH * .19, X + w * .64, Y + imgH * .36, u, no + 6);
         } else if (wn === 4) {
           // Kaya Sahnesi: çapraz sahne spot ışıkları + ikiz amfi kuleleri + kablo yayı
           kx.fillStyle = "rgba(255,212,115,.16)";
@@ -2430,7 +2473,7 @@
             kx.strokeRect(X + w * bld[0], gy0 - imgH * bld[1], w * bld[2], imgH * bld[1]);
           });
           kx.beginPath(); kx.moveTo(X + w * .1, Y + imgH * .24); kx.quadraticCurveTo(X + w * .48, Y + imgH * .36, X + w * .88, Y + imgH * .22); kx.stroke();
-        } else if (wn === 7 || wn === 18) {
+        } else if (wn === 7) {
           [[.1, .08], [.86, .09]].forEach(function (tr) {
             kx.fillStyle = "rgba(56,40,20,.2)"; kx.fillRect(X + w * tr[0], Y + imgH * .085, w * tr[1], gy0 - Y - imgH * .085);
             kx.strokeRect(X + w * tr[0], Y + imgH * .085, w * tr[1], gy0 - Y - imgH * .085);
@@ -2438,6 +2481,18 @@
           for (var vi = 0; vi < 3; vi += 1) {
             kx.beginPath(); kx.moveTo(X + w * (.24 + vi * .22), Y + imgH * .085);
             kx.quadraticCurveTo(X + w * (.26 + vi * .22), Y + imgH * .34, X + w * (.22 + vi * .22), Y + imgH * (.44 - vi * .05)); kx.stroke();
+          }
+        } else if (wn === 18) {
+          // Mantar Batakligi: Botanicula dev parlak mantar sapkalari + spor noktalari
+          [[.16, .42, .08], [.82, .5, .09]].forEach(function (ms) {
+            var mxS = X + w * ms[0], mhS = imgH * ms[1];
+            kx.strokeRect(mxS - 3 * u, gy0 - mhS * .75, 6 * u, mhS * .75);
+            kx.fillStyle = "rgba(182,134,74,.28)";
+            kx.beginPath(); kx.ellipse(mxS, gy0 - mhS * .75, w * ms[2], imgH * .11, 0, Math.PI, 0); kx.closePath(); kx.fill(); kx.stroke();
+          });
+          for (var spI = 0; spI < 5; spI += 1) {
+            kx.fillStyle = "rgba(255,232,148,.65)";
+            kx.beginPath(); kx.arc(X + w * (.28 + spI * .11), Y + imgH * (.26 + (spI % 2) * .12), 2.3 * u, 0, 7); kx.fill();
           }
         } else if (wn === 8 || wn === 12 || wn === 14) {
           kx.strokeStyle = "rgba(116,74,148,.58)";
@@ -2448,6 +2503,22 @@
           sayfaDisliCiz(kx, X + w * .55, Y + imgH * .28, sc * .12, 8, "rgba(138,94,48,.2)", "rgba(48,30,14,.58)");
           sayfaDisliCiz(kx, X + w * .15, gy0 - imgH * .42, sc * .12, 8, "rgba(138,94,48,.16)", "rgba(48,30,14,.5)");
           kx.beginPath(); kx.moveTo(X + w * .88, Y + imgH * .085); kx.lineTo(X + w * .88, gy0); kx.stroke();
+        } else if (wn === 19) {
+          // Gozlemevi Tepesi: kubbe yarigi + pirinc teleskop namlusu + yildiz isini
+          kx.beginPath(); kx.arc(X + w * .5, gy0 - imgH * .12, sc * .28, Math.PI, 0); kx.stroke();
+          kx.fillStyle = "rgba(255,222,126,.16)";
+          kx.beginPath(); kx.moveTo(X + w * .58, Y + imgH * .16); kx.lineTo(X + w * .86, Y + imgH * .085); kx.lineTo(X + w * .92, Y + imgH * .28); kx.closePath(); kx.fill();
+          kx.save(); kx.translate(X + w * .48, gy0 - imgH * .34); kx.rotate(-.42);
+          kx.fillStyle = "rgba(176,126,56,.34)"; kx.fillRect(-10 * u, -4 * u, w * .22, 8 * u); kx.strokeRect(-10 * u, -4 * u, w * .22, 8 * u);
+          kx.restore();
+        } else if (wn === 20) {
+          // Yildizlarin Kalbi (Final): usturlap halkalari + iki anit sutun
+          [w * .14, w * .8].forEach(function (px2) {
+            kx.fillStyle = "rgba(116,80,42,.22)"; kx.fillRect(X + px2, gy0 - imgH * .56, w * .06, imgH * .56);
+            kx.strokeRect(X + px2, gy0 - imgH * .56, w * .06, imgH * .56);
+          });
+          kx.beginPath(); kx.arc(X + w * .5, Y + imgH * .38, sc * .24, 0, 7); kx.stroke();
+          kx.beginPath(); kx.arc(X + w * .5, Y + imgH * .38, sc * .15, .4, 5.5); kx.stroke();
         } else {
           kx.beginPath(); kx.arc(X + w * .52, Y + imgH * .38, sc * .22, 0, 7); kx.stroke();
           kx.beginPath(); kx.arc(X + w * .52, Y + imgH * .38, sc * .12, .3, 5.2); kx.stroke();
@@ -2455,7 +2526,7 @@
           kx.beginPath(); kx.moveTo(X + w * .14, Y + imgH * .24); kx.lineTo(X + w * .52, Y + imgH * .18); kx.lineTo(X + w * .84, Y + imgH * .3); kx.stroke();
           kx.setLineDash([]);
         }
-        var kh = Math.max(24, imgH * .38);
+        var kh = Math.max(24, imgH * (compMode === 3 ? .42 : .38));
         var bPos = [[.22, 0, "uzan"], [.18, 0, "sas"], [.22, -.08, "kos"], [.24, 0, "sas"], [.22, 0, "uzan"], [.17, 0, "uzan"], [.26, 0, "uzan"], [.22, -.04, "kos"], [.28, 0, "sevin"], [.35, -.05, "sevin"]][i] || [.22, 0, "uzan"];
         var gPos = [[.42, 0, "uzan"], [.68, -.06, "sas"], [.44, -.12, "kos"], [.52, -.06, "sas"], [.46, 0, "uzan"], [.34, 0, "uzan"], [.6, -.08, "sevin"], [.42, -.05, "kos"], [.5, 0, "sevin"], [.58, -.05, "sevin"]][i] || [.45, 0, "uzan"];
         var swapPair = (wn + i) % 2 === 1, shX = (((wn * 3 + i) % 5) - 2) * .018;
@@ -2463,6 +2534,27 @@
         var gFx = Math.max(.16, Math.min(.74, (swapPair ? bPos[0] : gPos[0]) - shX));
         var bFy = bPos[1] + ((wn % 3 === 0 && i % 3 === 2) ? -.04 : 0), gFy = gPos[1] + ((wn % 4 === 0 && i % 2 === 1) ? -.04 : 0);
         var bX = X + w * bFx, bY = gy0 + bFy * imgH, gX = X + w * gFx, gY = gy0 + gFy * imgH;
+        var kFx = [.78, .5, .8, .82, .78, .78, .82, .8, .82, .86][i] || .78;
+        var kY = gy0 - (i % 2 && i < 9 ? imgH * .14 : 0);
+        if (compMode === 1 && i < 9) {
+          // Teras / balkon kompozisyonu: sagda yuksek tas sahanlik + soldan bakan kahramanlar
+          var ledgeY = gy0 - imgH * .22;
+          kx.fillStyle = "rgba(86,58,30,.22)"; kx.fillRect(X + w * .62, ledgeY, w * .34, gy0 - ledgeY);
+          kx.strokeStyle = "rgba(48,30,14,.62)"; kx.strokeRect(X + w * .62, ledgeY, w * .34, gy0 - ledgeY);
+          bFx = .2; gFx = .38; bX = X + w * bFx; gX = X + w * gFx;
+          kFx = .8; kY = ledgeY;
+        } else if (compMode === 2 && w > 155 * u && i < 9) {
+          // Saha arsiv kompozisyonu: kenarda Murekkep silueti + kahramanlar iceride iz surer
+          bFx = .32; gFx = .52; bX = X + w * bFx; gX = X + w * gFx;
+          kx.save();
+          sayfaMurekkepCiz(kx, X + w * .11, gy0 - kh * .28, kh * .38, 0, { ifade: "merak", bak: .35, agiz: 0, sx: 1, sy: 1 });
+          kx.restore();
+        } else if (compMode === 3 && i < 9) {
+          // Capraz kiris & yakin kadraj: capraz kiris golgesi + karsilikli bakan kahramanlar
+          kx.strokeStyle = "rgba(48,30,14,.34)"; kx.lineWidth = Math.max(1.2, 2.2 * u);
+          sayfaEskizCizgi(kx, X + w * .04, Y + imgH * .26, X + w * .92, Y + imgH * .085, u, no + 71);
+          bFx = .24; gFx = .54; bX = X + w * bFx; gX = X + w * gFx;
+        }
         var bDir = bFx > gFx ? -1 : 1, gDir = gFx > bFx ? 1 : -1;
         // Asili minik pirinc fener tavan teli (Machinarium atmosferi) + zemin eskiz golge cizgileri
         if (w > 145 * u && i % 2 === 0) {
@@ -2493,8 +2585,7 @@
         }
         sayfaEskizKahraman(kx, "bulut", bX, bY, kh, u, bDir, no * 5 + 1, bPos[2]);
         sayfaEskizKahraman(kx, "gunes", gX, gY, kh, u, gDir, no * 5 + 2, gPos[2]);
-        var kX = X + w * ([.78, .5, .8, .82, .78, .78, .82, .8, .82, .86][i] || .78);
-        var kY = gy0 - (i % 2 && i < 9 ? imgH * .14 : 0);
+        var kX = X + w * kFx;
         if (i < 9) {
           sayfaEskizKahraman(kx, "kul", kX, kY, kh * 1.05, u, -1, no * 5 + 3, "");
           kx.save(); kx.translate(kX + kh * .38, kY - kh * .95); sayfaSimgeIc(kx, "yildiz", kh * .55, 0, false); kx.restore();

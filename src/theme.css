@@ -59,8 +59,8 @@
     #mazeGrid .maze-obj-shard { inset:18%; filter:drop-shadow(0 0 8px rgba(255,95,158,.95)); }
 
     /* Yön tuşları ve kartlar */
-    .maze-dpad-btn { border-color:rgba(212,162,78,.36); background:linear-gradient(180deg,#1f2638,#151a27); box-shadow:0 4px 0 #090c14,0 8px 18px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08); color:#e9dfc4; }
-    .maze-dpad-btn.is-pressed,.maze-dpad-btn:active { background:linear-gradient(180deg,#29324a,#1a2030); box-shadow:0 1px 0 #090c14,inset 0 1px rgba(255,255,255,.1); }
+    .maze-dpad-btn { border-color:rgba(212,162,78,.36); background:linear-gradient(180deg,#2b1e14,#1a120b); box-shadow:0 4px 0 #0c0805,0 8px 18px rgba(0,0,0,.42),inset 0 1px rgba(255,234,185,.08); color:#e9dfc4; }
+    .maze-dpad-btn.is-pressed,.maze-dpad-btn:active { background:linear-gradient(180deg,#38281b,#221810); box-shadow:0 1px 0 #0c0805,inset 0 1px rgba(255,234,185,.12); }
     .maze-dpad-center { color:var(--el-gem); }
     .maze-touch-hint { color:var(--el-muted); }
     #mazeGrid .maze-stage-banner { border:1.5px solid rgba(234,179,72,.52); border-radius:14px; background:radial-gradient(circle at 10px 10px,#a87430 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 10px) 10px,#a87430 1.6px,transparent 2.2px),radial-gradient(circle at 10px calc(100% - 10px),#a87430 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#a87430 1.6px,transparent 2.2px),linear-gradient(175deg,rgba(42,30,21,.97),rgba(21,15,10,.98)); box-shadow:0 20px 52px rgba(0,0,0,.64),inset 0 0 0 1px rgba(235,204,142,.12); }
