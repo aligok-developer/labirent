@@ -74,10 +74,10 @@ head = """<!DOCTYPE html>
   <title>Labirent</title>
   <meta name="kl-surum" content="%%KL_SURUM%%">
   <link rel="preconnect" href="https://labirent-relay.betteraligok.workers.dev" crossorigin>
-  <meta name="description" content="İki kahramanlı bulmaca-labirent oyunu: ateş ve su birlikte kalbe ulaşır. 200 bölüm, 10 mini oyun, online ya da aynı cihazda birlikte oyna. Ücretsiz, tarayıcıda çalışır.">
+  <meta name="description" content="İki kahramanlı bulmaca-labirent oyunu: güneş ve bulut birlikte yıldızları birleştirir. 200 bölüm, etkileşimli hikâye kitabı, online ya da aynı cihazda birlikte oyna. Ücretsiz, tarayıcıda çalışır.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Labirent">
-  <meta property="og:description" content="İki kahramanlı bulmaca-labirent: 200 bölüm, mini oyunlar, online birlikte oyna.">
+  <meta property="og:description" content="İki kahramanlı bulmaca-labirent: 200 bölüm, etkileşimli Yıldız Atlası kitabı, online birlikte oyna.">
   <meta property="og:locale" content="tr_TR">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29c-3-3-13-9.5-13-17.5C3 7 6.5 3.5 10.5 3.5c2.6 0 4.4 1.5 5.5 3.4 1.1-1.9 2.9-3.4 5.5-3.4 4 0 7.5 3.5 7.5 8 0 8-10 14.5-13 17.5Z' fill='%23ff4f8b'/%3E%3C/svg%3E">

@@ -204,6 +204,8 @@
       // --- çizim döngüsü ---
       function hdLoop(now) {
         HD.raf = window.requestAnimationFrame(hdLoop);
+        var b1 = $("ovSkin"), b2 = $("ovLook"), b3 = $("ovSayfa"), b4 = $("ovSahne");
+        if ((b1 && !b1.hidden) || (b2 && !b2.hidden) || (b3 && !b3.hidden) || (b4 && !b4.hidden)) return;
         try { hdFrame(now); } catch (error) { if (window.console) console.warn("hd", error); }
       }
       function hdFrame(now) {
@@ -539,11 +541,11 @@
           "#ovLook .lk-row{display:grid;grid-template-columns:108px minmax(0,1fr);gap:6px 10px;align-items:center;margin:7px 0;text-align:left}" +
           "#ovLook .lk-row>b{font-size:12.5px;color:#b8c0d4;font-weight:700}" +
           "#ovLook .lk-row>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}" +
-          "#ovLook .lk-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid rgba(226,212,178,.16);border-radius:10px;padding:6px 11px;background:#171c29;color:#e8e4d8;font:700 12.5px/1.1 system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}" +
+          "#ovLook .lk-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid rgba(218,178,112,.2);border-radius:10px;padding:6px 11px;background:#201812;color:#f3ecdc;font:700 12.5px/1.1 system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}" +
           "#ovLook .lk-chip.on{border-color:#d4a24e;background:linear-gradient(180deg,#e4b455,#ba8226);color:#1c1203;font-weight:800}" +
           "#ovLook .lk-sw{width:28px;height:28px;border-radius:8px;border:2px solid rgba(255,255,255,.12);cursor:pointer;padding:0}" +
           "#ovLook .lk-sw.on{border-color:#fff;box-shadow:0 0 0 2px #d4a24e}" +
-          "#ovLook canvas{display:block;margin:6px auto 10px;width:168px;height:122px;border-radius:14px;border:1px solid rgba(212,162,78,.22);background:radial-gradient(circle at 50% 68%,#1e2436,#111521)}" +
+          "#ovLook canvas{display:block;margin:6px auto 10px;width:168px;height:122px;border-radius:14px;border:1px solid rgba(212,162,78,.28);background:radial-gradient(circle at 50% 68%,#2a1f16,#140f0b)}" +
           "#ovLook .lk-note{font-size:12px;color:#9da7bd;margin:2px 0 10px;line-height:1.4}" +
           "#ovLook .lk-row.is-dim{opacity:.42}" +
           "#ovLook .lk-custom-note{font-size:11.5px;color:#f4d482;margin:0 0 6px;display:none}" +
@@ -677,11 +679,26 @@
           hdDrawHero(x, hdHeroLook(k), a, tall ? 156 : 178, now, hdEye(HD_DEF[k].light));
         });
       }
+      function hdPrevBaslat() {
+        var ov = $("ovLook");
+        if (!ov || ov.hidden || HD.prevRaf) return;
+        var lastP = 0;
+        var prevLoop = function (now) {
+          HD.prevRaf = 0;
+          if (!$("ovLook") || $("ovLook").hidden) return;
+          var minMs = window.innerWidth <= 720 ? 34 : 16;
+          if (!lastP || now - lastP >= minMs) {
+            lastP = now;
+            try { hdPreview(now); } catch (error) {}
+          }
+          HD.prevRaf = window.requestAnimationFrame(prevLoop);
+        };
+        HD.prevRaf = window.requestAnimationFrame(prevLoop);
+      }
       (function hdBoot() {
         hdLook();
         hdBuildPanel();
-        var prevLoop = function (now) { try { hdPreview(now); } catch (error) {} window.requestAnimationFrame(prevLoop); };
-        window.requestAnimationFrame(prevLoop);
+        if ($("ovLook")) new MutationObserver(function () { if (!$("ovLook").hidden) hdPrevBaslat(); }).observe($("ovLook"), { attributes: true, attributeFilter: ["hidden"] });
         HD.raf = window.requestAnimationFrame(hdLoop);
         // kazanınca kutlama
         var hdPrevVictory = playVictory;

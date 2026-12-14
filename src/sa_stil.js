@@ -560,9 +560,10 @@
           box.appendChild(b);
         });
       }
-      function stilAtolyeCiz(now) {
+      function stilAtolyeCiz(now, dtSec) {
         var ov = $("ovSkin"), c = $("skinStilPrev");
         if (!ov || ov.hidden || !c || typeof skinEd === "undefined") return;
+        var dt = Math.min(.05, dtSec || .016);
         var x = c.getContext("2d"), a = STIL_AT.a;
         if (!STIL_AT.openAt) STIL_AT.openAt = now;
         var t = ((now - STIL_AT.openAt) / 1000) % 6.4, ch = skinEd.ch || "bulut", L = hdLook();
@@ -574,12 +575,12 @@
           a.dirY = vm === "front" ? 1 : (vm === "side" ? 0 : -1);
           a.moving = vm !== "front" || a.hop > 0 || a.cheer > 0;
         }
-        a.walkAmt = a.moving ? Math.min(1, (a.walkAmt || 0) + .016 * 12) : Math.max(0, (a.walkAmt || 0) - .016 * 8);
-        a.dist = a.moving ? a.dist + .016 / .14 : Math.round(a.dist);
+        a.walkAmt = a.moving ? Math.min(1, (a.walkAmt || 0) + dt * 12) : Math.max(0, (a.walkAmt || 0) - dt * 8);
+        a.dist = a.moving ? a.dist + dt / .14 : Math.round(a.dist);
         a.tv = a.dist - Math.floor(a.dist); a.phase = Math.PI * a.dist + Math.PI / 2;
-        if (a.hop > 0) a.hop = Math.max(0, a.hop - .016);
-        if (a.cheer > 0) a.cheer = Math.max(0, a.cheer - .016);
-        a.blinkT -= .016; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2.6; } a.blink = Math.max(0, a.blink - .016);
+        if (a.hop > 0) a.hop = Math.max(0, a.hop - dt);
+        if (a.cheer > 0) a.cheer = Math.max(0, a.cheer - dt);
+        a.blinkT -= dt; if (a.blinkT < 0) { a.blink = .12; a.blinkT = 2.6; } a.blink = Math.max(0, a.blink - dt);
         a.key = ch; a.pers = (HD_DEF[ch] && HD_DEF[ch].pers) || { bob: 1, hair: 1, calm: 0 };
         var cx = c.width / 2, cy = c.height - 16;
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
@@ -619,7 +620,24 @@
           });
         });
         stilAtolyeChips();
-        new MutationObserver(function () { if (!$("ovSkin").hidden) { STIL_AT.openAt = performance.now(); STIL_AT.viewMode = "auto"; Array.prototype.forEach.call(d.querySelectorAll("[data-pview]"), function (x) { x.setAttribute("aria-pressed", String(x.dataset.pview === "auto")); }); stilAtolyeChips(); } }).observe($("ovSkin"), { attributes: true, attributeFilter: ["hidden"] });
+        new MutationObserver(function () { if (!$("ovSkin").hidden) { STIL_AT.openAt = performance.now(); STIL_AT.viewMode = "auto"; Array.prototype.forEach.call(d.querySelectorAll("[data-pview]"), function (x) { x.setAttribute("aria-pressed", String(x.dataset.pview === "auto")); }); stilAtolyeChips(); stilAtolyeBaslat(); } }).observe($("ovSkin"), { attributes: true, attributeFilter: ["hidden"] });
+      }
+      function stilAtolyeBaslat() {
+        var ov = $("ovSkin");
+        if (!ov || ov.hidden || STIL_AT.raf) return;
+        var lastT = 0;
+        var step = function (now) {
+          STIL_AT.raf = 0;
+          if (!$("ovSkin") || $("ovSkin").hidden) return;
+          var minMs = window.innerWidth <= 720 ? 34 : 16;
+          if (!lastT || now - lastT >= minMs) {
+            var dt = lastT ? (now - lastT) / 1000 : .016;
+            lastT = now;
+            try { stilAtolyeCiz(now, dt); } catch (e) {}
+          }
+          STIL_AT.raf = window.requestAnimationFrame(step);
+        };
+        STIL_AT.raf = window.requestAnimationFrame(step);
       }
       window.setTimeout(function () { if (window.__kl) window.__kl.stil = { list: STIL_LIST, draw: stilDraw, heroLook: hdHeroLook, fromRecipe: stilFromRecipe, hero: hdDrawHero, look: hdLook, semboller: stilSemboller, orj: stilOrjHtml }; }, 0);
       (function stilInit() {
@@ -637,23 +655,22 @@
           "#ovSkin .skin-stil-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}" +
           "#ovSkin .skin-stil-chips .skin-chip{min-height:34px;padding:4px 10px;border-radius:9px;font-size:12px}" +
           "#ovSkin .skin-stil-chips .skin-chip:not([aria-pressed=\"true\"]){background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:var(--el-text)}" +
-          "@media(max-width:720px){#ovSkin .skin-stil{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;padding:8px 10px;margin:4px 0 8px}#ovSkin #skinStilPrev{width:82px;height:90px}#ovSkin .skin-stil-angles{display:grid;grid-template-columns:1fr 1fr;gap:2px}#ovSkin .skin-stil-angles button{padding:3px 5px;font-size:10px}#ovSkin .skin-stil-r small{display:none}#ovSkin .skin-stil-chips{gap:4px}#ovSkin .skin-stil-chips .skin-chip{min-height:32px;padding:4px 8px;font-size:11.5px}}";
+          "@media(max-width:720px){#ovSkin .skin-stil{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;padding:8px 10px;margin:4px 0 8px}#ovSkin #skinStilPrev{width:82px;height:90px}#ovSkin .skin-stil-angles{display:grid;grid-template-columns:1fr 1fr;gap:2px}#ovSkin .skin-stil-angles button{padding:3px 5px;font-size:10px}#ovSkin .skin-stil-r small{display:none}#ovSkin .skin-stil-chips{gap:5px}#ovSkin .skin-stil-chips .skin-chip{min-height:38px;padding:4px 9px;font-size:12px}}";
         document.head.appendChild(st);
         var last = null;
         window.setInterval(function () {
           var c = hdLook().char, tall = c === "gercekci" || c === "blok" || c === "oyuncak";
           if (tall !== last) { document.body.classList.toggle("kl-stil-uzun", tall); last = tall; }
-          try { stilSemboller(); } catch (e) {}
-        }, 400);
+        }, 1200);
         window.setTimeout(function () {
-          try { stilAtolyeKur(); } catch (e) {}
+          try { if (typeof skinEd !== "undefined") stilAtolyeKur(); } catch (e) {}
           try { stilSemboller(); } catch (e) {}
           var ref = document.getElementById("pixel-avatar-bulut");
           if (ref && ref.parentNode) {
             var q = false;
             new MutationObserver(function () { if (q) return; q = true; window.setTimeout(function () { q = false; try { stilSemboller(); } catch (e) {} }, 30); }).observe(ref.parentNode, { childList: true, subtree: true });
           }
-          var loop = function (now) { try { stilAtolyeCiz(now); } catch (e) {} window.requestAnimationFrame(loop); };
-          window.requestAnimationFrame(loop);
+          var ov = $("ovSkin");
+          if (ov && !ov.hidden) stilAtolyeBaslat();
         }, 0);
       })();

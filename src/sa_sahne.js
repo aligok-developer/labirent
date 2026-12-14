@@ -394,23 +394,30 @@
         } catch (e) {}
       }
       function sahneBaslik(x, W, H, B, t) {
-        // Tüm bölüm adları ve başlıklar 1. Bölüm · Eski Tapınak 16-bit arcade plaka stilinde
+        // Tüm bölüm adları ve başlıklar Machinarium dikişli parşömen ve pirinç perçinli plaka stilinde
         (B.baslik || []).forEach(function (bl) {
           if (t < bl[0] || t > bl[1]) return;
           var u = sEase((t - bl[0]) / .5) * sEase((bl[1] - t) / .5), big = bl[3] === "buyuk";
-          var fs = Math.round(Math.min(W, H * 1.7) * (big ? .054 : .03));
+          var fs = Math.round(Math.min(W, H * 1.7) * (big ? .052 : .029));
           var txt = sCev(bl[2]).toUpperCase();
           x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = u;
           x.font = "800 " + fs + "px " + DY_FONT;
-          var tw = x.measureText(txt).width, padX = fs * .9, padY = fs * .42;
+          var tw = x.measureText(txt).width, padX = fs * 1.15, padY = fs * .44;
           var bw = tw + padX * 2, bh = fs + padY * 2;
-          var bx = (W - bw) / 2, by = H * (big ? .24 : .16) - bh / 2 - (1 - u) * 14;
-          x.fillStyle = "#090612"; x.fillRect(bx + 5, by + 6, bw, bh);
-          x.fillStyle = "#1c1632"; x.fillRect(bx, by, bw, bh);
-          x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(bx + 3, by + 3, bw - 6, 3);
-          x.strokeStyle = "#ffd36a"; x.lineWidth = big ? 3.5 : 2.5; x.strokeRect(bx, by, bw, bh);
-          x.fillStyle = "#fff2d6"; x.textAlign = "center"; x.textBaseline = "middle";
-          x.fillText(txt, bx + bw / 2, by + bh / 2 + 2);
+          var bx = (W - bw) / 2, by = H * (big ? .24 : .16) - bh / 2 - (1 - u) * 14, rr = Math.max(4, fs * .14);
+          x.fillStyle = "rgba(8,5,3,.68)"; stilRR(x, bx + 5, by + 7, bw, bh, rr); x.fill();
+          var pl = x.createLinearGradient(bx, by, bx, by + bh);
+          pl.addColorStop(0, big ? "#efe1be" : "#e5d3a4"); pl.addColorStop(1, big ? "#cbb078" : "#bfa36a");
+          x.fillStyle = pl; stilRR(x, bx, by, bw, bh, rr); x.fill();
+          if (typeof sayfaTaramaCiz === "function") sayfaTaramaCiz(x, bx + 4, by + 4, bw - 8, bh - 8, 8, "rgba(74,48,22,.12)", .65);
+          x.strokeStyle = "#22160d"; x.lineWidth = big ? 3.4 : 2.6; stilRR(x, bx, by, bw, bh, rr); x.stroke();
+          x.strokeStyle = "#a3702c"; x.lineWidth = 1.4; stilRR(x, bx + 4, by + 4, bw - 8, bh - 8, Math.max(2, rr - 2)); x.stroke();
+          [[bx + 10, by + 10], [bx + bw - 10, by + 10], [bx + 10, by + bh - 10], [bx + bw - 10, by + bh - 10]].forEach(function (rv) {
+            x.fillStyle = "#c8963e"; x.strokeStyle = "#22160d"; x.lineWidth = 1;
+            x.beginPath(); x.arc(rv[0], rv[1], Math.max(2.2, fs * .06), 0, 7); x.fill(); x.stroke();
+          });
+          x.fillStyle = "#24170d"; x.textAlign = "center"; x.textBaseline = "middle";
+          x.fillText(txt, bx + bw / 2, by + bh / 2 + 1.5);
           x.restore();
         });
       }
@@ -486,13 +493,13 @@
       function sahneKur() {
         if ($("ovSahne")) return;
         var st = document.createElement("style");
-        st.textContent = "#ovSahne{position:fixed;inset:0;z-index:80;background:#0d1019;display:flex;align-items:center;justify-content:center}" +
+        st.textContent = "#ovSahne{position:fixed;inset:0;z-index:80;background:#120d09;display:flex;align-items:center;justify-content:center}" +
           "#ovSahne[hidden]{display:none}#ovSahne canvas{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}" +
           "#ovSahne .sahne-ust{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px}" +
           "#ovSahne .sahne-son{position:absolute;bottom:14%;left:0;right:0;display:flex;gap:10px;justify-content:center}" +
-          "#ovSahne .btn{min-height:44px;background:linear-gradient(180deg,#21283d,#141927);color:#f5efe0;border:1.5px solid rgba(226,212,178,.28);border-radius:8px;padding:6px 15px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #090c14}" +
-          "#ovSahne .btn:hover{border-color:#eab348;color:#eab348}#ovSahne .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #090c14}" +
-          "#ovSahne #sahneKapat{background:linear-gradient(180deg,#f3c45d,#d99c2b);color:#271503;border-color:#ffe39b;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #6e480a}" +
+          "#ovSahne .btn{min-height:44px;background:linear-gradient(180deg,#e7d2a2,#c6a76c);color:#24170d;border:2px solid #2b1d12;border-radius:6px;padding:6px 15px;font:800 14px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,248,228,.5),0 3px 0 #140d08}" +
+          "#ovSahne .btn:hover{filter:brightness(1.06);border-color:#6d4720}#ovSahne .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #140d08}" +
+          "#ovSahne #sahneKapat{background:linear-gradient(180deg,#f3c45d,#d99c2b);color:#271503;border-color:#2b1d12;box-shadow:inset 0 1px 0 rgba(255,248,220,.55),0 3px 0 #5b3706}" +
           "#ovSahne .btn:focus-visible{outline:3px solid #eab348;outline-offset:2px}";
         document.head.appendChild(st);
         var ov = document.createElement("div");

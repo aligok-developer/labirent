@@ -1628,7 +1628,7 @@
         var cp = store.coop;
         var guestLock = online.role === "guest";
         var total = Object.keys(cp.stars).reduce(function (s, k) { return s + (Number(cp.stars[k]) || 0); }, 0);
-        $("coopLevelsInfo").textContent = "Bölüm " + Math.min(200, cp.unlocked) + "/200 · ★ " + total + "/600";
+        $("coopLevelsInfo").textContent = "Bölüm " + Math.min(200, typeof nextUnplayed === "function" ? nextUnplayed(cp) : cp.unlocked) + "/200 · ★ " + total + "/600";
         box.replaceChildren();
         if (guestLock) {
           $("coopLevelsHint").textContent = online.partner ? "Bölümü ev sahibi seçiyor… seçince oyun burada otomatik başlar." : "Odaya bağlanınca ev sahibi bölümü seçecek.";

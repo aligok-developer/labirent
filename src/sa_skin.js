@@ -672,6 +672,11 @@
       });
       window.addEventListener("resize", function () { if (!$("ovSkin").hidden) skinResize(); });
       $("btnSkin").addEventListener("click", openSkinEditor);
+      if ($("skinGoLook")) $("skinGoLook").addEventListener("click", function () {
+        closeOverlay("ovSkin");
+        if (typeof hdRenderPanel === "function") hdRenderPanel();
+        openOverlay("ovLook");
+      });
 
       if ($("skinAuto")) $("skinAuto").addEventListener("change", function () {
         skinEd.auto = this.checked;

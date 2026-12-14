@@ -213,16 +213,16 @@
         STORYP.done = null;
         openOverlay("ovStory");
       }
-      // test sayfasında (window.__kl) botlar takılmasın diye yalnız __kl.storyTest açıkken oynar
+      // test sayfasında (window.__kl) botlar takılmasın ve canlıda çift hikâye çakışmasın diye yalnız __kl.storyTest açıkken oynar
       function storyAllowed(key) {
+        if (!(window.__kl && window.__kl.storyTest)) return false;
         if (!storyOn() || storySeen()[key]) return false;
-        if (window.__kl && !window.__kl.storyTest) return false;
         if (mazeGame && mazeGame.race) return false;
         if (mazeGame && mazeGame.online && (!mazeGame.online || mazeGame.online.role !== "host")) return false;
         return true;
       }
       function storyCampaign(keys) {
-        var enabled = storyOn() && (!(window.__kl) || window.__kl.storyTest);
+        var enabled = storyOn() && Boolean(window.__kl && window.__kl.storyTest);
         if (!enabled) return false;
         var host = typeof online !== "undefined" && online && online.role === "host";
         keys = keys.filter(function (k) { return STORY[k]; });
@@ -289,7 +289,14 @@
         var t = $("tglStory");
         function sync() { if (t) t.setAttribute("aria-pressed", String(storyOn())); }
         if (t) t.addEventListener("click", function () { store.story = !storyOn(); saveStore(); sync(); sound(660, .08, "sine"); });
-        if ($("btnStoryList")) $("btnStoryList").addEventListener("click", storyList);
+        if ($("btnStoryList")) $("btnStoryList").addEventListener("click", function () {
+          if (window.__kl && window.__kl.storyTest) return storyList();
+          if (typeof closeOverlay === "function") closeOverlay("ovSettings");
+          if (typeof sahneOynat === "function") {
+            sahneOynat("acilis", function () { if (typeof sayfaKitap === "function") sayfaKitap(1); });
+          } else if (typeof sayfaKitap === "function") sayfaKitap(1);
+          else storyList();
+        });
         sync();
         window.setTimeout(function () { if (window.__kl) { window.__kl.storyShow = storyShow; window.__kl.storyList = storyList; window.__kl.STORY = STORY; window.__kl.storyP = STORYP; window.__kl.storyCampaign = storyCampaign; } }, 0);
       })();
