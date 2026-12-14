@@ -38,6 +38,7 @@
       }
       function goLevels(kind) {
         levelsKind = kind === "coop" ? "coop" : "solo";
+        renderLevelsInner.scrolled = false;
         stopMazeActivity();
         mazeGame = null;
         coopActive = false;
@@ -55,10 +56,15 @@
       var endless = null;
       function renderTitle() {
         var p = progressFor(store.mode);
-        $("titleProgress").innerHTML = MAZE_MODES[store.mode].label.toLocaleUpperCase("tr-TR") + " · BÖLÜM <b>" + nextUnplayed(p) + "</b>/100 · <b>★ " + starsTotal(store.mode) + "</b>/300 · " + store.collect.guitar + " gitar";
+        var advStars = store.adv && store.adv.stars || {};
+        var advCount = Object.keys(advStars).reduce(function (sum, level) { return sum + (Number(advStars[level]) || 0); }, 0);
+        var hasReachedAdventure = MODES.some(function (mode) { return Number(store.progress[mode].stars[100]) > 0; }) || Boolean(store.coop && Number(store.coop.stars[100]) > 0) || Object.keys(advStars).length > 0;
+        var next = hasReachedAdventure && typeof advNextLevel === "function" ? advNextLevel() : nextUnplayed(p);
+        var campaignStars = starsTotal(store.mode) + advCount;
+        $("titleProgress").innerHTML = MAZE_MODES[store.mode].label.toLocaleUpperCase("tr-TR") + " · BÖLÜM <b>" + next + "</b>/200 · <b>★ " + campaignStars + "</b>/600 · " + store.collect.guitar + " gitar";
         var wc = $("titleWalletCount");
         if (wc) wc.textContent = String(store.gems); else $("titleWallet").textContent = String(store.gems);
-        $("titleLevelsInfo").textContent = "Bölüm " + nextUnplayed(p) + "/100 · ★ " + starsTotal(store.mode);
+        $("titleLevelsInfo").textContent = "Bölüm " + next + "/200 · ★ " + campaignStars;
         var daily = store.daily[todayKey() + "|" + store.mode];
         $("titleDailyInfo").textContent = daily ? "✓ Bitti · " + "★".repeat(daily.stars) + " · " + formatTime(daily.time) : "Bugünün özel labirenti";
         $("btnDaily").classList.toggle("is-done", Boolean(daily));
@@ -87,6 +93,46 @@
       }
       // Sıradaki oynanmamış bölüm (tüm bölümler açıkken "devam" noktası)
       function nextUnplayed(p) { for (var l = 1; l <= 100; l += 1) if (!Number(p.stars[l])) return l; return 100; }
+      var ATLAS_JOURNAL = [
+        { id: "opening", level: 1, text: "Kalp Haritası'ndaki ilk yıldız söndü. Mürekkep, Eski Tapınak'ta Kül'ün bıraktığı izi kayıp bir anının yolu diye kaydetti." },
+        { id: "level25", level: 25, text: "Buz ve Alev geçidinde Kül bu kez bir anıyı almadı; duvara, içeri bakan bir ok çizdi." },
+        { id: "level50", level: 50, text: "Gece Şehri'nin saatleri aynı dakikada durdu. Yankı, Kül'ün adını değil, onun unuttuğu bir sözü tekrarladı." },
+        { id: "level75", level: 75, text: "Portal Kulesi'nde yol ikiye ayrıldı; Kül'ün izleri çıkışı değil, kahramanların ardını gösteriyordu." },
+        { id: "level100", level: 100, text: "İlk atlas halkası tamamlandı. Mürekkep, boş sayfaya kendi arşiv işaretini koyup ikinci rotayı açtı." },
+        { id: "level101", level: 101, text: "Çark Atölyesi'nde Kül ilk kez kaçmadı. Mürekkep, arşivindeki eksik tarihin de onun iziyle silindiğini fark etti." },
+        { id: "level125", level: 125, text: "Buzul Laboratuvarı'ndan çözülen notta tek soru vardı: Bana ait olan anıyı nasıl bulurum?" },
+        { id: "level150", level: 150, text: "Saat Kulesi'nde zaman geri sarılırken Kül, kayıp anının yerine iki kahramanı korudu. Kaçış izi ilk kez bir kapıya dönüştü." },
+        { id: "level175", level: 175, text: "Sihirli Bahçe'de karanlık izden bir yıldız çiçek açtı. Kül, kapının önünde durup bu kez yardım istedi." },
+        { id: "level200", level: 200, text: "Yıldız Sarayı'nın son odasında tüm parçalar tek bir boş sayfada buluştu. Gölge, adı silinmiş anıyı kendi sesiyle tamamladı." },
+        { id: "ending", level: 201, text: "Atlasın bütün halkaları aydınlandı. Kül artık yalnızca bir iz değil; kendi hatırasına dönüşen yeni bir yıldız." }
+      ];
+      function updateAtlasJournal(coopMap, nextLevel) {
+        var card = $("atlasJournal");
+        if (!card) return;
+        card.hidden = coopMap || store.story === false;
+        if (card.hidden) return;
+        var level = nextLevel;
+        if (typeof advUnlocked === "function" && advUnlocked() && typeof advNextLevel === "function") level = advNextLevel();
+        var adventureStars = store.adv && store.adv.stars || {};
+        var complete = true;
+        for (var l = 101; l <= 200; l += 1) if (!Number(adventureStars[l])) { complete = false; break; }
+        var index = 0;
+        for (var i = 1; i < ATLAS_JOURNAL.length - 1; i += 1) {
+          if (level >= ATLAS_JOURNAL[i].level) index = i;
+        }
+        if (complete) index = ATLAS_JOURNAL.length - 1;
+        var beat = ATLAS_JOURNAL[index];
+        card.dataset.beat = beat.id;
+        $("atlasJournalText").textContent = TX(beat.text);
+        $("atlasJournalCount").textContent = (index + 1) + "/" + ATLAS_JOURNAL.length;
+        var trail = $("atlasJournalTrail");
+        trail.replaceChildren();
+        ATLAS_JOURNAL.forEach(function (_, step) {
+          var mark = document.createElement("span");
+          mark.className = step < index ? "is-past" : (step === index ? "is-current" : "");
+          trail.appendChild(mark);
+        });
+      }
       // Bölümler: 10 dünya alt alta, aşağı indikçe tema değişir
 %%MAPART%%
       function renderLevelsInner(coopMap) {
@@ -96,7 +142,7 @@
         var bestMap = p.best || {};
         var starSum = Object.keys(p.stars).reduce(function (sum, k) { return sum + (Number(p.stars[k]) || 0); }, 0);
         $("starTotal").textContent = "★ " + starSum + "/300";
-        $("levelsTitle").textContent = coopMap ? "İki Kişilik" : "Bölümler";
+        $("levelsTitle").textContent = coopMap ? "İki Kişilik" : TX("Yıldız Atlası");
         var nextL = nextUnplayed(p);
         var curWorld = Math.ceil(nextL / 10);
         var chips = $("worldChips");
@@ -107,7 +153,7 @@
         $("worldTitle").textContent = "";
         var sections = [];
         // L16: Sezon 1'in ardından Macera aynı haritada aşağı doğru sürer (100 → 101); ayrı sekme yok
-        var devam = !coopMap && typeof advUnlocked === "function" && advUnlocked();
+        var devam = !coopMap && typeof advAppendBands === "function";
         WORLDS.forEach(function (w) {
           var got = 0;
           for (var q = (w.id - 1) * 10 + 1; q <= w.id * 10; q += 1) got += Number(p.stars[q]) || 0;
@@ -115,6 +161,7 @@
           var chip = document.createElement("button");
           chip.type = "button";
           chip.className = "world-chip w" + w.id;
+          chip.classList.toggle("is-locked", locked);
           chip.innerHTML = "<i>" + worldIconSvg(w.theme, locked) + "</i><b></b><small>★ " + got + "/30</small>";
           chip.querySelector("b").textContent = w.id + ". " + TX(w.short);
           chip.addEventListener("click", function () { var sec = $("world-sec-" + w.id); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); });
@@ -126,15 +173,15 @@
           sec.appendChild(map);
           var head = document.createElement("header");
           head.className = "world-band-head";
-          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, locked) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small><button type="button" class="wb-seal-btn"></button>';
+          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, locked) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small><button type="button" class="wb-seal-btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-sparkles"></use></svg></button>';
           head.querySelector(".wb-no").textContent = w.id + ". DÜNYA";
           head.querySelector("h3").textContent = TX(w.name);
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
           var wSealBtn = head.querySelector(".wb-seal-btn");
           var wSealOk = typeof aygitCozulduMu === "function" && aygitCozulduMu(w.id);
           wSealBtn.classList.toggle("is-ok", wSealOk);
-          wSealBtn.textContent = wSealOk ? "🔓 Mühür" : "⚙ Mühür";
-          wSealBtn.setAttribute("aria-label", TX(w.name) + " Mühür Kutusu");
+          wSealBtn.setAttribute("aria-label", TX("Yan bulmaca"));
+          wSealBtn.title = TX("Yan bulmaca");
           (function (wid) { wSealBtn.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wid); }); })(w.id);
           sec.appendChild(head);
           holder.appendChild(sec);
@@ -142,13 +189,14 @@
         });
         sections.forEach(function (it) { drawWorldMap(it.map, it.w, p, coopMap, bestMap, nextL, it.last); });
         if (devam && typeof advAppendBands === "function") advAppendBands(holder, chips);
-        if (!coopMap && store.season === "adv" && typeof advNextLevel === "function") curWorld = Math.ceil(advNextLevel() / 10);
+        if (!coopMap && typeof advUnlocked === "function" && advUnlocked() && typeof advNextLevel === "function") curWorld = Math.ceil(advNextLevel() / 10);
+        updateAtlasJournal(coopMap, nextL);
         if (!renderLevelsInner.scrolled && curWorld > 1) {
           renderLevelsInner.scrolled = true;
           window.setTimeout(function () { var sec = $("world-sec-" + curWorld); if (sec) sec.scrollIntoView({ block: "start" }); }, 30);
         }
       }
-      function drawWorldMap(map, w, p, coopMap, bestMap, nextL, isLast) {
+      function drawWorldMap(map, w, p, coopMap, bestMap, nextL, isLast, levelLimit) {
         var world = w.id;
         var offset = (world - 1) * 10;
         var theme = w.theme || "temple";
@@ -235,7 +283,10 @@
           var node = document.createElement("button");
           node.type = "button";
           var stars = Number(p.stars[l]) || 0;
-          node.className = "map-node" + (l === nextL ? " is-current" : "") + (stars ? " is-done" : "") + (ln === 10 ? " is-final" : "") + (ln % 5 === 0 ? " is-seal" : "") + (stage.duo ? " is-duo" : "") + (pts[ln - 1].x > width * .62 ? " name-left" : "");
+          var canPlay = ALL_LEVELS_OPEN || (levelLimit == null ? l <= Number(p.unlocked || 1) : l <= levelLimit || stars > 0);
+          node.className = "map-node" + (l === nextL && canPlay ? " is-current" : "") + (stars ? " is-done" : "") + (ln === 10 ? " is-final" : "") + (ln % 5 === 0 ? " is-seal" : "") + (stage.duo ? " is-duo" : "") + (pts[ln - 1].x > width * .62 ? " name-left" : "");
+          node.disabled = !canPlay;
+          if (!canPlay) node.title = TX("Önceki bölümü tamamlayınca açılır");
           node.style.left = pts[ln - 1].x.toFixed(1) + "px";
           node.style.top = pts[ln - 1].y.toFixed(1) + "px";
           node.innerHTML = '<span class="num"><i class="ico" aria-hidden="true">' + (coopMap ? (l === 100 ? "🏆" : COOP_WORLDS[world - 1].icon) : stageIcon(l)) + '</i><span class="sr-only">Bölüm </span><span>' + l + '</span></span><span class="name"></span><span class="stars" aria-hidden="true"><b>' + "★".repeat(stars) + "</b>" + "★".repeat(3 - stars) + '</span><span class="best"></span><span class="sr-only">· ' + stars + ' yıldız</span>';
@@ -244,7 +295,7 @@
           (function (level) { node.addEventListener("click", function () { if (coopMap) coopNext(level); else startMazeLevel(level); }); })(l);
           map.appendChild(node);
         }
-        if (nextL > offset && nextL <= offset + 10) {
+        if (nextL > offset && nextL <= offset + 10 && (levelLimit == null || nextL <= levelLimit)) {
           var hero = document.createElementNS(svgNS, "svg");
           hero.setAttribute("viewBox", "0 0 52 72");
           hero.setAttribute("class", "map-hero");

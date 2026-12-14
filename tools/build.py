@@ -99,7 +99,10 @@ hook = '      window.__kl = { get game() { return mazeGame; }, start: function (
 assert hook in full
 test_hook = hook.replace('objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, gameplayStandards:', 'objSvg: function (type, obj) { return mazeObjSvg(type, obj); }, pets: { kittens: mazeKittenTick, dog: mazeDogTick }, heroBuf: function (type, face, char) { var L = hdLook(), c0 = L.char, m0 = L.mode; L.mode = "hd"; if (char) L.char = char; try { var a = JSON.parse(JSON.stringify(hdState(type))); a.dirY = 0; a.face = face; a.moving = true; a.hold = true; a.walkAmt = 0; a.blink = 0; a.blinkT = 9; a.turnK = 0; a.sq = 0; a.cheer = 0; a.live = false; a.lookX = 0; var b = hdDrawHeroBuf({ h: { type: type }, a: a, look: hdHeroLook(type), light: HD_DEF[type].light, cell: 48 }, 1, 1000); return b.c.toDataURL(); } finally { L.char = c0; L.mode = m0; } }, finish: function (ok, why) { finishMazeLevel(ok, why); }, adv: function (l) { advStart(l); }, enemies: { tick: mazeWorldExtraTick, nextStep: mazeShadowNextStep, tuning: getMazeTuning }, verifyPhysics: function (grid, start, goal, objects, duo, mode) { return verifyMazePhysics(grid, start, goal, objects, Boolean(duo), getMazeTuning(mode || "easy"), null); }, inspectPlan: function (grid, start, goal, level, mode) { return planMazeStage(grid, start, goal, level || 3, mode || "easy"); }, gameplayStandards:')
 assert test_hook != hook
+test_hook = test_hook.replace('store: store, setMode:', 'store: store, setAllLevelsOpen: function (value) { ALL_LEVELS_OPEN = Boolean(value); }, levels: function () { renderLevelsInner.scrolled = false; goLevels(); }, setMode:')
 test_full = full.replace(hook, test_hook)
+test_full = test_full.replace('var ALL_LEVELS_OPEN = false;', 'var ALL_LEVELS_OPEN = true;', 1)
+assert 'var ALL_LEVELS_OPEN = false;' not in test_full
 # Küçültme (L15): uygulama betiği ve stiller esbuild ile küçültülür (sürüm package.json'da sabit, CI ile aynı çıktı).
 # PixiJS zaten küçük. KL_KUCULTME=0 ile kapatılabilir (hata ayıklama).
 import subprocess, shutil

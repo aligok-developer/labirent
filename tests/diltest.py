@@ -151,8 +151,8 @@ async def main():
 
             await tik(pg, "#btnLevels"); await bekle(pg, 350); await tara(pg, "bolumler_s1", sonuc, overflows)
             await pg.evaluate("()=>{const s=__kl.store; s.progress.easy.stars[100]=3; s.progress.easy.unlocked=100;}")
-            await tik(pg, "#seasonTabs [data-season=adv]"); await bekle(pg, 450); await tara(pg, "bolumler_macera", sonuc, overflows)
-            await pg.screenshot(path=os.path.join(SHOTS, "dil_tel_macera.png"))
+            await pg.evaluate("()=>__kl.levels()"); await bekle(pg, 450); await tara(pg, "bolumler_atlas", sonuc, overflows)
+            await pg.screenshot(path=os.path.join(SHOTS, "dil_tel_atlas.png"))
             if await tik(pg, ".adv-mini-btn"):
                 await bekle(pg, 250); await tara(pg, "mini_menu", sonuc, overflows)
                 await tik(pg, "#miniClose"); await bekle(pg, 150)

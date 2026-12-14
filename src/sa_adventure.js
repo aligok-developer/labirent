@@ -100,6 +100,10 @@
           if (online.role === "guest") { advToast("Bölümü arkadaşın seçiyor"); return; }
           onlineStartAdv(level); return;
         }
+        if (!advOnlineInternal && !ALL_LEVELS_OPEN) {
+          if (!advUnlocked()) { advToast(TX("Önce 100. bölümü tamamla")); return; }
+          if (level > advNextLevel() && !Number(advStore().stars[level])) { advToast(TX("Önceki bölümü tamamlayınca açılır")); return; }
+        }
         var def = ADV_LEVELS[String(level)];
         if (!def) { advToast("Bu bölüm yakında açılacak 🛠️"); return; }
         var P = advParse(def);
@@ -867,7 +871,7 @@
         renderMissions($("resMissions"), g, success);
         var next = $("resNext"), stage = advStageFor(lv), w = advWorldOf(lv);
         $("resultTitle").textContent = success ? "Buluştunuz! 🎉" : "Bölüm bitti";
-        $("resultSub").textContent = "Macera · " + w.name + " · Bölüm " + lv + " · " + TX(stage.name);
+        $("resultSub").textContent = lv + " · " + TX(w.name) + " · " + TX(stage.name);
         if (g.online && g.online.role === "guest") { next.textContent = success ? "Arkadaşın sonraki bölümü açıyor…" : "Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
         else if (success && advBuilt(lv + 1)) { next.textContent = lv % 10 === 0 ? "Yeni dünya: " + advWorldOf(lv + 1).name + " →" : "Sonraki bölüm →"; next.dataset.action = "adv-next"; }
         else if (success) { next.textContent = "Macera haritası"; next.dataset.action = "adv-map"; }
@@ -889,7 +893,7 @@
             if (mazeGame !== g || !g.complete) return;
             announceMaze("🌊 Kaçış yolu açıldı! Sarayın suyu yükseliyor; Macera tamamlandı.");
             $("resultTitle").textContent = "Saraydan kaçtınız! 🌊";
-            $("resultNote").textContent = NM("gunes") + " ve " + NM("bulut") + " kalbi koruyarak yükselen sudan kurtuldu. Sezon 2 tamamlandı.";
+            $("resultNote").textContent = NM("gunes") + " ve " + NM("bulut") + " kalbi koruyarak yükselen sudan kurtuldu. Atlasın son bölümü tamamlandı.";
             try { for (var ex = 0; ex < 10; ex += 1) window.setTimeout(function () { if (mazeGame === g) spawnMazeBurst(7, 7, "splash", 20); }, ex * 180); } catch (e2) {}
           }, 1200);
           try { for (var fx = 0; fx < 6; fx += 1) window.setTimeout(function () { if (mazeGame === g) spawnMazeBurst(g.goal ? g.goal.x : 7, g.goal ? g.goal.y : 7, "spark", 18); }, fx * 220); } catch (e) {}
@@ -942,7 +946,7 @@
         if (!list) return;
         var head = document.createElement("li");
         head.className = "how-head";
-        head.textContent = "Macera · Sezon 2";
+        head.textContent = "Yıldız Atlası · 101–200";
         list.appendChild(head);
         Object.keys(ADV_HELP).forEach(function (k) {
           var item = ADV_HELP[k], li = document.createElement("li");
@@ -982,27 +986,17 @@
         else if (k === "h" && typeof advHintUse === "function" && !g.online) { e.preventDefault(); e.stopImmediatePropagation(); advHintUse(); }
       }, true);
 
-      // ---------- Bölümler ekranı: Sezon 1 / Sezon 2 sekmeleri ----------
+      // ---------- Birleşik kampanya haritası ----------
       function advNextLevel() {
         var st = advStore();
-        for (var l = 101; l <= 200; l += 1) { if (!advBuilt(l)) return Math.max(101, l - 1); if (!Number(st.stars[l])) return l; }
+        for (var l = 101; l <= 200; l += 1) { if (!advBuilt(l) || !Number(st.stars[l])) return l; }
         return 200;
       }
-      function syncSeasonTabs() {
-        var box = $("seasonTabs");
-        if (!box) return;
-        box.hidden = levelsKind === "coop";
-        Array.prototype.forEach.call(box.querySelectorAll("[data-season]"), function (b) {
-          var on = (store.season === "adv") === (b.dataset.season === "adv");
-          b.setAttribute("aria-pressed", String(on));
-        });
-        var lock = box.querySelector(".season-lock");
-        if (lock) lock.hidden = advUnlocked();
-      }
-      // L16: Macera dünyaları Sezon 1 haritasının altına eklenir (tek yol). Mini Oyunlar düğmesi haritanın başında.
+      // Macera dünyaları ilk 100 bölümün devamı olarak aynı atlas yolunda gösterilir.
       function advAppendBands(holder, chips) {
         var st = advStore();
-        var nextL = advNextLevel(), bestMap = st.best, built = ADV_WORLDS.filter(function (w) { return advBuilt((w.id - 1) * 10 + 1); });
+        var nextL = advNextLevel(), levelLimit = advUnlocked() ? nextL : 0, bestMap = st.best;
+        var built = ADV_WORLDS.filter(function (w) { return advBuilt((w.id - 1) * 10 + 1); });
         if (typeof MINI_AKTIF !== "undefined" && MINI_AKTIF && typeof openMiniMenu === "function") {
           var mg = document.createElement("button");
           mg.type = "button"; mg.className = "adv-mini-btn";
@@ -1010,39 +1004,46 @@
           mg.addEventListener("click", openMiniMenu);
           holder.insertBefore(mg, holder.firstChild);
         }
+        if (!advUnlocked()) {
+          var gate = document.createElement("p");
+          gate.className = "adv-unlock-note";
+          gate.textContent = TX("100. bölümü tamamla; yolculuk devam eder");
+          holder.appendChild(gate);
+        }
         var sections = [];
         built.forEach(function (w, wi) {
           var got = 0;
           for (var q = (w.id - 1) * 10 + 1; q <= w.id * 10; q += 1) got += Number(st.stars[q]) || 0;
           var chip = document.createElement("button");
           chip.type = "button";
-          chip.className = "world-chip w" + w.id;
-          chip.innerHTML = "<i>" + worldIconSvg(w.theme, false) + "</i><b></b><small>★ " + got + "/30</small>";
-          chip.querySelector("b").textContent = w.id + ". " + w.short;
+          var locked = !advUnlocked() || nextL < (w.id - 1) * 10 + 1;
+          chip.className = "world-chip w" + w.id + (locked ? " is-locked" : "");
+          chip.innerHTML = "<i>" + worldIconSvg(w.theme, locked) + "</i><b></b><small>★ " + got + "/30</small>";
+          chip.querySelector("b").textContent = w.id + ". " + TX(w.short);
           chip.addEventListener("click", function () { var sec = $("world-sec-" + w.id); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); });
           chips.appendChild(chip);
           var sec = document.createElement("section");
-          sec.className = "world-band wb" + w.id + " wt-" + w.theme + (wi === built.length - 1 ? " is-last" : "");
+          sec.className = "world-band wb" + w.id + " wt-" + w.theme + (locked ? " is-locked" : "") + (wi === built.length - 1 ? " is-last" : "");
           sec.id = "world-sec-" + w.id;
           var map = document.createElement("div");
           sec.appendChild(map);
           var head = document.createElement("header");
           head.className = "world-band-head";
-          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, false) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small><button type="button" class="wb-seal-btn"></button>';
-          head.querySelector(".wb-no").textContent = (wi === 0 ? "MACERA · " : "") + w.id + ". DÜNYA";
-          head.querySelector("h3").textContent = w.name;
+          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, locked) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small><button type="button" class="wb-seal-btn"><svg class="ui-ic" aria-hidden="true"><use href="#ui-sparkles"></use></svg></button>';
+          head.querySelector(".wb-no").textContent = w.id + ". DÜNYA";
+          head.querySelector("h3").textContent = TX(w.name);
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
           var sb = head.querySelector(".wb-seal-btn");
           var sOk = typeof aygitCozulduMu === "function" && aygitCozulduMu(w.id);
           sb.classList.toggle("is-ok", sOk);
-          sb.textContent = sOk ? "🔓 Mühür" : "⚙ Mühür";
-          sb.setAttribute("aria-label", w.name + " Mühür Kutusu");
+          sb.setAttribute("aria-label", TX("Yan bulmaca"));
+          sb.title = TX("Yan bulmaca");
           (function (wid) { sb.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wid); }); })(w.id);
           sec.appendChild(head);
           holder.appendChild(sec);
           sections.push({ map: map, w: w, last: wi === built.length - 1 });
         });
-        sections.forEach(function (it) { drawWorldMap(it.map, it.w, st, false, bestMap, nextL, it.last); });
+        sections.forEach(function (it) { drawWorldMap(it.map, it.w, st, false, bestMap, nextL, it.last, levelLimit); });
         var sum = Object.keys(st.stars).reduce(function (s, k) { return s + (Number(st.stars[k]) || 0); }, 0);
         var m = /★\s*(\d+)/.exec($("starTotal").textContent || "");
         $("starTotal").textContent = "★ " + ((m ? Number(m[1]) : 0) + sum) + "/600";
@@ -1060,7 +1061,7 @@
         if (!advUnlocked()) {
           var lockBox = document.createElement("div");
           lockBox.className = "adv-locked";
-          lockBox.innerHTML = '<b><svg class="ui-ic" aria-hidden="true"><use href="#ui-lock"></use></svg> Macera kilitli</b><p>Sezon 1\'in 100. bölümünü bitirince 10 yeni dünya açılır.</p>';
+          lockBox.innerHTML = '<b><svg class="ui-ic" aria-hidden="true"><use href="#ui-lock"></use></svg> Yol kilitli</b><p>100. bölümü tamamlayınca 10 yeni dünya açılır.</p>';
           holder.appendChild(lockBox);
           return;
         }
@@ -1097,8 +1098,8 @@
           var sb2 = head.querySelector(".wb-seal-btn");
           var sOk2 = typeof aygitCozulduMu === "function" && aygitCozulduMu(w.id);
           sb2.classList.toggle("is-ok", sOk2);
-          sb2.textContent = sOk2 ? "🔓 Mühür" : "⚙ Mühür";
-          sb2.setAttribute("aria-label", w.name + " Mühür Kutusu");
+          sb2.setAttribute("aria-label", TX("Yan bulmaca"));
+          sb2.title = TX("Yan bulmaca");
           (function (wid) { sb2.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wid); }); })(w.id);
           sec.appendChild(head);
           holder.appendChild(sec);
@@ -1114,22 +1115,3 @@
           holder.appendChild(tease);
         }
       }
-      var baseRenderLevelsAdv = renderLevels, footS1 = $("levelsFoot") ? $("levelsFoot").innerHTML : "";
-      renderLevels = function () {
-        if (store.season !== "adv") store.season = "s1";
-        syncSeasonTabs();
-        var foot = $("levelsFoot");
-        if (foot) foot.innerHTML = levelsKind !== "coop" && store.season === "adv" ? "Macera: her şey aydınlık, hamle sınırı yok, bölümler el yapımı bulmacalar. İkiniz de kalbe ulaşmalısınız.<br>★ Kalpte buluş · ★ Tüm elmaslar · ★ Hedef süre · Takılınca ↶ Geri al (Z)" : footS1;
-        if (levelsKind !== "coop" && store.season === "adv" && !advUnlocked()) { renderAdvLevels(); return; }
-        baseRenderLevelsAdv();
-      };
-      Array.prototype.forEach.call(document.querySelectorAll("#seasonTabs [data-season]"), function (b) {
-        b.addEventListener("click", function () {
-          var s = b.dataset.season === "adv" ? "adv" : "s1";
-          store.season = s; saveStore();
-          // Tek harita: sekme o bölümün başına kaydırır (Macera kilitliyse kilit bilgisini gösterir)
-          if (s === "adv" && !advUnlocked()) { renderLevelsInner.scrolled = false; window.scrollTo(0, 0); renderLevels(); }
-          else { syncSeasonTabs(); var hedef = $(s === "adv" ? "world-sec-11" : "world-sec-1"); if (hedef) hedef.scrollIntoView({ behavior: "smooth", block: "start" }); }
-          sound(s === "adv" ? 740 : 520, .06, "triangle");
-        });
-      });

@@ -68,14 +68,18 @@
           curios: data.curios && typeof data.curios === "object" ? data.curios : {},
           coop: (function (c) {
             c = c && typeof c === "object" ? c : {};
-            return { unlocked: Math.max(1, Math.min(100, Number(c.unlocked) || 1)), stars: c.stars && typeof c.stars === "object" ? c.stars : {} };
+            var stars = c.stars && typeof c.stars === "object" ? c.stars : {};
+            var furthest = Object.keys(stars).reduce(function (n, level) { return Number(stars[level]) > 0 ? Math.max(n, Number(level) || 0) : n; }, 0);
+            return { unlocked: Math.max(1, Math.min(100, furthest + 1)), stars: stars };
           })(data.coop)
         };
         MODES.forEach(function (mode) {
           var p = data.progress && data.progress[mode] && typeof data.progress[mode] === "object" ? data.progress[mode] : {};
+          var stars = p.stars && typeof p.stars === "object" ? p.stars : {};
+          var furthest = Object.keys(stars).reduce(function (n, level) { return Number(stars[level]) > 0 ? Math.max(n, Number(level) || 0) : n; }, 0);
           store.progress[mode] = {
-            unlocked: Math.max(1, Math.min(100, Number(p.unlocked) || 1)),
-            stars: p.stars && typeof p.stars === "object" ? p.stars : {},
+            unlocked: Math.max(1, Math.min(100, furthest + 1)),
+            stars: stars,
             best: p.best && typeof p.best === "object" ? p.best : {},
             recent: Array.isArray(p.recent) ? p.recent.slice(-16) : []
           };
@@ -84,7 +88,7 @@
       }
       var store = loadStore();
       // Test ve global sürüm: tüm bölümler açık
-      var ALL_LEVELS_OPEN = true;
+      var ALL_LEVELS_OPEN = false;
       if (ALL_LEVELS_OPEN) { MODES.forEach(function (m) { store.progress[m].unlocked = 100; }); if (store.coop) store.coop.unlocked = 100; }
       // Karakter isimleri ve Türkçe ek uyumu (Güneş'e, Bulut'a, Deniz'e…)
       function NM(type) { return (store.names && store.names[type === "gunes" ? "gunes" : "bulut"]) || (store.lang === "en" ? (type === "gunes" ? "Sun" : "Cloud") : (type === "gunes" ? "Güneş" : "Bulut")); }

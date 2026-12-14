@@ -541,9 +541,27 @@
     .world-road .world-band-head .wb-no { color:#e6c072; font:800 9.5px/1 system-ui,sans-serif; letter-spacing:.16em; }
     .world-road .world-band-head h3 { flex:none; font:900 clamp(14.5px,2.3vw,19px)/1.15 system-ui,sans-serif; }
     .world-road .world-band-head .wb-stars { margin-left:4px; padding:4px 8px; border-radius:999px; background:rgba(212,162,78,.14); color:#e6c072; font:900 12px/1 system-ui,sans-serif; white-space:nowrap; }
-    .world-road .world-band-head .wb-seal-btn { flex:none; min-height:36px; min-width:36px; padding:0 10px; border-radius:999px; border:1px solid rgba(212,162,78,.48); background:linear-gradient(180deg,#3d2b1b,#22170e); color:#ffe4a0; font:800 11.5px/1 system-ui,sans-serif; cursor:pointer; white-space:nowrap; }
-    .world-road .world-band-head .wb-seal-btn.is-ok { border-color:#74d680; background:linear-gradient(180deg,#26472c,#172d1b); color:#ceffd6; }
+    .world-road .world-band-head .wb-seal-btn { flex:none; display:grid; place-items:center; width:36px; height:36px; padding:0; border-radius:12px; border:1px solid rgba(212,162,78,.28); background:rgba(212,162,78,.1); color:#f1d18a; cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
+    .world-road .world-band-head .wb-seal-btn:hover { border-color:rgba(212,162,78,.72); background:rgba(212,162,78,.2); transform:translateY(-1px); }
+    .world-road .world-band-head .wb-seal-btn.is-ok { border-color:rgba(116,214,128,.48); color:#b9f1c0; }
+    .world-road .world-band-head .wb-seal-btn .ui-ic { width:17px; height:17px; }
     .world-road .world-band.is-locked .world-band-head { border-color:rgba(226,212,178,.25); }
+    .world-road .world-band.is-locked .map-deco { opacity:.2; }
+    .world-road .world-band.is-locked .map-road-dots { opacity:.48; }
+    .world-chip.is-locked { opacity:.58; }
+    .world-chip.is-locked i { filter:grayscale(.8); }
+    .atlas-journal { position:relative; isolation:isolate; display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:12px; overflow:hidden; margin:0 0 14px; padding:13px 15px; border:1px solid rgba(220,190,126,.38); border-radius:18px; background:radial-gradient(ellipse at 88% 18%,rgba(126,148,190,.18),transparent 48%),linear-gradient(135deg,#25212a,#181820 56%,#211b16); box-shadow:inset 0 1px rgba(255,244,216,.08),0 10px 24px rgba(0,0,0,.32); }
+    .atlas-journal::before { content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; background:repeating-linear-gradient(164deg,transparent 0 28px,rgba(244,220,172,.035) 29px,transparent 30px 54px),radial-gradient(circle at 76% 74%,rgba(255,225,164,.12) 0 1px,transparent 2px),radial-gradient(circle at 91% 43%,rgba(191,220,255,.12) 0 1px,transparent 2px); }
+    .atlas-journal__art { width:46px; height:46px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+    .atlas-journal__copy { min-width:0; }
+    .atlas-journal__title { display:block; color:#f1d89e; font:900 11px/1.2 system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+    .atlas-journal__copy p { margin:5px 0 0; color:#eee7d7; font:650 13px/1.4 system-ui,sans-serif; }
+    .atlas-journal__trail { display:flex; gap:4px; margin-top:9px; }
+    .atlas-journal__trail span { flex:1; height:3px; border-radius:999px; background:rgba(233,220,194,.16); }
+    .atlas-journal__trail .is-past { background:rgba(225,186,106,.62); }
+    .atlas-journal__trail .is-current { background:#f2d383; box-shadow:0 0 8px rgba(242,211,131,.58); }
+    .atlas-journal__count { align-self:start; padding:4px 7px; border:1px solid rgba(225,202,153,.18); border-radius:999px; color:#d5c8ac; background:rgba(7,8,14,.32); font:800 10px/1 system-ui,sans-serif; white-space:nowrap; }
+    .adv-unlock-note { margin:18px 0 4px; padding:11px 16px; border-left:2px solid rgba(212,162,78,.6); color:#c9b991; font:700 12px/1.4 system-ui,sans-serif; text-align:center; }
     .world-road .level-map { margin-top:0; }
     .level-map > svg.map-roads { position:absolute; inset:0; z-index:1; width:100%; height:100%; overflow:visible; pointer-events:none; }
     .map-scenery { position:absolute; inset:0; z-index:0; pointer-events:none; }
@@ -563,11 +581,12 @@
     .world-band.wt-portal { --doku:radial-gradient(circle,rgba(245,220,180,.16) 1px,transparent 1.5px) 0 0/58px 58px; background:linear-gradient(180deg,#131b16,#191522); }
     .world-band.wt-chaos { --doku:repeating-linear-gradient(115deg,rgba(255,220,175,.025) 0 2px,transparent 2px 22px); background:linear-gradient(180deg,#191522,#1e1517); }
     .world-band.wt-heart { background:radial-gradient(ellipse 64% 36% at 50% 50%,rgba(212,162,78,.15),transparent),linear-gradient(180deg,#1e1517,#1a130e); }
-    .world-road .world-band::before { content:""; position:absolute; inset:0; pointer-events:none; background:var(--doku,none); -webkit-mask-image:linear-gradient(180deg,transparent,#000 180px,#000 calc(100% - 180px),transparent); mask-image:linear-gradient(180deg,transparent,#000 180px,#000 calc(100% - 180px),transparent); }
+    .world-road .world-band::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 46%,rgba(240,217,174,.035),transparent 60%),radial-gradient(circle at 12% 42%,rgba(255,239,196,.12) 0 1px,transparent 2px),radial-gradient(circle at 87% 68%,rgba(191,220,255,.11) 0 1px,transparent 2px),var(--doku,none); -webkit-mask-image:linear-gradient(180deg,transparent,#000 180px,#000 calc(100% - 180px),transparent); mask-image:linear-gradient(180deg,transparent,#000 180px,#000 calc(100% - 180px),transparent); }
+    @media (max-width:560px) { .atlas-journal { grid-template-columns:40px minmax(0,1fr) auto; gap:9px; padding:11px 10px; border-radius:15px; } .atlas-journal__art { width:38px; height:38px; } .atlas-journal__title { font-size:9.5px; letter-spacing:.1em; } .atlas-journal__copy p { font-size:12px; } .atlas-journal__trail { gap:3px; margin-top:7px; } .atlas-journal__count { padding:4px 6px; font-size:9px; } }
     @media (max-width:560px) {
       .world-road .world-band-head { top:18px; gap:6px; padding:6px 9px 6px 7px; }
       .world-road .world-band-head .wb-ico { width:32px; height:32px; font-size:19px; }
-      .world-road .world-band-head .wb-seal-btn { padding:0 8px; font-size:11px; }
+      .world-road .world-band-head .wb-seal-btn { width:32px; height:32px; border-radius:10px; }
     }
     @media (prefers-reduced-motion: reduce) { .map-deco.is-float { animation:none; } }
 
@@ -735,12 +754,6 @@
     .undo-btn b:empty { display:none; }
     .undo-btn[disabled] { opacity:.45; cursor:not-allowed; }
     #mazeTimeValue.is-over { color:#ff9aa8; }
-    .season-tabs { display:flex; gap:6px; margin:0 0 10px; padding:4px; border:1px solid rgba(218,178,112,.26); border-radius:14px; background:rgba(24,17,11,.84); }
-    .season-tabs[hidden] { display:none; }
-    .season-tabs button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:6px 10px; border:0; border-radius:10px; background:transparent; color:var(--el-muted); font:800 13.5px system-ui,sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-    .season-tabs button i { font-style:normal; font-size:16px; }
-    .season-tabs button[aria-pressed="true"] { background:linear-gradient(180deg,rgba(234,179,72,.22),rgba(212,148,46,.14)); color:#f8e2a6; box-shadow:inset 0 0 0 1px rgba(234,179,72,.55); }
-    .season-tabs .season-lock { margin-left:2px; }
     .adv-toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:90; max-width:min(92vw,420px); padding:10px 18px; border:2px solid #2b1f15; border-radius:6px 14px 8px 12px; background:linear-gradient(180deg,#f6ead0,#e5d2a7); color:#241910; font:800 13.5px/1.35 system-ui,sans-serif; text-align:center; box-shadow:0 10px 28px rgba(0,0,0,.55), inset 0 0 0 2px rgba(122,82,40,.22); transform:translateX(-50%); animation:adv-toast-in .25s ease both; transition:opacity .4s ease, transform .4s ease; pointer-events:none; }
     .adv-toast.is-out { opacity:0; transform:translate(-50%,10px); }
     @keyframes adv-toast-in { from { opacity:0; transform:translate(-50%,12px); } }
