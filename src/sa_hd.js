@@ -204,8 +204,8 @@
       // --- çizim döngüsü ---
       function hdLoop(now) {
         HD.raf = window.requestAnimationFrame(hdLoop);
-        var b1 = $("ovSkin"), b2 = $("ovLook"), b3 = $("ovSayfa"), b4 = $("ovSahne");
-        if ((b1 && !b1.hidden) || (b2 && !b2.hidden) || (b3 && !b3.hidden) || (b4 && !b4.hidden)) return;
+        var b1 = $("ovSkin"), b2 = $("ovLook"), b3 = $("ovSayfa"), b4 = $("ovSahne"), b5 = $("ovSettings"), b6 = $("ovCollection"), b7 = $("ovHow"), b8 = $("ovPlayers"), b9 = $("ovBoard"), b10 = $("ovMini");
+        if ((b1 && !b1.hidden) || (b2 && !b2.hidden) || (b3 && !b3.hidden) || (b4 && !b4.hidden) || (b5 && !b5.hidden) || (b6 && !b6.hidden) || (b7 && !b7.hidden) || (b8 && !b8.hidden) || (b9 && !b9.hidden) || (b10 && !b10.hidden)) return;
         try { hdFrame(now); } catch (error) { if (window.console) console.warn("hd", error); }
       }
       function hdFrame(now) {
@@ -539,7 +539,7 @@
           "body.kl-hd #mazeGrid .maze-actor .maze-player-marker>svg{opacity:0}" +
           "body.kl-hd #mazeGrid .maze-actor .maze-actor-shadow{opacity:0}" +
           "body.kl-hd #mazeGrid .maze-firefly-layer{display:none}" +
-          "#mazeGrid .kl-hd-light{position:absolute;z-index:35;pointer-events:none;mix-blend-mode:multiply}" +
+          "#mazeGrid .kl-hd-light{position:absolute;z-index:18;pointer-events:none;mix-blend-mode:multiply}" +
           "body:not(.kl-hd) #mazeGrid .kl-hd-light{display:none}" +
           "body.kl-hd #mazeGrid .maze-obj>svg{transition:transform .18s ease-out,filter .18s}" +
           "body:not(.kl-hd) #mazeGrid .kl-object-material{display:none}" +

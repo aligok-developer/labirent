@@ -145,8 +145,8 @@
           try {
             if (!n || success === false || !g.totalShards || g.shards < g.totalShards) return r;
             aniKayit()[on + n] = 1; saveStore();
-            // dünya sonu hikâyesi (900 ms sonra açılır) bitene kadar bekler; en çok 2 dk
-            if (!onceden && aniAcik(i)) { var dene = 0, bekle = function () { dene += 1; var hk = $("ovStory"); if (hk && !hk.hidden && dene < 240) return window.setTimeout(bekle, 500); aniGoster(i, true); }; window.setTimeout(bekle, 1600); }
+            // dünya sonu hikâyesi bitene kadar bekler; en çok 2 dk
+            if (!onceden && aniAcik(i)) { var dene = 0, bekle = function () { dene += 1; var hk = $("ovStory"), hs = $("ovSayfa"), hc = $("ovSahne"); if (((hs && !hs.hidden) || (hc && !hc.hidden) || (hk && !hk.hidden)) && dene < 240) return window.setTimeout(bekle, 500); aniGoster(i, true); }; window.setTimeout(bekle, 1600); }
           } catch (e) {}
           return r;
         };

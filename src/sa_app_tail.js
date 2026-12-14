@@ -1,6 +1,6 @@
 
       // ---------- Ekranlar ----------
-      var overlays = ["ovPause", "ovResult", "ovSettings", "ovHow", "ovCollection", "ovSkin", "ovContinue", "ovPlayers", "ovBoard", "ovMini"];
+      var overlays = ["ovPause", "ovResult", "ovSettings", "ovHow", "ovCollection", "ovSkin", "ovLook", "ovContinue", "ovPlayers", "ovBoard", "ovMini", "ovSayfa", "ovSahne"];
       var overlayReturn = null;
       var coopActive = false;
       var customActive = false, customStage = null;
@@ -9,12 +9,17 @@
         window.scrollTo(0, 0);
       }
       function openOverlay(id) {
+        if (!$(id)) return;
         $(id).hidden = false;
         var first = $(id).querySelector(".btn-gold, button");
         if (first) window.setTimeout(function () { first.focus({ preventScroll: true }); }, 30);
       }
-      function closeOverlay(id) { $(id).hidden = true; }
-      function anyOverlayOpen() { return overlays.some(function (id) { return !$(id).hidden; }); }
+      function closeOverlay(id) {
+        if (id === "ovSayfa" && typeof SAYFA !== "undefined" && SAYFA && SAYFA.donusModal) SAYFA.donusModal = null;
+        if (id === "ovSayfa" && typeof sayfaKapat === "function") { sayfaKapat(); return; }
+        if ($(id)) $(id).hidden = true;
+      }
+      function anyOverlayOpen() { return overlays.some(function (id) { return $(id) && !$(id).hidden; }); }
 
       function stopMazeActivity() {
         stopMazeWorld();
@@ -376,8 +381,7 @@
         endless = null;
         var key = todayKey();
         var seed = hashString(key + "|" + store.mode + "|kalp");
-        var stage = 3 + (seed % 18);
-        stage = 3 + (seed % 97);
+        var stage = 3 + (seed % 97);
         startRun({ kind: "daily", stage: stage, sizeLevel: stage, seed: seed, dateKey: key });
       }
       function startEndlessRoom() {
@@ -1285,10 +1289,10 @@
         if (store.edgeTip === 0) { store.edgeTip = 1; saveStore(); }
       });
       window.addEventListener("orientationchange", function () { window.setTimeout(fitBoard, 250); });
-      var levelResizeTimer = null;
+      var levelResizeTimer = null, lastLvResizeW = window.innerWidth || 0;
       window.addEventListener("resize", function () {
         if (mazeGame && mazeGame.board && !screenGame.hidden) renderMazeGrid();
-        if (!screenLevels.hidden) { window.clearTimeout(levelResizeTimer); levelResizeTimer = window.setTimeout(renderLevels, 120); }
+        if (!screenLevels.hidden && Math.abs((window.innerWidth || 0) - lastLvResizeW) > 2) { lastLvResizeW = window.innerWidth || 0; window.clearTimeout(levelResizeTimer); levelResizeTimer = window.setTimeout(renderLevels, 120); }
       });
 
       // ---------- Düğmeler ----------
@@ -1414,12 +1418,22 @@
         MODES.forEach(function (mode) { store.progress[mode] = defaultProgress(); });
         store.gems = 0;
         store.coop = { unlocked: 1, stars: {} };
+        store.adv = { stars: {}, best: {} };
+        store.aniGem = {};
+        store.durak = {};
+        store.storySeen = {};
+        store.sayfaGor = {};
+        store.sayfaOnGor = {};
+        store.sayfaAcilisGor = false;
+        store.mini = {};
+        store.season = "s1";
         store.collect = { guitar: 0, dye: 0, cats: 0, findik: 0, pamuk: 0, dog: 0 };
         store.stats = { steps: 0, seconds: 0, wins: 0, fails: 0, hints: 0, pets: 0 };
         store.seen = {};
         store.daily = {};
         store.endlessBest = {};
         store.world = 1;
+        if (typeof SAYFA !== "undefined" && SAYFA) { SAYFA.gor = {}; SAYFA.basladi = {}; SAYFA.zorla = {}; }
         saveStore();
         renderLevels();
         renderTitle();

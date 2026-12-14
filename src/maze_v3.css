@@ -89,7 +89,7 @@
     #mazeGrid .maze-particle { position:absolute; left:var(--px); top:var(--py); width:var(--ps,14px); height:var(--ps,14px); margin:calc(var(--ps,14px) / -2) 0 0 calc(var(--ps,14px) / -2); background:var(--pc,#ff6f86); clip-path:polygon(50% 94%,8% 50%,5% 31%,13% 14%,30% 8%,50% 27%,70% 8%,87% 14%,95% 31%,92% 50%); filter:drop-shadow(0 0 4px rgba(255,170,180,.8)); animation:maze-particle var(--pd,1s) cubic-bezier(.15,.7,.3,1) var(--pdelay,0s) both; }
     #mazeGrid .maze-particle.is-spark { clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); --pc:#fff1b8; }
     @keyframes maze-particle { 0% { opacity:0; transform:translate(0,0) scale(.3) rotate(0); } 12% { opacity:1; } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot,90deg)); } }
-    #mazeGrid .maze-float-text { position:absolute; left:var(--px); top:var(--py); z-index:7; color:#ffb4a6; font:800 clamp(12px,2.2vw,18px)/1 system-ui,sans-serif; text-shadow:0 2px 0 rgba(60,10,10,.6),0 0 8px rgba(255,90,80,.6); white-space:nowrap; transform:translate(-50%,-50%); animation:maze-float-up .9s ease-out both; }
+    #mazeGrid .maze-float-text { position:absolute; left:var(--px); top:var(--py); z-index:44; color:#ffb4a6; font:800 clamp(12px,2.2vw,18px)/1 system-ui,sans-serif; text-shadow:0 2px 0 rgba(60,10,10,.6),0 0 8px rgba(255,90,80,.6); white-space:nowrap; transform:translate(-50%,-50%); animation:maze-float-up .9s ease-out both; }
     @keyframes maze-float-up { 0% { opacity:0; transform:translate(-50%,-20%) scale(.7); } 20% { opacity:1; transform:translate(-50%,-70%) scale(1.1); } 100% { opacity:0; transform:translate(-50%,-190%) scale(1); } }
     #mazeGrid.has-collected-heart .maze-light-layer { transition:opacity .6s ease; opacity:.25; }
     #mazeGrid .maze-glow-flash { position:absolute; inset:0; z-index:4; border-radius:6px; background:radial-gradient(circle at var(--px) var(--py),rgba(255,210,200,.85),rgba(255,160,170,.25) 30%,transparent 65%); animation:maze-flash .9s ease-out both; pointer-events:none; }
@@ -185,7 +185,7 @@
     #mazeGrid .maze-float-text.is-info { color:#fff3d0; text-shadow:0 2px 0 rgba(0,0,0,.7); }
     #mazeGrid .maze-float-text.is-burn { color:#ffb08a; }
     #mazeGrid.is-dark .maze-light-layer { background:radial-gradient(circle calc(var(--maze-lr) * 1.05) at var(--maze-lx) var(--maze-ly),rgba(255,226,160,.1) 0,rgba(255,226,160,.02) 50%,rgba(5,10,12,.74) 86%,rgba(5,10,12,.8) 100%); }
-    #mazeGrid .maze-stage-banner { position:absolute; left:50%; top:auto; bottom:12px; z-index:9; display:grid; gap:4px; width:clamp(260px,90%,430px); max-width:90vw; border:1px solid rgba(212,162,78,.42); border-radius:14px; padding:10px 14px; background:linear-gradient(180deg,rgba(20,24,36,.95),rgba(12,15,24,.97)); box-shadow:0 16px 40px rgba(0,0,0,.62),inset 0 1px rgba(255,244,214,.08); color:#f1efe9; text-align:center; transform:translateX(-50%); animation:maze-note-in .35s cubic-bezier(.2,.9,.3,1.15) both; pointer-events:none; }
+    #mazeGrid .maze-stage-banner { position:absolute; left:50%; top:auto; bottom:12px; z-index:46; display:grid; gap:4px; width:clamp(260px,90%,430px); max-width:90vw; border:1px solid rgba(212,162,78,.42); border-radius:14px; padding:10px 14px; background:linear-gradient(180deg,rgba(20,24,36,.95),rgba(12,15,24,.97)); box-shadow:0 16px 40px rgba(0,0,0,.62),inset 0 1px rgba(255,244,214,.08); color:#f1efe9; text-align:center; transform:translateX(-50%); animation:maze-note-in .35s cubic-bezier(.2,.9,.3,1.15) both; pointer-events:none; }
     #mazeGrid .maze-stage-banner small { color:#e6c072; font:800 10px/1 system-ui,sans-serif; letter-spacing:.16em; }
     #mazeGrid .maze-stage-banner strong { color:#fff2cc; font:800 clamp(17px,3.2vw,23px)/1.1 system-ui,sans-serif; }
     #mazeGrid .maze-stage-banner span { color:rgba(241,239,233,.82); font:500 clamp(11.5px,1.9vw,13px)/1.35 system-ui,sans-serif; }
@@ -194,8 +194,8 @@
     @media (prefers-reduced-motion: reduce) {
       #mazeGrid .maze-obj,#mazeGrid .maze-flame-a,#mazeGrid .maze-flame-b,#mazeGrid .maze-wisp i,#mazeGrid .maze-wisp b,#mazeGrid .maze-cell.obj-ice,#mazeGrid .maze-obj-water,#mazeGrid .maze-obj-water::after { animation:none !important; }
     }
-    #mazeGrid .maze-ready-chip { position:absolute; left:50%; top:10px; bottom:auto; z-index:8; border:1px solid rgba(212,162,78,.5); border-radius:999px; padding:7px 14px; background:rgba(24,17,11,.94); box-shadow:0 8px 20px rgba(0,0,0,.5); color:#e6c072; font:800 clamp(11px,2.2vw,13px)/1 system-ui,sans-serif; white-space:nowrap; transform:translateX(-50%); pointer-events:none; }
-    #mazeGrid .maze-hint-dot { position:absolute; left:var(--px); top:var(--py); z-index:7; width:calc(46% / var(--maze-columns)); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#fff7c2,#ffd34d 45%,rgba(255,180,60,0) 72%); box-shadow:0 0 14px 4px rgba(255,211,77,.55); transform:translate(-50%,-50%) scale(0); animation:maze-hint 4.4s ease-out var(--hd,0s) both; pointer-events:none; }
+    #mazeGrid .maze-ready-chip { position:absolute; left:50%; top:10px; bottom:auto; z-index:45; border:1px solid rgba(212,162,78,.5); border-radius:999px; padding:7px 14px; background:rgba(24,17,11,.94); box-shadow:0 8px 20px rgba(0,0,0,.5); color:#e6c072; font:800 clamp(11px,2.2vw,13px)/1 system-ui,sans-serif; white-space:nowrap; transform:translateX(-50%); pointer-events:none; }
+    #mazeGrid .maze-hint-dot { position:absolute; left:var(--px); top:var(--py); z-index:42; width:calc(46% / var(--maze-columns)); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#fff7c2,#ffd34d 45%,rgba(255,180,60,0) 72%); box-shadow:0 0 14px 4px rgba(255,211,77,.55); transform:translate(-50%,-50%) scale(0); animation:maze-hint 4.4s ease-out var(--hd,0s) both; pointer-events:none; }
     @keyframes maze-hint { 0% { opacity:0; transform:translate(-50%,-50%) scale(0); } 8% { opacity:1; transform:translate(-50%,-50%) scale(1.25); } 14% { transform:translate(-50%,-50%) scale(1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-50%) scale(.6); } }
     /* ===== Dünya 2 ===== */
     #mazeGrid .maze-obj-plate { inset:10%; filter:drop-shadow(0 0 7px rgba(170,110,255,.85)); }
@@ -278,7 +278,7 @@
     /* L16 sakin evcil hayvanlar: oturma, uyuma (nefes + "z"), yalanma */
     #mazeGrid .maze-dog-follower.is-sitting svg { animation:maze-dog-wag 1.4s ease-in-out infinite alternate; transform-origin:50% 100%; scale:1 .92; }
     #mazeGrid .maze-dog-follower.is-sleeping svg, #mazeGrid .maze-kitten.is-sleeping svg { animation:maze-pet-breathe 2.6s ease-in-out infinite; transform-origin:50% 100%; }
-    #mazeGrid .maze-dog-follower.is-sleeping::after, #mazeGrid .maze-kitten.is-sleeping::after { content:"z"; position:absolute; right:4%; top:-6%; color:#cfe3ff; font:900 clamp(9px,1.6vw,14px)/1 system-ui,sans-serif; text-shadow:0 1px 2px rgba(0,0,0,.6); animation:maze-pet-z 2.6s ease-in-out infinite; pointer-events:none; }
+    #mazeGrid .maze-dog-follower.is-sleeping::after, #mazeGrid .maze-kitten.is-sleeping::after { content:"z"; position:absolute; right:4%; top:-6%; color:#faecc8; font:900 clamp(9px,1.6vw,14px)/1 system-ui,sans-serif; text-shadow:0 1px 2px rgba(0,0,0,.6); animation:maze-pet-z 2.6s ease-in-out infinite; pointer-events:none; }
     #mazeGrid .maze-kitten.is-grooming svg { animation:maze-kitten-groom .55s ease-in-out infinite alternate; transform-origin:50% 100%; }
     @keyframes maze-pet-breathe { 0%,100% { transform:scale(1.06,.78); } 50% { transform:scale(1.08,.82); } }
     @keyframes maze-pet-z { 0% { opacity:0; transform:translate(0,4px) scale(.7); } 30% { opacity:.9; } 100% { opacity:0; transform:translate(6px,-10px) scale(1.1); } }
@@ -304,7 +304,7 @@
     #mazeGrid .maze-actor.share-left { margin-left:calc(-30% / var(--maze-columns)); }
     #mazeGrid .maze-actor.share-right { margin-left:calc(30% / var(--maze-columns)); }
     #mazeGrid .maze-actor.share-left .maze-party-sprite,#mazeGrid .maze-actor.share-right .maze-party-sprite { width:min(92%,66px); height:min(128%,90px); }
-    #mazeGrid .maze-actor-tag { position:absolute; left:50%; bottom:calc(100% + 62%); z-index:2; border-radius:999px; padding:2px 6px; background:rgba(22,15,10,.9); border:1px solid rgba(212,162,78,.35); color:#faecc8; font:800 clamp(10px,1.6vw,12px)/1.2 system-ui,sans-serif; white-space:nowrap; transform:translateX(-50%); opacity:0; transition:opacity .2s; }
+    #mazeGrid .maze-actor-tag { position:absolute; left:50%; bottom:calc(100% + 62%); z-index:43; border-radius:999px; padding:2px 6px; background:rgba(22,15,10,.9); border:1px solid rgba(212,162,78,.35); color:#faecc8; font:800 clamp(10px,1.6vw,12px)/1.2 system-ui,sans-serif; white-space:nowrap; transform:translateX(-50%); opacity:0; transition:opacity .2s; }
     #mazeGrid .maze-actor.is-duo .maze-actor-tag { opacity:0; }
     #mazeGrid .maze-actor.is-duo.is-active .maze-actor-tag { opacity:1; box-shadow:0 0 0 2px rgba(255,211,77,.8); }
     #mazeGrid .maze-actor.hero-gunes .maze-actor-tag { color:#ffb07a; }
@@ -343,7 +343,7 @@
     #mazeGrid.is-hugging-scene .maze-actor.share-left .maze-party-sprite { animation:hug-lean-r 1.15s cubic-bezier(.22,.9,.3,1) .1s 1 both; }
     #mazeGrid.is-hugging-scene .maze-actor.share-right .maze-party-sprite { animation:hug-lean-l 1.15s cubic-bezier(.22,.9,.3,1) .1s 1 both; }
     #mazeGrid .maze-float-text.is-hug { color:#ffe066; font-size:clamp(16px,3vw,26px); text-shadow:0 2px 0 rgba(70,40,5,.85),0 0 12px rgba(255,215,80,.95); }
-    #mazeGrid .maze-hug-heart { position:absolute; left:50%; top:-72%; z-index:8; color:#ffd34d; font:900 clamp(14px,2.6vw,26px)/1 system-ui,sans-serif; font-style:normal; text-shadow:0 2px 0 rgba(70,40,5,.8),0 0 12px rgba(255,215,90,.95); transform:translateX(-50%) scale(0); animation:hug-heart-pop 1.3s cubic-bezier(.2,.9,.3,1.25) .2s both; pointer-events:none; }
+    #mazeGrid .maze-hug-heart { position:absolute; left:50%; top:-72%; z-index:44; color:#ffd34d; font:900 clamp(14px,2.6vw,26px)/1 system-ui,sans-serif; font-style:normal; text-shadow:0 2px 0 rgba(70,40,5,.8),0 0 12px rgba(255,215,90,.95); transform:translateX(-50%) scale(0); animation:hug-heart-pop 1.3s cubic-bezier(.2,.9,.3,1.25) .2s both; pointer-events:none; }
     @keyframes hug-heart-pop { 0% { transform:translateX(-50%) scale(0); opacity:0; } 25% { transform:translateX(-50%) scale(1.4); opacity:1; } 45% { transform:translateX(-50%) scale(1); } 70% { transform:translateX(-50%) scale(1.25); } 100% { transform:translateX(-50%) translateY(-40%) scale(1.1); opacity:1; } }
     @media (max-width:640px) { #mazeGrid .maze-goal-partner svg { width:min(118%,82px); height:min(162%,112px); } }
     #mazeGrid.is-hugging-scene .maze-actor.share-left { margin-left:calc(-46% / var(--maze-columns)); }
@@ -643,10 +643,9 @@
     .board-tabs .seg-btn[aria-pressed="true"] { border-color:#f3cf7a; background:linear-gradient(180deg,#e2b659,#c89132); color:#181207; }
     .board-tabs.small .seg-btn { min-height:32px; font-size:11.5px; }
     .board-tabs .seg-btn[hidden] { display:none; }
-    .board-list { display:grid; gap:6px; max-height:52vh; overflow:auto; margin:8px 0; text-align:left; }
+    .board-list { display:grid; gap:6px; max-height:52dvh; overflow:auto; margin:8px 0; text-align:left; }
     .board-row { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.06); }
     .board-row.is-me { border-color:#ffd34d; background:rgba(255,211,77,.12); }
-    .board-row.top1 { background:linear-gradient(90deg,rgba(255,211,77,.22),rgba(255,255,255,.04)); }
     .br-rank { width:30px; text-align:center; font:900 15px/1 system-ui,sans-serif; color:#ffe08a; }
     .br-name { flex:1; min-width:0; display:grid; gap:2px; font:800 14px/1.2 system-ui,sans-serif; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .br-name small { color:var(--el-muted); font:600 11.5px/1.2 system-ui,sans-serif; }
@@ -890,7 +889,7 @@
     #screenEditor .ed-tool { min-height:62px; padding:8px 4px; border-radius:12px; background:rgba(255,255,255,.04); }
     #screenEditor .ed-tool[aria-pressed="true"] { transform:translateY(-1px); border-color:var(--el-gold); background:rgba(234,179,72,.14); box-shadow:0 0 0 1px var(--el-gold),0 6px 14px rgba(0,0,0,.24); }
     #screenEditor .ed-share { margin-top:0; }
-    #ovSkin .skin-panel { display:flex; flex-direction:column; width:min(980px,calc(100vw - 24px)); max-height:min(94vh,920px); overflow:hidden; padding:14px 18px; border:1.5px solid rgba(218,178,112,.26); border-radius:16px; background:radial-gradient(circle at 12px 12px,#9a682a 1.6px,transparent 2px),radial-gradient(circle at calc(100% - 12px) 12px,#9a682a 1.6px,transparent 2px),linear-gradient(175deg,#241b14,#15100c); box-shadow:0 26px 70px rgba(0,0,0,.64),inset 0 1px rgba(255,238,196,.09); }
+    #ovSkin .skin-panel { display:flex; flex-direction:column; width:min(980px,calc(100vw - 24px)); max-height:min(94dvh,920px); overflow:hidden; padding:14px 18px; border:1.5px solid rgba(218,178,112,.26); border-radius:16px; background:radial-gradient(circle at 12px 12px,#9a682a 1.6px,transparent 2px),radial-gradient(circle at calc(100% - 12px) 12px,#9a682a 1.6px,transparent 2px),linear-gradient(175deg,#241b14,#15100c); box-shadow:0 26px 70px rgba(0,0,0,.64),inset 0 1px rgba(255,238,196,.09); }
     #ovSkin .skin-body { flex:1 1 auto; min-height:0; overflow-y:auto; padding-right:4px; }
     #ovSkin #skinTitle { margin:0 0 4px; font-size:clamp(20px,2.6vw,26px); letter-spacing:-.02em; }
     #ovSkin .skin-body > .sub { margin:0 0 8px; font-size:12.5px; line-height:1.35; }

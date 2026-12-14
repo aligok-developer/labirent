@@ -147,7 +147,7 @@
         for (cy = 0; cy < rows; cy += 1) for (cx = 0; cx < cols; cx += 1) { var id = cy * cols + cx; dist[id] = kind(cx, cy) === "w" ? 99 : 0; if (!dist[id]) q.push(id); }
         while (qi < q.length) { var cur = q[qi++], ux = cur % cols, uy = (cur - ux) / cols; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var vx = ux + d[0], vy = uy + d[1]; if (vx < 0 || vy < 0 || vx >= cols || vy >= rows) return; var v = vy * cols + vx; if (dist[v] > dist[cur] + 1) { dist[v] = dist[cur] + 1; q.push(v); } }); }
         // hücre başına 1 piksellik maske, yumuşatılarak büyütülür (kare kenarı görünmez)
-        var dm = document.createElement("canvas"); dm.width = cols + 2; dm.height = rows + 2;
+        var dm = HDA.depthMask || (HDA.depthMask = document.createElement("canvas")); dm.width = cols + 2; dm.height = rows + 2;
         var dmx = dm.getContext("2d"), img = dmx.createImageData(cols + 2, rows + 2);
         for (cy = -1; cy <= rows; cy += 1) for (cx = -1; cx <= cols; cx += 1) {
           var ix = Math.max(0, Math.min(cols - 1, cx)), iy = Math.max(0, Math.min(rows - 1, cy));

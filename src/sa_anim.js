@@ -124,7 +124,7 @@
       function animTick(now) {
         window.requestAnimationFrame(animTick);
         var g = mazeGame;
-        if (!g || !g.board || !g.heroes || screenGame.hidden) return;
+        if (!g || !g.board || !g.heroes || screenGame.hidden || document.body.classList.contains("kl-hd") || (typeof anyOverlayOpen === "function" && anyOverlayOpen())) return;
         for (var i = 0; i < g.heroes.length; i += 1) {
           var h = g.heroes[i];
           if (!h.els || !h.els.sprite || !h.els.actor) continue;

@@ -2142,12 +2142,14 @@
           x.strokeStyle = "#2b1d12"; x.lineWidth = Math.max(.8, 1.1 * S); x.stroke();
         });
         x.fillStyle = "rgba(128,88,44,.085)"; for (var d = 0; d < 64; d += 1) x.fillRect(ox + sayfaHash(d) * D.PW * S, oy + sayfaHash(d + 40) * D.PH * S, (2 + (d % 3)) * S, (2 + (d % 2)) * S);
-        // başlık + 10 adet 5 köşeli mini yıldız ilerlemesi (Storyteller + Anı Yıldızları!)
+        // başlık + aktif bölümün 10 adet 5 köşeli mini yıldız ilerlemesi (Storyteller + Anı Yıldızları!)
+        var wObj = typeof sayfaDunyaBul === "function" ? sayfaDunyaBul(SAYFA.no) : SAYFA_DUNYA, pBas = ((wObj.no || 1) - 1) * 10, pTop = wObj.sayfa || SAYFA_DUNYA.sayfa;
         x.fillStyle = "#3a2a46"; x.font = "800 " + (30 * S) + "px " + DY_FONT; x.textBaseline = "middle"; x.textAlign = "left";
-        x.fillText(sCev(SAYFA_DUNYA.ad), ox + R[0][0] * S, oy + 46 * S);
-        for (var pp = 0; pp < SAYFA_DUNYA.sayfa; pp += 1) {
-          var dolu = SAYFA.gor[pp + 1] || (pp + 1 === SAYFA.no && SAYFA.faz !== "on" && (SAYFA.faz === "tekrar" || t > T.cik)), curP = pp + 1 === SAYFA.no;
-          var px2 = ox + (D.PW - 38 - (SAYFA_DUNYA.sayfa - pp) * 34) * S, py2 = oy + 46 * S, sr2 = (curP ? 14 : 10.5) * S;
+        x.fillText(sCev(wObj.ad), ox + R[0][0] * S, oy + 46 * S);
+        for (var pp = 0; pp < pTop; pp += 1) {
+          var pNo = pBas + pp + 1;
+          var dolu = SAYFA.gor[pNo] || (pNo === SAYFA.no && SAYFA.faz !== "on" && (SAYFA.faz === "tekrar" || t > T.cik)), curP = pNo === SAYFA.no;
+          var px2 = ox + (D.PW - 38 - (pTop - pp) * 34) * S, py2 = oy + 46 * S, sr2 = (curP ? 14 : 10.5) * S;
           x.save(); x.translate(px2, py2);
           x.fillStyle = dolu ? "#ffb43c" : curP ? "#b58cff" : "#d9ccb8";
           x.strokeStyle = dolu ? "#7a4d12" : "#3a2a46"; x.lineWidth = Math.max(1, 1.8 * S);
@@ -3496,7 +3498,7 @@
           "#ovSayfa .sayfa-kart.on{transform:translate(-50%,-50%) scale(1);opacity:1}#ovSayfa .sayfa-kart small{display:block;font:800 13px \"KL Baloo\",system-ui,sans-serif;letter-spacing:.1em;color:#8c3c18;margin-bottom:4px}" +
           "#ovSayfa.is-kitap .sayfa-ust{display:none}" +
           "#ovSayfa .sayfa-fihrist{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,4,.74);z-index:5;padding:12px}#ovSayfa .sayfa-fihrist[hidden]{display:none}" +
-          "#ovSayfa .fih-kutu{width:min(760px,96vw);max-height:84vh;overflow:auto;background:linear-gradient(180deg,#ecdab0,#cfb57d);color:#24170d;border:3px solid #2b1a0e;border-radius:6px;padding:14px 16px;box-shadow:inset 0 0 0 2px #b68338,0 14px 40px rgba(0,0,0,.78)}" +
+          "#ovSayfa .fih-kutu{width:min(760px,96vw);max-height:min(84dvh,720px);overflow:auto;background:linear-gradient(180deg,#ecdab0,#cfb57d);color:#24170d;border:3px solid #2b1a0e;border-radius:6px;padding:14px 16px;box-shadow:inset 0 0 0 2px #b68338,0 14px 40px rgba(0,0,0,.78)}" +
           "#ovSayfa .fih-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px dashed rgba(104,64,26,.45);padding-bottom:8px;margin-bottom:10px}" +
           "#ovSayfa .fih-ust b{font:700 18px \"Palatino Linotype\",\"Book Antiqua\",Georgia,serif;letter-spacing:.04em;text-transform:uppercase}" +
           "#ovSayfa .fih-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}" +
@@ -3744,7 +3746,7 @@
       function sayfaKitapDugmeYenile() {
         var d = [];
         if (SAYFA.kitapDunya > 1) d.push(["◀ Önceki Bölüm", function () { sayfaKitap(SAYFA.kitapDunya - 1); }]);
-        if (SAYFA.kitapDunya === 1 && typeof sahneOynat === "function") d.push(["Önsöz ✦", function () { sayfaKapat(); sahneOynat("acilis", function () { sayfaKitap(1); }); }]);
+        if (SAYFA.kitapDunya === 1 && typeof sahneOynat === "function") d.push(["Önsöz ✦", function () { var m = SAYFA.donusModal; SAYFA.donusModal = null; sayfaKapat(); sahneOynat("acilis", function () { SAYFA.donusModal = m; sayfaKitap(1); }); }]);
         d.push(["İçindekiler ☰", sayfaFihristAc]);
         d.push(["Kapat", sayfaKapat]);
         if (SAYFA.kitapDunya < 20) d.push(["Sonraki Bölüm ▶", function () { sayfaKitap(SAYFA.kitapDunya + 1); }]);
@@ -3775,7 +3777,7 @@
         if (SAYFA.bitti && SAYFA.T && t < SAYFA.T.son) { SAYFA.bitti = false; $("sayfaAtla").hidden = false; $("sayfaKart").classList.remove("on"); sayfaDugmeler([]); }
         SAYFA.t0 = performance.now() - t * 1000;
       }
-      function sayfaKapat() { SAYFA.bekle = false; SAYFA.durak = 0; SAYFA.kitapDrag = null; SAYFA.kitapHover = null; if ($("sayfaFihrist")) $("sayfaFihrist").hidden = true; if (typeof musStop === "function") musStop(true); SAYFA.muzikPi = null; SAYFA.on = false; SAYFA.kitapOn = false; if ($("ovSayfa")) { $("ovSayfa").hidden = true; $("ovSayfa").classList.remove("is-kitap"); } }
+      function sayfaKapat() { var wasKitap = SAYFA.kitapOn; SAYFA.bekle = false; SAYFA.durak = 0; SAYFA.kitapDrag = null; SAYFA.kitapHover = null; if ($("sayfaFihrist")) $("sayfaFihrist").hidden = true; if (typeof musStop === "function") musStop(true); SAYFA.muzikPi = null; SAYFA.on = false; SAYFA.kitapOn = false; if ($("ovSayfa")) { $("ovSayfa").hidden = true; $("ovSayfa").classList.remove("is-kitap"); } if (wasKitap && SAYFA.donusModal && $(SAYFA.donusModal)) $(SAYFA.donusModal).hidden = false; SAYFA.donusModal = null; }
       (function sayfaInit() {
         if (store && store.sayfaGor && typeof store.sayfaGor === "object") {
           Object.keys(store.sayfaGor).forEach(function (k) { SAYFA.gor[k] = 1; });
@@ -3837,7 +3839,7 @@
           finishMazeLevel = function (success) {
             var g = typeof mazeGame !== "undefined" ? mazeGame : null, was = g && g.complete;
             var res = baseFinishS.apply(this, arguments);
-            if (g && !was && success !== false && !g.race) {
+            if (g && !was && success !== false && !g.race && (g.kind === "campaign" || g.kind === "coop" || g.kind === "adv")) {
               var lv = g.kind === "adv" && g.adv ? Number(g.adv.level) : Number(g.level);
               if (sayfaOyunIzin(lv) && !SAYFA.gor[lv]) {
                 window.setTimeout(function () { if (mazeGame === g) sayfaBasla(lv, "son", function () {}); }, 750);
@@ -3847,12 +3849,13 @@
           };
         }
         function sayfaKitapAc() {
-          if ($("ovPause") && !$("ovPause").hidden) $("ovPause").hidden = true;
-          if ($("ovSettings") && !$("ovSettings").hidden) $("ovSettings").hidden = true;
+          SAYFA.donusModal = null;
+          if ($("ovPause") && !$("ovPause").hidden) { SAYFA.donusModal = "ovPause"; $("ovPause").hidden = true; }
+          else if ($("ovSettings") && !$("ovSettings").hidden) { SAYFA.donusModal = "ovSettings"; $("ovSettings").hidden = true; }
           var lv = typeof mazeGame !== "undefined" && mazeGame ? ((mazeGame.adv && mazeGame.adv.level) || mazeGame.level || (store && store.advLevel) || 1) : ((store && store.advLevel) || 1);
           sayfaKitap(Math.max(1, Math.min(20, Math.ceil(Number(lv) / 10) || 1)));
         }
-        if ($("btnSayfaKitap")) $("btnSayfaKitap").addEventListener("click", function () { if ($("ovSettings") && !$("ovSettings").hidden) $("ovSettings").hidden = true; sayfaKitap(1); });
+        if ($("btnSayfaKitap")) $("btnSayfaKitap").addEventListener("click", function () { SAYFA.donusModal = ($("ovSettings") && !$("ovSettings").hidden) ? "ovSettings" : null; if (SAYFA.donusModal) $("ovSettings").hidden = true; sayfaKitap(1); });
         if ($("btnTitleBook")) $("btnTitleBook").addEventListener("click", sayfaKitapAc);
         if ($("btnTitleBookCard")) $("btnTitleBookCard").addEventListener("click", sayfaKitapAc);
         if ($("pauseBook")) $("pauseBook").addEventListener("click", sayfaKitapAc);
