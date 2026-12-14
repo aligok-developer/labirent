@@ -147,7 +147,9 @@
         readPing = function (pr) { baseRead(pr); try { ifadeOku(pr); } catch (e) {} };
         // düğme yalnız online oyunda görünür (oyun ekranı her açıldığında ve saniyede bir denetlenir)
         window.setInterval(function () {
-          ifadeKur(); var b = $("btnIfade"); if (!b) return;
+          var sg = $("screenGame"), b = $("btnIfade");
+          if ((!sg || sg.hidden) && (!b || b.hidden)) return;
+          ifadeKur(); b = $("btnIfade"); if (!b) return;
           var on = ifadeOnline() && !$("screenGame").hidden;
           if (b.hidden === on) b.hidden = !on;
           if (!on && $("ifadeCark") && !$("ifadeCark").hidden) $("ifadeCark").hidden = true;

@@ -75,8 +75,13 @@
     [/^İleri atıl · (\d+) (hak|left)$/, function (m) { return "Dash ahead · " + m[1] + " left"; }],
     [/^(?:🧭\s*)?Macera · (.+) · Bölüm (\d+) · (.+)$/, function (m) { return "Adventure · " + dilCev(m[1]) + " · Level " + m[2] + " · " + dilCev(m[3]); }],
 
-    // Tek haritada Macera'nın ilk dünyası: "MACERA · 11. DÜNYA" (L16)
+    // Tek haritada Macera'nın ilk dünyası: "MACERA · 11. DÜNYA" (L16) & Mühür Kutuları (L19)
     [/^MACERA · (\d+)\. (.+)$/, function (m) { return "ADVENTURE · " + m[1] + ". " + dilCev(m[2]); }],
+    [/^(\d+)\. Dünya Mühür Kutusu$/, function (m) { return "World " + m[1] + " Seal Box"; }],
+    [/^(\d+)\. Dünya$/, function (m) { return "World " + m[1]; }],
+    [/^Dünya (\d+)$/, function (m) { return "World " + m[1]; }],
+    [/^(.+) · Mühür$/, function (m) { return dilCev(m[1]) + " · Seal"; }],
+    [/^(.+) Mühür Kutusu$/, function (m) { return dilCev(m[1]) + " Seal Box"; }],
     // "1. DÜNYA", "11. Tapınak" gibi numaralı dünya etiketleri
     [/^(\d+)\. (.+)$/, function (m) { var r = dilCev(m[2]); return r === m[2] ? (m[2] === m[2].toUpperCase() ? m[1] + ". " + r : null) : m[1] + ". " + r; }],
     // Hikâye başlığı: "⚙️ Çark Atölyesi · Başlangıç"
@@ -248,9 +253,15 @@
     [/^(.+) odasına bağlanılıyor…$/, function (m) { return "Connecting to room " + m[1] + "…"; }],
     [/^Bu bölümde: (.+)$/, function (m) { return "In this level: " + dilCev(m[1]); }],
 
-    // Genel: "Dünya N", "N. Bölüm"
-    [/^Dünya (\d+)$/, function (m) { return "World " + m[1]; }],
+    // Genel: "N. Bölüm", L19 Mühür Kutuları
     [/^(\d+)\. Bölüm$/, function (m) { return m[1] + ". Level"; }],
+    [/^Basınç: %(\d+)(?: · Kaynak \((\d+),(\d+)\) → Çekirdek \((\d+),(\d+)\))?$/, function (m) { return "Pressure: " + m[1] + "%" + (m[2] ? " · Source (" + m[2] + "," + m[3] + ") → Core (" + m[4] + "," + m[5] + ")" : ""); }],
+    [/^Halka (\d+) (sola|sağa)$/, function (m) { return "Ring " + m[1] + (m[2] === "sola" ? " left" : " right"); }],
+    [/^Ayna \((\d+),(\d+)\) (.+)$/, function (m) { return "Mirror (" + m[1] + "," + m[2] + ") " + m[3]; }],
+    [/^Vana \((\d+),(\d+)\)$/, function (m) { return "Valve (" + m[1] + "," + m[2] + ")"; }],
+    [/^Nota (.+)$/, function (m) { return "Note " + m[1]; }],
+    [/^✦ (\d+) sır$/, function (m) { return "✦ " + m[1] + " secrets"; }],
+    [/^Keşif İzleri: (\d+)$/, function (m) { return "Discovery Traces: " + m[1]; }],
 
     // Başta tek emoji olan ifadeler ("👫 İlk İtiş", "💎 Elmas Kapışması", "💡 {A}: ...")
     [/^([^\w\sÇĞİÖŞÜçğıöşü]+)\s+(.+)$/, function (m) {

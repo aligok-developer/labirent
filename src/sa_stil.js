@@ -662,6 +662,8 @@
         document.head.appendChild(st);
         var last = null;
         window.setInterval(function () {
+          var sg = $("screenGame"), os = $("ovSkin");
+          if ((!sg || sg.hidden) && (!os || os.hidden)) return;
           var c = hdLook().char, tall = c === "gercekci" || c === "blok" || c === "oyuncak";
           if (tall !== last) { document.body.classList.toggle("kl-stil-uzun", tall); last = tall; }
         }, 1200);

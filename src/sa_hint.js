@@ -189,6 +189,7 @@
       function hintTick() {
         var g = mazeGame, b = $("btnHint");
         if (!b) return;
+        if ($("screenGame") && $("screenGame").hidden && !b.classList.contains("kl-hint-nudge")) return;
         if (!hintActive(g)) { b.classList.remove("kl-hint-nudge"); return; }
         hintSyncBtn();
         if (g.complete || g.paused || !g.started) return;

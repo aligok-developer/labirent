@@ -111,6 +111,18 @@
             continue;
           }
           hdFloorTile(x, M[0], P, X, Y, cw, ch, rnd, cx, cy, lw);
+          if (k === "o") {
+            var wc0 = (wall(cx - 1, cy) ? 1 : 0) + (wall(cx + 1, cy) ? 1 : 0) + (wall(cx, cy - 1) ? 1 : 0) + (wall(cx, cy + 1) ? 1 : 0);
+            var cell0 = cells[cy * cols + cx];
+            var isClean = cell0 && cell0.className.indexOf("obj-") < 0 && !cell0.classList.contains("is-goal") && !cell0.classList.contains("is-start");
+            if (isClean && wc0 >= 3) {
+              hdDeadEndProp(x, M[0], P, X, Y, cw, ch, rnd, lw, (cx * 17 + cy * 31) % 4);
+            } else if (isClean && (cx + cy) % 2 === 0 && rnd() < .34) {
+              // Yurume patikasi eskitmesi & minik kose tasi
+              x.fillStyle = hdShade(P[0], -.06);
+              x.beginPath(); x.ellipse(X + cw * (.3 + rnd() * .4), Y + ch * (.32 + rnd() * .38), cw * .08, ch * .05, rnd() * 3, 0, 7); x.fill();
+            }
+          }
         }
         // ---------- 2) duvar dibi gölgesi (ortam kapanması) ----------
         for (cy = 0; cy < rows; cy += 1) for (cx = 0; cx < cols; cx += 1) {
@@ -414,11 +426,48 @@
         x.restore();
       }
       // ===================== DIŞ SAHNE DİORAMASI (Lumino City × Machinarium × Samorost × Creaks × The Room) =====================
+      function hdDeadEndProp(x, mat, P, X, Y, cw, ch, rnd, lw, idx) {
+        x.save();
+        var cx = X + cw * .5, cy = Y + ch * .52;
+        if (mat === "soil" || mat === "sand") {
+          // Mini orman mantari veya fosil kabugu
+          x.fillStyle = mat === "soil" ? "rgba(62,92,48,.52)" : "rgba(180,140,86,.35)";
+          x.beginPath(); x.ellipse(cx - cw * .14, cy + ch * .14, cw * .16, ch * .09, .2, 0, 7); x.fill();
+          x.fillStyle = mat === "soil" ? "#e68e5c" : "#dec492";
+          x.beginPath(); x.arc(cx - cw * .1, cy + ch * .06, cw * .075, Math.PI, 0); x.fill();
+          x.fillStyle = "#fff1c6"; x.beginPath(); x.arc(cx - cw * .12, cy + ch * .04, cw * .018, 0, 7); x.fill();
+        } else if (mat === "metal" || mat === "plank") {
+          // Kapak plakasi & pirinc bobin
+          x.fillStyle = "rgba(42,30,18,.38)"; x.strokeStyle = "rgba(218,178,112,.38)"; x.lineWidth = lw * .8;
+          x.fillRect(cx - cw * .22, cy - ch * .18, cw * .44, ch * .36);
+          x.strokeRect(cx - cw * .22, cy - ch * .18, cw * .44, ch * .36);
+          x.fillStyle = "#d49b3e"; x.beginPath(); x.arc(cx - cw * .15, cy - ch * .11, lw * 1.1, 0, 7); x.arc(cx + cw * .15, cy + ch * .11, lw * 1.1, 0, 7); x.fill();
+        } else if (mat === "crystal" || mat === "ice") {
+          // Kirik prizma demeti
+          x.fillStyle = "rgba(145,225,255,.45)"; x.strokeStyle = "rgba(255,255,255,.45)"; x.lineWidth = lw * .7;
+          x.beginPath(); x.moveTo(cx - cw * .1, cy + ch * .14); x.lineTo(cx, cy - ch * .14); x.lineTo(cx + cw * .12, cy + ch * .14); x.closePath(); x.fill(); x.stroke();
+        } else {
+          // Yitik kagit rulosu / fener kirintisi / tas oymasi
+          if (idx % 2 === 0) {
+            x.fillStyle = "#ead49c"; x.strokeStyle = "rgba(48,30,14,.55)"; x.lineWidth = lw * .7;
+            x.save(); x.translate(cx, cy); x.rotate(-.3);
+            x.fillRect(-cw * .16, -ch * .07, cw * .32, ch * .14); x.strokeRect(-cw * .16, -ch * .07, cw * .32, ch * .14);
+            x.restore();
+          } else {
+            x.strokeStyle = "rgba(230,185,92,.36)"; x.lineWidth = lw * .85;
+            x.beginPath(); x.arc(cx, cy, cw * .15, 0, 7); x.moveTo(cx - cw * .1, cy); x.lineTo(cx + cw * .1, cy); x.stroke();
+          }
+        }
+        x.restore();
+      }
       function hdStageFam(theme) {
+        if (theme === "sehir") return "sehir";
+        if (theme === "rock") return "rock";
+        if (theme === "ice" || theme === "glacier") return "ice";
+        if (theme === "portal" || theme === "factory" || theme === "mirror") return "portal";
         if (theme === "garden" || theme === "forest" || theme === "wind") return "botanic";
-        if (theme === "factory" || theme === "workshop" || theme === "clock" || theme === "mine" || theme === "sehir") return "clockwork";
-        if (theme === "crystal" || theme === "mirror" || theme === "portal" || theme === "chaos") return "crystal";
-        if (theme === "ice" || theme === "glacier" || theme === "station" || theme === "rock") return "ridge";
+        if (theme === "workshop" || theme === "clock" || theme === "mine" || theme === "station") return "clockwork";
+        if (theme === "crystal" || theme === "chaos") return "crystal";
         return "temple";
       }
       function hdStageGear(x, cx, cy, r, teeth, rot, fill, stroke, lw) {
@@ -491,11 +540,19 @@
                 }
               } catch (err) {}
               if (HDA.stageSparks) {
-                for (var s = 0; s < 9; s += 1) {
-                  var ag = s * Math.PI * 2 / 9 + Math.random() * .4;
-                  HDA.stageSparks.push({ x: pr.x, y: pr.y, vx: Math.cos(ag) * 42, vy: Math.sin(ag) * 42 - 14, t: 0, life: .65, c: pr.kind === "crystal" ? "#9eeeff" : "#ffd670" });
+                for (var s = 0; s < 12; s += 1) {
+                  var ag = s * Math.PI * 2 / 12 + Math.random() * .4;
+                  HDA.stageSparks.push({ x: pr.x, y: pr.y, vx: Math.cos(ag) * 46, vy: Math.sin(ag) * 46 - 14, t: 0, life: .75, c: pr.kind === "crystal" ? "#9eeeff" : "#ffd670" });
                 }
               }
+              try {
+                if (!store.curios || typeof store.curios !== "object") store.curios = {};
+                if (pr.id && !store.curios[pr.id]) {
+                  store.curios[pr.id] = 1;
+                  saveStore();
+                  if (typeof tone === "function") tone(784, .18, "sine", .035, .1);
+                }
+              } catch (err2) {}
               break;
             }
           }
@@ -591,6 +648,30 @@
               x.fillStyle = "#e6d2a4"; x.beginPath(); x.arc(cxS, H * .4, 9, 0, 7); x.fill();
               x.strokeStyle = "#982c1c"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cxS, H * .4); x.lineTo(cxS + 5, H * .4 - 5); x.stroke();
             }
+          } else if (fam === "sehir") {
+            // Gece Sehri: egik catilar + isikli tavanarasi pencereleri + baca dumani
+            x.fillStyle = colMid; x.strokeStyle = edgeCol;
+            x.fillRect(cxS - sw * .38, H * .36, sw * .76, H * .64); x.strokeRect(cxS - sw * .38, H * .36, sw * .76, H * .64);
+            x.beginPath(); x.moveTo(cxS - sw * .44, H * .36); x.lineTo(cxS, H * .22); x.lineTo(cxS + sw * .44, H * .36); x.closePath(); x.fill(); x.stroke();
+            x.fillStyle = "rgba(255,216,120,.65)";
+            [[-.18, .44], [.1, .44], [-.18, .6]].forEach(function (wp) { x.fillRect(cxS + sw * wp[0], H * wp[1], Math.max(8, sw * .16), 14); });
+          } else if (fam === "rock") {
+            // Kaya Sahnesi: amfi kuleleri & ses gostergeleri
+            var ampW = Math.min(46, sw * .44);
+            x.fillStyle = colFront; x.fillRect(cxS - ampW, H * .26, ampW * 2, H * .66); x.strokeRect(cxS - ampW, H * .26, ampW * 2, H * .66);
+            x.fillStyle = colMid; x.beginPath(); x.arc(cxS, H * .44, ampW * .62, 0, 7); x.fill(); x.stroke();
+            x.beginPath(); x.arc(cxS, H * .72, ampW * .5, 0, 7); x.fill(); x.stroke();
+          } else if (fam === "ice") {
+            // Buzul: sarkan buz sarkitlari + kutup isigi
+            x.fillStyle = "rgba(180,240,255,.22)"; x.strokeStyle = "rgba(220,250,255,.35)";
+            [[-.26, .28], [0, .4], [.26, .24]].forEach(function (ic) {
+              x.beginPath(); x.moveTo(cxS + sw * ic[0] - 9, 8); x.lineTo(cxS + sw * ic[0], H * ic[1]); x.lineTo(cxS + sw * ic[0] + 9, 8); x.closePath(); x.fill(); x.stroke();
+            });
+            x.strokeStyle = "rgba(120,230,220,.26)"; x.lineWidth = 4; x.beginPath(); x.arc(cxS, H * .56, sw * .4, Math.PI * 1.1, Math.PI * 1.9); x.stroke();
+          } else if (fam === "portal") {
+            // Portal / Ayna: ucan run dikilitasi & usturlap halkasi
+            x.fillStyle = colMid; x.fillRect(cxS - sw * .18, H * .24, sw * .36, H * .6); x.strokeRect(cxS - sw * .18, H * .24, sw * .36, H * .6);
+            x.strokeStyle = "rgba(180,145,255,.55)"; x.beginPath(); x.arc(cxS, H * .48, Math.min(28, sw * .3), 0, 7); x.stroke();
           } else if (fam === "crystal") {
             x.fillStyle = colMid; x.strokeStyle = "rgba(145,220,255,.34)";
             [[0, .74, .28], [-.25, .64, .18], [.25, .68, .2]].forEach(function (sp) {
@@ -603,10 +684,6 @@
             x.beginPath(); x.moveTo(cxS - sw * .16, H); x.quadraticCurveTo(cxS - sw * .05, H * .45, cxS - sw * .08, H * .18); x.lineTo(cxS + sw * .08, H * .18); x.quadraticCurveTo(cxS + sw * .05, H * .45, cxS + sw * .16, H); x.closePath(); x.fill(); x.stroke();
             for (var b = 0; b < 3; b += 1) { x.beginPath(); x.arc(cxS + (b - 1) * sw * .2, H * (.22 + (b % 2) * .06), Math.min(42, sw * .36), 0, 7); x.fill(); x.stroke(); }
             x.fillStyle = "#c87846"; x.beginPath(); x.ellipse(cxS + sd[2] * 14, H * .68, 12, 6, 0, Math.PI, 0); x.fill();
-          } else if (fam === "ridge") {
-            x.fillStyle = colMid;
-            x.beginPath(); x.moveTo(cxS - sw * .45, H); x.lineTo(cxS - sw * .1, H * .32); x.lineTo(cxS + sw * .15, H * .48); x.lineTo(cxS + sw * .45, H); x.closePath(); x.fill(); x.stroke();
-            x.strokeStyle = "rgba(218,176,102,.22)"; x.beginPath(); x.arc(cxS, H * .26, Math.min(26, sw * .28), 0, 7); x.stroke();
           } else {
             var cwS = Math.min(34, sw * .32);
             x.fillStyle = colMid; x.fillRect(cxS - cwS / 2, H * .22, cwS, H * .78); x.strokeRect(cxS - cwS / 2, H * .22, cwS, H * .78);
@@ -621,17 +698,17 @@
           x.fillStyle = "#b48238"; x.beginPath(); x.arc(rv[0], rv[1], 3.2, 0, 7); x.fill();
           x.strokeStyle = "#181008"; x.lineWidth = 1; x.stroke();
         });
-        var props = [];
+        var props = [], wnS = Number((mazeGame && ((mazeGame.adv && mazeGame.adv.level) || mazeGame.level)) ? Math.ceil(((mazeGame.adv && mazeGame.adv.level) || mazeGame.level) / 10) : 1) || 1;
         if (leftSpace >= 58) {
-          props.push({ x: Math.round(fx0 * .5), y: Math.round(H * .24), r: 16, kind: fam === "botanic" ? "flora" : "lantern", note: 523, pulse: 0 });
-          props.push({ x: Math.round(fx0 * .48), y: Math.round(H * .72), r: 15, kind: fam === "crystal" ? "crystal" : "gear", note: 392, pulse: 0 });
+          props.push({ id: "w" + wnS + "_1", x: Math.round(fx0 * .5), y: Math.round(H * .24), r: 16, kind: fam === "botanic" ? "flora" : "lantern", note: 523, pulse: 0 });
+          props.push({ id: "w" + wnS + "_2", x: Math.round(fx0 * .48), y: Math.round(H * .72), r: 15, kind: (fam === "crystal" || fam === "ice" || fam === "portal") ? "crystal" : "gear", note: 392, pulse: 0 });
         } else if (topSpace >= 42) {
-          props.push({ x: 34, y: Math.round(topSpace * .52), r: 13, kind: "lantern", note: 523, pulse: 0 });
+          props.push({ id: "w" + wnS + "_1", x: 34, y: Math.round(topSpace * .52), r: 13, kind: "lantern", note: 523, pulse: 0 });
         }
         if (rightSpace >= 58) {
-          props.push({ x: Math.round(fx1 + rightSpace * .52), y: Math.round(H * .28), r: 16, kind: fam === "clockwork" ? "gear" : fam === "crystal" ? "crystal" : "lantern", note: 659, pulse: 0 });
+          props.push({ id: "w" + wnS + "_3", x: Math.round(fx1 + rightSpace * .52), y: Math.round(H * .28), r: 16, kind: fam === "clockwork" || fam === "rock" ? "gear" : (fam === "crystal" || fam === "ice") ? "crystal" : "lantern", note: 659, pulse: 0 });
         } else if (botSpace >= 56 && topSpace >= 42) {
-          props.push({ x: W - 34, y: Math.round(topSpace * .52), r: 13, kind: fam === "clockwork" ? "gear" : "flora", note: 659, pulse: 0 });
+          props.push({ id: "w" + wnS + "_3", x: W - 34, y: Math.round(topSpace * .52), r: 13, kind: fam === "clockwork" ? "gear" : "flora", note: 659, pulse: 0 });
         }
         HDA.props = props;
         if (HDA.fxCanvas) { HDA.fxCanvas.width = Math.round(W * dpr); HDA.fxCanvas.height = Math.round(H * dpr); }

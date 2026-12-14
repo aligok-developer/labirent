@@ -204,8 +204,8 @@
       // --- çizim döngüsü ---
       function hdLoop(now) {
         HD.raf = window.requestAnimationFrame(hdLoop);
-        var b1 = $("ovSkin"), b2 = $("ovLook"), b3 = $("ovSayfa"), b4 = $("ovSahne"), b5 = $("ovSettings"), b6 = $("ovCollection"), b7 = $("ovHow"), b8 = $("ovPlayers"), b9 = $("ovBoard"), b10 = $("ovMini");
-        if ((b1 && !b1.hidden) || (b2 && !b2.hidden) || (b3 && !b3.hidden) || (b4 && !b4.hidden) || (b5 && !b5.hidden) || (b6 && !b6.hidden) || (b7 && !b7.hidden) || (b8 && !b8.hidden) || (b9 && !b9.hidden) || (b10 && !b10.hidden)) return;
+        var b1 = $("ovSkin"), b2 = $("ovLook"), b3 = $("ovSayfa"), b4 = $("ovSahne"), b5 = $("ovSettings"), b6 = $("ovCollection"), b7 = $("ovHow"), b8 = $("ovPlayers"), b9 = $("ovBoard"), b10 = $("ovMini"), b11 = $("ovAygit");
+        if ((b1 && !b1.hidden) || (b2 && !b2.hidden) || (b3 && !b3.hidden) || (b4 && !b4.hidden) || (b5 && !b5.hidden) || (b6 && !b6.hidden) || (b7 && !b7.hidden) || (b8 && !b8.hidden) || (b9 && !b9.hidden) || (b10 && !b10.hidden) || (b11 && !b11.hidden)) return;
         try { hdFrame(now); } catch (error) { if (window.console) console.warn("hd", error); }
       }
       function hdFrame(now) {
@@ -534,7 +534,8 @@
           ".maze-board-wrap>.kl-arena-stage,.maze-board-wrap>.kl-arena-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}" +
           "body:not(.kl-hd) .maze-board-wrap>.kl-arena-stage,body:not(.kl-hd) .maze-board-wrap>.kl-arena-fx{display:none}" +
           ".maze-board-area{position:relative;z-index:2}" +
-          "#mazeToast,#actionDial,.maze-dpad,.maze-touch-hint{position:relative;z-index:6}" +
+          "#actionDial,.maze-dpad,.maze-touch-hint{position:relative;z-index:6}" +
+          "#mazeToast{position:absolute;z-index:52}" +
           "body.kl-hd #mazeGrid.maze-grid{background:var(--kl-hd-bg,#3a3050)}" +
           "body.kl-hd #mazeGrid .maze-actor .maze-player-marker>svg{opacity:0}" +
           "body.kl-hd #mazeGrid .maze-actor .maze-actor-shadow{opacity:0}" +

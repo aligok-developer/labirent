@@ -1,6 +1,6 @@
 
       // ---------- Ekranlar ----------
-      var overlays = ["ovPause", "ovResult", "ovSettings", "ovHow", "ovCollection", "ovSkin", "ovLook", "ovContinue", "ovPlayers", "ovBoard", "ovMini", "ovSayfa", "ovSahne"];
+      var overlays = ["ovPause", "ovResult", "ovSettings", "ovHow", "ovCollection", "ovSkin", "ovLook", "ovContinue", "ovPlayers", "ovBoard", "ovMini", "ovSayfa", "ovSahne", "ovAygit"];
       var overlayReturn = null;
       var coopActive = false;
       var customActive = false, customStage = null;
@@ -126,10 +126,16 @@
           sec.appendChild(map);
           var head = document.createElement("header");
           head.className = "world-band-head";
-          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, locked) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small>';
+          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, locked) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small><button type="button" class="wb-seal-btn"></button>';
           head.querySelector(".wb-no").textContent = w.id + ". DÜNYA";
           head.querySelector("h3").textContent = TX(w.name);
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
+          var wSealBtn = head.querySelector(".wb-seal-btn");
+          var wSealOk = typeof aygitCozulduMu === "function" && aygitCozulduMu(w.id);
+          wSealBtn.classList.toggle("is-ok", wSealOk);
+          wSealBtn.textContent = wSealOk ? "🔓 Mühür" : "⚙ Mühür";
+          wSealBtn.setAttribute("aria-label", TX(w.name) + " Mühür Kutusu");
+          (function (wid) { wSealBtn.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wid); }); })(w.id);
           sec.appendChild(head);
           holder.appendChild(sec);
           sections.push({ map: map, w: w, last: w.id === WORLDS.length && !devam });
@@ -229,7 +235,7 @@
           var node = document.createElement("button");
           node.type = "button";
           var stars = Number(p.stars[l]) || 0;
-          node.className = "map-node" + (l === nextL ? " is-current" : "") + (stars ? " is-done" : "") + (ln === 10 ? " is-final" : "") + (stage.duo ? " is-duo" : "") + (pts[ln - 1].x > width * .62 ? " name-left" : "");
+          node.className = "map-node" + (l === nextL ? " is-current" : "") + (stars ? " is-done" : "") + (ln === 10 ? " is-final" : "") + (ln % 5 === 0 ? " is-seal" : "") + (stage.duo ? " is-duo" : "") + (pts[ln - 1].x > width * .62 ? " name-left" : "");
           node.style.left = pts[ln - 1].x.toFixed(1) + "px";
           node.style.top = pts[ln - 1].y.toFixed(1) + "px";
           node.innerHTML = '<span class="num"><i class="ico" aria-hidden="true">' + (coopMap ? (l === 100 ? "🏆" : COOP_WORLDS[world - 1].icon) : stageIcon(l)) + '</i><span class="sr-only">Bölüm </span><span>' + l + '</span></span><span class="name"></span><span class="stars" aria-hidden="true"><b>' + "★".repeat(stars) + "</b>" + "★".repeat(3 - stars) + '</span><span class="best"></span><span class="sr-only">· ' + stars + ' yıldız</span>';
@@ -676,6 +682,16 @@
         note.textContent = noteText;
         next.hidden = false;
         next.disabled = next.dataset.action === "coop-wait";
+        var resAyg = $("resAygit");
+        if (resAyg) {
+          var showRA = Boolean(success && g.kind !== "daily" && g.kind !== "endless" && g.kind !== "custom" && g.level % 5 === 0 && typeof aygitAc === "function" && !(g.online && g.online.role === "guest"));
+          resAyg.hidden = !showRA;
+          if (showRA) {
+            var rWn = Math.max(1, Math.min(20, Math.ceil(g.level / 10))), rOk = typeof aygitCozulduMu === "function" && aygitCozulduMu(rWn);
+            resAyg.textContent = rOk ? "🔓 Mühür Kutusu (Açık)" : "⚙ Mühür Kutusu (+3 💎)";
+            resAyg.dataset.wn = String(rWn);
+          }
+        }
         $("resRetry").hidden = !success || (g.kind !== "campaign" && g.kind !== "custom" && !(g.kind === "coop" && !(g.online && g.online.role === "guest")));
         $("resLevels").textContent = g.kind === "campaign" ? "Bölümler" : (g.kind === "coop" ? "Bölümler" : "Menü");
         if (success) { playVictory(); haptic([18, 40, 24]); } else { playFail(); haptic(60); }
@@ -929,6 +945,17 @@
       function syncSwapButton() {
         var btn = $("btnSwap");
         var g = mazeGame;
+        var ab2 = $("btnGameAygit");
+        if (ab2) {
+          var lvNow = Number((g && ((g.adv && g.adv.level) || g.level)) || 0);
+          var showAyg = Boolean(g && !g.race && g.kind !== "mini" && g.kind !== "daily" && g.kind !== "endless" && g.kind !== "custom" && lvNow > 0 && lvNow % 5 === 0 && typeof aygitAc === "function");
+          ab2.hidden = !showAyg;
+          if (showAyg) {
+            var wnA = Math.max(1, Math.min(20, Math.ceil(lvNow / 10)));
+            ab2.classList.toggle("is-done", typeof aygitCozulduMu === "function" && aygitCozulduMu(wnA));
+            ab2.dataset.wn = String(wnA);
+          }
+        }
         btn.hidden = !(g && g.duo) || Boolean(g && g.online);
         if (!g || !g.duo || g.online) return;
         var type = g.heroes[g.activeHero || 0].type;
@@ -1027,17 +1054,36 @@
           var empty = document.createElement("p");
           empty.textContent = "Henüz elektro gitar bulmadın. Her bölümde bir tane saklı!";
           list.appendChild(empty);
-          return;
+        } else {
+          for (var i = 1; i <= store.collect.guitar; i += 1) {
+            (function (n) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.textContent = "🎸 #" + n;
+              b.setAttribute("aria-label", "Solo " + n + " çal");
+              b.addEventListener("click", function () { getAudio(); playGuitarSolo(n); });
+              list.appendChild(b);
+            })(i);
+          }
         }
-        for (var i = 1; i <= store.collect.guitar; i += 1) {
-          (function (n) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.textContent = "🎸 #" + n;
-            b.setAttribute("aria-label", "Solo " + n + " çal");
-            b.addEventListener("click", function () { getAudio(); playGuitarSolo(n); });
-            list.appendChild(b);
-          })(i);
+        var aygList = $("aygitList");
+        if (aygList) {
+          aygList.replaceChildren();
+          var aygCoz = typeof aygitSayi === "function" ? aygitSayi() : 0;
+          var curioC = store.curios ? Object.keys(store.curios).length : 0;
+          if ($("aygitSayac")) $("aygitSayac").textContent = aygCoz + "/20";
+          if ($("curioSayac")) $("curioSayac").textContent = "✦ " + curioC + " sır";
+          for (var wi = 1; wi <= 20; wi += 1) {
+            (function (wNo) {
+              var ab = document.createElement("button"); ab.type = "button";
+              var okW = typeof aygitCozulduMu === "function" && aygitCozulduMu(wNo);
+              if (okW) ab.className = "is-ok";
+              ab.textContent = (okW ? "🔓 " : "⚙ ") + wNo + ". Dünya";
+              ab.setAttribute("aria-label", wNo + ". Dünya Mühür Kutusu");
+              ab.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wNo); });
+              aygList.appendChild(ab);
+            })(wi);
+          }
         }
       }
 
@@ -1330,6 +1376,8 @@
       $("btnRestart").addEventListener("click", restartCurrent);
       $("btnDaily").addEventListener("click", startDaily);
       $("btnSwap").addEventListener("click", function () { swapHero(); mazeGrid.focus({ preventScroll: true }); });
+      if ($("btnGameAygit")) $("btnGameAygit").addEventListener("click", function () { var wn = Number($("btnGameAygit").dataset.wn) || 1; if (typeof aygitAc === "function") aygitAc(wn); });
+      if ($("resAygit")) $("resAygit").addEventListener("click", function () { var wn = Number($("resAygit").dataset.wn) || 1; if (typeof aygitAc === "function") aygitAc(wn, function () { var b = $("resAygit"), ok = typeof aygitCozulduMu === "function" && aygitCozulduMu(wn); if (b && ok) b.textContent = "🔓 Mühür Kutusu (Açık)"; }); });
       $("btnCollection").addEventListener("click", function () { renderCollection(); openOverlay("ovCollection"); });
       $("colClose").addEventListener("click", function () { closeOverlay("ovCollection"); });
       Array.prototype.forEach.call(document.querySelectorAll(".skin-card"), function (card) {
@@ -1426,6 +1474,8 @@
         store.sayfaOnGor = {};
         store.sayfaAcilisGor = false;
         store.mini = {};
+        store.aygit = {};
+        store.curios = {};
         store.season = "s1";
         store.collect = { guitar: 0, dye: 0, cats: 0, findik: 0, pamuk: 0, dog: 0 };
         store.stats = { steps: 0, seconds: 0, wins: 0, fails: 0, hints: 0, pets: 0 };

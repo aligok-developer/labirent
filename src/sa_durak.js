@@ -326,8 +326,10 @@
         }
         if (k === "e" && !e.repeat && !screenGame.hidden && !anyOverlayOpen() && mazeGame && durakYakin(mazeGame) >= 0) { e.preventDefault(); e.stopImmediatePropagation(); durakAc(); }
       }, true);
-      // Kahraman değişince (⇄) ve sis açılınca da durum güncel kalsın
-      window.setInterval(function () { if (mazeGame && mazeGame.station && !screenGame.hidden) { durakCiz(); durakGuncelle(); } }, 300);
+      // Kahraman değişince (⇄) ve sis açılınca da durum güncel kalsın (mini duraklar kapalıyken boş timer çalıştırma)
+      if (typeof MINI_AKTIF !== "undefined" && MINI_AKTIF) {
+        window.setInterval(function () { if (mazeGame && mazeGame.station && !screenGame.hidden) { durakCiz(); durakGuncelle(); } }, 300);
+      }
 
       // ===================================================================
       // Online durak: davet ağ üzerinden (px: dv davet, dk kabul, dr ret, dq vazgeç).

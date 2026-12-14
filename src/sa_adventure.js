@@ -895,6 +895,16 @@
           try { for (var fx = 0; fx < 6; fx += 1) window.setTimeout(function () { if (mazeGame === g) spawnMazeBurst(g.goal ? g.goal.x : 7, g.goal ? g.goal.y : 7, "spark", 18); }, fx * 220); } catch (e) {}
         }
         next.hidden = false; next.disabled = false;
+        var aygBtnA = $("resAygit");
+        if (aygBtnA) {
+          var showAygA = Boolean(success && lv % 5 === 0 && typeof aygitAc === "function" && !(g.online && g.online.role === "guest"));
+          aygBtnA.hidden = !showAygA;
+          if (showAygA) {
+            var wnA = Math.ceil(lv / 10), solvedA = typeof aygitCozulduMu === "function" && aygitCozulduMu(wnA);
+            aygBtnA.textContent = solvedA ? "🔓 Mühür Kutusu (Açık)" : "⚙ Mühür Kutusu (+3 💎)";
+            aygBtnA.dataset.wn = String(wnA);
+          }
+        }
         $("resRetry").hidden = !success;
         $("resLevels").textContent = "Macera";
         if (success) { playVictory(); haptic([18, 40, 24]); } else { playFail(); haptic(60); }
@@ -1018,10 +1028,16 @@
           sec.appendChild(map);
           var head = document.createElement("header");
           head.className = "world-band-head";
-          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, false) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small>';
+          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, false) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small><button type="button" class="wb-seal-btn"></button>';
           head.querySelector(".wb-no").textContent = (wi === 0 ? "MACERA · " : "") + w.id + ". DÜNYA";
           head.querySelector("h3").textContent = w.name;
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
+          var sb = head.querySelector(".wb-seal-btn");
+          var sOk = typeof aygitCozulduMu === "function" && aygitCozulduMu(w.id);
+          sb.classList.toggle("is-ok", sOk);
+          sb.textContent = sOk ? "🔓 Mühür" : "⚙ Mühür";
+          sb.setAttribute("aria-label", w.name + " Mühür Kutusu");
+          (function (wid) { sb.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wid); }); })(w.id);
           sec.appendChild(head);
           holder.appendChild(sec);
           sections.push({ map: map, w: w, last: wi === built.length - 1 });
@@ -1074,10 +1090,16 @@
           sec.appendChild(map);
           var head = document.createElement("header");
           head.className = "world-band-head";
-          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, false) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small>';
+          head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, false) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small><button type="button" class="wb-seal-btn"></button>';
           head.querySelector(".wb-no").textContent = w.id + ". DÜNYA";
           head.querySelector("h3").textContent = w.name;
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
+          var sb2 = head.querySelector(".wb-seal-btn");
+          var sOk2 = typeof aygitCozulduMu === "function" && aygitCozulduMu(w.id);
+          sb2.classList.toggle("is-ok", sOk2);
+          sb2.textContent = sOk2 ? "🔓 Mühür" : "⚙ Mühür";
+          sb2.setAttribute("aria-label", w.name + " Mühür Kutusu");
+          (function (wid) { sb2.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wid); }); })(w.id);
           sec.appendChild(head);
           holder.appendChild(sec);
           sections.push({ map: map, w: w, last: wi === built.length - 1 });

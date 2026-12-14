@@ -64,6 +64,8 @@
             return { steps: n(st.steps), seconds: n(st.seconds), wins: n(st.wins), fails: n(st.fails), hints: n(st.hints), pets: n(st.pets) };
           })(data.stats),
           progress: {},
+          aygit: data.aygit && typeof data.aygit === "object" ? data.aygit : {},
+          curios: data.curios && typeof data.curios === "object" ? data.curios : {},
           coop: (function (c) {
             c = c && typeof c === "object" ? c : {};
             return { unlocked: Math.max(1, Math.min(100, Number(c.unlocked) || 1)), stars: c.stars && typeof c.stars === "object" ? c.stars : {} };

@@ -164,6 +164,7 @@
     .map-node.is-current .num { border-color:#f6e2ab; background:linear-gradient(180deg,#ebc063,#c48824); box-shadow:0 5px 0 #6b430b,0 0 0 5px rgba(212,162,78,.18),0 12px 24px rgba(0,0,0,.45); color:#241502; animation:gift-pulse 1.6s ease-in-out infinite; }
     .map-node.is-final .num { border-color:#d4a24e; }
     .map-node.is-final:not(.is-done):not([disabled]) .num { background:linear-gradient(180deg,#643342,#391b26); }
+    .map-node.is-seal:not([disabled]) .num { box-shadow:0 5px 0 #110b06,0 0 0 3px rgba(212,162,78,.36),0 10px 20px rgba(0,0,0,.48); }
     .map-node[disabled] { cursor:not-allowed; }
     .map-node[disabled] .num { border-color:#4b3d2d; background:linear-gradient(180deg,#2a2118,#19130e); color:transparent; filter:saturate(.5); }
     .map-node[disabled] .num::after { position:absolute; content:""; width:20px; height:20px; background:#f3ecdc; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat; }
@@ -176,8 +177,8 @@
     @media (max-width:560px) { .map-node { width:104px; } .map-node .num { width:60px; height:60px; font-size:21px; } }
     @media (prefers-reduced-motion: reduce) { .map-road-done,.map-hero,.map-node.is-current .num { animation:none !important; } }
 
-    /* İlk karşılaşma bildirimi: üst HUD'ın hemen altında süzülür */
-    .maze-toast { position:absolute; top:148px; left:0; right:0; z-index:40; width:min(520px,94%); margin:0 auto; pointer-events:none; display:flex; align-items:center; gap:12px; border:1px solid rgba(234,179,72,.45); border-radius:14px; padding:10px 14px; background:linear-gradient(175deg,#261c14,#15100c); box-shadow:0 12px 30px rgba(0,0,0,.55); animation:toast-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
+    /* İlk karşılaşma bildirimi: tahtayı ve alt pankartı kapatmadan üst kenarda süzülür */
+    .maze-toast { position:absolute; top:56px; left:0; right:0; z-index:52; width:min(520px,94%); margin:0 auto; pointer-events:none; display:flex; align-items:center; gap:12px; border:1px solid rgba(234,179,72,.45); border-radius:14px; padding:10px 14px; background:linear-gradient(175deg,#261c14,#15100c); box-shadow:0 12px 30px rgba(0,0,0,.55); animation:toast-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
     .maze-toast.is-leaving { animation:toast-out .3s ease-in both; }
     .maze-toast b { display:block; color:var(--el-gold); font:900 14px/1.2 system-ui,sans-serif; }
     .maze-toast small { display:block; margin-top:2px; color:#dfe3ff; font:600 12.5px/1.35 system-ui,sans-serif; }
@@ -226,6 +227,12 @@
     .solo-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:6px; max-height:180px; overflow:auto; }
     .solo-list button { min-height:38px; border:1px solid rgba(212,162,78,.36); border-radius:10px; background:linear-gradient(180deg,#2b2016,#1a130d); color:#e6c072; font:800 12px/1 system-ui,sans-serif; }
     .solo-list p { grid-column:1 / -1; margin:0; color:var(--el-muted); font:600 13px/1.4 system-ui,sans-serif; }
+    .aygit-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:7px; margin:6px 0 10px; }
+    .aygit-list button { min-height:46px; padding:6px 6px; border:1px solid rgba(212,162,78,.32); border-radius:11px; background:linear-gradient(180deg,#2a1f15,#18110b); color:#f3e5c2; font:700 11.5px/1.2 system-ui,sans-serif; display:grid; gap:2px; place-items:center; cursor:pointer; }
+    .aygit-list button.is-ok { border-color:#74d680; background:linear-gradient(180deg,#254229,#17291a); color:#d8ffdf; }
+    .ayg-hud-btn { border-color:rgba(218,178,112,.5) !important; color:#f4dc9c !important; }
+    .ayg-hud-btn.is-done { border-color:#74d680 !important; color:#b8f7c4 !important; }
+    .ayg-res-btn { width:100%; border-color:rgba(218,178,112,.55); background:linear-gradient(180deg,#3a291a,#23170e); color:#ffe08a; font-weight:800; }
 
     /* ===== Ekrana oranlı oyun yerleşimi ===== */
     #screenGame { height:100vh; height:100dvh; min-height:0; overflow:hidden; padding:clamp(6px,1.4vw,14px); }
@@ -423,9 +430,9 @@
     .world-chips { position:sticky; top:0; z-index:20; padding:8px 2px; background:linear-gradient(#120d0a 70%,rgba(18,13,10,0)); }
     .level-grid.world-stack { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:18px; width:100%; }
     .world-band { position:relative; border-radius:24px; padding:12px 10px 6px; scroll-margin-top:86px; border:1px solid rgba(255,255,255,.08); box-shadow:inset 0 0 60px rgba(0,0,0,.25); }
-    .world-band-head { display:flex; align-items:center; gap:10px; padding:4px 8px 6px; }
-    .world-band-head .wb-ico { font-size:26px; }
-    .world-band-head h3 { margin:0; flex:1; font:900 clamp(17px,2.6vw,22px) system-ui,sans-serif; text-shadow:0 2px 0 rgba(0,0,0,.35); }
+    .world-band-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:4px 8px 6px; }
+    .world-band-head .wb-ico { font-size:24px; }
+    .world-band-head h3 { margin:0; flex:1 1 130px; min-width:0; font:900 clamp(15px,2.3vw,22px)/1.15 system-ui,sans-serif; text-shadow:0 2px 0 rgba(0,0,0,.35); }
     .world-band-head small { font:800 13px system-ui,sans-serif; color:#ffe08a; }
     .wb1,.wb2,.wb3,.wb4,.wb5,.wb6,.wb7,.wb8,.wb9,.wb10 { background:linear-gradient(180deg,#1c1510,#130e0b); }
     .world-chip.w1,.world-chip.w2,.world-chip.w3,.world-chip.w4,.world-chip.w5,.world-chip.w6,.world-chip.w7,.world-chip.w8,.world-chip.w9,.world-chip.w10 { border-color:rgba(226,212,178,.18); }
