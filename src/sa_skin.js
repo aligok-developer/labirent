@@ -56,7 +56,10 @@
         var grid = gen ? gen[v].slice() : (skinSaved[ch] && skinDecode(skinSaved[ch][v]));
         el.innerHTML = grid ? skinGridSvg(grid) + skinBlink(ch, v, grid) : skinOriginal[ch + v];
       }
-      function applyAllSkins() { SKIN_CHARS.forEach(function (ch) { SKIN_VIEWS.forEach(function (v) { applySkin(ch, v); }); }); }
+      function applyAllSkins() {
+        SKIN_CHARS.forEach(function (ch) { SKIN_VIEWS.forEach(function (v) { applySkin(ch, v); }); });
+        try { if (typeof STIL_PX === "object") STIL_PX = {}; if (typeof STIL_CACHE === "object") STIL_CACHE = {}; } catch (e) {}
+      }
       applyAllSkins();
 
       // Orijinal çizimi 26×36 piksel ızgaraya çevirir (her hücre 2×2 nokta, çoğunluk rengi)
@@ -664,8 +667,15 @@
         });
         try { window.localStorage.setItem(SKIN_KEY, JSON.stringify(out)); window.localStorage.setItem(SKIN_R_KEY, JSON.stringify(skinRecipes)); window.localStorage.setItem(SKIN_G_KEY, JSON.stringify(skinGenViews)); } catch (error) {}
         try { saveStore(); } catch (error) {}
+        window._KL_LOOK_REV = (window._KL_LOOK_REV || 0) + 1;
         applyAllSkins();
-        try { if (typeof STIL_CACHE === "object") STIL_CACHE = {}; if (typeof stilSemboller === "function") stilSemboller(); } catch (error) {}
+        try {
+          if (typeof STIL_CACHE === "object") STIL_CACHE = {};
+          if (typeof STIL_PX === "object") STIL_PX = {};
+          if (typeof HD === "object" && HD && HD.bufs) HD.bufs = {};
+          if (typeof stilSemboller === "function") stilSemboller();
+          if (typeof sayfaInvalidateLook === "function") sayfaInvalidateLook();
+        } catch (error) {}
         closeOverlay("ovSkin");
         playHug();
         haptic([20, 30, 20]);

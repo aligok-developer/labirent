@@ -123,10 +123,10 @@
         var base = hdLook().heroes[type], src = null, key = "";
         try {
           var rc = typeof skinRecipes !== "undefined" && skinRecipes[type];
-          var gv = typeof skinGenViews !== "undefined" && skinGenViews[type];
+          var gv = typeof skinGenViews !== "undefined" && skinGenViews[type] && skinGenViews[type].front;
           var saved = typeof skinSaved !== "undefined" && skinSaved[type] && skinSaved[type].front;
           if (rc && (gv || !saved)) { key = "r" + JSON.stringify(rc); src = "r"; }
-          else if (saved) { key = "g" + saved; src = "g"; }
+          else if (saved) { key = "g" + JSON.stringify(saved); src = "g"; }
         } catch (e) { src = null; }
         if (!src) return base;
         var c = STIL_CACHE[type];
@@ -363,7 +363,10 @@
         var c = STIL_PX[key];
         if (!c || c.h !== html) {
           var img = new Image(); c = STIL_PX[key] = { h: html, img: img, ok: false };
-          img.onload = function () { c.ok = true; };
+          img.onload = function () {
+            c.ok = true;
+            try { window._KL_PX_REV = (window._KL_PX_REV || 0) + 1; if (typeof sayfaInvalidateKitap === "function") sayfaInvalidateKitap(); } catch (e) {}
+          };
           img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 52 72" width="104" height="144" shape-rendering="crispEdges">' + html + "</svg>");
         }
         return c;

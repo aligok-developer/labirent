@@ -601,11 +601,15 @@
               if (idx >= 0) r.skin = Math.min(GEN_SKINS.length - 1, idx);
             }
             window.localStorage.setItem(SKIN_R_KEY, JSON.stringify(skinRecipes));
-            if (typeof STIL_CACHE === "object") STIL_CACHE = {};
             if (typeof skinGenCache === "object") delete skinGenCache[hdWho];
             if (typeof applyAllSkins === "function") applyAllSkins();
-            if (typeof stilSemboller === "function") stilSemboller();
           }
+          window._KL_LOOK_REV = (window._KL_LOOK_REV || 0) + 1;
+          if (typeof STIL_CACHE === "object") STIL_CACHE = {};
+          if (typeof STIL_PX === "object") STIL_PX = {};
+          if (typeof HD === "object" && HD && HD.bufs) HD.bufs = {};
+          if (typeof stilSemboller === "function") stilSemboller();
+          if (typeof sayfaInvalidateLook === "function") sayfaInvalidateLook();
         } catch (e) {}
       }
       function hdChips(id, list, get, set) {
@@ -613,7 +617,16 @@
         list.forEach(function (it) {
           var b = document.createElement("button"); b.type = "button";
           b.className = "lk-chip" + (get() === it[0] ? " on" : ""); b.textContent = it[1]; b.setAttribute("aria-pressed", String(get() === it[0]));
-          b.addEventListener("click", function () { set(it[0]); saveStore(); hdRenderPanel(); try { if (typeof stilSemboller === "function") stilSemboller(); } catch (e) {} });
+          b.addEventListener("click", function () {
+            set(it[0]); saveStore(); hdRenderPanel();
+            try {
+              window._KL_LOOK_REV = (window._KL_LOOK_REV || 0) + 1;
+              if (typeof STIL_CACHE === "object") STIL_CACHE = {};
+              if (typeof HD === "object" && HD && HD.bufs) HD.bufs = {};
+              if (typeof stilSemboller === "function") stilSemboller();
+              if (typeof sayfaInvalidateLook === "function") sayfaInvalidateLook();
+            } catch (e) {}
+          });
           el.appendChild(b);
         });
       }
@@ -631,7 +644,7 @@
       function hdRenderPanel() {
         var l = hdLook(), eff = typeof hdHeroLook === "function" ? hdHeroLook(hdWho) : l.heroes[hdWho];
         var customPx = false;
-        try { customPx = Boolean(typeof skinSaved !== "undefined" && skinSaved[hdWho] && skinSaved[hdWho].front && !(typeof skinGenViews !== "undefined" && skinGenViews[hdWho])); } catch (e) {}
+        try { customPx = Boolean(typeof skinSaved !== "undefined" && skinSaved[hdWho] && skinSaved[hdWho].front && !(typeof skinGenViews !== "undefined" && skinGenViews[hdWho] && skinGenViews[hdWho].front)); } catch (e) {}
         hdChips("lkMode", [["klasik", "Piksel Modu"], ["hd", "HD Görünüm"]], function () { return l.mode; }, function (v) { l.mode = v; });
         hdChips("lkAnim", [["canli", "Canlı"], ["sade", "Sade"]], function () { return l.anim; }, function (v) { l.anim = v; });
         hdChips("lkArena", [["diorama", "Taş Diorama"], ["pastel", "Pastel Defter"], ["gece", "Gece Feneri"]], function () { return l.arena; }, function (v) { l.arena = v; });
