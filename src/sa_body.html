@@ -4,7 +4,47 @@
   </defs></svg>
 
   <section id="screenTitle" class="screen" role="main" aria-labelledby="gameLogo">
-    <div class="title-bg" aria-hidden="true"></div>
+    <div class="title-bg" aria-hidden="true">
+      <svg class="title-diorama" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="tdGlow" cx="50%" cy="38%" r="48%"><stop offset="0%" stop-color="#f2c464" stop-opacity=".22"/><stop offset="55%" stop-color="#c47a32" stop-opacity=".06"/><stop offset="100%" stop-color="#0b0806" stop-opacity="0"/></radialGradient>
+          <radialGradient id="tdLamp" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff0b8" stop-opacity=".78"/><stop offset="45%" stop-color="#f4b84a" stop-opacity=".24"/><stop offset="100%" stop-color="#f4b84a" stop-opacity="0"/></radialGradient>
+          <filter id="tdShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#040200" flood-opacity=".68"/></filter>
+        </defs>
+        <rect width="1200" height="800" fill="url(#tdGlow)"/>
+        <g opacity=".22" stroke="#d4a24e" stroke-width="1" fill="none">
+          <circle cx="600" cy="330" r="245" stroke-dasharray="6 9"/><circle cx="600" cy="330" r="320" stroke-dasharray="2 10"/>
+          <path d="M120 0L430 800H210L0 260ZM1080 0L770 800H990L1200 260Z" fill="#ffd98a" fill-opacity=".09" stroke="none"/>
+        </g>
+        <path d="M0 800V560L95 510L170 552L270 468L360 540L475 505L595 548L725 485L840 538L955 462L1070 526L1200 486V800Z" fill="#211710" stroke="rgba(235,204,142,.15)" stroke-width="1.5" filter="url(#tdShadow)"/>
+        <path d="M0 800V635C140 595 260 660 400 622C540 584 680 658 840 612C980 572 1100 632 1200 610V800Z" fill="#17100b" stroke="rgba(235,204,142,.12)" stroke-width="1.5" filter="url(#tdShadow)"/>
+        <path d="M0 800V705C220 676 410 732 620 698C820 666 1010 718 1200 688V800Z" fill="#100b07" stroke="rgba(218,176,102,.18)" stroke-width="1.4"/>
+        <g class="td-pipe" opacity=".68">
+          <path d="M92 0V490C92 528 122 548 164 548H215" fill="none" stroke="#4d341f" stroke-width="12" stroke-linecap="round"/>
+          <path d="M90 0V490C90 526 120 546 164 546H215" fill="none" stroke="#9e6d36" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+          <circle cx="92" cy="195" r="22" fill="#24180f" stroke="#a87638" stroke-width="3"/><circle cx="92" cy="195" r="15" fill="#d9c698"/><path d="M92 195L101 187" stroke="#8a2718" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g class="td-lantern" transform="translate(215 548)">
+          <circle cx="0" cy="48" r="88" fill="url(#tdLamp)"/>
+          <line x1="0" y1="0" x2="0" y2="30" stroke="#785430" stroke-width="2.6"/>
+          <path d="M-14 30H14L11 58H-11Z" fill="#ffd96e" stroke="#24160a" stroke-width="2"/>
+          <rect x="-17" y="26" width="34" height="6" rx="2" fill="#4d331d" stroke="#180f08" stroke-width="1.5"/>
+          <rect x="-14" y="56" width="28" height="5" rx="2" fill="#4d331d" stroke="#180f08" stroke-width="1.5"/>
+        </g>
+        <g class="td-gear" transform="translate(1070 462)" opacity=".65">
+          <g fill="#5b3e22" stroke="#181008" stroke-width="2">
+            <circle r="44"/><rect x="-7" y="-56" width="14" height="112" rx="2"/><rect x="-56" y="-7" width="112" height="14" rx="2"/>
+            <rect x="-7" y="-56" width="14" height="112" rx="2" transform="rotate(45)"/><rect x="-7" y="-56" width="14" height="112" rx="2" transform="rotate(-45)"/>
+            <circle r="24" fill="#17100b"/><circle r="9" fill="#c8923e"/>
+          </g>
+        </g>
+        <g class="td-flora" transform="translate(1030 618)" opacity=".75">
+          <path d="M0 80Q-14 35 6 0" fill="none" stroke="#3c6642" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="6" cy="-4" rx="24" ry="13" fill="#b86b42" stroke="#201208" stroke-width="2"/>
+          <circle cx="-4" cy="-7" r="3" fill="#fff0c8"/><circle cx="11" cy="-6" r="2.4" fill="#fff0c8"/>
+        </g>
+      </svg>
+    </div>
     <header class="title-top">
       <span id="titleWallet" class="title-wallet" aria-label="Elmas cüzdanı"><svg class="ui-ic is-gem" aria-hidden="true"><use href="#ui-gem"></use></svg><span id="titleWalletCount">0</span></span>
       <span class="title-top-gap"></span>

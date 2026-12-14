@@ -52,6 +52,7 @@
         return { cells: cells, cols: cols, rows: rows, x0: c0.offsetLeft, y0: c0.offsetTop, sx: stepX, sy: stepY };
       }
       function hdArena(now) {
+        try { hdStageFx(now); } catch (e) {}
         // L15: zemin en çok 90 ms'de bir yenilenir; ara karelerde tahta ölçümü (bütün hücrelerde offsetTop, düzen okuması) yapılmaz
         if (HDA.canvas && HDA.canvas.parentNode === mazeGrid && mazeGrid.firstChild === HDA.canvas && now - HDA.t < 90) return;
         var G = hdArenaGeom();
@@ -64,12 +65,15 @@
         var tm = /(?:^|\s)theme-([a-z]+)/.exec(mazeGrid.className), theme = tm ? tm[1] : "garden";
         var dpr = Math.min(2, window.devicePixelRatio || 1); // 2 üstü görünür fark yaratmıyor, telefonda kareyi 2–3 kat yavaşlatıyordu
         var kinds = Array.prototype.map.call(cells, function (e) { var c = e.classList; return c.contains("is-fogged") ? "f" : c.contains("is-wall") ? "w" : c.contains("obj-water") ? "a" : c.contains("obj-ice") ? "i" : "o"; }).join("");
+        var AST0 = (store.look && store.look.arena) || "diorama";
+        var P0 = HD_PAL[theme] || HD_PAL.garden;
+        try { hdStageEnsure(theme, P0, AST0, dpr); } catch (e) {}
         var sig = [theme, cw, ch, cols, rows, dpr, G.x0, G.y0, (store.look && store.look.arena) || ""].join(":") + "|" + kinds;
         if (sig === HDA.sig) return;
         HDA.sig = sig;
-        var P = HD_PAL[theme] || HD_PAL.garden, M = HD_MAT[theme] || HD_MAT.garden;
+        var P = P0, M = HD_MAT[theme] || HD_MAT.garden;
         // stil: diorama (malzemeli 3/4) · pastel (kâğıt, kalın çizgi, düz) · gece (diorama + karanlık, ışıklar parlar)
-        var AST = (store.look && store.look.arena) || "diorama";
+        var AST = AST0;
         if (AST === "pastel") {
           P = [hdMix(P[0], "#fffaf0", .72), hdMix(P[1], "#fffaf0", .72), hdMix(P[2], "#ffffff", .3), hdMix(P[3], "#ffffff", .3), hdMix(P[4], "#ffffff", .15), P[5], hdMix(P[6], "#fffaf0", .5)];
           M = ["paper", "plain"];
@@ -96,7 +100,16 @@
           if (k === "w") continue;
           var X = cx * cw, Y = cy * ch;
           sd(cx, cy, 1);
-          if (k === "f") { x.fillStyle = hdShade(P[0], -.55); x.fillRect(X, Y, cw, ch); continue; }
+          if (k === "f") {
+            x.fillStyle = hdShade(P[0], -.62); x.fillRect(X, Y, cw + .5, ch + .5);
+            x.strokeStyle = "rgba(0,0,0,.38)"; x.lineWidth = lw * .8; x.strokeRect(X + lw * .4, Y + lw * .4, cw - lw * .8, ch - lw * .8);
+            x.strokeStyle = "rgba(226,212,178,.06)"; x.lineWidth = lw * .65;
+            x.beginPath(); x.moveTo(X + cw * .18, Y + ch * .82); x.lineTo(X + cw * .82, Y + ch * .18);
+            if ((cx + cy) % 2 === 0) { x.moveTo(X + cw * .22, Y + ch * .22); x.lineTo(X + cw * .52, Y + ch * .52); }
+            x.stroke();
+            if ((cx * 3 + cy * 5) % 4 === 0) { x.fillStyle = "rgba(218,176,102,.12)"; hdSpark(x, X + cw * .5, Y + ch * .5, cw * .08); }
+            continue;
+          }
           hdFloorTile(x, M[0], P, X, Y, cw, ch, rnd, cx, cy, lw);
         }
         // ---------- 2) duvar dibi gölgesi (ortam kapanması) ----------
@@ -382,4 +395,238 @@
           x.fillStyle = "rgba(0,0,0,.35)"; for (i = 0; i < 6; i += 1) for (var j = 0; j < 2; j += 1) { x.beginPath(); x.arc(X + cw * (.1 + i * .16), Y + h * (.3 + j * .4), cw * .025, 0, 7); x.fill(); }
         }
         x.restore();
+      }
+      // ===================== DIŞ SAHNE DİORAMASI (Lumino City × Machinarium × Samorost × Creaks × The Room) =====================
+      function hdStageFam(theme) {
+        if (theme === "garden" || theme === "forest" || theme === "wind") return "botanic";
+        if (theme === "factory" || theme === "workshop" || theme === "clock" || theme === "mine" || theme === "sehir") return "clockwork";
+        if (theme === "crystal" || theme === "mirror" || theme === "portal" || theme === "chaos") return "crystal";
+        if (theme === "ice" || theme === "glacier" || theme === "station" || theme === "rock") return "ridge";
+        return "temple";
+      }
+      function hdStageGear(x, cx, cy, r, teeth, rot, fill, stroke, lw) {
+        x.save(); x.translate(cx, cy); x.rotate(rot);
+        x.fillStyle = fill; x.strokeStyle = stroke; x.lineWidth = lw;
+        x.beginPath();
+        for (var i = 0; i < teeth * 2; i += 1) {
+          var a0 = i * Math.PI / teeth, a1 = (i + .62) * Math.PI / teeth, rr = i % 2 ? r * .82 : r;
+          if (i) x.lineTo(Math.cos(a0) * rr, Math.sin(a0) * rr); else x.moveTo(Math.cos(a0) * rr, Math.sin(a0) * rr);
+          x.lineTo(Math.cos(a1) * rr, Math.sin(a1) * rr);
+        }
+        x.closePath(); x.fill(); x.stroke();
+        x.beginPath(); x.arc(0, 0, r * .46, 0, 7); x.stroke();
+        x.fillStyle = stroke; x.beginPath(); x.arc(0, 0, r * .16, 0, 7); x.fill();
+        x.restore();
+      }
+      function hdStageDrawProp(x, pr, pulse, t) {
+        var cx = pr.x, cy = pr.y, r = pr.r, wob = pulse > 0 ? Math.sin(t * 28) * pulse * .16 : 0;
+        x.save(); x.translate(cx, cy); x.rotate(wob);
+        if (pulse > 0) {
+          x.strokeStyle = "rgba(255,222,135," + (pulse * .7) + ")"; x.lineWidth = 2;
+          x.beginPath(); x.arc(0, 0, r * (1.1 + (1 - pulse) * .9), 0, 7); x.stroke();
+        }
+        if (pr.kind === "gear") {
+          var rot = t * .25 + (pr.spin || 0) + pulse * 1.4;
+          hdStageGear(x, 0, 0, r * .92, 9, rot, "#6e4d28", "#201308", 1.5);
+          x.fillStyle = "#e6b95c"; x.beginPath(); x.arc(0, 0, r * .18, 0, 7); x.fill();
+        } else if (pr.kind === "crystal") {
+          var glC = x.createRadialGradient(0, 0, 2, 0, 0, r * 1.9);
+          glC.addColorStop(0, "rgba(130,225,255," + (.24 + pulse * .4) + ")"); glC.addColorStop(1, "rgba(0,0,0,0)");
+          x.fillStyle = glC; x.beginPath(); x.arc(0, 0, r * 1.9, 0, 7); x.fill();
+          x.fillStyle = "#8ce4ff"; x.strokeStyle = "#182436"; x.lineWidth = 1.4;
+          x.beginPath(); x.moveTo(0, -r * .95); x.lineTo(r * .56, 0); x.lineTo(0, r * .95); x.lineTo(-r * .56, 0); x.closePath(); x.fill(); x.stroke();
+          x.fillStyle = "rgba(255,255,255,.55)"; x.beginPath(); x.moveTo(0, -r * .85); x.lineTo(r * .2, -r * .1); x.lineTo(0, r * .1); x.closePath(); x.fill();
+        } else if (pr.kind === "flora") {
+          var glF = x.createRadialGradient(0, -r * .2, 2, 0, 0, r * 1.9);
+          glF.addColorStop(0, "rgba(255,205,115," + (.24 + pulse * .38) + ")"); glF.addColorStop(1, "rgba(0,0,0,0)");
+          x.fillStyle = glF; x.beginPath(); x.arc(0, 0, r * 1.9, 0, 7); x.fill();
+          x.strokeStyle = "#2b4d34"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, r * .9); x.quadraticCurveTo(-r * .2, r * .2, 0, -r * .1); x.stroke();
+          x.fillStyle = "#e68e5c"; x.strokeStyle = "#22140c"; x.lineWidth = 1.4;
+          x.beginPath(); x.ellipse(0, -r * .22, r * .72, r * .46, 0, Math.PI, 0); x.closePath(); x.fill(); x.stroke();
+          x.fillStyle = "#fff1c6"; [[-.28, -.35, .11], [.14, -.42, .09], [.35, -.28, .08]].forEach(function (d) { x.beginPath(); x.arc(d[0] * r, d[1] * r, d[2] * r, 0, 7); x.fill(); });
+        } else {
+          var glL = x.createRadialGradient(0, 4, 2, 0, 4, r * 2.1);
+          glL.addColorStop(0, "rgba(255,212,118," + (.28 + Math.sin(t * 2.8) * .06 + pulse * .4) + ")"); glL.addColorStop(1, "rgba(0,0,0,0)");
+          x.fillStyle = glL; x.beginPath(); x.arc(0, 4, r * 2.1, 0, 7); x.fill();
+          x.strokeStyle = "#6c4b2a"; x.lineWidth = 1.8; x.beginPath(); x.moveTo(0, -r * 1.2); x.lineTo(0, -r * .45); x.stroke();
+          x.fillStyle = "#ffd66e"; x.strokeStyle = "#24160a"; x.lineWidth = 1.5;
+          x.beginPath(); x.rect(-r * .42, -r * .45, r * .84, r * .95); x.fill(); x.stroke();
+          x.fillStyle = "#52381f"; x.fillRect(-r * .52, -r * .54, r * 1.04, r * .16); x.fillRect(-r * .48, r * .44, r * .96, r * .14);
+        }
+        x.restore();
+      }
+      function hdStageBind(wrap) {
+        if (HDA.boundWrap === wrap) return;
+        HDA.boundWrap = wrap;
+        wrap.addEventListener("pointerdown", function (e) {
+          if (!hdOn() || !HDA.props || !HDA.props.length) return;
+          if (e.target && e.target.closest && e.target.closest("button, #mazeFrame, #actionDial, .maze-dpad, #edgeCoach")) return;
+          var wr = wrap.getBoundingClientRect();
+          var px = e.clientX - wr.left, py = e.clientY - wr.top;
+          for (var i = 0; i < HDA.props.length; i += 1) {
+            var pr = HDA.props[i], dx = px - pr.x, dy = py - pr.y;
+            if (dx * dx + dy * dy <= Math.pow(pr.r + 22, 2)) {
+              pr.pulse = 1; pr.spin = (pr.spin || 0) + 1.1;
+              try {
+                if (typeof tone === "function") {
+                  tone(pr.note || 523, .16, "triangle", .035);
+                  tone((pr.note || 523) * 1.5, .14, "sine", .022, .05);
+                }
+              } catch (err) {}
+              if (HDA.stageSparks) {
+                for (var s = 0; s < 9; s += 1) {
+                  var ag = s * Math.PI * 2 / 9 + Math.random() * .4;
+                  HDA.stageSparks.push({ x: pr.x, y: pr.y, vx: Math.cos(ag) * 42, vy: Math.sin(ag) * 42 - 14, t: 0, life: .65, c: pr.kind === "crystal" ? "#9eeeff" : "#ffd670" });
+                }
+              }
+              break;
+            }
+          }
+        });
+      }
+      function hdStageEnsure(theme, P, AST, dpr) {
+        var wrap = mazeGrid && mazeGrid.closest ? mazeGrid.closest(".maze-board-wrap") : null;
+        if (!wrap) return;
+        hdStageBind(wrap);
+        if (!HDA.stage) { HDA.stage = document.createElement("canvas"); HDA.stage.className = "kl-arena-stage"; HDA.stage.setAttribute("aria-hidden", "true"); }
+        if (!HDA.fxCanvas) { HDA.fxCanvas = document.createElement("canvas"); HDA.fxCanvas.className = "kl-arena-fx"; HDA.fxCanvas.setAttribute("aria-hidden", "true"); HDA.stageSparks = []; }
+        if (HDA.stage.parentNode !== wrap) wrap.insertBefore(HDA.stage, wrap.firstChild);
+        if (HDA.fxCanvas.parentNode !== wrap) wrap.insertBefore(HDA.fxCanvas, HDA.stage.nextSibling);
+        var W = wrap.clientWidth, H = wrap.clientHeight;
+        if (W < 60 || H < 60) return;
+        var frame = $("mazeFrame");
+        var fx0 = frame ? frame.offsetLeft : Math.round(W * .25), fy0 = frame ? frame.offsetTop : Math.round(H * .1);
+        var fw = frame ? frame.offsetWidth : Math.round(W * .5), fh = frame ? frame.offsetHeight : Math.round(H * .8);
+        var fx1 = fx0 + fw;
+        var sSig = [theme, AST, W, H, fx0, fy0, fw, fh, dpr].join(":");
+        if (HDA.stageSig === sSig) return;
+        HDA.stageSig = sSig;
+        HDA.stageW = W; HDA.stageH = H; HDA.stageDpr = dpr;
+        var cv = HDA.stage; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        var x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var fam = hdStageFam(theme), pastel = AST === "pastel", gece = AST === "gece";
+        var bg = x.createLinearGradient(0, 0, W, H);
+        if (pastel) { bg.addColorStop(0, "#ede2c6"); bg.addColorStop(.55, "#dfd0a6"); bg.addColorStop(1, "#cbb582"); }
+        else if (gece) { bg.addColorStop(0, "#090b16"); bg.addColorStop(.5, "#111426"); bg.addColorStop(1, "#070912"); }
+        else { bg.addColorStop(0, hdShade(P[4], -.72)); bg.addColorStop(.5, hdShade(P[0], -.68)); bg.addColorStop(1, "#110c09"); }
+        x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        x.save();
+        x.fillStyle = pastel ? "rgba(255,248,225,.24)" : "rgba(255,222,145," + (gece ? ".045" : ".065") + ")";
+        x.beginPath(); x.moveTo(W * .04, 0); x.lineTo(W * .24, 0); x.lineTo(W * .54, H); x.lineTo(W * .24, H); x.closePath(); x.fill();
+        x.beginPath(); x.moveTo(W * .76, 0); x.lineTo(W * .94, 0); x.lineTo(W * 1.12, H); x.lineTo(W * .88, H); x.closePath(); x.fill();
+        x.restore();
+        var leftSpace = fx0, rightSpace = W - fx1, topSpace = fy0, botSpace = H - (fy0 + fh);
+        var wings = leftSpace > 56 || rightSpace > 56;
+        var colBack = pastel ? "#c8b282" : hdShade(P[3], -.64);
+        var colMid = pastel ? "#b79c66" : hdShade(P[4], -.56);
+        var colFront = pastel ? "#9f8149" : hdShade(P[4], -.76);
+        var edgeCol = pastel ? "rgba(62,42,18,.28)" : "rgba(255,228,175,.14)";
+        function drawPaperLayer(yBase, amp, ptsN, fill, seed) {
+          x.save(); x.fillStyle = fill; x.strokeStyle = edgeCol; x.lineWidth = 1.2;
+          x.shadowColor = "rgba(4,2,0,.5)"; x.shadowBlur = 14; x.shadowOffsetY = 5;
+          x.beginPath(); x.moveTo(-10, H + 10);
+          for (var i = 0; i <= ptsN; i += 1) {
+            var px = (i / ptsN) * (W + 20) - 10;
+            var h = Math.sin(i * 1.7 + seed) * amp + Math.cos(i * .9 + seed * 2) * amp * .45;
+            x.lineTo(px, yBase - Math.abs(h));
+          }
+          x.lineTo(W + 10, H + 10); x.closePath(); x.fill(); x.shadowColor = "transparent"; x.stroke(); x.restore();
+        }
+        drawPaperLayer(H * .66, H * .14, 14, colBack, fam.length * 1.3);
+        drawPaperLayer(H * .82, H * .1, 12, colMid, fam.length * 2.7 + 1);
+        drawPaperLayer(H * .93, H * .06, 10, colFront, fam.length * 4.1 + 2);
+        x.save();
+        var sSides = wings ? [[16, Math.max(44, fx0 - 14), 1], [Math.min(W - 44, fx1 + 14), W - 16, -1]] : [];
+        sSides.forEach(function (sd) {
+          var sx0 = sd[0], sx1 = sd[1], cxS = (sx0 + sx1) / 2, sw = Math.abs(sx1 - sx0);
+          if (sw < 36) return;
+          x.strokeStyle = edgeCol; x.lineWidth = 1.3;
+          if (fam === "clockwork") {
+            hdStageGear(x, cxS, H * .28, Math.min(46, sw * .45), 11, .2, colMid, "#181008", 1.5);
+            hdStageGear(x, cxS - sd[2] * 24, H * .56, Math.min(34, sw * .35), 8, .5, colFront, "#181008", 1.5);
+            x.strokeStyle = "#6c4828"; x.lineWidth = 6; x.beginPath(); x.moveTo(cxS, 0); x.lineTo(cxS, H * .85); x.stroke();
+            x.strokeStyle = "rgba(230,185,92,.35)"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cxS - 1.5, 0); x.lineTo(cxS - 1.5, H * .85); x.stroke();
+          } else if (fam === "crystal") {
+            x.fillStyle = colMid; x.strokeStyle = "rgba(145,220,255,.3)";
+            [[0, .74, .28], [-.25, .64, .18], [.25, .68, .2]].forEach(function (sp) {
+              x.beginPath(); x.moveTo(cxS + sp[0] * sw - sw * .16, H); x.lineTo(cxS + sp[0] * sw, H * (sp[1] - sp[2])); x.lineTo(cxS + sp[0] * sw + sw * .16, H); x.closePath(); x.fill(); x.stroke();
+            });
+          } else if (fam === "botanic") {
+            x.fillStyle = colMid; x.strokeStyle = edgeCol;
+            x.beginPath(); x.moveTo(cxS - sw * .16, H); x.quadraticCurveTo(cxS - sw * .05, H * .45, cxS - sw * .08, H * .18); x.lineTo(cxS + sw * .08, H * .18); x.quadraticCurveTo(cxS + sw * .05, H * .45, cxS + sw * .16, H); x.closePath(); x.fill(); x.stroke();
+            for (var b = 0; b < 3; b += 1) { x.beginPath(); x.arc(cxS + (b - 1) * sw * .2, H * (.22 + (b % 2) * .06), Math.min(42, sw * .36), 0, 7); x.fill(); x.stroke(); }
+          } else if (fam === "ridge") {
+            x.fillStyle = colMid;
+            x.beginPath(); x.moveTo(cxS - sw * .45, H); x.lineTo(cxS - sw * .1, H * .32); x.lineTo(cxS + sw * .15, H * .48); x.lineTo(cxS + sw * .45, H); x.closePath(); x.fill(); x.stroke();
+          } else {
+            var cwS = Math.min(34, sw * .32);
+            x.fillStyle = colMid; x.fillRect(cxS - cwS / 2, H * .22, cwS, H * .78); x.strokeRect(cxS - cwS / 2, H * .22, cwS, H * .78);
+            x.fillStyle = colFront; x.fillRect(cxS - cwS * .75, H * .2, cwS * 1.5, 12); x.strokeRect(cxS - cwS * .75, H * .2, cwS * 1.5, 12);
+          }
+        });
+        x.restore();
+        x.strokeStyle = pastel ? "rgba(110,74,34,.34)" : "rgba(212,162,78,.24)"; x.lineWidth = 2;
+        x.strokeRect(8, 8, W - 16, H - 16);
+        [[14, 14], [W - 14, 14], [14, H - 14], [W - 14, H - 14]].forEach(function (rv) {
+          x.fillStyle = "#b48238"; x.beginPath(); x.arc(rv[0], rv[1], 3.2, 0, 7); x.fill();
+          x.strokeStyle = "#181008"; x.lineWidth = 1; x.stroke();
+        });
+        var props = [];
+        if (leftSpace >= 58) {
+          props.push({ x: Math.round(fx0 * .5), y: Math.round(H * .24), r: 16, kind: fam === "botanic" ? "flora" : "lantern", note: 523, pulse: 0 });
+          props.push({ x: Math.round(fx0 * .48), y: Math.round(H * .72), r: 15, kind: fam === "crystal" ? "crystal" : "gear", note: 392, pulse: 0 });
+        } else if (topSpace >= 42) {
+          props.push({ x: 34, y: Math.round(topSpace * .52), r: 13, kind: "lantern", note: 523, pulse: 0 });
+        }
+        if (rightSpace >= 58) {
+          props.push({ x: Math.round(fx1 + rightSpace * .52), y: Math.round(H * .28), r: 16, kind: fam === "clockwork" ? "gear" : fam === "crystal" ? "crystal" : "lantern", note: 659, pulse: 0 });
+        } else if (botSpace >= 56 && topSpace >= 42) {
+          props.push({ x: W - 34, y: Math.round(topSpace * .52), r: 13, kind: fam === "clockwork" ? "gear" : "flora", note: 659, pulse: 0 });
+        }
+        HDA.props = props;
+        if (HDA.fxCanvas) { HDA.fxCanvas.width = Math.round(W * dpr); HDA.fxCanvas.height = Math.round(H * dpr); }
+        HDA.stageMotes = [];
+        for (var m = 0; m < 16; m += 1) {
+          HDA.stageMotes.push({ x: Math.random() * W, y: Math.random() * H, vy: -8 - Math.random() * 14, vx: (Math.random() - .5) * 10, r: 1.2 + Math.random() * 1.8, ph: Math.random() * 7 });
+        }
+      }
+      function hdStageFx(now) {
+        if (!HDA.fxCanvas || !HDA.stageW || !HDA.stageH) return;
+        if (!hdOn() || (screenGame && screenGame.hidden)) return;
+        if (HDA.fxT && now - HDA.fxT < 32) return;
+        var dt = HDA.fxT ? Math.min(.08, (now - HDA.fxT) / 1000) : .032;
+        HDA.fxT = now;
+        var live = hdLive();
+        var activePulse = HDA.props && HDA.props.some(function (pr) { return pr.pulse > .01; });
+        var hasSparks = HDA.stageSparks && HDA.stageSparks.length > 0;
+        if (!live && !activePulse && !hasSparks && HDA.fxDrawnStatic === HDA.stageSig) return;
+        HDA.fxDrawnStatic = live || activePulse || hasSparks ? "" : HDA.stageSig;
+        var cv = HDA.fxCanvas, dpr = HDA.stageDpr || 1, W = HDA.stageW, H = HDA.stageH;
+        var x = cv.getContext("2d"), t = now / 1000;
+        x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+        if (live && HDA.stageMotes) {
+          HDA.stageMotes.forEach(function (m) {
+            m.x += m.vx * dt; m.y += m.vy * dt;
+            if (m.y < -8) { m.y = H + 8; m.x = Math.random() * W; }
+            if (m.x < -8) m.x = W + 8; else if (m.x > W + 8) m.x = -8;
+            var al = .28 + .25 * Math.sin(t * 2.2 + m.ph);
+            x.fillStyle = "rgba(255,224,148," + al.toFixed(2) + ")";
+            x.beginPath(); x.arc(m.x, m.y, m.r, 0, 7); x.fill();
+          });
+        }
+        if (HDA.props) {
+          HDA.props.forEach(function (pr) {
+            if (pr.pulse > 0) pr.pulse = Math.max(0, pr.pulse - dt * 1.4);
+            hdStageDrawProp(x, pr, pr.pulse, t);
+          });
+        }
+        if (HDA.stageSparks && HDA.stageSparks.length) {
+          HDA.stageSparks = HDA.stageSparks.filter(function (sp) { sp.t += dt; return sp.t < sp.life; });
+          HDA.stageSparks.forEach(function (sp) {
+            var u = sp.t / sp.life;
+            x.globalAlpha = 1 - u; x.fillStyle = sp.c;
+            x.beginPath(); x.arc(sp.x + sp.vx * sp.t, sp.y + sp.vy * sp.t + u * u * 18, 2.5 * (1 - u * .6), 0, 7); x.fill();
+          });
+          x.globalAlpha = 1;
+        }
       }

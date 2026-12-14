@@ -46,17 +46,25 @@
         sinemaHero(x, "bulut", W * .4, H * .86, 140 * k, .016, { t: t, front: true });
         sinemaHero(x, "gunes", W * .6, H * .86, 140 * k, .016, { t: t, front: true });
         sinemaDust(x, W, H, k, t, 0);
+        var vg = x.createRadialGradient(W * .5, H * .5, W * .22, W * .5, H * .5, W * .64);
+        vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(14,8,4,.58)");
+        x.fillStyle = vg; x.fillRect(0, 0, W, H);
+        x.strokeStyle = "rgba(218,176,102,.48)"; x.lineWidth = Math.max(1.5, 2.2 * k);
+        x.strokeRect(8 * k, 8 * k, W - 16 * k, H - 16 * k);
+        [[14 * k, 14 * k], [W - 14 * k, 14 * k], [14 * k, H - 14 * k], [W - 14 * k, H - 14 * k]].forEach(function (rv) {
+          x.fillStyle = "#c99642"; x.beginPath(); x.arc(rv[0], rv[1], 3 * k, 0, 7); x.fill();
+        });
       }
       function aniStil() {
         if ($("klAniStil")) return;
         var st = document.createElement("style"); st.id = "klAniStil";
         st.textContent = "#aniList{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:6px 0 12px}" +
-          "#aniList button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;padding:8px 4px;border-radius:12px;border:1px solid rgba(212,162,78,.3);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12px;cursor:pointer}" +
-          "#aniList button .ani-ic{font-size:24px;line-height:1.2}#aniList button.kilitli{opacity:.55;cursor:default}#aniList button.kilitli .ani-ic{filter:grayscale(1) brightness(.5)}" +
+          "#aniList button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;padding:8px 4px;border-radius:12px;border:1px solid rgba(212,162,78,.36);background:linear-gradient(180deg,rgba(44,32,20,.9),rgba(24,17,11,.94));color:#f3e6c6;font:inherit;font-size:12px;cursor:pointer;box-shadow:inset 0 1px rgba(255,234,185,.08)}" +
+          "#aniList button .ani-ic{font-size:24px;line-height:1.2}#aniList button.kilitli{opacity:.52;cursor:default;background:#17110c;border-color:rgba(218,178,112,.14)}#aniList button.kilitli .ani-ic{filter:grayscale(1) brightness(.5)}" +
           "#aniList button:focus-visible{outline:2px solid #f6dc9c}" +
-          "#ovAni{z-index:62}#ovAni .ani-kutu{width:min(560px,100%);display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#161b29,#10141f);border:1px solid rgba(212,162,78,.4);border-radius:18px;padding:12px;box-shadow:0 20px 52px rgba(0,0,0,.6)}" +
-          "#ovAni canvas{width:100%;aspect-ratio:16/9;border-radius:12px;display:block;background:#0d1019}#ovAni .ani-ust{font-size:12px;opacity:.75;display:flex;justify-content:space-between}" +
-          "#ovAni .ani-cumle{margin:0;text-align:center;font-size:clamp(15px,3.8vw,18px);line-height:1.4}#ovAni .ani-yeni{color:#f6dc9c;font-weight:700}";
+          "#ovAni{z-index:62}#ovAni .ani-kutu{width:min(560px,100%);display:flex;flex-direction:column;gap:10px;background:radial-gradient(circle at 12px 12px,#a67230 2px,transparent 2.6px),radial-gradient(circle at calc(100% - 12px) 12px,#a67230 2px,transparent 2.6px),radial-gradient(circle at 12px calc(100% - 12px),#a67230 2px,transparent 2.6px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#a67230 2px,transparent 2.6px),linear-gradient(180deg,#2c2016,#18110b);border:1.5px solid rgba(212,162,78,.54);border-radius:16px;padding:14px;box-shadow:0 24px 56px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,232,175,.09)}" +
+          "#ovAni canvas{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;background:#120d08;border:1.5px solid rgba(212,162,78,.45)}#ovAni .ani-ust{font-size:12px;color:#d2be96;display:flex;justify-content:space-between;align-items:center}" +
+          "#ovAni #aniBaslik{font:700 clamp(17px,4vw,21px)/1.2 'Iowan Old Style',Georgia,serif;color:#faecc8;text-align:center}#ovAni .ani-cumle{margin:0;text-align:center;font-size:clamp(15px,3.8vw,18px);line-height:1.45;color:#eadfc8}#ovAni .ani-yeni{color:#ffdf8a;font-weight:800}";
         document.head.appendChild(st);
       }
       var ANIP = { i: -1, raf: 0, t0: 0 };

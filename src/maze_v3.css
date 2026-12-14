@@ -185,7 +185,7 @@
     #mazeGrid .maze-float-text.is-info { color:#fff3d0; text-shadow:0 2px 0 rgba(0,0,0,.7); }
     #mazeGrid .maze-float-text.is-burn { color:#ffb08a; }
     #mazeGrid.is-dark .maze-light-layer { background:radial-gradient(circle calc(var(--maze-lr) * 1.05) at var(--maze-lx) var(--maze-ly),rgba(255,226,160,.1) 0,rgba(255,226,160,.02) 50%,rgba(5,10,12,.74) 86%,rgba(5,10,12,.8) 100%); }
-    #mazeGrid .maze-stage-banner { position:absolute; left:50%; top:auto; bottom:12px; z-index:9; display:grid; gap:4px; width:min(90%,430px); border:1px solid rgba(212,162,78,.42); border-radius:14px; padding:10px 14px; background:linear-gradient(180deg,rgba(20,24,36,.95),rgba(12,15,24,.97)); box-shadow:0 16px 40px rgba(0,0,0,.62),inset 0 1px rgba(255,244,214,.08); color:#f1efe9; text-align:center; transform:translateX(-50%); animation:maze-note-in .35s cubic-bezier(.2,.9,.3,1.15) both; pointer-events:none; }
+    #mazeGrid .maze-stage-banner { position:absolute; left:50%; top:auto; bottom:12px; z-index:9; display:grid; gap:4px; width:clamp(260px,90%,430px); max-width:90vw; border:1px solid rgba(212,162,78,.42); border-radius:14px; padding:10px 14px; background:linear-gradient(180deg,rgba(20,24,36,.95),rgba(12,15,24,.97)); box-shadow:0 16px 40px rgba(0,0,0,.62),inset 0 1px rgba(255,244,214,.08); color:#f1efe9; text-align:center; transform:translateX(-50%); animation:maze-note-in .35s cubic-bezier(.2,.9,.3,1.15) both; pointer-events:none; }
     #mazeGrid .maze-stage-banner small { color:#e6c072; font:800 10px/1 system-ui,sans-serif; letter-spacing:.16em; }
     #mazeGrid .maze-stage-banner strong { color:#fff2cc; font:800 clamp(17px,3.2vw,23px)/1.1 system-ui,sans-serif; }
     #mazeGrid .maze-stage-banner span { color:rgba(241,239,233,.82); font:500 clamp(11.5px,1.9vw,13px)/1.35 system-ui,sans-serif; }
@@ -383,7 +383,7 @@
 
     /* ===== Kenar okları: tahtanın çerçevesine oturan küçük yön sekmeleri ===== */
     .maze-frame { position:relative; display:block; flex:none; line-height:0; }
-    .maze-edge-tab.maze-dpad-btn { grid-area:auto; position:absolute; z-index:8; display:grid; place-items:center; margin:0; padding:0; border:1.5px solid rgba(255,224,138,.8); border-radius:14px; background:linear-gradient(180deg,rgba(52,60,96,.95),rgba(26,30,54,.95)); box-shadow:0 3px 0 rgba(10,12,28,.9),0 6px 14px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.18); color:#ffe08a; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; transition:transform .08s ease,background .12s,color .12s,box-shadow .08s; }
+    .maze-edge-tab.maze-dpad-btn { grid-area:auto; position:absolute; z-index:8; display:grid; place-items:center; margin:0; padding:0; border:1.5px solid rgba(255,224,138,.8); border-radius:14px; background:linear-gradient(180deg,rgba(54,39,26,.96),rgba(28,19,12,.96)); box-shadow:0 3px 0 rgba(12,8,4,.9),0 6px 14px rgba(0,0,0,.45),inset 0 1px rgba(255,234,185,.2); color:#ffe08a; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; transition:transform .08s ease,background .12s,color .12s,box-shadow .08s; }
     .maze-edge-tab::after { position:absolute; inset:-12px; content:""; }
     .maze-edge-tab svg { width:18px; height:18px; fill:currentColor; filter:drop-shadow(0 0 4px rgba(255,210,110,.55)); pointer-events:none; }
     .maze-edge-tab[data-maze-dir="up"] { top:-13px; left:50%; width:58px; height:26px; transform:translateX(-50%); }
@@ -416,10 +416,10 @@
     .tap-ripple { position:absolute; z-index:7; width:46px; height:46px; margin:-23px 0 0 -23px; border:2px solid rgba(255,224,138,.9); border-radius:50%; pointer-events:none; animation:tap-ripple .45s ease-out both; }
     @keyframes tap-ripple { from { transform:scale(.35); opacity:1; } to { transform:scale(1.25); opacity:0; } }
     /* İlk kez anlatım kartı */
-    .edge-coach { position:absolute; inset:0; z-index:12; display:grid; place-items:center; border-radius:12px; background:rgba(7,9,15,.88); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); touch-action:none; cursor:pointer; animation:coach-in .3s ease both; }
+    .edge-coach { position:absolute; inset:0; z-index:12; display:grid; place-items:center; border-radius:12px; background:rgba(14,10,7,.88); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); touch-action:none; cursor:pointer; animation:coach-in .3s ease both; }
     @keyframes coach-in { from { opacity:0; } to { opacity:1; } }
     .edge-coach[hidden] { display:none; }
-    .edge-coach-card { animation:coach-card .35s cubic-bezier(.2,.9,.3,1.2) both; display:grid; gap:9px; width:min(86%,320px); padding:16px 18px; border:1px solid rgba(234,179,72,.5); border-radius:16px; background:linear-gradient(175deg,rgba(27,33,50,.97),rgba(18,22,34,.98)); color:#f3ecdc; font:600 13px/1.35 system-ui,sans-serif; box-shadow:0 18px 46px rgba(0,0,0,.58); }
+    .edge-coach-card { animation:coach-card .35s cubic-bezier(.2,.9,.3,1.2) both; display:grid; gap:9px; width:min(86%,320px); padding:16px 18px; border:1.5px solid rgba(234,179,72,.54); border-radius:16px; background:linear-gradient(175deg,rgba(42,30,21,.98),rgba(22,15,10,.99)); color:#f3ecdc; font:600 13px/1.35 system-ui,sans-serif; box-shadow:0 18px 46px rgba(0,0,0,.64),inset 0 1px rgba(255,234,185,.1); }
     .edge-coach-card b { color:#ffe08a; font:800 16px/1.2 system-ui,sans-serif; text-align:center; }
     .edge-coach-card span { display:flex; align-items:center; gap:10px; }
     .edge-coach-card i { display:inline-grid; place-items:center; min-width:38px; height:28px; border-radius:9px; background:rgba(255,224,138,.14); color:#ffe08a; font-style:normal; font-weight:800; }
@@ -545,23 +545,22 @@
     .world-road .level-map { margin-top:0; }
     .level-map > svg.map-roads { position:absolute; inset:0; z-index:1; width:100%; height:100%; overflow:visible; pointer-events:none; }
     .map-scenery { position:absolute; inset:0; z-index:0; pointer-events:none; }
-    .map-deco { position:absolute; opacity:.34; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+    .map-deco { position:absolute; opacity:.48; filter:drop-shadow(0 8px 10px rgba(0,0,0,.48)); }
     .map-deco.is-float { animation:deco-float 5s ease-in-out infinite; }
     @keyframes deco-float { 50% { transform:translateY(-6px) rotate(-2deg); } }
     .map-node { z-index:2; }
     .map-hero { z-index:3; }
-    /* Tema arka planları — birleşik Obsidian diorama atmosferi */
-    /* L16: dünya bantları uç uca kesintisiz: parıltılar kenara değmez (bant ortasında), dokular üst/alt kenarda yumuşakça kaybolur */
-    .world-band.wt-temple { background:radial-gradient(ellipse 60% 32% at 20% 50%,rgba(239,108,53,.09),transparent),linear-gradient(180deg,#161822,#12151f); }
-    .world-band.wt-crystal { background:radial-gradient(ellipse 60% 32% at 80% 50%,rgba(125,180,224,.09),transparent),linear-gradient(180deg,#12151f,#141926); }
-    .world-band.wt-duo { background:radial-gradient(ellipse 60% 32% at 25% 50%,rgba(212,162,78,.09),transparent),linear-gradient(180deg,#141926,#151824); }
-    .world-band.wt-rock { --doku:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 44px); background:linear-gradient(180deg,#151824,#12141d); }
-    .world-band.wt-sehir { background:radial-gradient(ellipse 60% 32% at 80% 50%,rgba(212,162,78,.08),transparent),linear-gradient(180deg,#12141d,#151924); }
-    .world-band.wt-ice { --doku:radial-gradient(circle,rgba(191,234,255,.18) 1px,transparent 1.5px) 0 0/34px 34px; background:linear-gradient(180deg,#151924,#121a26); }
-    .world-band.wt-forest { background:radial-gradient(ellipse 60% 32% at 20% 50%,rgba(90,180,120,.08),transparent),linear-gradient(180deg,#121a26,#111b19); }
-    .world-band.wt-portal { --doku:radial-gradient(circle,rgba(255,255,255,.16) 1px,transparent 1.5px) 0 0/58px 58px; background:linear-gradient(180deg,#111b19,#141726); }
-    .world-band.wt-chaos { --doku:repeating-linear-gradient(115deg,rgba(255,255,255,.02) 0 2px,transparent 2px 22px); background:linear-gradient(180deg,#141726,#161922); }
-    .world-band.wt-heart { background:radial-gradient(ellipse 60% 34% at 50% 50%,rgba(212,162,78,.1),transparent),linear-gradient(180deg,#161922,#141620); }
+    /* Tema arka planları — birleşik el yapımı kâğıt/obsidyen diorama şeritleri */
+    .world-band.wt-temple { background:radial-gradient(ellipse 64% 34% at 20% 50%,rgba(239,108,53,.14),transparent),linear-gradient(180deg,#201712,#17110d); }
+    .world-band.wt-crystal { background:radial-gradient(ellipse 64% 34% at 80% 50%,rgba(125,180,224,.14),transparent),linear-gradient(180deg,#17110d,#151822); }
+    .world-band.wt-duo { background:radial-gradient(ellipse 64% 34% at 25% 50%,rgba(212,162,78,.14),transparent),linear-gradient(180deg,#151822,#1e1712); }
+    .world-band.wt-rock { --doku:repeating-linear-gradient(90deg,rgba(255,232,188,.025) 0 1px,transparent 1px 44px); background:linear-gradient(180deg,#1e1712,#18120e); }
+    .world-band.wt-sehir { background:radial-gradient(ellipse 64% 34% at 80% 50%,rgba(212,162,78,.13),transparent),linear-gradient(180deg,#18120e,#1b1613); }
+    .world-band.wt-ice { --doku:radial-gradient(circle,rgba(191,234,255,.18) 1px,transparent 1.5px) 0 0/34px 34px; background:linear-gradient(180deg,#1b1613,#141d26); }
+    .world-band.wt-forest { background:radial-gradient(ellipse 64% 34% at 20% 50%,rgba(90,180,120,.14),transparent),linear-gradient(180deg,#141d26,#131b16); }
+    .world-band.wt-portal { --doku:radial-gradient(circle,rgba(245,220,180,.16) 1px,transparent 1.5px) 0 0/58px 58px; background:linear-gradient(180deg,#131b16,#191522); }
+    .world-band.wt-chaos { --doku:repeating-linear-gradient(115deg,rgba(255,220,175,.025) 0 2px,transparent 2px 22px); background:linear-gradient(180deg,#191522,#1e1517); }
+    .world-band.wt-heart { background:radial-gradient(ellipse 64% 36% at 50% 50%,rgba(212,162,78,.15),transparent),linear-gradient(180deg,#1e1517,#1a130e); }
     .world-road .world-band::before { content:""; position:absolute; inset:0; pointer-events:none; background:var(--doku,none); -webkit-mask-image:linear-gradient(180deg,transparent,#000 180px,#000 calc(100% - 180px),transparent); mask-image:linear-gradient(180deg,transparent,#000 180px,#000 calc(100% - 180px),transparent); }
     @media (max-width:560px) {
       .world-road .world-band-head { top:18px; gap:7px; padding:6px 10px 6px 7px; }
@@ -596,17 +595,17 @@
     /* ===== Yetenek barı (Atari Obsidyen + Pirinç dokunsal tuşlar) ===== */
     .action-dial { position:relative; z-index:7; flex:none; align-self:stretch; display:flex; justify-content:flex-end; align-items:flex-end; gap:10px; padding:0 4px 2px; min-height:66px; pointer-events:none; }
     .action-dial:not(:has(.dial-btn:not([hidden]))) { display:none; }
-    .dial-btn { pointer-events:auto; position:relative; display:grid; place-items:center; width:52px; height:52px; padding:0; border-radius:16px; border:1.5px solid rgba(226,212,178,.28); background:linear-gradient(180deg,#202739,#141824); box-shadow:0 4px 0 #090c14,0 8px 16px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.08); color:#e6c072; font:400 21px/1 system-ui,sans-serif; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; transition:transform .08s ease,box-shadow .08s ease,filter .15s; }
+    .dial-btn { pointer-events:auto; position:relative; display:grid; place-items:center; width:52px; height:52px; padding:0; border-radius:16px; border:1.5px solid rgba(218,178,112,.42); background:linear-gradient(180deg,#332418,#1d140d); box-shadow:0 4px 0 #0d0804,0 8px 16px rgba(0,0,0,.48),inset 0 1px rgba(255,238,196,.12); color:#e6c072; font:400 21px/1 system-ui,sans-serif; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; transition:transform .08s ease,box-shadow .08s ease,filter .15s; }
     .dial-btn[hidden] { display:none; }
-    .dial-btn:active { transform:translateY(2px); box-shadow:0 1px 0 #090c14,0 3px 8px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.08); }
+    .dial-btn:active { transform:translateY(2px); box-shadow:0 1px 0 #0d0804,0 3px 8px rgba(0,0,0,.4),inset 0 1px rgba(255,238,196,.1); }
     .dial-btn:focus-visible { outline:3px solid #ffe08a; outline-offset:3px; }
     .dial-btn[disabled] { filter:grayscale(.85) brightness(.7); cursor:not-allowed; }
     .dial-btn .dial-ic { pointer-events:none; }
     .dial-btn > b { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; padding:0 5px; border-radius:11px; display:grid; place-items:center; background:var(--el-gold); color:#211402; font:900 12px/1 system-ui,sans-serif; box-shadow:0 2px 6px rgba(0,0,0,.45); pointer-events:none; }
     .dial-btn > b:empty { display:none; }
-    .dial-btn kbd { position:absolute; bottom:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:6px; background:#0d1019; border:1px solid rgba(212,162,78,.45); color:#e6c072; font:800 10px/17px system-ui,sans-serif; text-align:center; pointer-events:none; display:none; }
+    .dial-btn kbd { position:absolute; bottom:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:6px; background:#140e09; border:1px solid rgba(212,162,78,.5); color:#e6c072; font:800 10px/17px system-ui,sans-serif; text-align:center; pointer-events:none; display:none; }
     @media (hover:hover) and (pointer:fine) { .dial-btn kbd { display:block; } }
-    .dial-main { width:68px; height:68px; font-size:30px; border:2px solid #d4a24e; background:linear-gradient(180deg,#262d40,#171b27); box-shadow:0 4px 0 #090c14,0 10px 20px rgba(0,0,0,.5),inset 0 1px rgba(255,244,214,.14); }
+    .dial-main { width:68px; height:68px; font-size:30px; border:2px solid #d4a24e; background:linear-gradient(180deg,#3d2b1c,#22170e); box-shadow:0 4px 0 #0d0804,0 10px 20px rgba(0,0,0,.52),inset 0 1px rgba(255,244,214,.16); }
     .dial-main[data-ability="dash"],.dial-main[data-ability="adv_dash"] { border-color:#ef6c35; box-shadow:0 4px 0 #090c14,inset 0 2px rgba(239,108,53,.25); }
     .dial-main[data-ability="freeze"] { border-color:#60a5fa; box-shadow:0 4px 0 #090c14,inset 0 2px rgba(96,165,250,.25); }
     .dial-main[data-ability="flare"] { border-color:#e6c072; box-shadow:0 4px 0 #090c14,inset 0 2px rgba(230,192,114,.25); }
@@ -668,7 +667,7 @@
     .ed-chip[aria-pressed="true"] { border-color:#ffd34d; background:rgba(255,211,77,.18); color:#fff; }
     .ed-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:stretch; }
     .ed-board-col { display:flex; flex-direction:column; justify-content:space-between; }
-    .ed-grid { display:grid; grid-template-columns:repeat(var(--n),1fr); width:min(100%,520px); aspect-ratio:1; margin:0 auto; border:2px solid var(--el-gold); border-radius:12px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; background:#111521; }
+    .ed-grid { display:grid; grid-template-columns:repeat(var(--n),1fr); width:min(100%,520px); aspect-ratio:1; margin:0 auto; border:2px solid var(--el-gold); border-radius:12px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; background:#16110c; }
     .ed-cell { position:relative; display:grid; place-items:center; background:#293147; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.28); }
     .ed-cell.is-wall { background:linear-gradient(160deg,#1a2030,#10141f); }
     .ed-cell.is-border { background:#0e111a; }
@@ -734,7 +733,7 @@
     .undo-btn b:empty { display:none; }
     .undo-btn[disabled] { opacity:.45; cursor:not-allowed; }
     #mazeTimeValue.is-over { color:#ff9aa8; }
-    .season-tabs { display:flex; gap:6px; margin:0 0 10px; padding:4px; border:1px solid var(--el-line); border-radius:14px; background:rgba(12,15,24,.7); }
+    .season-tabs { display:flex; gap:6px; margin:0 0 10px; padding:4px; border:1px solid rgba(218,178,112,.26); border-radius:14px; background:rgba(24,17,11,.84); }
     .season-tabs[hidden] { display:none; }
     .season-tabs button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:6px 10px; border:0; border-radius:10px; background:transparent; color:var(--el-muted); font:800 13.5px system-ui,sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
     .season-tabs button i { font-style:normal; font-size:16px; }
@@ -941,12 +940,12 @@
     #mazeGrid .maze-durak.is-done > i { border-color:#5b8a5e; color:#cfe8cf; animation:none; opacity:.8; }
     #mazeGrid .maze-durak.is-done::after { content:"✓"; position:absolute; right:4%; top:4%; width:36%; aspect-ratio:1; border-radius:50%; background:#3d8b4e; color:#fff; font:800 clamp(8px,1.4vw,12px)/1 system-ui,sans-serif; display:grid; place-items:center; }
     @keyframes durak-nabiz { 0% { box-shadow:0 0 0 0 rgba(234,179,72,.55); } 80%,100% { box-shadow:0 0 0 12px rgba(234,179,72,0); } }
-    .durak-chip { position:absolute; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 16px 8px 10px; border-radius:16px; border:1px solid rgba(234,179,72,.6); background:#1b2034; color:#f1efe9; font:inherit; text-align:left; box-shadow:0 10px 26px rgba(0,0,0,.5); cursor:pointer; animation:durak-gel .25s ease-out; }
+    .durak-chip { position:absolute; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 16px 8px 10px; border-radius:16px; border:1px solid rgba(234,179,72,.6); background:#271d14; color:#f3ecdc; font:inherit; text-align:left; box-shadow:0 10px 26px rgba(0,0,0,.55); cursor:pointer; animation:durak-gel .25s ease-out; }
     .durak-chip span { display:grid; line-height:1.15; white-space:nowrap; }
     @media (hover:none) and (pointer:coarse) { .durak-chip { bottom:calc(92px + env(safe-area-inset-bottom,0px)); } }
     .durak-chip b { font-weight:800; }
     .durak-chip small { color:#b9b5c6; font-size:12px; }
-    .durak-chip kbd, .durak-kart kbd { display:inline-grid; place-items:center; min-width:26px; height:26px; padding:0 6px; border:1px solid rgba(226,212,178,.3); border-bottom-width:3px; border-radius:7px; background:#141826; font:800 13px system-ui,sans-serif; color:#f1efe9; }
+    .durak-chip kbd, .durak-kart kbd { display:inline-grid; place-items:center; min-width:26px; height:26px; padding:0 6px; border:1px solid rgba(226,212,178,.34); border-bottom-width:3px; border-radius:7px; background:#17110c; font:800 13px system-ui,sans-serif; color:#f4dc9c; }
     .durak-chip:focus-visible, .durak-kart button:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }
     @keyframes durak-gel { from { opacity:0; transform:translate(-50%,10px); } }
     .durak-kart { position:absolute; left:50%; top:14%; transform:translateX(-50%); z-index:40; width:min(380px,90vw); padding:16px; border-radius:20px; border:1px solid rgba(234,179,72,.5); background:linear-gradient(180deg,#1b2034,#121626); color:#f1efe9; box-shadow:0 20px 50px rgba(0,0,0,.6); overflow:hidden; animation:durak-kart-gel .45s cubic-bezier(.2,1.3,.4,1); }
