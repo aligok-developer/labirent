@@ -1,6 +1,7 @@
 """Karakter tepkileri (L17.3): uzun beklemede esneme balonu ve gerinme; iki kahraman ayrıyken yan yana gelip durunca
 birbirine döner ve el sallar (bir kez, 25 sn arayla); bölüm bitişinde yakınsa beşlik; online ifade çarkı yalnız online
-odada görünür, seçilen ifade kendi kahramanında, gelen `ef` mesajı arkadaşın kahramanında balon açar; tekrar mesaj yok sayılır."""
+odada görünür, seçilen ifade kendi kahramanında, gelen `ef` mesajı arkadaşın kahramanında balon açar; tekrar mesaj yok sayılır;
+kampanya repliği dar telefon ekranında da görünür kalır."""
 import asyncio, os
 from playwright.async_api import async_playwright
 URL = os.environ.get("KL_URL", "http://127.0.0.1:8766/_kl_test.html")
@@ -42,6 +43,11 @@ HIKAYE = """async ()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const 
  const metin=b&&b.textContent||''; const r={olay:metin.includes('Anahtarın ışığı')||metin.includes("key's light"),erisim:b&&b.getAttribute('role')==='status',tek:b&&document.querySelectorAll('#mazeGrid .kl-balon-hikaye').length===1};
  if(b)b.remove(); __kl.store.story=false; __kl.store.storyBeats={}; g.keys=1; __kl.tepki.hikaye(g); await sleep(100);
  r.kapali=!document.querySelector('#mazeGrid .kl-balon-hikaye'); __kl.store.story=true; return r; }"""
+SINIR = """async ()=>{ const a=__kl.game.heroes[0].els.actor; a.style.setProperty('--ax','0'); a.style.setProperty('--ay','0');
+ __kl.tepki.balon(a,{speaker:'Mavi',text:'Birlikte başka bir yol bulabiliriz.'},4000,'story'); await new Promise(r=>setTimeout(r,120));
+ const b=document.querySelector('#mazeGrid .kl-balon-hikaye'), q=b&&b.getBoundingClientRect();
+ const r={var:!!b,ustte:!!b&&b.classList.contains('kl-balon-alt'),ekranda:!!q&&q.left>=0&&q.top>=0&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1};
+ if(b)b.remove(); return r; }"""
 HIKSYNC = """async ()=>{ const g=__kl.game; __kl.store.story=true; __kl.store.storyBeats={}; g.online={role:'guest',myIdx:0};
  __kl.tepki.hikayeOku({px:{k:'sb',e:'anahtar',l:g.level}}); await new Promise(r=>setTimeout(r,150));
  const b=document.querySelector('#mazeGrid .kl-balon-hikaye'); const r={gosterildi:!!b,tek:document.querySelectorAll('#mazeGrid .kl-balon-hikaye').length===1};
@@ -59,7 +65,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(600)
         res = {"kur": await pg.evaluate(KUR, 7)}
         res["esne"] = await pg.evaluate(ESNE); res["selam"] = await pg.evaluate(SELAM); res["ifade"] = await pg.evaluate(IFADE)
-        res["hikaye"] = await pg.evaluate(HIKAYE)
+        res["hikaye"] = await pg.evaluate(HIKAYE); res["sinir"] = await pg.evaluate(SINIR)
         res["hiksync"] = await pg.evaluate(HIKSYNC)
         await pg.evaluate("async ()=>{__kl.coop(5,17); await new Promise(r=>setTimeout(r,600));}")
         res["golge"] = await pg.evaluate(GOLGE)
@@ -67,6 +73,7 @@ async def main():
         fails.extend("hikaye." + kk for kk, v in res["hikaye"].items() if v is not True)
         fails.extend("hiksync." + kk for kk, v in res["hiksync"].items() if v is not True)
         fails.extend("golge." + kk for kk, v in res["golge"].items() if v is not True)
+        fails.extend("sinir." + kk for kk, v in res["sinir"].items() if v is not True)
         if res["ifade"].get("alti") != 6: fails.append("ifade.alti")
         if not res["kur"]["duo"]: fails.append("duo")
         print(res); print("TEPKISONUC", "OK" if not fails and not errs else "HATA", fails, errs[:3])
