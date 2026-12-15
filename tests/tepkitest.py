@@ -36,6 +36,21 @@ IFADE = """async ()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); await s
  document.querySelectorAll('#mazeGrid .kl-balon').forEach(x=>x.remove());
  __kl.tepki.oku({px:{k:'ef',e:5,s:999001,f:'x'}}); await sleep(50); r.tekrarYok=document.querySelectorAll('#mazeGrid .kl-balon').length===0;
  on.room=eskiRoom; g.online=null; await sleep(1200); r.yineGizli=b.hidden; return r; }"""
+HIKAYE = """async ()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const g=__kl.game;
+ __kl.store.story=true; __kl.store.storyBeats={}; g.keys=1; g.storyBeatAt=0; __kl.tepki.hikaye(g); await sleep(250);
+ const b=document.querySelector('#mazeGrid .kl-balon-hikaye');
+ const metin=b&&b.textContent||''; const r={olay:metin.includes('Anahtarın ışığı')||metin.includes("key's light"),erisim:b&&b.getAttribute('role')==='status',tek:b&&document.querySelectorAll('#mazeGrid .kl-balon-hikaye').length===1};
+ if(b)b.remove(); __kl.store.story=false; __kl.store.storyBeats={}; g.keys=1; __kl.tepki.hikaye(g); await sleep(100);
+ r.kapali=!document.querySelector('#mazeGrid .kl-balon-hikaye'); __kl.store.story=true; return r; }"""
+HIKSYNC = """async ()=>{ const g=__kl.game; __kl.store.story=true; __kl.store.storyBeats={}; g.online={role:'guest',myIdx:0};
+ __kl.tepki.hikayeOku({px:{k:'sb',e:'anahtar',l:g.level}}); await new Promise(r=>setTimeout(r,150));
+ const b=document.querySelector('#mazeGrid .kl-balon-hikaye'); const r={gosterildi:!!b,tek:document.querySelectorAll('#mazeGrid .kl-balon-hikaye').length===1};
+ g.online=null; return r; }"""
+GOLGE = """async ()=>{ const g=__kl.game; __kl.store.story=true; __kl.store.storyBeats={}; g.storyBeatAt=0;
+ const once=Object.keys(g.objects).length, grid=g.grid.map(r=>r.join('')).join('|'); __kl.tepki.hikaye(g);
+ const c=g.storyCameo; if(!c)return {var:false}; g.explored[c.y][c.x]=true; g.player={x:c.x,y:c.y}; __kl.tepki.hikaye(g);
+ __kl.tepki.hikaye(g);
+ return {var:true,gorunur:c.el&&!c.el.classList.contains('is-hidden'),kacti:c.fled,konum:c.el.style.getPropertyValue('--wx')===String(c.exit.x)&&c.el.style.getPropertyValue('--wy')===String(c.exit.y),engel:Object.keys(g.objects).length===once,labirent:g.grid.map(r=>r.join('')).join('|')===grid,iz:!!document.querySelector('#mazeGrid .maze-float-text'),replik:!!document.querySelector('#mazeGrid .kl-balon-hikaye')}; }"""
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path=BROWSER, args=["--no-sandbox", "--mute-audio", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
@@ -44,7 +59,14 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(600)
         res = {"kur": await pg.evaluate(KUR, 7)}
         res["esne"] = await pg.evaluate(ESNE); res["selam"] = await pg.evaluate(SELAM); res["ifade"] = await pg.evaluate(IFADE)
+        res["hikaye"] = await pg.evaluate(HIKAYE)
+        res["hiksync"] = await pg.evaluate(HIKSYNC)
+        await pg.evaluate("async ()=>{__kl.coop(5,17); await new Promise(r=>setTimeout(r,600));}")
+        res["golge"] = await pg.evaluate(GOLGE)
         fails = [k + "." + kk for k in ("esne", "selam", "ifade") for kk, v in res[k].items() if v is not True and kk != "alti"]
+        fails.extend("hikaye." + kk for kk, v in res["hikaye"].items() if v is not True)
+        fails.extend("hiksync." + kk for kk, v in res["hiksync"].items() if v is not True)
+        fails.extend("golge." + kk for kk, v in res["golge"].items() if v is not True)
         if res["ifade"].get("alti") != 6: fails.append("ifade.alti")
         if not res["kur"]["duo"]: fails.append("duo")
         print(res); print("TEPKISONUC", "OK" if not fails and not errs else "HATA", fails, errs[:3])

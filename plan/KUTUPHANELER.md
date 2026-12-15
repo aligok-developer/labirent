@@ -51,17 +51,17 @@ Hedef: Karakterler ve arena her ekranda net, animasyonlar akıcı ve canlı olsu
 | PixiJS 3D (@pixi/3d, beta) | 2B ile 3B aynı sahnede; 3B model gerekir | Meshy ile model üretilirse değerlendirilebilir. |
 | SpriteCook | Konsept üretiyor, ama bu ortamdan dosya indirilemiyor (ağ izni) | İndirme izni verilirse karo/nesne konseptleri için. |
 
-### Seslendirme kaynakları (13 Aralık 2026, L18.2c araştırması)
+### Seslendirme araştırması (13 Aralık 2026, L18.2c; uygulanmadı)
 | Kaynak | Dil | Lisans | Karar |
 |---|---|---|---|
-| Web Speech API (`speechSynthesis`) | Cihazdaki TR/EN sesler | Tarayıcı özelliği, dosya yok | Kullanılıyor (yedek katman) |
+| Web Speech API (`speechSynthesis`) | Cihazdaki TR/EN sesler | Tarayıcı özelliği, dosya yok | **Kullanılmıyor**; kullanıcı robotik bulduğu için seslendirme/TTS iptal edildi |
 | Piper `tr_TR-dfki-medium` | TR | CC BY-NC-SA 4.0 (ticari değil) | **Kullanılamaz** |
 | Coqui XTTS-v2 | çok dilli | Ticari olmayan model lisansı | **Kullanılamaz** |
 | F5-TTS-Turkish | TR | CC BY-NC 4.0 | **Kullanılamaz** |
 | Pocket TTS Turkish | TR | CC BY 4.0 (atıf şart) | Aday, denenmedi |
 | EMA Lightning / FreyaTTS-small | TR | Apache-2.0 olduğu bildiriliyor | Aday, model kartı doğrulanmalı |
 | Kokoro | EN | Apache-2.0 | Aday (yalnız İngilizce) |
-Kaynak: ssdnodes.com "open-source Turkish TTS models compared", Hugging Face model kartları, readium.org Web Speech notları. Seçim kullanıcıda (`HIKAYE_PLANI.md` Bölüm 12).
+Kaynak: ssdnodes.com "open-source Turkish TTS models compared", Hugging Face model kartları, readium.org Web Speech notları. Bu adayların hiçbiri projeye eklenmedi; geçerli karar `HIKAYE_PLANI.md` Bölüm 13'teki altyazı ve görsel anlatımdır.
 
 ## 6. Önerilen yol (güncel)
 1. ✅ Yeni karakter ve arena oyunda, varsayılan görünüm.
