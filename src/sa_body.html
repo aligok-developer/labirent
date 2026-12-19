@@ -163,10 +163,25 @@
         <h2 id="levelsTitle">Bölümler</h2>
         <span id="starTotal" class="star-total">★ 0/300</span>
       </div>
+      <aside id="atlasJournal" class="atlas-journal" aria-live="polite" aria-atomic="true">
+        <svg class="atlas-journal__art" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M6 12c9-4 17-3 26 2v38c-9-5-17-6-26-2zM58 12c-9-4-17-3-26 2v38c9-5 17-6 26-2z" fill="#473a34" stroke="#d7bb83" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M13 21c6-2 11-1 15 1m-15 6c5-1 9 0 13 2m20-8c-4-1-8 0-12 2m12 4c-4-1-8 0-12 2" fill="none" stroke="#cdbb94" stroke-width="2" stroke-linecap="round"/>
+          <path d="M37 39c5-6 8 4 13-2" fill="none" stroke="#f1c96e" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round"/>
+          <path d="m49 35 2 2-3 1" fill="none" stroke="#f1c96e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="41" cy="37" r="2" fill="#fff0b0"/>
+        </svg>
+        <div class="atlas-journal__copy">
+          <strong class="atlas-journal__title">Mürekkep Arşivi · Saha Defteri</strong>
+          <p id="atlasJournalText"></p>
+          <div id="atlasJournalTrail" class="atlas-journal__trail" aria-hidden="true"></div>
+        </div>
+        <small id="atlasJournalCount" class="atlas-journal__count"></small>
+      </aside>
       <div id="worldChips" class="world-chips" role="group" aria-label="Dünyalar"></div>
       <div id="worldTitle" class="world-title"></div>
       <div id="levelGrid" class="level-grid"></div>
-      <p id="levelsFoot" class="levels-foot">Oynadıkça yukarı doğru yeni dünyalar açılır. 👫 işaretli bölümler ikili oynanır.<br>★ Hedefe ulaş · ★ Tüm elmasları topla · ★ Hedef eşik · Zorluğu Ayarlar'dan değiştirebilirsin</p>
+      <p id="levelsFoot" class="levels-foot">Oynadıkça yukarı doğru yeni dünyalar açılır. İkili oynanabilen bölümler atlas üzerinde işaretlidir.<br>★ Hedefe ulaş · ★ Tüm elmasları topla · ★ Hedef eşik · Zorluğu Ayarlar'dan değiştirebilirsin</p>
     </div>
   </section>
 
@@ -250,7 +265,7 @@
         <button id="pickSolo" class="pick-card is-solo" type="button">
           <span class="pick-av" aria-hidden="true"><svg viewBox="0 0 52 72"><use href="#pixel-avatar-bulut"></use></svg></span>
           <b>1 Oyuncu</b>
-          <small>Sezon 1 ve Macera · 200 bölüm · 20 dünya</small>
+          <small>Hikâye yolculuğu · 200 bölüm · 20 dünya</small>
           <em id="pickSoloInfo"></em>
         </button>
         <button id="pickDuo" class="pick-card is-duo" type="button">

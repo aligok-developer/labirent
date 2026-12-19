@@ -95,6 +95,7 @@
     // Bölüm kartları / HUD / sonuç
     [/^Bölüm (\d+), (.+), (\d+) yıldız$/, function (m) { return "Level " + m[1] + ", " + dilCev(m[2]) + ", " + m[3] + " stars"; }],
     [/^Bölüm (\d+)\/(\d+) · ★ (\d+)\/(\d+)$/, function (m) { return "Level " + m[1] + "/" + m[2] + " · ★ " + m[3] + "/" + m[4]; }],
+    [/^(\d+) · (.+) · (.+)$/, function (m) { return "Level " + m[1] + " · " + dilParcalarCev(m[2] + " · " + m[3]); }],
     [/^Bölüm (\d+) · (.+)$/, function (m) { return "Level " + m[1] + " · " + dilParcalarCev(m[2]); }],
     [/^Bölüm (\d+)$/, function (m) { return "Level " + m[1]; }],
     [/^▶ Bölüm (\d+) · (.+)$/, function (m) { return "▶ Level " + m[1] + " · " + dilParcaCev(m[2]); }],

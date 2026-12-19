@@ -1,6 +1,6 @@
 # Seslendirme betiği (L18.2c) — İPTAL (L18.2d)
 
-> **İPTAL (13 Aralık 2026, kullanıcı: "Ses olayından vazgeçtim, bunun yerine altyazı geçsin").** Seslendirme kodu ve araçları kaldırıldı (`src/sa_seslendirme.js`, `tools/ses_uret.py`, `ses/`; son hâli `dc9d9f7`). Yerine altyazı + konuşma sesi + hikâye müziği: `HIKAYE_PLANI.md` Bölüm 13. Bu belge yalnız geçmiş kaydıdır; replik metinleri `src/sa_sayfa.js` içindedir.
+> **ARŞİV — UYGULAMA ADIMLARI GEÇERSİZ.** 13 Aralık 2026'da seslendirme/TTS iptal edildi. Aşağıdaki sağlayıcı, oyuncu seçimi ve üretim notları yalnız tarihsel kayıttır; anahtar, hesap, ses dosyası veya üretim aracı hazırlamayın/kullanmayın. Güncel karar altyazı ve görsel anlatımdır: `plan/HIKAYE_PLANI.md` Bölüm 13 ve `plan/SES_PLANI.md` Bölüm 8. Bu dosyadaki replik tablosu da eski taslaktır; güncel oyun metinleri `src/sa_sayfa.js` ve `levels/dil_en.json` içindedir.
 
 > Kullanıcı kararı (13 Aralık 2026): **"En iyi sese ihtiyacımız var, en iyisi hangisiyse onunla devam et."**
 > Cihaz sentezi reddedildi ("Seslendirme berbat"). Yol:

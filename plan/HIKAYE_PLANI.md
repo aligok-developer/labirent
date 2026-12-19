@@ -10,6 +10,8 @@
 > Önceki durum: **taslak v2, kullanıcı onaylandı** (12 Aralık 2026, Claude). v1'e kullanıcının iki düzeltmesi işlendi: (1) hikâye Sezon 1'in 1. bölümünden başlar; (2) **tek bir hikâye** vardır: tek başına (karakter değiştirerek) ya da arkadaşla oynansın, 1. bölümden 200. bölüme aynı hikâye akar. Kullanıcı ayrıca dört ana önerinin (karakterler, köprü, animasyon, dünyalar) "daha da iyi" hâle getirilmesini istedi: hepsi bu sürümde derinleştirildi.
 > Bu belge hikâyenin, karakterlerin ve **sahne/animasyon dilinin** tek kaynağıdır. Kod: `src/sa_story.js` (metinler), `src/sa_sinema.js` (sahne motoru), `src/sa_tepki.js` (balonlar).
 
+> **Uygulama durumu (15 Aralık 2026):** 1–200 bölüm sayfaları ve dünya anı kartları mevcut akışta çalışır. `src/sa_tepki.js`, kampanya sırasında ilk anahtar, 25 saniye ayrı kalma, tekrarlayan duvar çarpması, son elmas, kalbe yaklaşma ve gölge karşılaşmasında kısa olay replikleri gösterir. Dört perdeye ayrılmış replikler aynı perde/olay için bir kez gösterilir; hikâye kapalıysa çıkmaz, çevrimiçi oyunda ev sahibi olayı gönderir ve misafir aynı repliği görür. Her dünyanın 5. bölümü (5, 15, …, 195) keşfedilebilir, yolu değiştirmeyen bir gölge karşılaşması ve yıldız izi içerir. Seslendirme/TTS iptal edilmiştir; altyazı ve görsel anlatım geçerlidir. Ayrıntı ve kabul kapsamı `plan/FAZ_PLANI.md` L18.3–L18.4'tedir.
+
 ## 0. Kurallar
 1. **Özgünlük:** It Takes Two'nun (ya da başka bir oyunun) hikâyesi, karakterleri, sahneleri, replikleri ve görselleri kopyalanmaz. Yalnız anlatım teknikleri örnek alınır: hikâye oynanışın içinde akar · iki kahraman sürekli konuşur ve birlikte değişir · ilişkinin gerçek bir sınavı olur (kopuş ve barışma) · her dünyanın kuralı o dünyanın duygusunu taşır · dünya sonunda doruk an vardır.
 2. **Tek hikâye, her oyun biçimi:** hikâye bölüm numarasına bağlıdır, oyun biçimine değil. Tek başına (iki kahraman arasında geçiş yaparak), aynı cihazda ya da online arkadaşla oynansın, aynı sahneler aynı sırayla gelir. Metinler "iki kahraman" üzerinden yazılır; kimin hangi kahramanı yönettiği hikâyeyi değiştirmez.
@@ -161,18 +163,18 @@ Her sahne bir **zaman çizelgesi** olarak yazılır: `t` anında kim ne yapar (`
 **Örnek: 6. dünya sonu (kavga):** Anı kalbi iner; turuncu sevinçle koşar, ışığı çarpıp kalbi düşürür, kalp çatlar. Mavi (sesi titrer): "Bekle dedim. Hep bekle diyorum!" Turuncu: "Ben sadece yardım etmek istedim!" Sessizlik; ışık soğur. Beşlik için uzanan eller kaçar. İkisi sırt sırta, ayrı yönlere döner. Gölge köşede büyür, koyulaşır: "…hep böyle mi biter?"
 
 ## 8. Bölüm içi replikler (L18.3)
-- **Tetikler:** ilk anahtar · bir kahraman uzun süre bekletildi · ikili uzun süre ayrı kaldı · geri al kullanıldı · son elmas · çıkışa yaklaşma · ilk kez yeni nesne.
-- **Perdeye göre ton:** I. perde neşeli atışma · II. perde 6. dünyada kısa ve soğuk ("…Tamam.") · 7. dünyadan sonra sıcak ve şakacı · IV. perdede Gölge de katılır.
-- **Kurallar:** en az 25 sn arayla; aynı replik bir oturumda tekrarlanmaz; çözüm söylenmez; online'da iki tarafta aynı (olay gönderilir, rastgele seçim değil).
-- **Örnek ton:** `{L}`: "Bekliyorum… bekliyorum… tamam, bekliyorum!" · `{A}`: "Bir saniye, kafamda çiziyorum." · Gölge (5. bölümlerde, uzaktan): "…onlar hep birlikte."
+- **Uygulanan tetikler:** ilk anahtar · iki kahramanın 25 sn ayrı kalması · en az dört duvar çarpması · son elmas · kalbe yaklaşma · 5. bölümde gölgeyle karşılaşma. Uzun boşta kalma, geri alma ve yeni nesne tetikleri bu sürümde yoktur.
+- **Perdeye göre ton:** I. perde meraklı ve sıcak · II. perde temkinli, ilişki gerilimini gözeten · III. perde anıların izini süren · IV. perde birlikte karar veren. Her perde için olay başına özgün kısa satır bulunur.
+- **Kurallar:** konuşmalar arasında en az 25 sn; aynı perde/olay satırı tekrar gösterilmez; bulmaca çözümü söylenmez; hikâye ayarı kapalıysa replik ve gölge çıkmaz; çevrimiçi oyunda olay ev sahibinden gönderilir, rastgele seçilmez.
+- **Uygulama:** `src/sa_tepki.js` ve `levels/dil_en.json`; erişilebilir konuşma balonları ve çevrimiçi alıcı doğrulaması `tests/tepkitest.py` ile sınanır.
 
 ## 9. Sahne sayısı ve uygulama sırası
 - **Sahneler:** açılış + 20 dünya × (giriş + son) + köprü (101 başı) + sır (150) + final = **44 sahne**; bölüm 1–100'deki 5 farklı temalı dünya için dekor değişkeleri. Bugünkü 41 sahne yeniden yazılır (silinmez, yerine geçer).
 - **Tetik:** her oyun biçiminde aynı: dünyanın ilk bölümü ilk kez açılırken giriş, 10. bölümü ilk kez bitince son sahne; 1. bölümden önce açılış, 200'den sonra final. "Görüldü" kaydı biçimden bağımsız (aynı oyuncu tek başına izlediği sahneyi online'da yeniden izlemek zorunda kalmaz; "Hikâye" listesinden istediğini yeniden izler).
 1. **L18.1** bu belge → kullanıcı onayı.
 2. **L18.2 prototip:** açılış sahnesi (en hareketli sahne, animasyon ölçütünü en iyi o sınar) + sahne betiği + yüz ifadeleri + poz kitaplığından 6–8 hareket → kullanıcı görür, "devam" derse 44 sahne (TR+EN).
-3. **L18.3** bölüm içi replikler.
-4. **L18.4** Gölge'nin bölümlerde görünmesi + doruk bölümler.
+3. **L18.3** bölüm içi replikler — tamamlandı; kapsam yukarıda.
+4. **L18.4** Gölge'nin bölümlerde görünmesi + doruk bölümler — 5. bölüm karşılaşması eklendi; 10. bölüm sayfaları ve dünya sonu anı kartları `sa_sayfa.js`/`sa_ani.js` ile sürer.
 5. **L18.5** (isteğe bağlı) ortak küçük seçimler.
 
 ## 10. Bölüm sayfaları (v3): her bölüm bir çizgi roman sayfası
@@ -276,7 +278,7 @@ Kullanıcı kararı (13 Aralık): hikâye **ilk kaynak (Storyteller)** ve **üç
   | d) Gerçek seslendirme sanatçıları | En iyi (It Takes Two'daki gibi) | Ücret, sözleşme, kayıt; gerçek kişi sesi için yazılı izin şart (gizlilik kuralı) | Kullanıcı kararı |
 - **Boyut:** yaklaşık 200 sayfa × 6 replik + 44 sahne × 8 ≈ 1.550 replik × 2 dil; Opus ile replik başına 10–20 KB → 30–60 MB. Tek HTML'ye gömülmez: dünya başına paket, isteğe bağlı indirme, service worker önbelleği; mobil paketlerde ilk dünya gömülü.
 
-**Karar (13 Aralık 2026, kullanıcı: "En iyi sese ihtiyacımız var, en iyisi hangisiyse onunla devam et"):** şimdi **c) ElevenLabs** (eleven_v3), son hâlde **d) gerçek sanatçılar**; dosya adları ortak (`ses/<dil>/<kimlik>.mp3`, MP3 her tarayıcıda çalar). Ayrıntı: `plan/SESLENDIRME_BETIGI.md`. **Karakter sesleri (kullanıcı, 13 Aralık 2026):** kısa saçlı Turuncu (açılışta solda) **erkek çocuk**, uzun mavi saçlı Mavi (açılışta sağda) **kız çocuk**; ses insan gibi olmalı, çeviri/robot sesi gibi değil. En ucuz yasal yol: ücretsiz hesap ticari kullanılamaz (çoklu hesap yok); kısa süreli ücretli plan, toplu üretim, iptal.
+**Eski karar notu (13 Aralık 2026, geçersiz):** ElevenLabs ve gerçek sanatçı seçenekleri araştırılmıştı; bunlar uygulanmadı. Kullanıcı seslendirmeyi iptal edip altyazı ve görsel hikâye anlatımını seçti. `src/sa_seslendirme.js`, üretim aracı ve ses dosyaları kaldırıldı; ses sentezi veya seslendirme hesabı kullanılmıyor. Geçerli karar ve uygulama: Bölüm 13.
 
 
 ## 13. Altyazı, hikâye müziği, canlı karakterler, atölye uyumu (L18.2d · 13 Aralık 2026)

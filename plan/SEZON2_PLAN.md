@@ -1,5 +1,7 @@
 # Labirent · Sezon 2 "Macera" — Uygulama Şartnamesi (prompt)
 
+> **Tarihsel uygulama şartnamesi:** Oyuncuya sunulan deneyim artık tek bir 1–200 atlasıdır; Sezon 1/2 sekmeleri kaldırılmıştır. Bu belgede geçen "Sezon 2" ve sekme adımları, eski uygulama/varlık ayrımını ve geçmiş faz kayıtlarını anlatır; güncel arayüz talimatı değildir. Güncel kampanya durumu `plan/FAZ_PLANI.md` L20 ve `plan/HIKAYE_PLANI.md` içinde tutulur.
+
 ## Görev
 Mevcut 10 dünyalık oyuna (100 bölüm) dokunmadan, ondan belirgin biçimde farklı, **daha zor, daha etkileşimli ve daha maceralı** 10 yeni dünya ekle: **Dünya 11–20, her biri 10 bölüm (101–200)**. İlham kaynakları: Ateş ve Su serisinin sonraki oyunları ve It Takes Two. Ama isim, görsel ve karakter kopyalanmayacak; yalnızca tasarım ilkeleri alınacak.
 

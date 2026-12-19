@@ -100,6 +100,10 @@
           if (online.role === "guest") { advToast("Bölümü arkadaşın seçiyor"); return; }
           onlineStartAdv(level); return;
         }
+        if (!advOnlineInternal && !ALL_LEVELS_OPEN) {
+          if (!advUnlocked()) { advToast(TX("Önce 100. bölümü tamamla")); return; }
+          if (level > advNextLevel() && !Number(advStore().stars[level])) { advToast(TX("Önceki bölümü tamamlayınca açılır")); return; }
+        }
         var def = ADV_LEVELS[String(level)];
         if (!def) { advToast("Bu bölüm yakında açılacak 🛠️"); return; }
         var P = advParse(def);
@@ -867,7 +871,7 @@
         renderMissions($("resMissions"), g, success);
         var next = $("resNext"), stage = advStageFor(lv), w = advWorldOf(lv);
         $("resultTitle").textContent = success ? "Buluştunuz! 🎉" : "Bölüm bitti";
-        $("resultSub").textContent = "Macera · " + w.name + " · Bölüm " + lv + " · " + TX(stage.name);
+        $("resultSub").textContent = lv + " · " + TX(w.name) + " · " + TX(stage.name);
         if (g.online && g.online.role === "guest") { next.textContent = success ? "Arkadaşın sonraki bölümü açıyor…" : "Arkadaşın tekrar başlatıyor…"; next.dataset.action = "coop-wait"; }
         else if (success && advBuilt(lv + 1)) { next.textContent = lv % 10 === 0 ? "Yeni dünya: " + advWorldOf(lv + 1).name + " →" : "Sonraki bölüm →"; next.dataset.action = "adv-next"; }
         else if (success) { next.textContent = "Macera haritası"; next.dataset.action = "adv-map"; }
@@ -889,7 +893,7 @@
             if (mazeGame !== g || !g.complete) return;
             announceMaze("🌊 Kaçış yolu açıldı! Sarayın suyu yükseliyor; Macera tamamlandı.");
             $("resultTitle").textContent = "Saraydan kaçtınız! 🌊";
-            $("resultNote").textContent = NM("gunes") + " ve " + NM("bulut") + " kalbi koruyarak yükselen sudan kurtuldu. Sezon 2 tamamlandı.";
+            $("resultNote").textContent = NM("gunes") + " ve " + NM("bulut") + " kalbi koruyarak yükselen sudan kurtuldu. Atlasın son bölümü tamamlandı.";
             try { for (var ex = 0; ex < 10; ex += 1) window.setTimeout(function () { if (mazeGame === g) spawnMazeBurst(7, 7, "splash", 20); }, ex * 180); } catch (e2) {}
           }, 1200);
           try { for (var fx = 0; fx < 6; fx += 1) window.setTimeout(function () { if (mazeGame === g) spawnMazeBurst(g.goal ? g.goal.x : 7, g.goal ? g.goal.y : 7, "spark", 18); }, fx * 220); } catch (e) {}
@@ -942,7 +946,7 @@
         if (!list) return;
         var head = document.createElement("li");
         head.className = "how-head";
-        head.textContent = "Macera · Sezon 2";
+        head.textContent = "Yıldız Atlası · 101–200";
         list.appendChild(head);
         Object.keys(ADV_HELP).forEach(function (k) {
           var item = ADV_HELP[k], li = document.createElement("li");
@@ -985,26 +989,24 @@
       // ---------- Bölümler ekranı: 1->200 tek kesintisiz yükselen harita ----------
       function advNextLevel() {
         var st = advStore();
-        for (var l = 101; l <= 200; l += 1) { if (!advBuilt(l)) return Math.max(101, l - 1); if (!Number(st.stars[l])) return l; }
+        for (var l = 101; l <= 200; l += 1) { if (!advBuilt(l) || !Number(st.stars[l])) return l; }
         return 200;
       }
-      // L20: 101-200 dünyaları ana haritanın üstüne doğru oynadıkça açılır (sezon ayrımı yok)
+      // L20: 101-200 dünyaları ana haritanın üstüne doğru sıralanır (sezon ayrımı yok)
       function advAppendBands(holder, chips) {
         var st = advStore();
-        var nextL = advNextLevel(), bestMap = st.best;
-        var advOpenW = Math.max(11, Math.min(20, Math.ceil(nextL / 10)));
-        var advMaxVisW = Math.min(20, advOpenW + 1);
-        var built = ADV_WORLDS.filter(function (w) { return advBuilt((w.id - 1) * 10 + 1) && w.id <= advMaxVisW; });
+        var nextL = advNextLevel(), levelLimit = advUnlocked() ? nextL : 0, bestMap = st.best;
+        var built = ADV_WORLDS.filter(function (w) { return advBuilt((w.id - 1) * 10 + 1); });
         var sections = [];
         built.forEach(function (w, wi) {
           var got = 0;
           for (var q = (w.id - 1) * 10 + 1; q <= w.id * 10; q += 1) got += Number(st.stars[q]) || 0;
-          var locked = w.id > advOpenW;
+          var locked = !advUnlocked() || nextL < (w.id - 1) * 10 + 1;
           var chip = document.createElement("button");
           chip.type = "button";
-          chip.className = "world-chip w" + w.id;
+          chip.className = "world-chip w" + w.id + (locked ? " is-locked" : "");
           chip.innerHTML = "<i>" + worldIconSvg(w.theme, locked) + "</i><b></b><small>★ " + got + "/30</small>";
-          chip.querySelector("b").textContent = w.id + ". " + w.short;
+          chip.querySelector("b").textContent = w.id + ". " + TX(w.short);
           chip.addEventListener("click", function () { var sec = $("world-sec-" + w.id); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); });
           chips.appendChild(chip);
           var sec = document.createElement("section");
@@ -1016,19 +1018,20 @@
           head.className = "world-band-head";
           head.innerHTML = '<span class="wb-ico" aria-hidden="true">' + worldIconSvg(w.theme, locked) + '</span><span class="wb-txt"><small class="wb-no"></small><h3></h3></span><small class="wb-stars"></small><button type="button" class="wb-seal-btn"></button>';
           head.querySelector(".wb-no").textContent = w.id + ". DÜNYA";
-          head.querySelector("h3").textContent = w.name;
+          head.querySelector("h3").textContent = TX(w.name);
           head.querySelector(".wb-stars").textContent = "★ " + got + "/30";
           var sb = head.querySelector(".wb-seal-btn");
           var sOk = typeof aygitCozulduMu === "function" && aygitCozulduMu(w.id);
           sb.classList.toggle("is-ok", sOk);
           sb.innerHTML = sealClaspHtml(sOk);
-          sb.setAttribute("aria-label", w.name + " Mühür Kutusu");
+          sb.setAttribute("aria-label", TX("Yan bulmaca"));
+          sb.title = TX("Yan bulmaca");
           (function (wid) { sb.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wid); }); })(w.id);
           sec.appendChild(head);
-          holder.insertBefore(sec, holder.firstChild);
+          holder.appendChild(sec);
           sections.push({ map: map, w: w, last: wi === built.length - 1, locked: locked });
         });
-        sections.forEach(function (it) { drawWorldMap(it.map, it.w, st, false, bestMap, nextL, it.last, nextL, it.locked); });
+        sections.forEach(function (it) { drawWorldMap(it.map, it.w, st, false, bestMap, nextL, it.last, levelLimit, it.locked); });
         var sum = Object.keys(st.stars).reduce(function (s, k) { return s + (Number(st.stars[k]) || 0); }, 0);
         var m = /★\s*(\d+)/.exec($("starTotal").textContent || "");
         $("starTotal").textContent = "★ " + ((m ? Number(m[1]) : 0) + sum) + "/600";

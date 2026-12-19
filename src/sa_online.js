@@ -1729,7 +1729,7 @@
           html += '<p class="coop-status">' + uiIc("users") + '<span>Bağlandınız!</span> <span>Sen</span> <b>' + esc(chName(online.ch)) + '</b> ' + chBadge(online.ch) + ' · <span>arkadaşın</span> <b>' + esc(chName(other)) + '</b> ' + chBadge(other) + '</p>';
           html += online.role === "host" ? '<p class="coop-mini">Aşağıdan bir bölüm seç; ikinizde aynı anda başlar.</p>' : '<p class="coop-mini">Ev sahibi bölümü seçince oyun otomatik başlar.</p>';
           if (mazeGame && mazeGame.online && !mazeGame.complete) html += '<button type="button" id="coopResume" class="btn btn-gold">' + uiIc("play") + '<span>Oyuna dön</span></button>';
-          if (online.role === "host") html += '<button type="button" id="coopAdv" class="btn">' + uiIc("compass") + '<span>Sezon 2 · Macera\'yı birlikte oyna</span></button>';
+          if (online.role === "host") html += '<button type="button" id="coopAdv" class="btn">' + uiIc("compass") + '<span>Macera\'yı birlikte oyna</span></button>';
           html += '<button type="button" id="coopLeave" class="btn">Odadan çık</button>';
         }
         if (online.error) html += '<p class="coop-err">' + esc(online.error) + "</p>";

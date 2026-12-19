@@ -8,5 +8,8 @@
   },
   "scripts": {
     "pixi": "node tools/pixi_kur.mjs"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

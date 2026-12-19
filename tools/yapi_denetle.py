@@ -15,6 +15,7 @@ for d, ds, fs in os.walk(ROOT):
     for x in ds:
         if not DIR_RE.fullmatch(x): bad.append((rel + '/' + x).lstrip('./') + '/  (klasör: küçük harf, rakam, _)')
     for f in fs:
+        if rel == '.' and f == '.git': continue
         p = (rel + '/' + f).lstrip('./')
         if f in FIXED: continue
         if f.endswith('.md'):
