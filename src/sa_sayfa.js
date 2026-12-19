@@ -1338,6 +1338,79 @@
       }
 
 
+      // ---- L20 Ek Karakterler: Demirgaga (kronikor), Kirpik (makas), Pirpir (pirpir) ----
+      function sayfaKronikorCiz(x, cx, cy, r, t, g) {
+        var bak = (g && g.bak) || 1, bob = Math.sin(t * 2.8) * r * .04;
+        x.save(); x.translate(cx, cy + bob); x.scale(bak < 0 ? -1 : 1, 1);
+        x.fillStyle = "rgba(12,8,4,.28)"; x.beginPath(); x.ellipse(0, r * 1.05, r * .72, r * .16, 0, 0, 7); x.fill();
+        // Kurma anahtari (arkada doner)
+        x.save(); x.translate(-r * .78, -r * .15); x.rotate(t * 1.6);
+        x.strokeStyle = "#b88632"; x.lineWidth = Math.max(1.5, r * .08);
+        x.beginPath(); x.moveTo(-r * .25, 0); x.lineTo(r * .25, 0); x.stroke();
+        x.beginPath(); x.arc(-r * .28, -r * .14, r * .14, 0, 7); x.arc(-r * .28, r * .14, r * .14, 0, 7); x.stroke();
+        x.restore();
+        // Pirinc govde & kanatlar
+        var bg = x.createLinearGradient(-r, -r, r, r); bg.addColorStop(0, "#8f6232"); bg.addColorStop(.5, "#5c3b1e"); bg.addColorStop(1, "#331e0d");
+        x.fillStyle = bg; x.strokeStyle = "#180d06"; x.lineWidth = Math.max(1.8, r * .07);
+        x.beginPath(); x.ellipse(0, 0, r * .72, r * .88, 0, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = "#c8963e"; x.beginPath(); x.ellipse(0, r * .22, r * .44, r * .46, 0, 0, 7); x.fill(); x.stroke();
+        // Baykus kulak tuyleri + gozluklu amber gozler + demir gaga
+        x.fillStyle = "#6e4822";
+        [[-1, -.78], [1, -.78]].forEach(function (hr) {
+          x.beginPath(); x.moveTo(hr[0] * r * .25, -r * .72); x.lineTo(hr[0] * r * .62, -r * 1.12); x.lineTo(hr[0] * r * .65, -r * .56); x.closePath(); x.fill(); x.stroke();
+        });
+        [[-r * .26, -r * .28], [r * .26, -r * .28]].forEach(function (ey) {
+          x.fillStyle = "#2b1c10"; x.beginPath(); x.arc(ey[0], ey[1], r * .25, 0, 7); x.fill(); x.stroke();
+          x.fillStyle = "#ffd666"; x.beginPath(); x.arc(ey[0], ey[1], r * .17, 0, 7); x.fill();
+          x.fillStyle = "#1a0e05"; x.beginPath(); x.arc(ey[0] + r * .03, ey[1], r * .07, 0, 7); x.fill();
+        });
+        x.fillStyle = "#7b8492"; x.beginPath(); x.moveTo(-r * .11, -r * .12); x.lineTo(r * .11, -r * .12); x.lineTo(0, r * .1); x.closePath(); x.fill(); x.stroke();
+        x.restore();
+      }
+      function sayfaMakasCiz(x, cx, cy, r, t, g) {
+        var bak = (g && g.bak) || -1, snip = Math.abs(Math.sin(t * 4.5)) * .32;
+        x.save(); x.translate(cx, cy); x.scale(bak < 0 ? -1 : 1, 1);
+        x.fillStyle = "rgba(8,4,10,.34)"; x.beginPath(); x.ellipse(0, r * 1.15, r * .78, r * .18, 0, 0, 7); x.fill();
+        // Uzun pasli komur pelerin
+        var pg = x.createLinearGradient(0, -r * 1.25, 0, r * 1.15); pg.addColorStop(0, "#3a1b20"); pg.addColorStop(.5, "#231217"); pg.addColorStop(1, "#12090c");
+        x.fillStyle = pg; x.strokeStyle = "#0a0406"; x.lineWidth = Math.max(1.8, r * .07);
+        x.beginPath(); x.moveTo(0, -r * 1.32); x.quadraticCurveTo(r * .68, -r * .75, r * .74, r * 1.1);
+        x.lineTo(-r * .74, r * 1.1); x.quadraticCurveTo(-r * .68, -r * .75, 0, -r * 1.32); x.closePath(); x.fill(); x.stroke();
+        // Sivri pasli gozler
+        x.fillStyle = "#ff786c";
+        x.beginPath(); x.ellipse(-r * .18, -r * .68, r * .11, r * .06, -.2, 0, 7); x.ellipse(r * .18, -r * .68, r * .11, r * .06, .2, 0, 7); x.fill();
+        // Dev pasli makas kollari
+        x.save(); x.translate(r * .45, r * .08);
+        [-snip - .15, snip + .15].forEach(function (ang) {
+          x.save(); x.rotate(ang);
+          x.fillStyle = "#a3aebc"; x.strokeStyle = "#221210"; x.lineWidth = Math.max(1.3, r * .05);
+          x.beginPath(); x.moveTo(0, -r * .08); x.lineTo(r * .85, 0); x.lineTo(0, r * .08); x.closePath(); x.fill(); x.stroke();
+          x.restore();
+        });
+        x.fillStyle = "#b87a38"; x.beginPath(); x.arc(0, 0, r * .12, 0, 7); x.fill(); x.stroke();
+        x.restore(); x.restore();
+      }
+      function sayfaPirpirCiz(x, cx, cy, r, t, g) {
+        var bob = Math.sin(t * 5.2) * r * .14, wing = Math.sin(t * 24) * .35;
+        x.save(); x.translate(cx, cy + bob);
+        // Parlayan kanatlar
+        [[-1, -.35 - wing], [1, .35 + wing]].forEach(function (wg) {
+          x.save(); x.rotate(wg[1]);
+          x.fillStyle = "rgba(182,255,214,.42)"; x.strokeStyle = "#2c6b42"; x.lineWidth = Math.max(1, r * .06);
+          x.beginPath(); x.ellipse(wg[0] * r * .62, -r * .18, r * .55, r * .24, wg[0] * .25, 0, 7); x.fill(); x.stroke();
+          x.restore();
+        });
+        // Tomurcuk govde + isik feneri anteni
+        x.fillStyle = "#48b66c"; x.strokeStyle = "#163d24"; x.lineWidth = Math.max(1.4, r * .07);
+        x.beginPath(); x.arc(0, 0, r * .58, 0, 7); x.fill(); x.stroke();
+        x.strokeStyle = "#2e6d42"; x.beginPath(); x.moveTo(0, -r * .56); x.quadraticCurveTo(r * .25, -r * .98, r * .4, -r * .88); x.stroke();
+        var gl = x.createRadialGradient(r * .42, -r * .86, 1, r * .42, -r * .86, r * .55);
+        gl.addColorStop(0, "rgba(220,255,160,.9)"); gl.addColorStop(1, "rgba(120,240,140,0)");
+        x.fillStyle = gl; x.beginPath(); x.arc(r * .42, -r * .86, r * .55, 0, 7); x.fill();
+        x.fillStyle = "#f4ff9c"; x.beginPath(); x.arc(r * .42, -r * .86, r * .18, 0, 7); x.fill();
+        x.fillStyle = "#102818"; x.beginPath(); x.arc(-r * .18, -r * .08, r * .09, 0, 7); x.arc(r * .18, -r * .08, r * .09, 0, 7); x.fill();
+        x.restore();
+      }
       // ---- Mürekkep: kitabın çizeri (HIKAYE_PLANI 11a) — damla gövde, kalem ucu şapka, silgi kuyruk ----
       function sayfaMurekkepCiz(x, cx, cy, r, t, g) {
         var ifd = g.ifade || "", sx = g.sx || 1, sy = g.sy || 1, nef = 1 + Math.sin(t * 3.1) * .025;
@@ -1545,6 +1618,18 @@
           var gr = sz * .45;
           x.save(); x.translate(px + sz * .5, py + sz * .85 + talkBob);
           sayfaGolgeCiz(x, 0, 0, gr, now, { ifade: ifade || "merak", bak: -.2, parla: parla || 0, sx: 1, sy: 1, portre: 1 });
+          x.restore();
+        } else if (kim === "kronikor") {
+          x.save(); x.translate(px + sz * .5, py + sz * .56 + talkBob);
+          sayfaKronikorCiz(x, 0, 0, sz * .36, now, { bak: 1 });
+          x.restore();
+        } else if (kim === "makas") {
+          x.save(); x.translate(px + sz * .48, py + sz * .66 + talkBob);
+          sayfaMakasCiz(x, 0, 0, sz * .36, now, { bak: -1 });
+          x.restore();
+        } else if (kim === "pirpir") {
+          x.save(); x.translate(px + sz * .48, py + sz * .58 + talkBob);
+          sayfaPirpirCiz(x, 0, 0, sz * .36, now, {});
           x.restore();
         }
         x.restore();
@@ -1771,6 +1856,18 @@
         var gArka = P.golge && (P.golge.karanlik || (P.golge.arka != null && t >= P.golge.arka));
         if (gArka) pos.golge = sayfaGolge(x, pi, P.golge, t);
         if (P.murekkep && !P.murekkep.tas) pos.murekkep = sayfaMurekkep(x, pi, P.murekkep, t, kon === "murekkep", canli);
+        if (P.kronikor) {
+          var ka = sIz(P.kronikor.a, t);
+          if (ka > .02) { var kx3 = sIz(P.kronikor.x, t), ky3 = sIz(P.kronikor.y, t); x.save(); x.globalAlpha = ka; sayfaKronikorCiz(x, kx3, ky3, sIz(P.kronikor.r, t) || 34, t, { bak: sAdim(P.kronikor.bak, t).v || 1 }); x.restore(); pos.kronikor = { x: kx3, y: ky3 }; }
+        }
+        if (P.makas) {
+          var ma = sIz(P.makas.a, t);
+          if (ma > .02) { var mx3 = sIz(P.makas.x, t), my3 = sIz(P.makas.y, t); x.save(); x.globalAlpha = ma; sayfaMakasCiz(x, mx3, my3, sIz(P.makas.r, t) || 44, t, { bak: sAdim(P.makas.bak, t).v || -1 }); x.restore(); pos.makas = { x: mx3, y: my3 }; }
+        }
+        if (P.pirpir) {
+          var pa = sIz(P.pirpir.a, t);
+          if (pa > .02) { var px3 = sIz(P.pirpir.x, t), py3 = sIz(P.pirpir.y, t); x.save(); x.globalAlpha = pa; sayfaPirpirCiz(x, px3, py3, sIz(P.pirpir.r, t) || 22, t, {}); x.restore(); pos.pirpir = { x: px3, y: py3 }; }
+        }
         pos.bulut = sayfaKahraman(x, pi, "bulut", P.oyuncular.bulut, t, dt, kon === "bulut", canli);
         pos.gunes = sayfaKahraman(x, pi, "gunes", P.oyuncular.gunes, t, dt, kon === "gunes", canli);
         if (P.ani) sayfaAni(x, pi, P.ani, t);
@@ -2353,21 +2450,30 @@
         kx.fillStyle = pg; kx.fillRect(X, Y, w, h);
         kx.save(); kx.beginPath(); kx.rect(X + 1, Y + 1, w - 2, imgH - 1); kx.clip();
         if (!gor) {
-          // Kilitli Taslak kareleri: renksiz eskiz izgarasi, mimari tel-kafes ve gizem mührü
-          kx.strokeStyle = "rgba(74,48,22,.14)"; kx.lineWidth = Math.max(.8, u);
+          // Kilitli Taslak kareleri: Gravity Falls mucit taslagi, cetvel cizgisi ve gizli muhur silueti
+          kx.strokeStyle = "rgba(74,48,22,.16)"; kx.lineWidth = Math.max(.8, u);
           for (var gx0 = X + w * .18; gx0 < X + w; gx0 += w * .18) { kx.beginPath(); kx.moveTo(gx0, Y); kx.lineTo(gx0, Y + imgH); kx.stroke(); }
           for (var gy1 = Y + imgH * .22; gy1 < Y + imgH; gy1 += imgH * .22) { kx.beginPath(); kx.moveTo(X, gy1); kx.lineTo(X + w, gy1); kx.stroke(); }
           sayfaTaramaCiz(kx, X, Y, w * .45, imgH * .45, Math.max(5, 7 * u), "rgba(62,38,16,.14)", .6);
           sayfaTaramaCiz(kx, X + w * .55, Y + imgH * .55, w * .45, imgH * .45, Math.max(5, 7 * u), "rgba(62,38,16,.14)", .6);
-          kx.strokeStyle = "rgba(62,38,16,.46)"; kx.lineWidth = Math.max(1.1, 1.5 * u);
+          kx.strokeStyle = "rgba(62,38,16,.44)"; kx.lineWidth = Math.max(1.1, 1.5 * u);
           kx.setLineDash([4 * u, 4 * u]);
-          kx.beginPath(); kx.arc(X + w * .5, Y + imgH * .5, Math.min(w, imgH) * .28, 0, 7); kx.stroke();
-          kx.beginPath(); kx.arc(X + w * .5, Y + imgH * .5, Math.min(w, imgH) * .19, 0, 7); kx.stroke();
+          kx.beginPath(); kx.arc(X + w * .5, Y + imgH * .48, Math.min(w, imgH) * .29, 0, 7); kx.stroke();
+          kx.beginPath(); kx.arc(X + w * .5, Y + imgH * .48, Math.min(w, imgH) * .18, 0, 7); kx.stroke();
           kx.setLineDash([]);
           kx.beginPath(); kx.moveTo(X + w * .14, Y + imgH * .82); kx.lineTo(X + w * .86, Y + imgH * .82); kx.stroke();
-          kx.fillStyle = "rgba(74,44,18,.58)"; kx.font = "700 " + Math.round(Math.min(w, imgH) * .28) + "px " + SAYFA_BOOK_SERIF;
-          kx.textAlign = "center"; kx.textBaseline = "middle";
-          kx.fillText("?", X + w * .5, Y + imgH * .51);
+          for (var tk = 0; tk < 7; tk += 1) {
+            var tkX = X + w * (.2 + tk * .1);
+            kx.beginPath(); kx.moveTo(tkX, Y + imgH * .82); kx.lineTo(tkX, Y + imgH * (tk % 2 ? .78 : .75)); kx.stroke();
+          }
+          if (B && B.ani && B.ani.ikon) {
+            kx.save(); kx.globalAlpha = .24; kx.translate(X + w * .5, Y + imgH * .48);
+            sayfaSimgeIc(kx, B.ani.ikon, Math.min(w, imgH) * .36, 0, false);
+            kx.restore();
+          }
+          kx.fillStyle = "rgba(74,44,18,.52)"; kx.font = "italic 700 " + Math.round(Math.max(10, 12 * u)) + "px " + SAYFA_BOOK_MONO;
+          kx.textAlign = "left"; kx.textBaseline = "top";
+          kx.fillText("#" + no + " · " + sayfaRoman(wn), X + 10 * u, Y + 10 * u);
           kx.strokeStyle = "rgba(68,42,18,.3)"; kx.lineWidth = Math.max(.8, 1.1 * u);
           kx.strokeRect(X + 4 * u, Y + 4 * u, w - 8 * u, imgH - 8 * u);
           kx.restore();
@@ -2619,7 +2725,26 @@
           kx.fillStyle = "#fbf2dc"; kx.beginPath(); kx.ellipse(bx3, by3, br3 * .88, br3 * .62, 0, 0, 7); kx.fill();
           kx.save(); kx.translate(bx3, by3); sayfaSimgeIc(kx, B.ani.ikon, br3 * 1.32, 0, false); kx.restore();
         }
-        // İnce ic arşiv kenar çerçevesi (Journal eskiz karesi bütünlüğü)
+        // İnce ic arşiv kenar çerçevesi + Amanita/Gravity Falls saha damgası (açık kartlarda canlı derinlik)
+        if (w > 130 * u) {
+          var stX = X + w - 18 * u, stY = Y + 16 * u;
+          kx.save(); kx.translate(stX, stY);
+          if (i % 3 === 0) {
+            kx.strokeStyle = "rgba(44,92,48,.68)"; kx.fillStyle = "rgba(104,174,88,.34)"; kx.lineWidth = Math.max(1, 1.3 * u);
+            kx.beginPath(); kx.ellipse(-3 * u, 0, 5 * u, 2.6 * u, -.5, 0, 7); kx.ellipse(3 * u, -2 * u, 5 * u, 2.6 * u, .5, 0, 7); kx.fill(); kx.stroke();
+            kx.beginPath(); kx.moveTo(0, 7 * u); kx.lineTo(0, -1 * u); kx.stroke();
+          } else if (i % 3 === 1) {
+            sayfaDisliCiz(kx, 0, 0, 8 * u, 7, "rgba(176,126,52,.42)", "rgba(54,32,12,.72)");
+          } else {
+            kx.strokeStyle = "rgba(128,36,20,.65)"; kx.lineWidth = Math.max(1, 1.3 * u);
+            kx.beginPath(); kx.moveTo(0, -7 * u); kx.lineTo(7 * u, 5 * u); kx.lineTo(-7 * u, 5 * u); kx.closePath(); kx.stroke();
+            kx.beginPath(); kx.arc(0, 1 * u, 2.2 * u, 0, 7); kx.stroke();
+          }
+          kx.restore();
+          kx.fillStyle = "rgba(92,46,20,.68)"; kx.font = "italic 700 " + Math.max(9, 10.5 * u) + "px " + SAYFA_BOOK_MONO;
+          kx.textAlign = "left"; kx.textBaseline = "top";
+          kx.fillText("★ " + no, X + 8 * u, Y + 8 * u);
+        }
         kx.strokeStyle = "rgba(68,42,18,.3)"; kx.lineWidth = Math.max(.8, 1.1 * u);
         kx.strokeRect(X + 4 * u, Y + 4 * u, w - 8 * u, imgH - 8 * u);
         kx.restore();
@@ -2874,9 +2999,9 @@
 
       function sayfaKitapSpreadAl(wn, W, H, por, B) {
         var basNo = (wn - 1) * 10, gorMask = "";
-        for (var gm = 1; gm <= 10; gm += 1) gorMask += SAYFA.gor[basNo + gm] ? "1" : "0";
+        for (var gm = 1; gm <= 10; gm += 1) gorMask += (SAYFA.onizle || SAYFA.gor[basNo + gm]) ? "1" : "0";
         var aygAcik = typeof aygitCozulduMu === "function" && aygitCozulduMu(wn);
-        var sKey = "sp6|" + wn + "|" + W + "|" + H + "|" + gorMask + "|" + (aygAcik ? "1" : "0") + "|" + (store.lang || "tr") + "|" + sayfaLookSig();
+        var sKey = "sp7|" + wn + "|" + W + "|" + H + "|" + gorMask + "|" + (SAYFA.onizle ? "P1" : "P0") + "|" + (aygAcik ? "1" : "0") + "|" + (store.lang || "tr") + "|" + sayfaLookSig();
         var cached = SAYFA_KITAP_YAPRAK[sKey];
         if (cached && cached.cv && (!cached.pend || (performance.now() - (cached.tPend || 0)) < 35)) return cached;
         SAYFA._kitapPend = false;
@@ -3177,7 +3302,7 @@
         ];
         var hit = [], boxes = [];
         for (var i = 0; i < 10; i += 1) {
-          var no = basNo + i + 1, var_ = sayfaAl(no), gor = SAYFA.gor[no], X, Y, w, h;
+          var no = basNo + i + 1, var_ = sayfaAl(no), gor = Boolean(SAYFA.onizle || SAYFA.gor[no]), X, Y, w, h;
           if (!por) {
             var rc = rectL[i]; X = bx + rc[0] * u; Y = by + rc[1] * u; w = rc[2] * u; h = rc[3] * u;
           } else {
@@ -3205,10 +3330,10 @@
         kx.fillStyle = "#ead49e"; kx.fillRect(bx + bw / 2 - (por ? 120 : 94) * u, ay - (por ? 20 : 12) * u, (por ? 240 : 188) * u, (por ? 38 : 24) * u);
         kx.fillStyle = "#6c2312"; kx.font = "700 " + (por ? 36 : 21) * u + "px " + SAYFA_BOOK_SERIF; kx.fillText("✦ " + sayfaUst(sCev("Anı Albümü")) + " ✦", bx + bw / 2, ay);
         for (var j = 0; j < 10; j += 1) {
-          var no2 = basNo + j + 1, ax = bx + bw / 2 + (j - 4.5) * (por ? 128 : 96) * u, cy2 = ay + (por ? 78 : 44) * u, rr = (por ? 42 : 25) * u, b2 = sayfaAl(no2);
-          kx.fillStyle = SAYFA.gor[no2] ? "#3a271a" : "rgba(130,98,64,.22)"; kx.beginPath(); kx.arc(ax, cy2, rr, 0, 7); kx.fill();
-          kx.strokeStyle = SAYFA.gor[no2] ? "#d19b3e" : "rgba(92,66,40,.42)"; kx.lineWidth = Math.max(1.5, 2.3 * u); kx.stroke();
-          if (SAYFA.gor[no2] && b2) { kx.save(); kx.translate(ax, cy2); sayfaSimgeIc(kx, b2.ani.ikon, rr * 1.15, 0, true); kx.restore(); }
+          var no2 = basNo + j + 1, ax = bx + bw / 2 + (j - 4.5) * (por ? 128 : 96) * u, cy2 = ay + (por ? 78 : 44) * u, rr = (por ? 42 : 25) * u, b2 = sayfaAl(no2), acikJ = Boolean(SAYFA.onizle || SAYFA.gor[no2]);
+          kx.fillStyle = acikJ ? "#3a271a" : "rgba(130,98,64,.22)"; kx.beginPath(); kx.arc(ax, cy2, rr, 0, 7); kx.fill();
+          kx.strokeStyle = acikJ ? "#d19b3e" : "rgba(92,66,40,.42)"; kx.lineWidth = Math.max(1.5, 2.3 * u); kx.stroke();
+          if (acikJ && b2) { kx.save(); kx.translate(ax, cy2); sayfaSimgeIc(kx, b2.ani.ikon, rr * 1.15, 0, true); kx.restore(); }
         }
         // Dikey telefonda alt parsomen alani: Saha Defteri Arşiv Özeti (0 ölü boşluk!)
         if (por) {
@@ -3612,10 +3737,11 @@
           '<div class="sayfa-sunum" id="sayfaSunumBar" hidden></div>' +
           '<div class="sayfa-ust"><button id="sayfaBoy" class="btn" type="button"></button><button id="sayfaHiz" class="btn" type="button"></button><button id="sayfaAtla" class="btn" type="button">Atla ⏭</button></div>' +
           '<div class="sayfa-kart" id="sayfaKart"><small id="sayfaKartUst"></small><span id="sayfaKartAd"></span></div>' +
-          '<div class="sayfa-fihrist" id="sayfaFihrist" hidden><div class="fih-kutu"><div class="fih-ust"><b id="fihBaslik"></b><button id="fihKapat" class="btn" type="button">✕</button></div><div class="fih-grid" id="fihGrid"></div></div></div>' +
+          '<div class="sayfa-fihrist" id="sayfaFihrist" hidden><div class="fih-kutu"><div class="fih-ust"><b id="fihBaslik"></b><div style="display:flex;gap:8px;align-items:center"><button id="fihOnizle" class="btn" type="button"></button><button id="fihKapat" class="btn" type="button">✕</button></div></div><div class="fih-grid" id="fihGrid"></div></div></div>' +
           '<div class="sayfa-alt" id="sayfaAlt"></div>';
         document.body.appendChild(ov);
         if ($("fihKapat")) $("fihKapat").addEventListener("click", function () { $("sayfaFihrist").hidden = true; });
+        if ($("fihOnizle")) $("fihOnizle").addEventListener("click", function () { SAYFA.onizle = !SAYFA.onizle; $("sayfaFihrist").hidden = true; sayfaInvalidateKitap(); });
         if ($("sayfaFihrist")) $("sayfaFihrist").addEventListener("click", function (e) { if (e.target === $("sayfaFihrist")) $("sayfaFihrist").hidden = true; });
         // Yalnız ?prototip=... modunda görünen 4 stil karşılaştırma çubuğu
         var sBar = $("sayfaSunumBar");
@@ -3854,6 +3980,7 @@
         var box = $("sayfaFihrist"), grid = $("fihGrid");
         if (!box || !grid) return;
         $("fihBaslik").textContent = sCev("1–20 Bölüm Fihristi");
+        if ($("fihOnizle")) $("fihOnizle").textContent = sCev(SAYFA.onizle ? "Gerçek İlerleme" : "Dolu Önizleme ✦");
         grid.innerHTML = "";
         for (var w = 1; w <= 20; w += 1) {
           (function (wn) {
@@ -3903,15 +4030,15 @@
         if (SAYFA.bitti && SAYFA.T && t < SAYFA.T.son) { SAYFA.bitti = false; $("sayfaAtla").hidden = false; $("sayfaKart").classList.remove("on"); sayfaDugmeler([]); }
         SAYFA.t0 = performance.now() - t * 1000;
       }
-      function sayfaKapat() { var wasKitap = SAYFA.kitapOn; SAYFA.bekle = false; SAYFA.durak = 0; SAYFA.kitapDrag = null; SAYFA.kitapHover = null; SAYFA.uvOn = false; if ($("sayfaFihrist")) $("sayfaFihrist").hidden = true; if (typeof musStop === "function") musStop(true); SAYFA.muzikPi = null; SAYFA.on = false; SAYFA.kitapOn = false; if ($("ovSayfa")) { $("ovSayfa").hidden = true; $("ovSayfa").classList.remove("is-kitap"); } if (wasKitap && SAYFA.donusModal && $(SAYFA.donusModal)) $(SAYFA.donusModal).hidden = false; SAYFA.donusModal = null; }
+      function sayfaKapat() { var wasKitap = SAYFA.kitapOn; SAYFA.bekle = false; SAYFA.durak = 0; SAYFA.kitapDrag = null; SAYFA.kitapHover = null; SAYFA.uvOn = false; SAYFA.onizle = false; if ($("sayfaFihrist")) $("sayfaFihrist").hidden = true; if (typeof musStop === "function") musStop(true); SAYFA.muzikPi = null; SAYFA.on = false; SAYFA.kitapOn = false; if ($("ovSayfa")) { $("ovSayfa").hidden = true; $("ovSayfa").classList.remove("is-kitap"); } if (wasKitap && SAYFA.donusModal && $(SAYFA.donusModal)) $(SAYFA.donusModal).hidden = false; SAYFA.donusModal = null; }
       (function sayfaInit() {
         if (store && store.sayfaGor && typeof store.sayfaGor === "object") {
           Object.keys(store.sayfaGor).forEach(function (k) { SAYFA.gor[k] = 1; });
         }
-        var q = /[?&]prototip=(sayfa[0-9]+|kitap)/.exec(location.search);
+        var q = /[?&]prototip=(sayfa[0-9]+|kitap_dolu|kitap)/.exec(location.search);
         var qs = /[?&]sunum=(portre|yazisiz|cizgi|hibrit|birlesim)/.exec(location.search);
         if (qs) SAYFA.sunum = qs[1];
-        if (q) window.setTimeout(function () { if (q[1] === "kitap") { for (var gi = 1; gi <= 200; gi += 1) SAYFA.gor[gi] = 1; sayfaKitap(1); } else sayfaBasla(+q[1].slice(5), "on"); }, 400);
+        if (q) window.setTimeout(function () { if (q[1] === "kitap" || q[1] === "kitap_dolu") { SAYFA.onizle = true; sayfaKitap(1); } else sayfaBasla(+q[1].slice(5), "on"); }, 400);
         // Gerçek 1-200 oyun akışı bağlantısı (otomatik testlerde __kl.storyTest yoksa botları bölmez)
         function sayfaOyunIzin(no) {
           if (store.story === false) return false;

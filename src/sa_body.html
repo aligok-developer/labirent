@@ -163,11 +163,10 @@
         <h2 id="levelsTitle">Bölümler</h2>
         <span id="starTotal" class="star-total">★ 0/300</span>
       </div>
-      <div id="seasonTabs" class="season-tabs" role="group" aria-label="Sezon"><button type="button" data-season="s1" aria-pressed="true"><svg class="ui-ic" aria-hidden="true"><use href="#ui-map"></use></svg><span>Sezon 1</span></button><button type="button" data-season="adv" aria-pressed="false"><svg class="ui-ic" aria-hidden="true"><use href="#ui-compass"></use></svg><span>Sezon 2 · Macera</span><span class="season-lock" hidden>🔒</span></button></div>
       <div id="worldChips" class="world-chips" role="group" aria-label="Dünyalar"></div>
       <div id="worldTitle" class="world-title"></div>
       <div id="levelGrid" class="level-grid"></div>
-      <p id="levelsFoot" class="levels-foot">Tüm bölümler açık · aşağı kaydırdıkça yeni dünyalar. 👫 işaretli bölümler ikili oynanır.<br>★ Hedefe ulaş · ★ Tüm elmasları topla · ★ Hamle hedefini tut · Zorluğu Ayarlar'dan değiştirebilirsin</p>
+      <p id="levelsFoot" class="levels-foot">Oynadıkça yukarı doğru yeni dünyalar açılır. 👫 işaretli bölümler ikili oynanır.<br>★ Hedefe ulaş · ★ Tüm elmasları topla · ★ Hedef eşik · Zorluğu Ayarlar'dan değiştirebilirsin</p>
     </div>
   </section>
 
@@ -177,7 +176,7 @@
       <div class="game-top">
         <button id="btnPause" class="btn btn-icon" type="button" aria-label="Duraklat">❚❚</button>
         <div class="game-title"><small id="gameKicker">BÖLÜM 01 · KOLAY</small><strong id="gameStageName">Sisli Bahçe</strong></div>
-        <button id="btnSwap" class="btn btn-icon swap-btn" type="button" aria-label="Karakter değiştir" hidden><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg></button><button id="btnGameAygit" class="btn btn-icon ayg-hud-btn" type="button" hidden aria-label="Mühür Sandığı">⚙</button><button id="btnRestart" class="btn btn-icon" type="button" aria-label="Bölümü yeniden başlat">↻</button>
+        <button id="btnSwap" class="btn btn-icon swap-btn" type="button" aria-label="Karakter değiştir" hidden><svg viewBox="0 0 52 72" aria-hidden="true"><use href="#pixel-avatar-bulut"></use></svg></button><button id="btnGameAygit" class="btn btn-icon ayg-hud-btn" type="button" hidden aria-label="Mühür Sandığı"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button><button id="btnRestart" class="btn btn-icon" type="button" aria-label="Bölümü yeniden başlat">↻</button>
       </div>
       <div id="mazeToast" class="maze-toast" hidden aria-live="polite"><span class="how-icon" aria-hidden="true"></span><span><b></b><small></small></span></div>
       <div class="maze-shell">
@@ -234,7 +233,7 @@
       <p id="resultNote" class="result-note" hidden></p>
       <div class="panel-actions">
         <button id="resNext" class="btn btn-gold btn-big" type="button">Sonraki bölüm →</button>
-        <button id="resAygit" class="btn ayg-res-btn" type="button" hidden>⚙ Mühür Kutusu (+3 💎)</button>
+        <button id="resAygit" class="btn ayg-res-btn" type="button" hidden>Mühür Kutusu (+3 💎)</button>
         <div class="panel-actions row" style="margin-top:0">
           <button id="resBoard" class="btn" type="button" hidden><svg class="ui-ic" aria-hidden="true"><use href="#ui-trophy"></use></svg><span>Sıralama</span></button>
           <button id="resRetry" class="btn" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ui-rotate"></use></svg><span>Tekrar</span></button>
@@ -423,7 +422,7 @@
         <div class="col-stat"><span class="col-ico" id="colIcoDog"></span><b id="colDog">0</b><small>Karamel</small></div>
       </div>
         <p id="colStats" class="col-statsline"></p>
-      <h3 class="col-h" id="colAygitHead"><span>⚙ Mühür Kutuları</span> <small id="aygitSayac">0/20</small> · <small id="curioSayac">✦ 0 sır</small></h3>
+      <h3 class="col-h" id="colAygitHead"><span>Mühür Kutuları</span> <small id="aygitSayac">0/20</small> · <small id="curioSayac">✦ 0 sır</small></h3>
       <div id="aygitList" class="aygit-list"></div>
       <h3 class="col-h"><svg class="ui-ic" aria-hidden="true"><use href="#ui-music"></use></svg><span>Solo listesi</span></h3>
       <div id="soloList" class="solo-list"></div>

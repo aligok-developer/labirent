@@ -15,6 +15,9 @@
         bulut: { w: "triangle", f: 390, d: .075, v: .09, yay: 3, fmt: 780, glide: 1.04 },
         murekkep: { w: "square", f: 720, d: .042, v: .052, yay: 7, fmt: 1750, glide: 1.18 },
         golge: { w: "sine", f: 265, d: .125, v: .065, yay: 2, fmt: 920, glide: .94, vib: 1 },
+        kronikor: { w: "triangle", f: 310, d: .08, v: .075, yay: 2, fmt: 680, glide: .96 },
+        makas: { w: "sawtooth", f: 220, d: .09, v: .07, yay: 4, fmt: 1500, glide: .84 },
+        pirpir: { w: "sine", f: 860, d: .05, v: .06, yay: 6, fmt: 2100, glide: 1.24 },
         yanki: { w: "sine", f: 470, d: .1, v: .035, yay: 1, fmt: 1100, glide: .98 }
       };
       var DY_UNLU = /[aeıioöuüâîûAEIİOÖUÜ]/;
@@ -121,7 +124,7 @@
         } catch (e) {}
       }
       // karakter rengi: atölye tasarımı varsayılandan farklıysa tasarımın en canlı rengi, yoksa karakterin kimlik rengi
-      var DY_KIMLIK = { gunes: "#f07438", bulut: "#48b4eb", murekkep: "#3b478f", golge: "#8b88d8", yanki: "#b9a596" };
+      var DY_KIMLIK = { gunes: "#f07438", bulut: "#48b4eb", murekkep: "#3b478f", golge: "#8b88d8", kronikor: "#c8963e", makas: "#963028", pirpir: "#5cd87a", yanki: "#b9a596" };
       function dyDoygun(hex) {
         var m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return -1;
         var n = parseInt(m[1], 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
@@ -140,7 +143,7 @@
       }
       function dyAd(kim) {
         if (kim === "gunes" || kim === "bulut") return NM(kim);
-        return sCev(kim === "murekkep" ? "Mürekkep" : kim === "golge" ? "Kül" : "Yankı");
+        return sCev(kim === "murekkep" ? "Mürekkep" : kim === "golge" ? "Kül" : kim === "kronikor" ? "Demirgaga" : kim === "makas" ? "Kırpık" : kim === "pirpir" ? "Pırpır" : "Yankı");
       }
       function dyKoyu(hex) { var d = dyDoygun(hex), m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return true; var n = parseInt(m[1], 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) < 150 || d < 0; }
 

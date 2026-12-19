@@ -624,11 +624,27 @@
         drawPaperLayer(H * .66, H * .14, 14, colBack, fam.length * 1.3, true);
         drawPaperLayer(H * .82, H * .1, 12, colMid, fam.length * 2.7 + 1, true);
         drawPaperLayer(H * .93, H * .06, 10, colFront, fam.length * 4.1 + 2, false);
-        // Köşelerden sarkan kablolar / sarmaşık kemerleri
+        // Köşelerden sarkan kablolar / sarmaşık kemerleri + Creaks/Machinarium tavan kirisleri ve sarkik zincirler
         x.save();
         x.strokeStyle = pastel ? "rgba(84,58,28,.34)" : "rgba(24,16,10,.78)"; x.lineWidth = 2.2;
         x.beginPath(); x.moveTo(8, H * .12); x.quadraticCurveTo(W * .12, H * .22, W * .24, 8); x.stroke();
         x.beginPath(); x.moveTo(W - 8, H * .14); x.quadraticCurveTo(W * .88, H * .24, W * .76, 8); x.stroke();
+        x.strokeStyle = pastel ? "rgba(92,62,32,.25)" : "rgba(18,12,8,.72)"; x.lineWidth = 3;
+        x.beginPath(); x.moveTo(14, 22); x.lineTo(W - 14, 22); x.stroke();
+        for (var trX = 40; trX < W - 40; trX += 64) {
+          x.strokeStyle = pastel ? "rgba(92,62,32,.18)" : "rgba(212,162,78,.14)"; x.lineWidth = 1.2;
+          x.beginPath(); x.moveTo(trX, 8); x.lineTo(trX + 28, 22); x.lineTo(trX + 56, 8); x.stroke();
+        }
+        // Kenar yaprak / bakir boru uzantilari (oyun arka planini dolduran zengin el-yapimi derinlik)
+        [[W * .04, H * .14, 1], [W * .96, H * .16, -1], [W * .06, H * .88, 1], [W * .94, H * .86, -1]].forEach(function (vr, vi) {
+          x.strokeStyle = pastel ? "rgba(74,98,54,.28)" : "rgba(212,162,78,.22)"; x.lineWidth = 1.8;
+          x.beginPath(); x.moveTo(vr[0], vr[1]); x.quadraticCurveTo(vr[0] + vr[2] * 38, vr[1] + (vi < 2 ? 42 : -36), vr[0] + vr[2] * 18, vr[1] + (vi < 2 ? 84 : -72)); x.stroke();
+          for (var lf = 0; lf < 3; lf += 1) {
+            var lx4 = vr[0] + vr[2] * (12 + lf * 9), ly4 = vr[1] + (vi < 2 ? 18 + lf * 20 : -16 - lf * 18);
+            x.fillStyle = pastel ? "rgba(96,128,68,.24)" : (fam === "botanic" ? "rgba(104,178,108,.24)" : "rgba(212,162,78,.16)");
+            x.beginPath(); x.ellipse(lx4, ly4, 8, 3.5, vr[2] * .5, 0, 7); x.fill();
+          }
+        });
         x.restore();
         x.save();
         var sSides = wings ? [[16, Math.max(44, fx0 - 14), 1], [Math.min(W - 44, fx1 + 14), W - 16, -1]] : [];
@@ -713,8 +729,8 @@
         HDA.props = props;
         if (HDA.fxCanvas) { HDA.fxCanvas.width = Math.round(W * dpr); HDA.fxCanvas.height = Math.round(H * dpr); }
         HDA.stageMotes = [];
-        for (var m = 0; m < 16; m += 1) {
-          HDA.stageMotes.push({ x: Math.random() * W, y: Math.random() * H, vy: -8 - Math.random() * 14, vx: (Math.random() - .5) * 10, r: 1.2 + Math.random() * 1.8, ph: Math.random() * 7 });
+        for (var m = 0; m < 26; m += 1) {
+          HDA.stageMotes.push({ x: Math.random() * W, y: Math.random() * H, vy: -8 - Math.random() * 14, vx: (Math.random() - .5) * 10, r: 1.2 + Math.random() * 2.0, ph: Math.random() * 7 });
         }
       }
       function hdStageFx(now) {

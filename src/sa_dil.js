@@ -78,6 +78,7 @@
     // Tek haritada Macera'nın ilk dünyası: "MACERA · 11. DÜNYA" (L16) & Mühür Kutuları (L19)
     [/^MACERA · (\d+)\. (.+)$/, function (m) { return "ADVENTURE · " + m[1] + ". " + dilCev(m[2]); }],
     [/^(\d+)\. Dünya Mühür Kutusu$/, function (m) { return "World " + m[1] + " Seal Box"; }],
+    [/^(\d+)\. Dünya · Açık$/, function (m) { return "World " + m[1] + " · Open"; }],
     [/^(\d+)\. Dünya$/, function (m) { return "World " + m[1]; }],
     [/^Dünya (\d+)$/, function (m) { return "World " + m[1]; }],
     [/^(.+) · Mühür$/, function (m) { return dilCev(m[1]) + " · Seal"; }],

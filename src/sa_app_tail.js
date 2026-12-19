@@ -89,6 +89,11 @@
       function nextUnplayed(p) { for (var l = 1; l <= 100; l += 1) if (!Number(p.stars[l])) return l; return 100; }
       // Bölümler: 10 dünya alt alta, aşağı indikçe tema değişir
 %%MAPART%%
+      function sealClaspHtml(ok) {
+        return ok
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m9 12 2 2 4-4"/></svg><span>Açık</span>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/></svg><span>Mühür</span>';
+      }
       function renderLevelsInner(coopMap) {
         var mode = store.mode;
         var p = coopMap ? store.coop : progressFor(mode);
@@ -98,6 +103,10 @@
         $("starTotal").textContent = "★ " + starSum + "/300";
         $("levelsTitle").textContent = coopMap ? "İki Kişilik" : "Bölümler";
         var nextL = nextUnplayed(p);
+        var maxStarL = Object.keys(p.stars).reduce(function (mx, k) { return Number(p.stars[k]) ? Math.max(mx, Number(k)) : mx; }, 1);
+        var reachL = Math.max(nextL, p.unlocked || 1, maxStarL);
+        var openW = Math.max(1, Math.min(WORLDS.length, Math.ceil(reachL / 10)));
+        var maxVisW = coopMap ? WORLDS.length : Math.min(WORLDS.length, openW + 1);
         var curWorld = Math.ceil(nextL / 10);
         var chips = $("worldChips");
         chips.replaceChildren();
@@ -106,12 +115,12 @@
         holder.replaceChildren();
         $("worldTitle").textContent = "";
         var sections = [];
-        // L16: Sezon 1'in ardından Macera aynı haritada aşağı doğru sürer (100 → 101); ayrı sekme yok
+        // L20: Tek kesintisiz 1->200 yolu, Candy Crush gibi alttan yukari tirmanir ve oynadikca acilir
         var devam = !coopMap && typeof advUnlocked === "function" && advUnlocked();
-        WORLDS.forEach(function (w) {
+        WORLDS.slice(0, maxVisW).forEach(function (w) {
           var got = 0;
           for (var q = (w.id - 1) * 10 + 1; q <= w.id * 10; q += 1) got += Number(p.stars[q]) || 0;
-          var locked = !ALL_LEVELS_OPEN && p.unlocked < (w.id - 1) * 10 + 1;
+          var locked = !coopMap && w.id > openW;
           var chip = document.createElement("button");
           chip.type = "button";
           chip.className = "world-chip w" + w.id;
@@ -120,7 +129,7 @@
           chip.addEventListener("click", function () { var sec = $("world-sec-" + w.id); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); });
           chips.appendChild(chip);
           var sec = document.createElement("section");
-          sec.className = "world-band wb" + w.id + " wt-" + w.theme + (locked ? " is-locked" : "") + (w.id === 1 ? " is-first" : "") + (w.id === WORLDS.length && !devam ? " is-last" : "");
+          sec.className = "world-band wb" + w.id + " wt-" + w.theme + (locked ? " is-locked" : "") + (w.id === 1 ? " is-first" : "") + (w.id === maxVisW && !devam ? " is-last" : "");
           sec.id = "world-sec-" + w.id;
           var map = document.createElement("div");
           sec.appendChild(map);
@@ -133,22 +142,21 @@
           var wSealBtn = head.querySelector(".wb-seal-btn");
           var wSealOk = typeof aygitCozulduMu === "function" && aygitCozulduMu(w.id);
           wSealBtn.classList.toggle("is-ok", wSealOk);
-          wSealBtn.textContent = wSealOk ? "🔓 Mühür" : "⚙ Mühür";
+          wSealBtn.innerHTML = sealClaspHtml(wSealOk);
           wSealBtn.setAttribute("aria-label", TX(w.name) + " Mühür Kutusu");
           (function (wid) { wSealBtn.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wid); }); })(w.id);
           sec.appendChild(head);
-          holder.appendChild(sec);
-          sections.push({ map: map, w: w, last: w.id === WORLDS.length && !devam });
+          holder.insertBefore(sec, holder.firstChild);
+          sections.push({ map: map, w: w, last: w.id === maxVisW && !devam, reach: reachL, lockedWorld: locked });
         });
-        sections.forEach(function (it) { drawWorldMap(it.map, it.w, p, coopMap, bestMap, nextL, it.last); });
+        sections.forEach(function (it) { drawWorldMap(it.map, it.w, p, coopMap, bestMap, nextL, it.last, it.reach, it.lockedWorld); });
         if (devam && typeof advAppendBands === "function") advAppendBands(holder, chips);
-        if (!coopMap && store.season === "adv" && typeof advNextLevel === "function") curWorld = Math.ceil(advNextLevel() / 10);
-        if (!renderLevelsInner.scrolled && curWorld > 1) {
-          renderLevelsInner.scrolled = true;
-          window.setTimeout(function () { var sec = $("world-sec-" + curWorld); if (sec) sec.scrollIntoView({ block: "start" }); }, 30);
-        }
+        window.setTimeout(function () {
+          var curN = holder.querySelector(".map-node.is-current") || $("world-sec-" + curWorld) || $("world-sec-1");
+          if (curN && !screenLevels.hidden) curN.scrollIntoView({ block: "center" });
+        }, 30);
       }
-      function drawWorldMap(map, w, p, coopMap, bestMap, nextL, isLast) {
+      function drawWorldMap(map, w, p, coopMap, bestMap, nextL, isLast, reachL, lockedWorld) {
         var world = w.id;
         var offset = (world - 1) * 10;
         var theme = w.theme || "temple";
@@ -157,7 +165,7 @@
         var width = map.clientWidth || $("levelGrid").clientWidth || Math.min(980, window.innerWidth - 28);
         var narrow = width < 560;
         var step = narrow ? 104 : 96;
-        var padT = 132, padB = 92; // altta son bölümün adı ve yıldızları sığsın (44 px'te kesiliyordu)
+        var padT = 138, padB = 92;
         var shape = MAP_SHAPES[theme] || MAP_SHAPES.temple;
         var span = step * 9;
         var H = padT + span + padB;
@@ -166,9 +174,9 @@
         for (var i = 0; i < 10; i += 1) {
           var fy = shape.y ? shape.y[i] : i / 9;
           var fx = shape.x[i];
-          // geniş ekranda yolu ortada tut, kenarlar dekora kalsın
           var xs = narrow ? fx : .5 + (fx - .5) * Math.min(1, 560 / width * 1.25);
-          pts.push({ x: xs * width, y: padT + fy * span });
+          // L20 Candy Crush: 1 altta baslar, 10 uste tirmanir
+          pts.push({ x: xs * width, y: padT + (1 - fy) * span });
         }
         var rnd = mapRand(world * 977 + (coopMap ? 31 : 7));
         // ---- dekor: yolun boş tarafına temaya uygun çizimler
@@ -203,18 +211,9 @@
           deco.appendChild(el);
         });
         map.appendChild(deco);
-        // ---- yol: önceki dünyadan gelir, sonrakine bağlanır
-        var road = [{ x: width / 2, y: world === 1 ? padT - 30 : 0 }].concat(pts);
-        if (!isLast) {
-          // L16: son durak bandın altında değilse (kalp şekli: 100 tepede) çıkış yolu diğer durakların arkasından
-          // geçmesin: en yakın dış kenardan dolaşıp aşağıda sonraki dünyaya bağlanır.
-          var son = pts[9], enAlt = Math.max.apply(null, pts.map(function (q) { return q.y; }));
-          if (son.y < enAlt - step * .5) {
-            var solda = son.x < width / 2, kenar = solda ? Math.max(18, width * .06) : width - Math.max(18, width * .06);
-            road.push({ x: kenar, y: son.y + step * .55 }, { x: kenar, y: enAlt + step * .2 }, { x: (kenar + width / 2) / 2, y: H - step * .35 });
-          }
-          road.push({ x: width / 2, y: H });
-        }
+        // ---- yol: onceki dunyadan alttan gelir, ustten sonrakine tirmanir
+        var road = (world > 1 ? [{ x: width / 2, y: H }] : []).concat(pts);
+        if (!isLast) road.push({ x: width / 2, y: 0 });
         var current = Math.max(1, Math.min(10, nextL - offset));
         var doneCount = 0;
         for (var dc = 1; dc <= 10; dc += 1) if (Number(p.stars[offset + dc])) doneCount = dc;
@@ -236,6 +235,7 @@
           node.type = "button";
           var stars = Number(p.stars[l]) || 0;
           node.className = "map-node" + (l === nextL ? " is-current" : "") + (stars ? " is-done" : "") + (ln === 10 ? " is-final" : "") + (ln % 5 === 0 ? " is-seal" : "") + (stage.duo ? " is-duo" : "") + (pts[ln - 1].x > width * .62 ? " name-left" : "");
+          if (!coopMap && lockedWorld) node.disabled = true;
           node.style.left = pts[ln - 1].x.toFixed(1) + "px";
           node.style.top = pts[ln - 1].y.toFixed(1) + "px";
           node.innerHTML = '<span class="num"><i class="ico" aria-hidden="true">' + (coopMap ? (l === 100 ? "🏆" : COOP_WORLDS[world - 1].icon) : stageIcon(l)) + '</i><span class="sr-only">Bölüm </span><span>' + l + '</span></span><span class="name"></span><span class="stars" aria-hidden="true"><b>' + "★".repeat(stars) + "</b>" + "★".repeat(3 - stars) + '</span><span class="best"></span><span class="sr-only">· ' + stars + ' yıldız</span>';
@@ -688,7 +688,7 @@
           resAyg.hidden = !showRA;
           if (showRA) {
             var rWn = Math.max(1, Math.min(20, Math.ceil(g.level / 10))), rOk = typeof aygitCozulduMu === "function" && aygitCozulduMu(rWn);
-            resAyg.textContent = rOk ? "🔓 Mühür Kutusu (Açık)" : "⚙ Mühür Kutusu (+3 💎)";
+            resAyg.textContent = rOk ? "Mühür Kutusu (Açık)" : "Mühür Kutusu (+3 💎)";
             resAyg.dataset.wn = String(rWn);
           }
         }
@@ -1078,7 +1078,7 @@
               var ab = document.createElement("button"); ab.type = "button";
               var okW = typeof aygitCozulduMu === "function" && aygitCozulduMu(wNo);
               if (okW) ab.className = "is-ok";
-              ab.textContent = (okW ? "🔓 " : "⚙ ") + wNo + ". Dünya";
+              ab.textContent = wNo + ". Dünya" + (okW ? " · Açık" : "");
               ab.setAttribute("aria-label", wNo + ". Dünya Mühür Kutusu");
               ab.addEventListener("click", function () { if (typeof aygitAc === "function") aygitAc(wNo); });
               aygList.appendChild(ab);
